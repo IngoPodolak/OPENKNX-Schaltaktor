@@ -60,4 +60,22 @@ python3 gen/stitch.py leistung/aktor_leistung.kicad_pcb GND_M     # Massepads au
 
 Die Sperrflächen „HV-Sperre“ (Lastkupfer + 3,05 mm, nur F.Cu) sind nur für den Autorouter da: Durchkontaktierungen gehen durch alle Lagen und dürfen dem Lastkupfer nicht näher als 3 mm kommen.
 
+### Eigener Rasterrouter (Grundplatine)
+
+Freerouting kommt mit den vielen Sperrflächen nicht zurecht. Für die Basis gibt es deshalb einen eigenen Router:
+
+```bash
+python3 gen/trunks.py leistung/aktor_leistung.kicad_pcb           # Sammelschienen auf In2
+python3 gen/mr_dump.py leistung/aktor_leistung.kicad_pcb mr.json  # Geometrie auslesen (pcbnew)
+gcc -O3 -shared -fPIC -o gen/mr_core.so gen/mr_core.c             # Suchkern
+python3 gen/mr_route.py mr.json ergebnis.json ["Netzmuster,..."]   # verdrahten (numpy, scipy)
+python3 gen/mr_import.py leistung/aktor_leistung.kicad_pcb ergebnis.json
+```
+
+- Raster 0,1 mm, Lagen B.Cu und In2, Abstände wie in den Regeln (0,15 mm Signal, 3,0 mm zu Netzspannung, SELV-Insel getrennt).
+- Durchkontaktierungen nur dort, wo auf F.Cu kein Lastkupfer in 3 mm Nähe liegt.
+- Bleibt ein Netz offen, darf es fremde, schon verlegte Signalbahnen verdrängen; die kommen danach neu an die Reihe. Versorgungsnetze werden nicht verdrängt.
+- Masse: jedes Pad braucht nur den Weg zur nächsten Durchkontaktierung (In1 ist Massefläche).
+- Stand: verlegt alle kurzen Verbindungen und den Großteil der Busse; etwa 100 Verbindungen bleiben offen (siehe CHANGELOG).
+
 Nach dem Routing in KiCad alle Zonen neu füllen (B) und den DRC laufen lassen.

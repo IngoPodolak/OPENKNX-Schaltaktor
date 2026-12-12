@@ -143,37 +143,38 @@ def build():
     R(s, "10k", "SR_OE", V33)
     C(s, "100n", V33, GND)
     # 595-Kette: je Relaispaar (Spalte) ein 74HC595 + ULN2003A direkt daneben, damit die Spulenleitungen lokal bleiben.
-    # Register j: Q0 SET(2j+1), Q1 RST(2j+1), Q2 SET(2j+2), Q3 RST(2j+2); Q4, Q5 = NCS der beiden Messchips, Q6, Q7 = ZX-Freigabe (alle low-aktiv).
+    # Bitbelegung je Register: siehe Kommentar im Block unten (haengt von gerade/ungerade ab).
     NPAIR = NCH // 2
     chain = ["MOSI_M"] + ["SR_D%d" % (u + 1) for u in range(NPAIR - 1)] + [None]
     for u in range(NPAIR):
-        q = ["Q%d_%d" % (u, i) for i in range(4)]
+        # Treiber (oben) und Register (unten) sitzen uebereinander; die Leitungen Q -> IN laufen kreuzungsfrei unter den
+        # Bausteinen, die Busseite zeigt zu den Spulenpins. Unter den Lastbahnen sind keine Vias moeglich, deshalb
+        # haengt die Belegung von der Einbaulage ab (gerade Register: Spulen links, ungerade: rechts, um 180 Grad gedreht):
+        #   gerade   j: Q1..Q4 (Pins 1-4) -> IN7..IN4, NCS a/b = Q5, Q6
+        #   ungerade j: Q7..Q4 (Pins 7-4) -> IN1..IN4, NCS a/b = Q3, Q2
         ca, cb = "%02d" % (2 * u + 1), "%02d" % (2 * u + 2)
-        q += ["NCS_" + ca, "NCS_" + cb, "ZXE_" + ca, "ZXE_" + cb]
-        s.add("74xx:74HC595", ref("U"), "74HC595PW", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm",
-              {"15": q[0], "1": q[1], "2": q[2], "3": q[3], "4": q[4], "5": q[5], "6": q[6], "7": q[7],
-               "8": GND, "9": chain[u + 1], "10": V33, "11": "SCK_M", "12": "LATCH_M", "13": "SR_OE", "14": chain[u],
-               "16": V33})
+        qc = ["Q%d_%d" % (u, i) for i in range(4)]
+        if u % 2 == 0:
+            qpin, inpin, npin = ["1", "2", "3", "4"], [7, 6, 5, 4], ["5", "6"]
+        else:
+            qpin, inpin, npin = ["7", "6", "5", "4"], [1, 2, 3, 4], ["3", "2"]
+        n595 = {"8": GND, "9": chain[u + 1], "10": V33, "11": "SCK_M", "12": "LATCH_M", "13": "SR_OE",
+                "14": chain[u], "16": V33, npin[0]: "NCS_" + ca, npin[1]: "NCS_" + cb}
+        for k in range(4):
+            n595[qpin[k]] = qc[k]
+        for pn in ("15", "1", "2", "3", "4", "5", "6", "7"):
+            n595.setdefault(pn, None)
+        s.add("74xx:74HC595", ref("U"), "74HC595PW", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", n595)
         C(s, "100n", V33, GND)
         for n in ["NCS_" + ca, "NCS_" + cb]:
             R(s, "4.7k", n, V33)       # gegen den internen Pull-down des BL0942, solange die Register hochohmig sind
-        for n in ["ZXE_" + ca, "ZXE_" + cb]:
-            R(s, "10k", n, V33)
-        a_, b_ = "%02d" % (2 * u + 1), "%02d" % (2 * u + 2)
-        outs = ["SET_" + a_, "RST_" + a_, "SET_" + b_, "RST_" + b_]
+        outs = ["SET_" + ca, "RST_" + ca, "SET_" + cb, "RST_" + cb]
         nets = {"8": GND, "9": V12}
-        for k in range(4):
-            nets[str(k + 1)] = q[k]
-            nets[str(16 - k)] = outs[k]
-        for k in range(4, 7):          # ungenutzte Eingaenge auf GND
-            nets[str(k + 1)] = GND
+        for k in range(4):             # unbenutzte Eingaenge bleiben offen (interner Pull-down)
+            nets[str(inpin[k])] = qc[k]
+            nets[str(17 - inpin[k])] = outs[k]
         s.add("Transistor_Array:ULN2003A", ref("U"), "ULN2003APWR", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", nets)
         C(s, "100n", V12, GND)
-        # Nulldurchgang: ZX des gewaehlten Kanals auf die gemeinsame Leitung IRQ_M (Freigabe low-aktiv)
-        for cc in (ca, cb):
-            s.add("74xGxx:74LVC1G125", ref("U"), "74LVC1G125GW", "Package_TO_SOT_SMD:SOT-353_SC-70-5",
-                  {"1": "ZXE_" + cc, "2": "ZX_" + cc, "4": "IRQ_M", "3": GND, "5": V33})
-        C(s, "100n", V33, GND)
     # Takt der Messchips nur waehrend einer Messchip-Abfrage (MEN high): sonst sehen sie das Schieben der Register nicht
     s.add("74xGxx:74LVC1G08", ref("U"), "74LVC1G08GW", "Package_TO_SOT_SMD:SOT-353_SC-70-5",
           {"1": "SCK_M", "2": "MEN_M", "4": "BL_SCK", "3": GND, "5": V33})
@@ -185,14 +186,14 @@ def build():
     # ---------------- Messchips ----------------
     s = Sheet("messung.kicad_sch", "Messchips BL0942 (je Kanal einer)", "A2")
     s.note("Je Kanal ein BL0942: rechnet Urms, Irms, Wirkleistung, Energie und Frequenz selbst. Die Front liest per SPI (<= 900 kHz, CPOL 0 / CPHA 1).")
-    s.note("Auswahl: NCS_xx aus dem Register des Relaispaars. ZX (Spannungs-Nulldurchgang) des gewaehlten Kanals ueber 74LVC2G125 auf IRQ_M.")
+    s.note("Auswahl: NCS_xx aus dem Register des Relaispaars. ZX (Spannungs-Nulldurchgang) von Kanal 1 liegt fest auf IRQ_M (Bezug fuer Nulldurchgang/Phasenlage).")
     s.note("Spannung: 4x560k + 510R -> 52 mV eff. bei 230 V (max. 70 mV). Strom: Hall-Ausgang ueber 10u + 33k/1k -> 26 mV eff. bei 20 A (max. 30 mV).")
     for ch in range(1, NCH + 1):
         c = "%02d" % ch
         s.newrow()
         s.add("aktor:BL0942", ref("U"), "BL0942 (TSSOP-14)", "",
               {"1": V33, "2": "IP_" + c, "3": GND, "4": "U_" + c, "5": GND, "6": GND, "7": "NCS_" + c,
-               "8": None, "9": "ZX_" + c, "10": None, "11": V33, "12": "BL_SCK", "13": "MOSI_M", "14": "MISO_M"})
+               "8": None, "9": ("IRQ_M" if ch == 1 else None), "10": None, "11": V33, "12": "BL_SCK", "13": "MOSI_M", "14": "MISO_M"})
         C(s, "100n", V33, GND)
     sheets.append(s)
 

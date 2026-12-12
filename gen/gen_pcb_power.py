@@ -195,7 +195,7 @@ for j in range(NCOL):
 # ---------- Hall-Sensor, LIN, Messteile je Kanal ----------
 pretracks, vias = [], []
 blchan = {}
-BL_Y = 49.75
+BL_Y = 52.0
 for ch in range(1, 13):
     t = T(ch)
     rs = chan[ch]
@@ -219,34 +219,40 @@ for ch in range(1, 13):
         nm = comps[hall][0].nets.get(pin)
         if not nm:
             continue
-        vias.append((nm, t - 6.35, py, 0.3, 0.55))
-        pretracks.append((nm, [(px, py), (t - 6.35, py)], 0.3, "F.Cu"))
-    # Teilerkette (Unterseite, rechts unter der Lastbahn)
+        vias.append((nm, t - 6.2, py, 0.3, 0.55))
+        pretracks.append((nm, [(px, py), (t - 6.2, py)], 0.3, "F.Cu"))
+    # Teilerkette als 2x2-Block unten (Unterseite): links R1, R2 aufwaerts, rechts R3, R4 aufwaerts, U oben rechts.
+    # So bleibt darueber (y 47..57) die ganze Kanalbreite frei von Netzspannung fuer Messchip und Kleinteile.
     chain = [r for r in rs if comps[r][0].value.startswith("560k")]
     chain.sort(key=lambda r: ["LIN", "UA_", "UB_", "UC_"].index(comps[r][0].nets["1"][:3]))
-    for i, r in enumerate(chain):
-        place(r, t + 1.6, (67.4, 62.6, 54.4, 49.8)[i], 90, bottom=True)
-    for a_, b_ in zip(chain, chain[1:]):
-        pretracks.append((comps[a_][0].nets["2"], [padpos(a_, "2"), padpos(b_, "1")], 0.5, "B.Cu"))
+    XL, XR = t - 1.6, t + 1.5
+    for r, (cx_, cy_) in zip(chain, ((XL, 67.4), (XL, 62.6), (XR, 67.4), (XR, 62.6))):
+        place(r, cx_, cy_, 90, bottom=True)
+    pretracks.append((comps[chain[0]][0].nets["2"], [padpos(chain[0], "2"), padpos(chain[1], "1")], 0.5, "B.Cu"))
+    pretracks.append((comps[chain[2]][0].nets["2"], [padpos(chain[2], "2"), padpos(chain[3], "1")], 0.5, "B.Cu"))
+    ub0, ub1 = padpos(chain[1], "2"), padpos(chain[2], "1")
+    xm = (XL + XR) / 2
+    pretracks.append((comps[chain[1]][0].nets["2"], [ub0, (xm, ub0[1]), (xm, ub1[1]), ub1], 0.25, "B.Cu"))
     p1 = padpos(chain[0], "1")
-    pretracks.append((li, [p1, (t + 1.6, BOT_PIN_Y - 1.6), (t, BOT_PIN_Y)], 0.6, "B.Cu"))
-    # Messchip des Kanals direkt beim Teiler (Unterseite), darunter die Kleinteile
+    pretracks.append((li, [p1, (XL, BOT_PIN_Y - 1.3), (t, BOT_PIN_Y)], 0.6, "B.Cu"))
+    # Messchip des Kanals ueber dem Teiler (Unterseite), Kleinteile links und rechts davon
     blc = [r for r in order if comps[r][0].lib_id == "aktor:BL0942" and comps[r][0].nets.get("4") == "U_%02d" % ch][0]
     blcap = order[order.index(blc) + 1]
-    place(blc, t - 4.75, BL_Y, 90, bottom=True)
+    for rot in (0, 180):        # Pins 1-7 (Messeingaenge) links, Pins 8-14 (Bus) rechts zur Via-Gasse
+        place(blc, t + 1.6, BL_Y, rot, bottom=True)
+        if padpos(blc, "1")[0] < padpos(blc, "14")[0]:
+            break
     blchan[ch] = (blc, blcap)
-    # U_xx von Hand: Teilerende -> unter dem Messchip hindurch -> VP (Pin 4); der Autorouter kommt vom Teilerende nicht weg
+    # U_xx von Hand: Teilerende -> unter dem Messchip -> VP (Pin 4)
     ux, uy = padpos(chain[3], "2")
     vx, vy = padpos(blc, "4")
-    if ch == 1:
-        print("U-Leitung", (round(ux - t, 2), uy), (round(vx - t, 2), vy), [(n, tuple(round(v, 2) for v in padpos(blc, n))) for n in ("1", "7", "8", "14")])
-    pretracks.append(("U_%02d" % ch, [(ux, uy), (vx + 1.6, uy), (vx, uy + 1.6), (vx, vy)], 0.2, "B.Cu"))
-    lv = [r for r in rs if comps[r][0].lib_id in ("Device:R", "Device:C") and r not in chain] + [hallcap[ch], blcap]
-    slots_ = [(t - 3.9, 55.2), (t - 3.9, 58.2), (t - 3.9, 61.2), (t - 3.9, 64.2), (t - 5.6, 64.2),
-              (t - 3.9, 67.2), (t - 5.6, 67.2)]
+    pretracks.append(("U_%02d" % ch, [(ux, uy), (ux, 58.2), (t + 0.2, 58.2), (t + 0.2, vy), (vx, vy)], 0.2, "B.Cu"))
+    lv = [hallcap[ch]] + [r for r in rs if comps[r][0].lib_id in ("Device:R", "Device:C") and r not in chain]
+    slots_ = [(t - 5.0, 54.3), (t - 3.3, 54.3), (t - 5.0, 51.3), (t - 3.3, 51.3), (t - 5.0, 48.3), (t - 3.3, 48.3)]
     assert len(lv) <= len(slots_), (ch, len(lv))
     for r, (sx, sy) in zip(lv, slots_):
         place(r, sx, sy, 90, bottom=True)
+    place(blcap, t + 2.9, 56.4, 0, bottom=True)
 
 # ---------- SELV-Insel links ----------
 isl = [r for r in order if comps[r][2] == "schnittstelle.kicad_sch"]
@@ -384,20 +390,27 @@ lid = lambda r: comps[r][0].lib_id
 ics = [r for r in grp_of]
 sr = [r for r in ics if lid(r) == "74xx:74HC595"]
 uln = [r for r in ics if lid(r).startswith("Transistor_Array")]
-bl = [r for r in ics if lid(r) == "aktor:BL0942"]
-bufs = [r for r in ics if lid(r) == "74xGxx:74LVC1G125"]
-# je Spalte j (Kanaele 2j+1, 2j+2): Bereich 2j+1 = Register + Spulentreiber, Bereich 2j = die zwei Messchips,
-# ZX-Puffer und Pull-ups dort, wo noch Platz ist
-for r in sr + uln:
-    ROT[r] = 90
-for ic in sr + uln + bufs:
-    for r in grp_of[ic][1:]:
-        ROT[r] = 90
+# Register (595) und Spulentreiber (ULN) je Relaispaar: uebereinander am Rand des Fensters der Reihe B, die Busseite
+# (Pins 9-16) zeigt zum Via-Feld bei den Spulenpins. Gerade Spalten: Via-Feld links, ungerade: rechts (um 180 Grad gedreht).
 plan = []
-for j in range(NCOL):
-    plan.append((2 * j + 1, [sr[j], uln[j]]))
-    plan.append((2 * j, [bufs[2 * j], bufs[2 * j + 1]]))
 done = set()
+for j in range(NCOL):
+    xj = col_x(j)
+    even = j % 2 == 0
+    cx = xj + 9.1 if even else xj + 16.9
+    side = -1 if even else 1                      # Richtung zu den Spulenpins
+    for rot in (0, 180):
+        place(sr[j], cx, 39.4, rot, bottom=True)
+        if (padpos(sr[j], "16")[0] - cx) * side > 0:
+            break
+    place(uln[j], cx, 33.4, rot, bottom=True)
+    px = cx - side * 4.85
+    rest_ = grp_of[sr[j]][1:] + grp_of[uln[j]][1:]
+    for r, yy in zip(rest_, (31.6, 34.6, 37.6, 40.6)):
+        place(r, px, yy, 90, bottom=True)
+    done |= {sr[j], uln[j]}
+    regs[2 * j + 1] = (0, 0, 0, 0)
+
 left = []
 for ri, lst in plan:
     if len(lst) > 1:   # mehrere ICs: erst beide ICs nebeneinander, dann die Kondensatoren

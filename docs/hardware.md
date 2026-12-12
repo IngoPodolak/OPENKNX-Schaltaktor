@@ -8,8 +8,8 @@ Stand 12.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
  Kanaleingang (unten, von LS/FI) ─► Hall CC6920 ─► Relais HF163F-L16 (bistabil) ─► Abgang (oben)
         │                              │ Ausgang über 10 µF + 33k/1k
         └─ Teiler 4×560k + 510 Ω        ▼
-               └────────────► BL0942 je Kanal (rechnet Urms, Irms, P, Energie, Frequenz; ZX = Nulldurchgang)
-                                         ▲ SPI ≤ 900 kHz (Takt nur bei MEN), NCS und ZX-Freigabe aus dem 595 des Relaispaars
+               └────────────► BL0942 je Kanal (rechnet Urms, Irms, P, Energie, Frequenz)
+                                         ▲ SPI ≤ 900 kHz (Takt nur bei MEN), NCS aus dem 595 des Relaispaars; ZX von Kanal 1 fest auf IRQ
  L/N (unten) ─► T1A ► NTC ► Varistor ► HLK-5M12 (12 V) ► AP63203 (3,3 V)        │
                                                                               74HC595 ×6 ─► ULN2003A ×6 ─► 24 Spulen
                                                          Wächter 74LVC1G123 ─► /OE  │
@@ -58,7 +58,7 @@ Stand 12.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
 | LATCH_M | RCLK der 595-Kette, Trigger des Wächters |
 | MEN_M (X1: CS_ADC) | high = Takt an die Messchips durchschalten (BL_SCK = SCK UND MEN, 74LVC1G08). Bei low sehen die Messchips das Schieben der Register nicht |
 | MISO_M | SDO der Messchips (nur der gewählte treibt), Pull-up 10 k |
-| IRQ_M | Spannungs-Nulldurchgang (ZX) des freigegebenen Kanals über 74LVC1G125, Pull-down 10 k |
+| IRQ_M | Spannungs-Nulldurchgang (ZX) des Messchips von Kanal 1, Pull-down 10 k. Bezug für Schalten im Nulldurchgang; die Phasenlage der anderen Kanäle kann die Firmware über das Vorzeichen der Momentanspannung (Wellenform-Register) relativ dazu bestimmen |
 
 **Ablauf einer Abfrage:** MEN low → 6 Byte schieben (NCS des Kanals low) → LATCH → MEN high → Lesebefehl 0x58 + Register an den BL0942, 3 Datenbyte + Prüfsumme lesen (CPOL 0, CPHA 1) → MEN low → 6 Byte mit NCS high → LATCH.
 
@@ -66,7 +66,10 @@ Stand 12.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
 
 | Register | Bits |
 |---|---|
-| Register j (j = 0…5, ein Register je Relaispaar, Kanäle 2j+1 und 2j+2) | Q0 SET(2j+1), Q1 RST(2j+1), Q2 SET(2j+2), Q3 RST(2j+2), Q4 NCS(2j+1), Q5 NCS(2j+2), Q6 ZX-Freigabe(2j+1), Q7 ZX-Freigabe(2j+2); NCS und Freigabe low-aktiv, Pull-ups halten sie im Ausfallzustand inaktiv |
+| gerades Register j (0, 2, 4), Kanäle a = 2j+1, b = 2j+2 | Q1 SET a, Q2 RST a, Q3 SET b, Q4 RST b, Q5 NCS a, Q6 NCS b |
+| ungerades Register j (1, 3, 5) | Q7 SET a, Q6 RST a, Q5 SET b, Q4 RST b, Q3 NCS a, Q2 NCS b |
+
+Die Belegung hängt von der Einbaulage ab (ungerade Paare sind um 180° gedreht), damit die Leitungen Register → Treiber ohne Kreuzung und ohne Durchkontaktierung unter den Bausteinen laufen. NCS ist low-aktiv; Pull-ups halten es im Ausfallzustand inaktiv.
 
 Die Front schiebt 6 Byte je Zyklus. Register und Treiber sitzen je Relaispaar direkt nebeneinander, damit die Spulenleitungen innerhalb der Spalte bleiben.
 
@@ -113,3 +116,9 @@ Zusatzregeln (`gen/gen_rules.py`):
 4. BL0942: SDO hochohmig bei NCS high und Gleichtaktbereich der Eingänge am Musteraufbau bestätigen (Datenblatt nennt nur die Eingangspegel ±42 mV / ±100 mV Spitze).
 5. Stehende USB-C-Buchse (Footprint ist Platzhalter, liegend).
 6. CC6920BSO-30A bei 192-A-Spitzen (Hall-Leiterwiderstand 0,9 mΩ).
+
+## Aufteilung der Unterseite (Stand der Platzierung)
+
+- **Kanalzone** (y 47–57, je Kanal 13 mm breit): Messchip BL0942 (Bus-Pins zur Gasse rechts), Kleinteile links, darunter der Spannungsteiler als 2×2-Block (y 60–69). Durchkontaktierungen sind nur in der Gasse zwischen zwei Kanälen möglich (x = T − 7,1), weil oben die Lastbahnen liegen.
+- **Sammelschienen** auf In2 zwischen y 53 und 65 (Raster ≥ 1,3 mm, `gen/trunks.py`); die +3,3-V-Schiene läuft durch das Versorgungs-Via jedes Hall-Sensors.
+- **Fenster zwischen den Relais** (Reihe B): Treiber oben, Register unten, Kleinteile daneben. Dort sind keine Durchkontaktierungen möglich.

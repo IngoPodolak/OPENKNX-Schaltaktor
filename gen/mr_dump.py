@@ -1,0 +1,31 @@
+"""Rasterrouter Schritt 1 (pcbnew): Geometrie der Platine als JSON ausgeben.  mr_dump.py <board> <json>"""
+import sys, json
+import pcbnew
+
+b = pcbnew.LoadBoard(sys.argv[1])
+MM = pcbnew.ToMM
+LN = {pcbnew.F_Cu: "F", pcbnew.B_Cu: "B", pcbnew.In2_Cu: "I2", pcbnew.In1_Cu: "I1"}
+out = {"pads": [], "tracks": [], "vias": [], "keepF": []}
+bb = b.GetBoardEdgesBoundingBox()
+out["W"], out["H"] = round(MM(bb.GetWidth()), 2), round(MM(bb.GetHeight()), 2)
+for f in b.GetFootprints():
+    for p in f.Pads():
+        r = p.GetBoundingBox()
+        th = p.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH)
+        lay = ["F", "B", "I2"] if th else (["B"] if p.IsOnLayer(pcbnew.B_Cu) else ["F"])
+        out["pads"].append({"net": p.GetNetname(), "ref": f.GetReference(), "num": p.GetNumber(), "lay": lay, "th": th,
+                            "bb": [MM(r.GetX()), MM(r.GetY()), MM(r.GetRight()), MM(r.GetBottom())]})
+for t in b.GetTracks():
+    if t.GetClass() == "PCB_VIA":
+        v = t.GetPosition()
+        out["vias"].append({"net": t.GetNetname(), "x": MM(v.x), "y": MM(v.y), "d": MM(t.GetWidth())})
+    elif t.GetLayer() in LN:
+        s, e = t.GetStart(), t.GetEnd()
+        out["tracks"].append({"net": t.GetNetname(), "lay": LN[t.GetLayer()], "w": MM(t.GetWidth()),
+                              "p": [MM(s.x), MM(s.y), MM(e.x), MM(e.y)]})
+for z in b.Zones():
+    if z.GetIsRuleArea() and z.GetZoneName() == "HV-Sperre":
+        r = z.GetBoundingBox()
+        out["keepF"].append([MM(r.GetX()), MM(r.GetY()), MM(r.GetRight()), MM(r.GetBottom())])
+json.dump(out, open(sys.argv[2], "w"))
+print("Pads", len(out["pads"]), "Bahnen", len(out["tracks"]), "Vias", len(out["vias"]))

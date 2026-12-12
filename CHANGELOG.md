@@ -11,8 +11,12 @@
 - Basis: je Relaispaar ein 74HC595 + ULN2003A direkt nebeneinander (6 + 6 statt 4 + 4), Spulenleitungen bleiben in der Spalte; 595-Kette 6 Byte, Register 0 Q4–Q7 = SEL_A/B/C, ADC_SYNC.
 - Messung vereinfacht: je Kanal ein Energiemess-Chip BL0942 statt 3 × ADS131M08. Die Firmware liest fertige Werte (Urms, Irms, P, Energie, Frequenz); Taktgeber, CS-Gatter und lange Messleitungen entfallen. Nulldurchgang (ZX) des gewählten Kanals über 74LVC1G125 auf IRQ.
 - N-Fläche auf In1 unter allen Lastbahnen ausgespart.
-- Messchip sitzt direkt beim Teiler und Hall-Sensor seines Kanals (Unterseite); Spannungsleitung U_xx von Hand unter dem Chip geführt.
-- Offen: Verdrahtung der Basis. Platzierung ist regelkonform; der Autorouter lässt noch ca. 130 Verbindungen offen (davon ca. 50 Versorgung). Nächster Schritt: Leitungen je Spalte nach festem Muster per Skript.
+- Kanalzone neu geordnet: Spannungsteiler als 2×2-Block unten, Messchip darüber mit Bus-Pins zur Via-Gasse, Kleinteile daneben.
+- Register und Spulentreiber je Relaispaar übereinander, Belegung je Einbaulage kreuzungsfrei (siehe docs/hardware.md).
+- Nulldurchgang: ZX von Kanal 1 fest auf IRQ; die Puffer je Kanal entfallen.
+- Sammelschienen auf In2 mit 1,3 mm Raster (Via je Schiene in der Gasse), +3,3 V durch die Hall-Vias.
+- Eigener Rasterrouter mit Verdrängen (`gen/mr_*.py`, `gen/mr_core.c`) statt Freerouting.
+- Offen: Verdrahtung der Basis. Platzierung regelkonform; der eigene Router verlegt alle kurzen Verbindungen, es bleiben aber je nach Reihenfolge rund 100 Verbindungen offen. Ursache: Unter den Lastbahnen (F.Cu) sind im Umkreis von 3 mm keine Durchkontaktierungen möglich. Nächster Ansatz: Lastbahnen auf die Innenlage In1 (2 oz, breiter) legen, dann gilt der 3-mm-Abstand nur noch um die Stifte.
 
 ## 2026-12-12
 - Repository angelegt, Dokumentation und gemeinsame OpenKNX-Designrichtlinie.

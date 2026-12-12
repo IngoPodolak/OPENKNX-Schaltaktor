@@ -6,11 +6,11 @@ Aufruf: trunks.py <board>   (entfernt vorher alle Nicht-F.Cu-Spuren dieser Netze
 import sys
 import pcbnew
 
-TRUNKS = [  # Netz, y, Breite
-    ("+12V_M", 60.75, 0.5), ("+3V3_M", 61.4, 0.4), ("SCK_M", 62.1, 0.2), ("MOSI_M", 62.5, 0.2),
-    ("MISO_M", 62.9, 0.2), ("LATCH_M", 63.3, 0.2),
-    ("BL_SCK", 53.5, 0.2), ("SR_OE", 53.9, 0.2), ("IRQ_M", 54.3, 0.2),
-]
+# Schienen auf In2 mit mindestens 1,3 mm Abstand: auf jeder passt eine Durchkontaktierung (0,6 mm) in der Gasse
+# zwischen zwei Kanaelen (x = T - 7,1). Die Lagen weichen den Vias der Hall-Sensoren (x = T - 6,2) aus;
+# die +3,3-V-Schiene laeuft genau durch deren Versorgungs-Via (Pin 8, y = 59,905).
+TRUNKS = [("BL_SCK", 53.0, 0.2), ("MOSI_M", 54.3, 0.2), ("MISO_M", 57.35, 0.2), ("+3V3_M", 59.905, 0.3),
+          ("SCK_M", 61.2, 0.2), ("LATCH_M", 62.5, 0.2), ("SR_OE", 63.8, 0.2), ("+12V_M", 65.1, 0.3)]
 NAMES = {t[0] for t in TRUNKS}
 
 if __name__ == "__main__":
