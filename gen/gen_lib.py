@@ -47,11 +47,11 @@ B = "bidirectional"
 
 syms = []
 
-# Hongfa HFE20, 1 Form A, Doppelspule. Pinnummern VORLÄUFIG bis Datenblatt-Zeichnung vorliegt.
-syms.append(sym("HFE20_2C", "K", "HFE20-1/12-HT-L2", "aktor:Relay_Hongfa_HFE20-1_1A_2C",
-                left=[("5", "COIL+", P), ("1", "SET", P), ("2", "RESET", P)],
-                right=[("3", "K3", P), None, ("4", "K4", P)], w=12.7,
-                desc="Bistabiles Relais 20 A, 500 A/2 ms (W+AgSnO2), 12 V Doppelspule"))
+# Hongfa HF163F-L16, 1 Form A, Doppelspule (L2), 24 x 10 x 15,7 mm. Spulenpins 1/2/3 (2 = gemeinsam, VOR BESTELLUNG PRUEFEN)
+syms.append(sym("HF163F_L16", "K", "HF163F-L16/12-HT-L2", "aktor:Relay_Hongfa_HF163F-L16",
+                left=[("2", "COIL+", P), ("1", "SET", P), ("3", "RESET", P)],
+                right=[("4", "K4", P), None, ("5", "K5", P)], w=12.7,
+                desc="Bistabiles Relais 16 A (max. 20 A), 192 A/1,2 ms, 12 V Doppelspule"))
 
 syms.append(sym("CC6920BSO", "U", "CC6920BSO-30A", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
                 left=[("1", "IP+", P), ("2", "IP+", P), ("3", "IP-", P), ("4", "IP-", P)],
@@ -72,7 +72,7 @@ syms.append(sym("ADS131M08_TQFP", "U", "ADS131M08IPBSR", "Package_QFP:LQFP-32_5x
 
 syms.append(sym("NanoBCU", "M", "NanoBCU", "aktor:NanoBCU",
                 left=[("1", "KNX", P), ("2", "GND", PI)],
-                right=[("6", "3V3", PO), ("3", "SAV", O), ("4", "RX", I), ("5", "TX", O), ("7", "NC", P)],
+                right=[("6", "3V3", PO), ("3", "SAVE", O), ("4", "RX", I), ("5", "TX", O), ("7", "VCC2", PO)],
                 w=10.16, desc="OpenKNX NanoBCU (Ing-Dom), Busankopplung UART"))
 
 syms.append(sym("Klemme", "X", "WAGO 2604-1101", "aktor:WAGO_2604-1101", left=[("1", "1", P)], right=[], w=5.08,
@@ -80,6 +80,13 @@ syms.append(sym("Klemme", "X", "WAGO 2604-1101", "aktor:WAGO_2604-1101", left=[(
 
 syms.append(sym("KNX_Klemme", "X", "KNX", "aktor:KNX_Busklemme", left=[("1", "KNX+", P), ("2", "KNX-", P)], right=[],
                 w=7.62, desc="KNX-Busklemme rot/schwarz"))
+
+syms.append(sym("ISO7762", "U", "ISO7762DWR", "Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm",
+                left=[("1", "VCC1", PI), ("2", "INA", I), ("3", "INB", I), ("4", "INC", I), ("5", "IND", I),
+                      ("6", "OUTE", O), ("7", "OUTF", O), ("8", "GND1", PI)],
+                right=[("16", "VCC2", PI), ("15", "OUTA", O), ("14", "OUTB", O), ("13", "OUTC", O), ("12", "OUTD", O),
+                       ("11", "INE", I), ("10", "INF", I), ("9", "GND2", PI)], w=15.24,
+                desc="6-Kanal Digitalisolator verstaerkt, 4 hin / 2 zurueck, Ausgang Standard high"))
 
 hdr = '(kicad_symbol_lib (version 20220914) (generator aktor_gen)\n'
 os.makedirs(os.path.join(os.path.dirname(__file__), "..", "lib"), exist_ok=True)

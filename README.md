@@ -2,15 +2,16 @@
 
 KNX-Schaltaktor auf OpenKNX-Basis für die Hutschiene (12 TE) oder Aufputz:
 
-- **12 Kanäle**, je **20 A AC1**, Einschaltstrom **500 A / 2 ms** (bistabile Relais Hongfa HFE20 mit Wolfram-Vorkontakt)
+- **12 Kanäle in 12 TE**, je **16 A** (max. 20 A), Einschaltstrom **192 A / 1,2 ms**: bistabile Relais Hongfa HF163F-L16. Geeignet für Induktionskochfeld, Hebeanlage, Mean Well HLG-600 und CEE-Steckdosen 16 A.
 - **Wirkleistungsmessung je Kanal**: Strom (Hall-Sensor) und Spannung des eigenen Kanals gleichzeitig. Daraus kommen Urms, Irms, P, S, cos φ und kWh sowie die erkannte Phase L1/L2/L3.
 - **Sicherungs-/FI-Überwachung je Kanal**: Ist der Eingang spannungslos, leuchtet die LED rot und ein KNX-Alarm geht raus.
 - **400-V-Drehstromgruppen**: drei beliebige Kanäle frei koppelbar; Drehfeld- und Phasenausfall-Prüfung.
 - **Jalousie/Rollladen** auf Kanalpaaren, mit Laufzeiterkennung über den Motorstrom und Verriegelung per Software.
 - **Nullpunktschaltung**, mit laufend nachgemessener Relais-Schaltzeit.
-- WAGO-Hebelklemmen, **Eingänge unten, Abgänge oben**, L + N zum Durchbrücken, **KNX + USB-C unten**.
+- WAGO-Hebelklemmen: **Eingänge, L L N N und KNX unten**, **Abgänge oben**. USB-C vorne im Servicefeld der Front.
+- **Gemeinsame Controllerfront** der OpenKNX-Familie (NanoBCU, RP2040, RGB-Lichtpunkte); die Basis hat keinen eigenen Controller.
 
-> **Status:** Entwicklung. Schaltpläne fertig, Platzierung fertig, Verdrahtung (Routing) läuft, Fertigungsdaten folgen.
+> **Status:** Entwicklung. Schaltpläne fertig. Controllerfront fertig verdrahtet, Fertigungsdaten in `fertigung/`. Basis platziert, die Verdrahtung ist noch offen: Die Logik zwischen den Relais braucht eine überarbeitete Aufteilung (siehe CHANGELOG).
 > Kein zertifiziertes Gerät. Einbau nur durch eine Elektrofachkraft. Vor dem ersten Einbau Hochspannungsprüfung (siehe [Sicherheit](docs/sicherheit.md)).
 
 ## Gemeinsame Basis
@@ -39,12 +40,15 @@ Alle OpenKNX-Geräte dieser Reihe (Schaltaktor, LED-Dimmer, Heizungsaktor …) f
 
 ## Aufbau des Repositorys
 
+`common/` ist in allen Geräte-Repositories (Schaltaktor, Dimmer, Heizungsaktor) gleich: Designrichtlinie und Controllerfront.
+
 ```
+common/      gemeinsame Bausteine der Familie (Designrichtlinie, Controllerfront)
 docs/        Dokumentation (Deutsch)
 gen/         Python-Generatoren (KiCad 7): Bibliothek, Schaltpläne, Platzierung, Regeln, Routing-Helfer
 lib/         Projektbibliothek: Symbole (aktor.kicad_sym) und Footprints (aktor.pretty)
-leistung/    KiCad-Projekt Leistungsplatine (4 Lagen, Netzseite)
-front/       KiCad-Projekt Frontplatine (2 Lagen, KNX/SELV)
+leistung/    KiCad-Projekt Grundplatine (Basis, 4 Lagen)
+front/       KiCad-Projekt Controllerfront (2 Lagen)
 fertigung/   Gerber, Bohrdaten, BOM, CPL für JLCPCB (folgt)
 gehaeuse/    3D-Druck-Gehäuse (folgt)
 firmware/    OpenKNX-Firmware (folgt)
@@ -56,14 +60,16 @@ Die KiCad-Projekte lassen sich direkt in **KiCad 7 oder neuer** öffnen. Alle Bi
 
 | Merkmal | Wert |
 |---|---|
-| Breite | 12 TE (Leistungsplatine 206 × 86 mm) |
-| Kanäle | 12, Raster 14,75 mm |
-| Schaltstrom | 20 A AC1 je Kanal, 230/400 V |
+| Breite | 12 TE (Grundplatine 206 × 86 mm, 4 Lagen; Front 206 × 45 mm) |
+| Kanäle | 12, Raster 13 mm |
+| Relais | Hongfa HF163F-L16, bistabil, 16 A (max. 20 A), 192 A / 1,2 ms |
+| Schaltstrom | 16 A AC1 je Kanal, 230/400 V |
 | Summenstrom | Startwert 120 A je Gerät, im Wärmetest bestätigen |
 | Messung | 3 × TI ADS131M08 (24 Kanäle simultan), 12 × Cross Chip CC6920BSO-30A |
+| Ausfallzustand | Wächter in Hardware: ohne Front/Bus keine Spulenpulse, bistabile Relais halten |
 | Versorgung Netzseite | L/N, gekapseltes Modul HLK-5M12 (12 V) + AP63203 (3,3 V) |
-| KNX | OpenKNX NanoBCU, RP2040 auf der Frontplatine |
-| Trennung Netz ↔ KNX | ISO7741 (verstärkt), 8 mm Kriechstrecke, Frässchlitz |
+| KNX | KNX-Klemme unten auf der Basis (SELV-Insel), NanoBCU V2 + RP2040 auf der Controllerfront |
+| Trennung Netz ↔ KNX | ISO7762 auf der Basis (verstärkt), 8 mm, Frässchlitz; SPI direkt von der Front |
 | Firmware-Update | KNX (ETS/OpenKNX-Toolbox) oder USB-C |
 
 ## Vorbild und Dank
@@ -73,4 +79,4 @@ Die KiCad-Projekte lassen sich direkt in **KiCad 7 oder neuer** öffnen. Alle Bi
 
 ## Lizenz
 
-Noch festzulegen (Vorschlag: Hardware CERN-OHL-S-2.0, Firmware GPL-3.0 wie OpenKNX).
+Hardware (KiCad, Gehäuse, Dokumentation): CERN-OHL-S-2.0 · Skripte in `gen/`: GPL-3.0-or-later (wie die übrigen Geräte der Familie).

@@ -1,6 +1,8 @@
-"""Leistungsplatine: Platzierung, Netze, Leistungskupfer (Zonen), Schlitze, Regeln.
+"""Grundplatine (Basis) 12-fach Schaltaktor, 12 TE, Designrichtlinie 4. Fassung.
+Relais Hongfa HF163F-L16 (24 x 10) in 6 Spalten zu 26 mm, Kanalraster 13 mm.
+Links SELV-Insel (KNX-Klemme unten, X1 im Buckel, ISO7762), rechts Netzteil und L L / N N.
 Ausfuehren mit /usr/bin/python3 (pcbnew)."""
-import sys, os
+import sys, os, json
 sys.path.insert(0, os.path.dirname(__file__))
 import pcbnew
 import design_power as dp
@@ -10,15 +12,16 @@ OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "leistung", 
 FPDIRS = ["/usr/share/kicad/footprints", os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "lib"))]
 
 W, H = 206.0, 86.0
-COLW = 29.5
-X0 = 2.5
+X0 = 20.0            # linke Kante Relaisspalte 0 (davor SELV-Insel bis x = 10 + 8 mm Abstand)
+COLW = 26.0
 NCOL = 6
+ISL_E = 10.0         # rechte Kante SELV-Insel
 TOP_PIN_Y = 13.7     # Ausgangsklemmen (gedreht 180): Stifte bei 13.7 und 5.5
 BOT_PIN_Y = 72.3     # Eingangsklemmen: Stifte bei 72.3 und 80.5
-ROW_A = 18.0         # Oberkante Relaiskoerper Reihe A
-ROW_B = 37.0         # Oberkante Relaiskoerper Reihe B
-HALL_Y = 63.5
-TW = 5.5             # Breite Lastbahn
+ROW_A, ROW_B = 17.3, 33.3   # Oberkante Relaiskoerper
+HALL_Y = 58.0
+TW = float(os.environ.get("TW", 4.0))  # Lastbahn (2 oz Aussenlagen)
+NW = float(os.environ.get("NW", 3.5))  # Lastbahn in Engstellen
 
 
 def load_fp(fpid):
@@ -32,8 +35,7 @@ def load_fp(fpid):
 
 board = pcbnew.BOARD()
 board.SetCopperLayerCount(4)
-ds = board.GetDesignSettings()
-ds.SetBoardThickness(MM(1.6))
+board.GetDesignSettings().SetBoardThickness(MM(1.6))
 nets = {}
 
 
@@ -45,11 +47,9 @@ def net(name):
     return nets[name]
 
 
-# ---------- Bauteile aus dem Schaltplan-Generator ----------
 dp.cnt.clear()
 sheets = dp.build()
-comps = {}
-order = []
+comps, order = {}, []
 for sh in sheets:
     for c in sh.comps:
         if c == "BR" or c.ref.startswith("#"):
@@ -74,207 +74,215 @@ def place(ref, x, y, rot=0, bottom=False):
     fp.SetPosition(pcbnew.VECTOR2I(MM(x), MM(y)))
 
 
-def pin_net(ref, pin):
-    return comps[ref][0].nets.get(pin)
+def padpos(ref, num):
+    for p in comps[ref][1].Pads():
+        if p.GetNumber() == num:
+            v = p.GetPosition()
+            return pcbnew.ToMM(v.x), pcbnew.ToMM(v.y)
 
 
-# Kanal-Bauteile je Kanalnummer sammeln (Reihenfolge wie im Generator)
 chan = {}
 for ref in order:
     c, fp, sheet = comps[ref]
     if not sheet.startswith("kanal_"):
         continue
     nn = [n for n in c.nets.values() if n and n[-3:-2] == "_" and n[-2:].isdigit()]
-    if not nn:
-        continue  # z. B. 100n am Hall-Sensor -> unten zugeordnet
-    ch = int(nn[0][-2:])
-    chan.setdefault(ch, []).append(ref)
-# 100n-Kondensatoren der Hall-Sensoren: folgen im Generator direkt auf den Sensor
+    if nn:
+        chan.setdefault(int(nn[0][-2:]), []).append(ref)
 hallcap = {}
 for i, ref in enumerate(order):
     c = comps[ref][0]
     if c.lib_id == "aktor:CC6920BSO":
-        ch = int(c.nets["1"][-2:])
-        hallcap[ch] = order[i + 1]
+        hallcap[int(c.nets["1"][-2:])] = order[i + 1]
 
 
 def find(ch, pred):
     return [r for r in chan[ch] if pred(comps[r][0])]
 
 
-# ---------- Spalten-Geometrie ----------
 def col_x(j):
     return X0 + COLW * j
 
 
-power_polys = []   # (netname, [(x,y)...], layer)
-chan_cx = {}
+def T(ch):
+    return X0 + 6.5 + 13.0 * (ch - 1)
+
+
+power_rects = []   # (net, x0, y0, x1, y1)
 slots = []
 
 
-def rect(x0, y0, x1, y1):
-    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+def R_(netname, x0, y0, x1, y1):
+    power_rects.append((netname, min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
 
 
-for j in range(NCOL):
-    xj = col_x(j)
-    odd, even = 2 * j + 1, 2 * j + 2
-    xo, xe = xj + 7.375, xj + 22.125
-    # Klemmen
-    for ch, x in ((odd, xo), (even, xe)):
-        xin = find(ch, lambda c: c.lib_id == "aktor:Klemme" and "Eingang" in c.value)[0]
-        xout = find(ch, lambda c: c.lib_id == "aktor:Klemme" and "Ausgang" in c.value)[0]
-        place(xout, x, TOP_PIN_Y, 180)
-        place(xin, x, BOT_PIN_Y, 0)
-    kodd = find(odd, lambda c: c.lib_id == "aktor:HFE20_2C")[0]
-    keven = find(even, lambda c: c.lib_id == "aktor:HFE20_2C")[0]
-    if j % 2 == 0:
-        # A: rot0 (Kontakte links) -> ungerader Kanal; B: rot180 (Kontakte rechts) -> gerader Kanal
-        place(kodd, xj + 27.1, ROW_A + 2.75, 0)
-        place(keven, xj + 2.4, ROW_B + 9.95, 180)
+def pad_rect(netname, p, r=1.4):
+    R_(netname, p[0] - r, p[1] - r, p[0] + r, p[1] + r)
+
+
+def relay(ref, xj, top, rot):
+    if rot == 0:
+        place(ref, xj + 2.5, top + 8.75, 0)
     else:
-        # A: rot180 (Kontakte rechts) -> gerader Kanal; B: rot0 (Kontakte links) -> ungerader Kanal
-        place(keven, xj + 2.4, ROW_A + 9.95, 180)
-        place(kodd, xj + 27.1, ROW_B + 2.75, 0)
-
-pcbnew.Refresh() if hasattr(pcbnew, "Refresh") else None
+        place(ref, xj + 23.5, top + 1.25, 180)
+    return padpos(ref, "4"), padpos(ref, "5")
 
 
-def padpos(ref, num):
-    fp = comps[ref][1]
-    for p in fp.Pads():
-        if p.GetNumber() == num:
-            v = p.GetPosition()
-            return pcbnew.ToMM(v.x), pcbnew.ToMM(v.y)
-
-
-# Relaiskontakte: welcher Pin ist Eingang (LS) / Ausgang (LOUT)? Kontakte sind vertauschbar -> Netze passend setzen
 def set_contacts(kref, ch, in_pin, out_pin):
     c, fp, _ = comps[kref]
-    c.nets[in_pin] = "LS_%02d" % ch
-    c.nets[out_pin] = "LOUT_%02d" % ch
+    c.nets[in_pin], c.nets[out_pin] = "LS_%02d" % ch, "LOUT_%02d" % ch
     for p in fp.Pads():
         if p.GetNumber() in (in_pin, out_pin):
             p.SetNet(net(c.nets[p.GetNumber()]))
 
 
-def hall_place(href, term_x):
-    """Hall-Sensor: IP-Pads (1-4) rechts in der Lastbahn, Pin 1/2 unten; Kleinspannung links."""
-    ipx = term_x - TW / 2 + 1.0
-    for rot in (180, 0):
-        place(href, ipx - 2.475 if rot == 180 else ipx + 2.475, HALL_Y, rot)
-        p1, p5, p4 = padpos(href, "1"), padpos(href, "5"), padpos(href, "4")
-        if p1[0] > p5[0] and p1[1] > p4[1]:
-            return
-    raise RuntimeError("Hall-Lage")
+def term_out(ch, x):
+    n = "LOUT_%02d" % ch
+    R_(n, x - TW / 2, 3.0, x + TW / 2, 14.6)
 
 
-def ls_zone(ch, term_x, cx, pin, ytop_corr):
-    """Lastbahn Hall -> Relais-Eingangspin: Hallspalte, Verschwenkung (y 51..56.5), Korridor."""
-    n = "LS_%02d" % ch
-    h = TW / 2
-    power_polys.append((n, rect(term_x - h, 51.0, term_x + h, HALL_Y - 0.6), "F.Cu"))
-    power_polys.append((n, rect(min(term_x, cx) - h, 51.0, max(term_x, cx) + h, 56.5), "F.Cu"))
-    power_polys.append((n, rect(cx - h, ytop_corr, cx + h, 56.5), "F.Cu"))
-    power_polys.append((n, rect(pin[0] - 1.8, pin[1] - 1.8, pin[0] + 1.8, pin[1] + 1.8), "F.Cu"))
-
-
+# ---------- Klemmen, Relais, Lastbahnen ----------
 for j in range(NCOL):
     xj = col_x(j)
     odd, even = 2 * j + 1, 2 * j + 2
-    xo, xe = xj + 7.375, xj + 22.125
-    kodd = find(odd, lambda c: c.lib_id == "aktor:HFE20_2C")[0]
-    keven = find(even, lambda c: c.lib_id == "aktor:HFE20_2C")[0]
-    hodd = find(odd, lambda c: c.lib_id == "aktor:CC6920BSO")[0]
-    heven = find(even, lambda c: c.lib_id == "aktor:CC6920BSO")[0]
-    h = TW / 2
-    hall_place(hodd, xo)
-    hall_place(heven, xe)
-    chan_cx[odd], chan_cx[even] = xo, xe
-    for ch, tx in ((odd, xo), (even, xe)):
-        power_polys.append(("LIN_%02d" % ch, rect(tx - h, HALL_Y + 0.6, tx + h, 83.5), "F.Cu"))
+    for ch in (odd, even):
+        xin = find(ch, lambda c: c.lib_id == "aktor:Klemme" and "Eingang" in c.value)[0]
+        xout = find(ch, lambda c: c.lib_id == "aktor:Klemme" and "Ausgang" in c.value)[0]
+        place(xout, T(ch), TOP_PIN_Y, 180)
+        place(xin, T(ch), BOT_PIN_Y, 0)
+    ko = find(odd, lambda c: c.lib_id == "aktor:HF163F_L16")[0]
+    ke = find(even, lambda c: c.lib_id == "aktor:HF163F_L16")[0]
+    to, te = T(odd), T(even)
     if j % 2 == 0:
-        set_contacts(kodd, odd, "3", "4")      # A rot0: Pin3 (6.8,28.25) Eingang, Pin4 (1.8,20.75) Ausgang
-        set_contacts(keven, even, "4", "3")    # B rot180: Pin4 (27.7,46.95) Eingang, Pin3 (22.7,39.45) Ausgang
-        p3 = padpos(kodd, "3"); p4 = padpos(kodd, "4")
-        power_polys.append(("LOUT_%02d" % odd, [(p4[0] - 1.8, p4[1] + 1.8), (p4[0] - 1.8, 3.0), (xo + 2.5, 3.0),
-                                                 (xo + 2.5, p4[1] + 1.8)], "F.Cu"))
-        ls_zone(odd, xo, xj + 9.15, p3, p3[1] - 1.8)
-        q3 = padpos(keven, "3"); q4 = padpos(keven, "4")
+        # A rot180 (Kontakte links) -> ungerader Kanal; B rot0 (Kontakte rechts) -> gerader Kanal
+        p4, p5 = relay(ko, xj, ROW_A, 180)      # p5 (xj+2.5, 18.25) Ausgang, p4 (xj+6, 25.75) Eingang
+        set_contacts(ko, odd, "4", "5")
+        n = "LOUT_%02d" % odd
+        pad_rect(n, p5); R_(n, p5[0] - 1.4, 16.0, to + TW / 2, p5[1] + 1.4); term_out(odd, to)
+        n = "LS_%02d" % odd
+        cl = xj + 9.6
+        pad_rect(n, p4); R_(n, p4[0] - 1.4, p4[1] - 1.4, cl + NW / 2, p4[1] + 1.4)
+        R_(n, cl - NW / 2, p4[1] - 1.4, cl + NW / 2, 48.5)
+        R_(n, to - TW / 2, 46.0, cl + NW / 2, 48.5)
+        q4, q5 = relay(ke, xj, ROW_B, 0)        # q4 (xj+20, 34.25) Ausgang, q5 (xj+23.5, 41.75) Eingang
+        set_contacts(ke, even, "5", "4")
+        n = "LOUT_%02d" % even
+        cr = xj + 17.6
+        pad_rect(n, q4); R_(n, cr - NW / 2, q4[1] - 1.4, q4[0] + 1.4, q4[1] + 1.4)
+        R_(n, cr - NW / 2, 14.0, cr + NW / 2, q4[1] + 1.4); term_out(even, te)
         n = "LS_%02d" % even
-        power_polys.append((n, rect(xe - h, 51.0, xe + h, HALL_Y - 0.6), "F.Cu"))
-        power_polys.append((n, [(xe - h, 51.0), (xe - h, 49.0), (q4[0] - 1.8, q4[1] - 1.8), (q4[0] + 1.8, q4[1] - 1.8),
-                                (q4[0] + 1.8, 52.5), (xe + h, 56.5), (xe - h, 56.5)], "F.Cu"))
-        ox = xj + 20.3
-        power_polys.append(("LOUT_%02d" % even, [(q3[0] + 1.8, q3[1] + 1.8), (ox - h, q3[1] + 1.8), (ox - h, 3.0),
-                                                  (xe + 2.5, 3.0), (ox + h, 17.0), (ox + h, q3[1] - 1.8),
-                                                  (q3[0] + 1.8, q3[1] - 1.8)], "F.Cu"))
+        pad_rect(n, q5); R_(n, te - TW / 2, q5[1] - 1.4, q5[0] + 1.4, 48.5)
     else:
-        set_contacts(keven, even, "4", "3")    # A rot180: Pin3 (22.7,20.45) Ausgang, Pin4 (27.7,27.95) Eingang
-        set_contacts(kodd, odd, "3", "4")      # B rot0: Pin3 (6.8,47.25) Eingang, Pin4 (1.8,39.75) Ausgang
-        q3 = padpos(keven, "3"); q4 = padpos(keven, "4")
-        power_polys.append(("LOUT_%02d" % even, [(q3[0] - 1.8, q3[1] + 1.8), (q3[0] - 1.8, 3.0), (xe + 2.5, 3.0),
-                                                  (xe + 2.5, q3[1] + 1.8)], "F.Cu"))
-        jy = 33.0
-        cx = xj + 19.25
-        ls_zone(even, xe, cx, q4, jy - 2.2)
-        power_polys.append(("LS_%02d" % even, rect(cx - h, jy - 2.2, q4[0] + 1.8, jy + 2.2), "F.Cu"))
-        power_polys.append(("LS_%02d" % even, rect(q4[0] - 1.8, q4[1] - 1.8, q4[0] + 1.8, jy + 2.2), "F.Cu"))
-        p3 = padpos(kodd, "3"); p4 = padpos(kodd, "4")
-        ls_zone(odd, xo, xj + 8.5, p3, p3[1] - 1.8)
-        ox = xj + 9.75
-        power_polys.append(("LOUT_%02d" % odd, [(p4[0] - 1.8, p4[1] + 1.8), (p4[0] - 1.8, p4[1] - 4.5),
-                                                 (ox - h, p4[1] - 4.5), (ox - h, 3.0), (xo + 2.5, 3.0),
-                                                 (ox + h, 17.0), (ox + h, p4[1] - 4.5 + TW),
-                                                 (p4[0] + 1.8, p4[1] - 4.5 + TW), (p4[0] + 1.8, p4[1] + 1.8)], "F.Cu"))
-    # Fraesschlitze an K|K-Grenzen: kurz, zwischen den diagonal versetzten Kontaktpins
-    if j < NCOL - 1:
-        xb = col_x(j + 1)
-        if j % 2 == 0:   # Reihe B: links Pin4 bei y 46.95, rechts Pin4 bei y 39.75
-            slots.append((xb, ROW_B + 4.85, xb, ROW_B + 7.85))
-        else:            # Reihe A: links Pin4 bei y 27.95, rechts Pin4 bei y 20.75
-            slots.append((xb, ROW_A + 4.85, xb, ROW_A + 7.85))
+        # A rot0 (Kontakte rechts) -> gerader Kanal; B rot180 (Kontakte links) -> ungerader Kanal
+        q4, q5 = relay(ke, xj, ROW_A, 0)        # q4 (xj+20, 18.25) Ausgang, q5 (xj+23.5, 25.75) Eingang
+        set_contacts(ke, even, "5", "4")
+        n = "LOUT_%02d" % even
+        pad_rect(n, q4); R_(n, te - TW / 2, 14.0, q4[0] + 1.4, q4[1]); term_out(even, te)
+        n = "LS_%02d" % even
+        cr = xj + 17.6
+        pad_rect(n, q5); R_(n, cr - NW / 2, q5[1] - 1.4, q5[0] + 1.4, q5[1] + 1.4)
+        R_(n, cr - NW / 2, q5[1] - 1.4, cr + NW / 2, 49.0)
+        R_(n, cr - NW / 2, 46.5, te + TW / 2, 49.0)
+        p4, p5 = relay(ko, xj, ROW_B, 180)      # p5 (xj+2.5, 34.25) Ausgang, p4 (xj+6, 41.75) Eingang
+        set_contacts(ko, odd, "4", "5")
+        n = "LOUT_%02d" % odd
+        cl = xj + 8.4
+        pad_rect(n, p5); R_(n, p5[0] - 1.4, p5[1] - 1.4, cl + NW / 2, p5[1] + 1.4)
+        R_(n, cl - NW / 2, 14.0, cl + NW / 2, p5[1] + 1.4); term_out(odd, to)
+        n = "LS_%02d" % odd
+        pad_rect(n, p4); R_(n, to - TW / 2, p4[1] - 1.4, to + TW / 2, 48.5)
 
-# ---------- Rechte Spalte: Versorgung ----------
-xr = col_x(NCOL)          # 178
-sup = [r for r in order if comps[r][2] == "netzteil.kicad_sch"]
-ctl = [r for r in order if comps[r][2] == "controller.kicad_sch"]
-adc = [r for r in order if comps[r][2] == "adc.kicad_sch"]
+# ---------- Hall-Sensor, LIN, Messteile je Kanal ----------
+pretracks, vias = [], []
+for ch in range(1, 13):
+    t = T(ch)
+    rs = chan[ch]
+    hall = [r for r in rs if comps[r][0].lib_id == "aktor:CC6920BSO"][0]
+    ok = False
+    for rot in (0, 90, 180, 270):
+        place(hall, t - 2.475, HALL_Y, rot)
+        p1, p3, p5 = padpos(hall, "1"), padpos(hall, "3"), padpos(hall, "5")
+        if abs(p1[0] - t) < 0.2 and p1[1] > p3[1] and p5[0] < t - 3:
+            ok = True
+            break
+    assert ok, "Hall-Lage %d" % ch
+    ls, li = "LS_%02d" % ch, "LIN_%02d" % ch
+    R_(ls, t - TW / 2, 46.0, t + TW / 2, HALL_Y - 4.9)
+    R_(ls, t - 1.15, HALL_Y - 5.0, t + TW / 2, HALL_Y - 0.25)
+    R_(li, t - 1.15, HALL_Y + 0.25, t + TW / 2, HALL_Y + 5.0)
+    R_(li, t - TW / 2, HALL_Y + 4.9, t + TW / 2, 83.5)
+    # Hall-Kleinspannungspins: Via direkt links neben jedem Pad
+    for pin in ("5", "6", "7", "8"):
+        px, py = padpos(hall, pin)
+        nm = comps[hall][0].nets[pin]
+        vias.append((nm, t - 6.35, py, 0.3, 0.55))
+        pretracks.append((nm, [(px, py), (t - 6.35, py)], 0.3, "F.Cu"))
+    # Teilerkette (Unterseite, rechts unter der Lastbahn)
+    chain = [r for r in rs if comps[r][0].value.startswith("560k")]
+    chain.sort(key=lambda r: ["LIN", "UA_", "UB_", "UC_"].index(comps[r][0].nets["1"][:3]))
+    for i, r in enumerate(chain):
+        place(r, t + 1.6, (67.4, 62.6, 54.4, 49.8)[i], 90, bottom=True)
+    for a_, b_ in zip(chain, chain[1:]):
+        pretracks.append((comps[a_][0].nets["2"], [padpos(a_, "2"), padpos(b_, "1")], 0.5, "B.Cu"))
+    p1 = padpos(chain[0], "1")
+    pretracks.append((li, [p1, (t + 1.6, BOT_PIN_Y - 1.6), (t, BOT_PIN_Y)], 0.6, "B.Cu"))
+    lv = [r for r in rs if comps[r][0].lib_id in ("Device:R", "Device:C") and r not in chain] + [hallcap[ch]]
+    rows = (47.6, 50.6, 53.6, 62.6, 65.6)
+    for i, r in enumerate(lv):
+        place(r, t - 3.9 - 1.7 * (i % 2), rows[i // 2], 90, bottom=True)
+
+# ---------- SELV-Insel links ----------
+isl = [r for r in order if comps[r][2] == "schnittstelle.kicad_sch"]
 def sref(lst, pred):
     return [r for r in lst if pred(comps[r][0])]
+knx = sref(isl, lambda c: c.lib_id == "aktor:KNX_Klemme")[0]
+x1 = sref(isl, lambda c: c.value.startswith("X1"))[0]
+iso = sref(isl, lambda c: c.lib_id == "aktor:ISO7762")[0]
+ds = sref(isl, lambda c: c.lib_id.startswith("Sensor_Temperature"))[0]
+rid = sref(isl, lambda c: c.value.startswith("0R"))[0]
+place(knx, 4.5, 79.0, 180)
+place(x1, 2.5, 40.0, 0)
+place(ds, 7.6, 62.0, 90)
+# ISO7762 auf der Unterseite: Seite 1 (Pins 1-8) links in der Insel, Seite 2 rechts
+for rot in (0, 180, 90, 270):
+    place(iso, 13.7, 36.0, rot, bottom=True)
+    a, b = padpos(iso, "1"), padpos(iso, "16")
+    if a[0] < b[0] - 5 and abs(a[1] - b[1]) < 0.1:
+        break
+isocaps = [r for r in isl if comps[r][0].lib_id == "Device:C" and order.index(r) > order.index(iso)][:4]
+place(isocaps[0], 6.0, 28.4, 0, bottom=True)
+place(isocaps[1], 6.0, 26.4, 0, bottom=True)
+place(isocaps[2], 19.6, 28.4, 0, bottom=True)
+place(isocaps[3], 19.6, 26.4, 0, bottom=True)
+place(rid, 7.6, 57.0, 90, bottom=True)
+slots.append((13.7, 31.3, 13.7, 40.7))
+
+# ---------- Rechte Spalte: Versorgung ----------
+sup = [r for r in order if comps[r][2] == "netzteil.kicad_sch"]
 xl = sref(sup, lambda c: c.value == "L ein/weiter")[0]
 xn = sref(sup, lambda c: c.value == "N ein/weiter")[0]
-place(xl, xr + 2.8, BOT_PIN_Y, 0)          # L-Pole bei 182.3 / 187.3
-place(xn, xr + 16.0, BOT_PIN_Y, 0)         # N-Pole bei 195.5 / 200.5
+place(xl, 178.0, BOT_PIN_Y, 0)          # L bei 178 / 183
+place(xn, 191.0, BOT_PIN_Y, 0)          # N bei 191 / 196
 ps = sref(sup, lambda c: c.lib_id.startswith("Converter_ACDC"))[0]
-place(ps, 189.8, 58.6, 90)          # Netz-Pins (189.8 L, 195.8 N) unten, Ausgang (183.8 GND, 201.8 +12V) oben
+place(ps, 189.8, 52.6, 90)
 fuse = sref(sup, lambda c: c.lib_id == "Device:Fuse")[0]
 rv = sref(sup, lambda c: c.lib_id == "Device:Varistor")[0]
-ntc = sref(sup, lambda c: c.lib_id == "Device:Thermistor_NTC" and "Einschalt" in c.value)[0]
-place(fuse, 182.2, 66.6, 0)
-place(ntc, 187.6, 65.4, 0)
-place(rv, 196.8, 64.5, 0)
+ntc = sref(sup, lambda c: c.lib_id == "Device:Thermistor_NTC")[0]
+place(fuse, 182.2, 64.0, 0)
+place(ntc, 187.6, 63.0, 0)
+place(rv, 196.8, 62.6, 0)
 hv_tracks = [
-    ("L_SUP", [(182.3, 72.3), (179.45, 66.6)], 1.5),
-    ("L_F", [(184.95, 66.6), (187.6, 65.4)], 1.2),
-    ("L_NTC", [(192.6, 66.7), (189.8, 58.6)], 1.2),
-    ("L_NTC", [(192.6, 66.7), (196.8, 64.5)], 1.0),
-    ("N", [(200.5, 72.3), (201.8, 65.8), (201.8, 60.5), (195.8, 58.6)], 1.5),
+    ("L_SUP", [(178.0, BOT_PIN_Y), (179.45, 64.0)], 1.5),
+    ("L_F", [(184.95, 64.0), (187.6, 63.0)], 1.2),
+    ("L_NTC", [(192.6, 63.0), (189.8, 52.6)], 1.2),
+    ("L_NTC", [(192.6, 63.0), (196.8, 62.6)], 1.0),
+    ("N", [(196.0, BOT_PIN_Y), (201.8, 66.0), (201.8, 54.5), (195.8, 52.6)], 1.5),
 ]
-# Durchschleifbruecken zwischen den beiden Polen (16 A), oben und unten
-for nm, xa, xb_ in (("L_SUP", 182.3, 187.3), ("N", 195.5, 200.5)):
-    for yy in (BOT_PIN_Y, BOT_PIN_Y + 8.2):
-        for lay in ("F.Cu", "B.Cu"):
-            pretracks_pre = None
-bridges = [(nm, [(xa, yy), (xb_, yy)], 3.0, lay) for nm, xa, xb_ in (("L_SUP", 182.3, 187.3), ("N", 195.5, 200.5))
+bridges = [(nm, [(xa, yy), (xb, yy)], 3.0, lay) for nm, xa, xb in (("L_SUP", 178.0, 183.0), ("N", 191.0, 196.0))
            for yy in (BOT_PIN_Y, BOT_PIN_Y + 8.2) for lay in ("F.Cu", "B.Cu")]
-# ---------- Bloecke auf der Unterseite (Bereiche unter den Relaiskoerpern) ----------
-def region(j, row):
-    xj = col_x(j)
-    if row == "A":
-        return (xj + 12.6, 18.4, xj + 25.9, 30.4) if j % 2 == 0 else (xj + 3.7, 18.4, xj + 17.9, 30.4)
-    return (xj + 4.0, 37.4, xj + 17.9, 49.8) if j % 2 == 0 else (xj + 11.6, 37.4, xj + 26.0, 49.8)
 
+
+# ---------- SMD-Bloecke auf der Unterseite ----------
 def bbox_mm(ref):
     fp = comps[ref][1]
     xs, ys = [], []
@@ -289,212 +297,197 @@ def bbox_mm(ref):
         ys += [pcbnew.ToMM(bb.GetY()), pcbnew.ToMM(bb.GetBottom())]
     return min(xs), min(ys), max(xs), max(ys)
 
-def pack(refs, reg, gap=0.25, label=""):
+
+ROT = {}
+
+
+def pack(refs, reg, gap=0.3, label=""):
     x0, y0, x1, y1 = reg
     cx, cy, rowh = x0, y0, 0
     over = []
     for ref in refs:
-        c, fp, _ = comps[ref]
-        rot = 0
+        rot = ROT.get(ref, 0)
         place(ref, 0, 0, rot, bottom=True)
         bx0, by0, bx1, by1 = bbox_mm(ref)
         w, h = bx1 - bx0, by1 - by0
         if cx + w > x1 + 0.01:
-            cx = x0
-            cy += rowh + gap
-            rowh = 0
+            cx, cy, rowh = x0, cy + rowh + gap, 0
         if cy + h > y1 + 0.01:
             over.append(ref)
             continue
         place(ref, cx - bx0, cy - by0, rot, bottom=True)
         cx += w + gap
         rowh = max(rowh, h)
-    if over:
-        print("Bereich voll:", label, len(over), "Teile uebrig")
     return over
 
-def take(lst, pred, n=1):
-    out = []
-    for r in list(lst):
-        if len(out) < n and pred(comps[r][0]):
-            out.append(r)
-            lst.remove(r)
-    return out
 
-rest_ctl = list(ctl)
-rest_adc = list(adc)
-rest_sup = [r for r in sup if r not in (xl, xn, ps, fuse, rv, ntc)]
-# ADCs
-for k, j in enumerate((0, 2, 4)):
-    u = take(rest_adc, lambda c: c.lib_id == "aktor:ADS131M08_TQFP")
-    caps = take(rest_adc, lambda c: c.lib_id == "Device:C", 6)
-    pack(u + caps, region(j, "A"), label="ADC%d" % k)
-# Relaistreiber
-srs = [r for r in rest_ctl if comps[r][0].lib_id == "74xx:74HC595"]
-ulns = [r for r in rest_ctl if comps[r][0].lib_id == "Transistor_Array:ULN2803A"]
-def cap_after(ref):
-    i = order.index(ref)
-    return order[i + 1]
-for r in srs + ulns:
-    rest_ctl.remove(r)
-for r in srs:
-    rest_ctl.remove(cap_after(r))
-for k, j in enumerate((0, 2, 4)):
-    pack([ulns[k]], region(j, "B"), label="ULN%d" % k)
-rp = take(rest_ctl, lambda c: c.lib_id == "MCU_RaspberryPi:RP2040")
-fl = take(rest_ctl, lambda c: c.lib_id == "Memory_Flash:W25Q128JVS")
-flc = [cap_after(fl[0])]
-rest_ctl.remove(flc[0])
-roe = take(rest_ctl, lambda c: c.lib_id == "Device:R" and c.nets.get("1") == "SR_OE")
-pack(fl + flc + [srs[0], cap_after(srs[0])] + roe, region(1, "A"), label="Flash+595_0")
-jsw = take(rest_ctl, lambda c: c.lib_id == "Connector_Generic:Conn_01x04")
-jfr = take(rest_ctl, lambda c: c.lib_id == "Connector_Generic:Conn_02x04_Odd_Even")
-over_rp = pack(rp + rest_ctl, region(1, "B"), label="RP2040")
-tmp = take(rest_sup, lambda c: c.lib_id == "Device:Thermistor_NTC")
-tmp += take(rest_sup, lambda c: c.value == "10k 1%")
-tmp += take(rest_sup, lambda c: c.lib_id == "Device:C" and c.nets.get("1") == "NTC_M")
-pack([srs[1], cap_after(srs[1])] + tmp, region(3, "A"), label="595_1")
-left = pack([srs[2], cap_after(srs[2])] + jsw + over_rp, region(3, "B"), label="595_2+SWD+RP-Rest")
-reg = take(rest_sup, lambda c: c.lib_id.startswith("Regulator_Switching"))
-regp = [r for r in rest_sup if comps[r][0].lib_id in ("Device:C", "Device:L", "Device:FerriteBead_Small") and
-        comps[r][0].lib_id != "Device:C_Polarized"]
-for r in regp:
-    rest_sup.remove(r)
-pack(reg + regp, region(5, "A"), label="Regler")
-rest5b = rest_sup
-pack(rest5b + left, region(5, "B"), label="Elko+NetTie+Rest")
-# Steckverbinder zur Frontplatine (oben, einreihig)
-place(jfr[0], 185.5, 19.2, 90)
+def regions(j):
+    """freie Unterseitenflaechen je Spalte (3 mm Abstand zu Netzpins)"""
+    xj = col_x(j)
+    if j % 2 == 0:
+        return [(xj + 10.4, 18.0, xj + 22.4, 29.6), (xj + 3.6, 30.4, xj + 15.6, 44.6)]
+    return [(xj + 3.6, 18.0, xj + 15.6, 29.8), (xj + 10.4, 30.4, xj + 22.4, 44.6)]
 
-# ---------- Kanal-Messteile (Unterseite, Band unter den Hall-Sensoren) ----------
-pretracks = []   # (net, [(x,y)...], width, layer)
-vias = []        # (net, x, y, drill, size)
-for ch, cx in sorted(chan_cx.items()):
-    rs = chan[ch]
-    chain = [r for r in rs if comps[r][0].value.startswith("560k")]
-    chain.sort(key=lambda r: ["LIN", "UA_", "UB_", "UC_"].index(comps[r][0].nets["1"][:3]))
-    for i, r in enumerate(chain):
-        if i < 3:
-            place(r, cx, 66.4 - 4.7 * i, 90, bottom=True)
+
+used = set([knx, x1, iso, ds, rid] + isocaps + [xl, xn, ps, fuse, rv, ntc])
+for ch in chan:
+    used |= set(chan[ch])
+used |= set(hallcap.values())
+rest = [r for r in order if r not in used]
+adc = [r for r in rest if comps[r][2] == "adc.kicad_sch"]
+blocks = []
+for a in [r for r in adc if comps[r][0].lib_id == "aktor:ADS131M08_TQFP"]:
+    i = order.index(a)
+    blocks.append([a] + [r for r in order[i + 1:i + 7] if r in adc])
+other = [r for r in rest if r not in sum(blocks, [])]
+groups = []
+cur = []
+for r in other:
+    lid = comps[r][0].lib_id
+    if lid not in ("Device:C", "Device:R", "power:PWR_FLAG") and cur:
+        groups.append(cur)
+        cur = []
+    cur.append(r)
+if cur:
+    groups.append(cur)
+regs = []
+for j in range(NCOL):
+    regs += regions(j)
+regs.append((178.0, 18.0, 205.0, 38.0))      # oberer Teil der Netzteilspalte
+for bl in blocks:
+    for r in bl[1:]:
+        ROT[r] = 90
+grp_of = {}
+for gr in list(blocks) + groups:
+    grp_of[gr[0]] = gr
+lid = lambda r: comps[r][0].lib_id
+ics = [r for r in grp_of]
+sr = [r for r in ics if lid(r) == "74xx:74HC595"]
+uln = [r for r in ics if lid(r).startswith("Transistor_Array")]
+adcs = [r for r in ics if lid(r) == "aktor:ADS131M08_TQFP"]
+gates = [r for r in ics if lid(r) == "74xGxx:74LVC1G32"]
+osc = [r for r in ics if lid(r).startswith("Oscillator")]
+# Bereich je Spalte: 2*j = Reihe A, 2*j+1 = Reihe B, 12 = Netzteilspalte oben
+plan = [(0, [sr[0]]), (1, [uln[0]]), (2, [adcs[0]]), (3, [gates[0], uln[1]]), (4, [sr[1]]), (5, [sr[3], osc[0]]),
+        (6, [adcs[1]]), (7, [gates[1], uln[2]]), (8, [sr[2]]), (9, [gates[2]]), (10, [adcs[2]]), (11, [uln[3]])]
+done = set()
+left = []
+for ri, lst in plan:
+    for ic in lst:
+        g_ = grp_of[ic]
+        if pack(g_, regs[ri]):
+            print("passt nicht", ic, regs[ri], [tuple(round(v,1) for v in bbox_mm(r)) for r in g_[:2]])
+            left += g_
         else:
-            place(r, cx - 1.5, 53.3, 180, bottom=True)
-    lv = [r for r in rs if comps[r][0].lib_id in ("Device:R", "Device:C") and r not in chain]
-    lv.append(hallcap[ch])
-    for i, r in enumerate(lv):
-        col, row = i % 2, i // 2
-        place(r, cx - 4.6 - 2.0 * col, 52.6 + 3.0 * row, 90, bottom=True)
-    for a_, b_ in zip(chain, chain[1:]):
-        pa = padpos(a_, "2"); pb = padpos(b_, "1")
-        pretracks.append((comps[a_][0].nets["2"], [pa, pb], 0.5, "B.Cu"))
-    p1 = padpos(chain[0], "1")
-    vias.append(("LIN_%02d" % ch, cx, 69.8, 0.4, 0.8))
-    pretracks.append(("LIN_%02d" % ch, [p1, (cx, 69.8)], 0.5, "B.Cu"))
-    # Hall-Kleinspannungspins: zwei Gassen links der Pads, Vias ober-/unterhalb
-    hall = [r for r in rs if comps[r][0].lib_id == "aktor:CC6920BSO"][0]
-    left = cx - TW / 2
-    lanes = {"5": (left - 5.25, HALL_Y - 3.6), "6": (left - 5.95, HALL_Y - 4.8),
-             "8": (left - 5.25, HALL_Y + 3.6), "7": (left - 5.95, HALL_Y + 4.8)}
-    for pin, (lx, vy) in lanes.items():
-        px, py = padpos(hall, pin)
-        nm = comps[hall][0].nets[pin]
-        vias.append((nm, lx, vy, 0.3, 0.55))
-        pretracks.append((nm, [(px, py), (lx, py), (lx, vy)], 0.25, "F.Cu"))
+            bb = [bbox_mm(r) for r in g_]
+            regs[ri] = (regs[ri][0], max(b[3] for b in bb) + 0.4, regs[ri][2], regs[ri][3])
+        done.add(ic)
+queue = [grp_of[ic] for ic in ics if ic not in done]
+queue = [regs and q for q in queue]
+order_regs = [12] + list(range(12))
+for g_ in queue + ([left] if left else []):
+    left = []
+    for ri in order_regs:
+        if not pack(g_, regs[ri], label=""):
+            bb = [bbox_mm(r) for r in g_]
+            regs[ri] = (regs[ri][0], max(b[3] for b in bb) + 0.4, regs[ri][2], regs[ri][3])
+            break
+    else:
+        left += g_
+print("nicht platziert:", left)
 
-# ---------- Zonen anlegen ----------
-for name, pts, layer in power_polys:
+# ---------- Zonen ----------
+for name, x0, y0, x1, y1 in power_rects:
     z = pcbnew.ZONE(board)
-    z.SetLayer(getattr(pcbnew, layer.replace(".", "_")))
+    z.SetLayer(pcbnew.F_Cu)
     z.SetNet(net(name))
-    ol = z.Outline()
-    ol.NewOutline()
-    for x, y in pts:
+    ol = z.Outline(); ol.NewOutline()
+    for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
         ol.Append(MM(x), MM(y))
     z.SetLocalClearance(MM(0.3))
     z.SetMinThickness(MM(0.5))
     z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
     z.SetAssignedPriority(10)
     board.Add(z)
+    # Sperrflaeche fuer den Autorouter (nur F.Cu)
+    ka = pcbnew.ZONE(board)
+    ka.SetIsRuleArea(True)
+    ka.SetDoNotAllowTracks(True); ka.SetDoNotAllowVias(True)
+    ka.SetDoNotAllowCopperPour(False); ka.SetDoNotAllowPads(False); ka.SetDoNotAllowFootprints(False)
+    ka.SetLayer(pcbnew.F_Cu)
+    ka.SetZoneName("HV-Sperre")
+    o = ka.Outline(); o.NewOutline()
+    e = 3.05  # Via-Kupfer >= 3,05 mm zum Lastkupfer (Regel 3 mm)
+    for x, y in ((x0 - e, y0 - e), (x1 + e, y0 - e), (x1 + e, y1 + e), (x0 - e, y1 + e)):
+        o.Append(MM(x), MM(y))
+    board.Add(ka)
 
 for nm, pts, w in hv_tracks:
     pretracks.append((nm, pts, w, "F.Cu"))
 pretracks.extend(bridges)
 for nm, pts, w, layer in pretracks:
-    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-        t = pcbnew.PCB_TRACK(board)
-        t.SetStart(pcbnew.VECTOR2I(MM(x0), MM(y0)))
-        t.SetEnd(pcbnew.VECTOR2I(MM(x1), MM(y1)))
-        t.SetWidth(MM(w))
-        t.SetLayer(getattr(pcbnew, layer.replace(".", "_")))
-        t.SetNet(net(nm))
-        t.SetLocked(True)
-        board.Add(t)
+    for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+        t_ = pcbnew.PCB_TRACK(board)
+        t_.SetStart(pcbnew.VECTOR2I(MM(xa), MM(ya)))
+        t_.SetEnd(pcbnew.VECTOR2I(MM(xb), MM(yb)))
+        t_.SetWidth(MM(w))
+        t_.SetLayer(getattr(pcbnew, layer.replace(".", "_")))
+        t_.SetNet(net(nm))
+        t_.SetLocked(True)
+        board.Add(t_)
 for nm, x, y, drill, size in vias:
     v = pcbnew.PCB_VIA(board)
     v.SetPosition(pcbnew.VECTOR2I(MM(x), MM(y)))
-    v.SetDrill(MM(drill))
-    v.SetWidth(MM(size))
-    v.SetNet(net(nm))
-    v.SetLocked(True)
+    v.SetDrill(MM(drill)); v.SetWidth(MM(size))
+    v.SetNet(net(nm)); v.SetLocked(True)
     board.Add(v)
 
-for name, pts, layer in power_polys:
-    if layer != "F.Cu":
-        continue
-    xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
-    ka = pcbnew.ZONE(board)
-    ka.SetIsRuleArea(True)
-    ka.SetDoNotAllowTracks(True)
-    ka.SetDoNotAllowVias(True)
-    ka.SetDoNotAllowCopperPour(False)
-    ka.SetDoNotAllowPads(False)
-    ka.SetDoNotAllowFootprints(False)
-    ka.SetLayer(pcbnew.F_Cu)
-    ka.SetZoneName("HV-Sperre")
-    o = ka.Outline(); o.NewOutline()
-    e = 3.3
-    for x, y in [(min(xs) - e, min(ys) - e), (max(xs) + e, min(ys) - e), (max(xs) + e, max(ys) + e), (min(xs) - e, max(ys) + e)]:
-        o.Append(MM(x), MM(y))
-    board.Add(ka)
 
-# ---------- Umriss und Schlitze ----------
-def edge(x0, y0, x1, y1, w=0.1):
+def edge(x0, y0, x1, y1):
     s = pcbnew.PCB_SHAPE(board)
     s.SetShape(pcbnew.SHAPE_T_SEGMENT)
     s.SetStart(pcbnew.VECTOR2I(MM(x0), MM(y0)))
     s.SetEnd(pcbnew.VECTOR2I(MM(x1), MM(y1)))
     s.SetLayer(pcbnew.Edge_Cuts)
-    s.SetWidth(MM(w))
+    s.SetWidth(MM(0.1))
     board.Add(s)
+
 
 for a, b in [((0, 0), (W, 0)), ((W, 0), (W, H)), ((W, H), (0, H)), ((0, H), (0, 0))]:
     edge(a[0], a[1], b[0], b[1])
-for (x0, y0, x1, y1) in slots:   # 1,2 mm breite Schlitze als Langloch-Kontur
-    r = 0.6
+for (x0, y0, x1, y1) in slots:
     s = pcbnew.PCB_SHAPE(board)
     s.SetShape(pcbnew.SHAPE_T_RECT)
-    s.SetStart(pcbnew.VECTOR2I(MM(x0 - r), MM(y0)))
-    s.SetEnd(pcbnew.VECTOR2I(MM(x1 + r), MM(y1)))
+    s.SetStart(pcbnew.VECTOR2I(MM(x0 - 0.5), MM(y0)))
+    s.SetEnd(pcbnew.VECTOR2I(MM(x1 + 0.5), MM(y1)))
     s.SetLayer(pcbnew.Edge_Cuts)
     s.SetWidth(MM(0.1))
     board.Add(s)
 
-# ---------- 4 Lagen: In1 = GND_M-Flaeche (Netzpotential-Bezug), In2 + B = Signale ----------
-gz = pcbnew.ZONE(board)
-gz.SetLayer(pcbnew.In1_Cu)
-gz.SetNet(board.FindNet("GND_M"))
-gz.SetZoneName("GND_M_In1")
-o = gz.Outline(); o.NewOutline()
-for x, y in [(0.3, 0.3), (W - 0.3, 0.3), (W - 0.3, H - 0.3), (0.3, H - 0.3)]:
-    o.Append(MM(x), MM(y))
-gz.SetLocalClearance(MM(0.3))
-gz.SetMinThickness(MM(0.25))
-gz.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
-gz.SetThermalReliefGap(MM(0.3))
-gz.SetThermalReliefSpokeWidth(MM(0.4))
-gz.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
-board.Add(gz)
+
+def zone(netname, layer, pts, name, prio=0, clr=0.3):
+    z = pcbnew.ZONE(board)
+    z.SetLayer(layer)
+    z.SetNet(net(netname))
+    z.SetZoneName(name)
+    o = z.Outline(); o.NewOutline()
+    for x, y in pts:
+        o.Append(MM(x), MM(y))
+    z.SetLocalClearance(MM(clr))
+    z.SetMinThickness(MM(0.25))
+    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+    z.SetThermalReliefGap(MM(0.3))
+    z.SetThermalReliefSpokeWidth(MM(0.4))
+    z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+    z.SetAssignedPriority(prio)
+    board.Add(z)
+
+
+# In1: GND_M (Netzseite) erst ab 8 mm hinter der Insel; GND_K auf der Insel (In1 + B.Cu)
+zone("GND_M", pcbnew.In1_Cu, [(18.0, 0.3), (W - 0.3, 0.3), (W - 0.3, H - 0.3), (18.0, H - 0.3)], "GND_M_In1")
+for lay in (pcbnew.In1_Cu, pcbnew.B_Cu):
+    zone("GND_K", lay, [(0.3, 2.0), (ISL_E, 2.0), (ISL_E, H - 0.3), (0.3, H - 0.3)], "GND_K_Insel", prio=1)
 
 pcbnew.SaveBoard(OUT, board)
-import json
-json.dump({"chan": chan, "hallcap": hallcap}, open(OUT + ".map.json", "w"))
+json.dump({"chan": chan, "hallcap": hallcap, "island": [r for r in isl]}, open(OUT + ".map.json", "w"))
 print("gespeichert", OUT, len(comps), "Bauteile")

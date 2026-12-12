@@ -20,5 +20,18 @@ for c in range(1, NCH + 1):
              % (cc, anyof("A", div), anyof("B", div)))
 r.append('(rule "Versorgung L intern"\n  (constraint clearance (min 0.4mm))\n  (condition "%s && %s"))'
          % (anyof("A", ["L_SUP", "L_F", "L_NTC"]), anyof("B", ["L_SUP", "L_F", "L_NTC"])))
+import re, os
+pcb = sys.argv[1].replace(".kicad_dru", ".kicad_pcb")
+iso = "U?"
+if os.path.exists(pcb):
+    t = open(pcb).read()
+    m = re.search(r'fp_text reference "(U\d+)"[^\n]*\n(?:[^\n]*\n){0,6}?[^\n]*fp_text value "ISO7762DWR"', t)
+    if m:
+        iso = m.group(1)
+SELV = ["KNX+", "GND_K", "+3V3_F", "+5V_F", "F_*", "1WIRE", "BASE_ID"]
+r.append('(rule "SELV-Insel zu Netzseite (verstaerkt 8 mm)"\n  (constraint clearance (min 8.0mm))\n  (condition "%s && !%s && !A.insideCourtyard(\'%s\') && !B.insideCourtyard(\'%s\')"))'
+         % (anyof("A", SELV), anyof("B", SELV), iso, iso))
+r.append('(rule "Isolator intern"\n  (constraint clearance (min 0.15mm))\n  (condition "A.insideCourtyard(\'%s\') && B.insideCourtyard(\'%s\')"))' % (iso, iso))
+print("Isolator:", iso)
 open(sys.argv[1], "w").write("\n".join(r) + "\n")
 print("Regeln:", len(r) - 1)

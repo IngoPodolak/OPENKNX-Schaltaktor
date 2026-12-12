@@ -8,7 +8,7 @@
 |---|---|---|
 | Lastkreise | je Kanal eigene Phase möglich (L1/L2/L3), 400 V zwischen Kanälen | Leistungsplatine F.Cu, Klemmen, Relais |
 | Messteil, Relaistreiber, Mess-Controller | netzbezogen (GND_M = N) | Leistungsplatine In1/In2/B.Cu |
-| KNX, Bedienung, USB-C | SELV | Frontplatine links vom ISO7741 |
+| KNX, Bedienung, USB-C | SELV | SELV-Insel der Basis (KNX-Klemme, X1, Seite 1 ISO7762) und gesamte Controllerfront |
 
 ## Abstände
 
@@ -17,7 +17,7 @@
 | Netz ↔ netzbezogene Kleinspannung | ≥ 3,0 mm | Regel in `aktor_leistung.kicad_dru` |
 | Kanal ↔ Nachbarkanal (400 V) | ≥ 4,0 mm | Regel + Frässchlitze zwischen Kontaktpins |
 | offener Relaiskontakt | ≥ 3,0 mm | Regel je Kanal |
-| Netzseite ↔ KNX/SELV | ≥ 8,0 mm (verstärkt) | ISO7741 (Gehäuse 8 mm), 1-mm-Schlitz darunter, Regel in `aktor_front.kicad_dru` |
+| Netzseite ↔ KNX/SELV | ≥ 8,0 mm (verstärkt) | ISO7762 (Gehäuse 8 mm), Frässchlitz darunter, Regel „SELV-Insel“ in `aktor_leistung.kicad_dru`; Netzspannung kommt nie auf die Front |
 
 Innenlage In1 (GND_M) liegt unter den 230-V-Flächen der Oberseite.
 Zwischen beiden liegt das Prepreg (ca. 0,2 mm). Das ist Basisisolierung zwischen Netz und **netzbezogener** Kleinspannung und damit zulässig.
@@ -41,7 +41,7 @@ In den Innenlagen halten alle Kleinspannungsleiter 3,2 mm Abstand zu den 230-V-B
 
 ## Relais
 
-- Hongfa HFE20, bistabil, Kontakt **W+AgSnO2** (Wolfram-Vorkontakt) für 500 A / 2 ms.
+- Hongfa HF163F-L16, bistabil, AgSnO2, 16 A (max. 20 A), 192 A / 1,2 ms, 5 kV Spule ↔ Kontakt.
 - Nullpunktschaltung reduziert die Kontaktbelastung zusätzlich.
 
 ## Prüfung vor dem ersten Einbau

@@ -29,18 +29,35 @@ python3 gen/drc.py <platine>      # DRC-Bericht nach Typen
 python3 gen/render.py <platine> <png> <Lagen>   # Vorschaubild
 ```
 
-## Routing
+## Verdrahtung (Routing)
 
-`gen/route_step.py` exportiert Netzgruppen als Specctra-DSN und liest die SES-Antwort wieder ein. Dabei gilt:
-
+`gen/route_step.py` exportiert die Platine als Specctra-DSN und liest die SES-Datei von Freerouting wieder ein (eigener Importer).
 - Netzspannungsnetze und schon verlegte Netze bleiben als Hindernisse erhalten.
-- Neue Spuren werden gesperrt.
+- `UNLOCK=1` erlaubt dem Router, bestehende Bahnen umzulegen; `REPLACE=1` ersetzt beim Import alle Bahnen.
+- `KEEP="x0,y0,x1,y1;…"` legt Sperrflächen nur für den Router an (z. B. Platinenrand).
+- `NOZONES=NETZ` blendet Flächen eines Netzes für den Export aus.
 
-Freerouting 1.9 öffnet bei Warnungen einen Dialog. `gen/fr19.sh` erkennt das und legt ein Bildschirmfoto ab.
-
-| Platine | Vorgehen |
+| Skript | Zweck |
 |---|---|
-| Frontplatine | `gen/route_front.sh`: erst die Netzseite rechts vom Isolator, dann die SELV-Seite mit Sperrfläche (8 mm) |
-| Leistungsplatine | erst die Analoggruppe (`U_*, IP_*, IN_*, IOUT_*, IZ_*`), dann alle übrigen Kleinspannungsnetze. In1.Cu wird im DSN als `power`-Lage markiert, GND_M wird am Ende über Vias an die Innenlage angebunden. |
+| `gen/route_base.sh "<Muster>" <Pässe>` | Grundplatine in Gruppen: alle Signale außer Masse, In1 im DSN als Versorgungslage (keine Bahnen). `RIPUP=1` gibt bestehende Bahnen (außer Lastkupfer und Sammelschienen) zum Umlegen frei, `REPLACE_NETS=1` ersetzt beim Import die Netze aus der SES |
+| `gen/trunks.py` | Sammelschienen der langen Netze auf In2 (vor dem letzten Routinglauf) |
+| `gen/route_front.sh` | Controllerfront: alle Signale |
+| `gen/fr19.sh` | Freerouting 1.9 im virtuellen Display, erkennt Warn-Dialoge |
+| `gen/pour.py` | Masseflächen auf F.Cu/B.Cu |
+| `gen/stitch.py` | Via + kurze Bahn je SMD-Massepad, das noch keine Verbindung hat |
+| `gen/stitch_grid.py`, `gen/stitch_islands.py` | Rastervias bzw. ein Via je Flächeninsel |
+| `gen/silk.py` | weiße Beschriftung (Kanalnummern, Klemmen, Typzeile) |
+| `gen/fab.sh` + `gen/jlc.py` | Gerber/Bohrdaten (zip), BOM und CPL im JLCPCB-Format, Schaltplan-PDF nach `fertigung/` |
+
+Ablauf Grundplatine:
+
+```bash
+gen/route_base.sh "U_*,IP_*,IN_*,IOUT_*,IZ_*,CAP_*,REFIN_*" 10   # Messkanäle zuerst
+python3 gen/trunks.py leistung/aktor_leistung.kicad_pcb           # Sammelschienen auf In2
+RIPUP=1 REPLACE_NETS=1 gen/route_base.sh "[!G]*" 20               # restliche Signale
+python3 gen/stitch.py leistung/aktor_leistung.kicad_pcb GND_M     # Massepads auf die In1-Fläche
+```
+
+Die Sperrflächen „HV-Sperre“ (Lastkupfer + 3,05 mm, nur F.Cu) sind nur für den Autorouter da: Durchkontaktierungen gehen durch alle Lagen und dürfen dem Lastkupfer nicht näher als 3 mm kommen.
 
 Nach dem Routing in KiCad alle Zonen neu füllen (B) und den DRC laufen lassen.

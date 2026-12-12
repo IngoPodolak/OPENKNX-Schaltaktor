@@ -3,8 +3,13 @@ import sys, pcbnew
 bp = sys.argv[1]
 b = pcbnew.LoadBoard(bp)
 b.SynchronizeNetsAndNetClasses(True)
-for z in [z for z in b.Zones() if z.GetZoneName().startswith("POUR_")]:
-    b.Remove(z)
+old = [z for z in b.Zones() if z.GetZoneName().startswith("POUR_")]
+if old:
+    for z in old:
+        b.Delete(z)
+    pcbnew.SaveBoard(bp, b)
+    b = pcbnew.LoadBoard(bp)
+    b.SynchronizeNetsAndNetClasses(True)
 for spec in sys.argv[2:]:
     net, box = spec.split(":")
     x0, y0, x1, y1 = map(float, box.split(","))
@@ -16,9 +21,9 @@ for spec in sys.argv[2:]:
         ol = z.Outline(); ol.NewOutline()
         for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
             ol.Append(pcbnew.FromMM(x), pcbnew.FromMM(y))
-        z.SetLocalClearance(pcbnew.FromMM(0.25))
-        z.SetMinThickness(pcbnew.FromMM(0.25))
-        z.SetThermalReliefGap(pcbnew.FromMM(0.3))
+        z.SetLocalClearance(pcbnew.FromMM(0.2))
+        z.SetMinThickness(pcbnew.FromMM(0.2))
+        z.SetThermalReliefGap(pcbnew.FromMM(0.25))
         z.SetThermalReliefSpokeWidth(pcbnew.FromMM(0.4))
         z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
         z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)

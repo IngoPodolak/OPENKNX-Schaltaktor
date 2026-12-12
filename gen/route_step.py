@@ -36,9 +36,16 @@ if mode == "export":
         b.Delete(t)
     pcbnew.SaveBoard("/tmp/_export.kicad_pcb", b)
     b = pcbnew.LoadBoard("/tmp/_export.kicad_pcb")
+    import os as _os
+    nz = [z for z in b.Zones() if z.GetNetname() in _os.environ.get("NOZONES", "").split(",") and not z.GetIsRuleArea()]
+    if nz:
+        for z in nz:
+            b.Delete(z)
+        pcbnew.SaveBoard("/tmp/_export.kicad_pcb", b)
+        b = pcbnew.LoadBoard("/tmp/_export.kicad_pcb")
     print("entfernte Fremdspuren:", len(rm))
     for t in b.GetTracks():
-        t.SetLocked(True)
+        t.SetLocked(not __import__("os").environ.get("UNLOCK"))
     import os
     if os.environ.get("IN1BLOCK"):
         zs = [z for z in b.Zones() if z.GetLayer() == pcbnew.In1_Cu and not z.GetIsRuleArea()]
@@ -70,8 +77,23 @@ if mode == "export":
 else:
     sys.path.insert(0, __import__("os").path.dirname(__file__))
     import kilib
+    if __import__("os").environ.get("REPLACE"):
+        for t_ in list(b.GetTracks()):
+            b.Delete(t_)
+        pcbnew.SaveBoard(bpath, b)
+        b = pcbnew.LoadBoard(bpath)
     ses = sys.argv[3]
     t = kilib.parse(open(ses).read())[0]
+    if __import__("os").environ.get("REPLACE_NETS"):
+        # Netze, die in der SES vorkommen, komplett ersetzen (ausser F.Cu-Lastkupfer)
+        import re as _re
+        sesnets = set(_re.findall(r'\(net\s+"?([^\s")]+)"?\s*\n?\s*\((?:wire|via)', open(ses).read()))
+        for t_ in list(b.GetTracks()):
+            if t_.GetNetname() in sesnets and not (t_.GetClass() != "PCB_VIA" and t_.GetLayer() == pcbnew.F_Cu):
+                b.Delete(t_)
+        pcbnew.SaveBoard(bpath, b)
+        b = pcbnew.LoadBoard(bpath)
+        print("ersetzte Netze:", len(sesnets))
 
     def find(node, key):
         for e in node:

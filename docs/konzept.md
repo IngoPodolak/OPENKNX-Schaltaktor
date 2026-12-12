@@ -1,5 +1,15 @@
 # Konzept und Funktionen
 
+## Relais und Lasten
+
+- Bistabile Relais **Hongfa HF163F-L16**: 16 A Dauer (20 A max.), Einschaltstrom 192 A / 1,2 ms, AgSnO2, Isolation Spule ↔ Kontakt 5 kV.
+- Ausgelegt für die Lasten im Einfamilienhaus:
+  - Induktionskochfeld,
+  - Hebeanlage,
+  - LED-Netzteile bis Mean Well HLG-600,
+  - CEE-Steckdosen 16 A (dreiphasig über eine Gruppe aus 3 Kanälen).
+- 500 A Einschaltstrom (wie beim Vorbild) sind dafür nicht nötig. Dafür passen 12 Kanäle in 12 TE.
+
 ## Messung je Kanal
 
 - **Strom:** Hall-Sensor Cross Chip CC6920BSO-30A im Eingangsstrompfad. ±30 A Messbereich, weil 20 A effektiv einen Scheitelwert von 28 A haben. 0,9 mΩ, Basisisolierung. Ein Shunt ist nicht möglich, weil jeder Kanal an einer anderen Phase liegen kann.
@@ -65,10 +75,9 @@ Geräte-LEDs: NETZ grün, HAND gelb, PROG rot.
 
 | Teil | Basis | Aufgaben |
 |---|---|---|
-| KNX-Controller (Frontplatine) | OpenKNX, Basis OAM-SwitchActuator | ETS-Applikation, Objekte, Bedienung, Weiterreichen von Firmware-Updates |
-| Mess-Controller (Leistungsplatine) | eigene Firmware | Abtastung, Berechnung, Relaispulse, Nullpunktschaltung |
+| Controllerfront (einziger Controller) | OpenKNX, Basis OAM-SwitchActuator | ETS-Applikation, Objekte, Bedienung, ADC-Abtastung über isoliertes SPI, Leistungsberechnung, Relaispulse, Nullpunktschaltung |
 
-Updates laufen über KNX (OpenKNX-Toolbox). Im Notfall geht es über USB-C: BOOT halten und einstecken.
+Es gibt nur eine Firmware (Front). Updates laufen über KNX (OpenKNX-Toolbox), im Notfall über USB-C (BOOT halten, einstecken).
 
 ## Objekte je Kanal
 

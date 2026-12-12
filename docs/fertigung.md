@@ -4,8 +4,8 @@
 
 | Platine | Lagen | Größe | Kupfer | Besonderheiten |
 |---|---|---|---|---|
-| Leistung | 4 | 206 × 86 mm | außen 2 oz, innen 1 oz | Frässchlitze (1,2 mm) als Langlöcher in Edge.Cuts; Laststrombahnen ohne Lötstopp, mit Lot verstärkt |
-| Front | 2 | 206 × 50 mm | 1 oz | 1-mm-Schlitz unter dem ISO7741 |
+| Grundplatine | 4 | 206 × 86 mm | außen 2 oz, innen 1 oz | Frässchlitz unter dem ISO7762; Laststrombahnen ohne Lötstopp, mit Lot verstärkt |
+| Front | 2 | 206 × 45 mm | 1 oz | Controllerfront, nur SELV |
 
 Gemeinsame Bestelloptionen:
 

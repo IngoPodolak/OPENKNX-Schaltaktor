@@ -149,3 +149,9 @@
 (rule "Versorgung L intern"
   (constraint clearance (min 0.4mm))
   (condition "(A.NetName == 'L_SUP' || A.NetName == 'L_F' || A.NetName == 'L_NTC') && (B.NetName == 'L_SUP' || B.NetName == 'L_F' || B.NetName == 'L_NTC')"))
+(rule "SELV-Insel zu Netzseite (verstaerkt 8 mm)"
+  (constraint clearance (min 8.0mm))
+  (condition "(A.NetName == 'KNX+' || A.NetName == 'GND_K' || A.NetName == '+3V3_F' || A.NetName == '+5V_F' || A.NetName == 'F_*' || A.NetName == '1WIRE' || A.NetName == 'BASE_ID') && !(B.NetName == 'KNX+' || B.NetName == 'GND_K' || B.NetName == '+3V3_F' || B.NetName == '+5V_F' || B.NetName == 'F_*' || B.NetName == '1WIRE' || B.NetName == 'BASE_ID') && !A.insideCourtyard('U3') && !B.insideCourtyard('U3')"))
+(rule "Isolator intern"
+  (constraint clearance (min 0.15mm))
+  (condition "A.insideCourtyard('U3') && B.insideCourtyard('U3')"))

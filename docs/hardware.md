@@ -1,131 +1,113 @@
 # Hardware
 
+Stand 12.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.md](openknx-designrichtlinie.md) und [common/controllerfront](../common/controllerfront/README.md)).
+
 ## Blockschaltbild
 
 ```
- Kanaleingang (von LS/FI) ──► Hall-Sensor CC6920 ──► Relais HFE20 (bistabil) ──► Abgang (oben)
-          │                         │ IOUT/VZCR
-          └─ Teiler 4×560k+6,19k    │
-                 │ U_xx             ▼
-                 └──────────► ADS131M08 (3 Stück, je 4 Kanäle U+I) ──SPI──► RP2040 "Mess-Controller"
-                                                                               │ 74HC595 ×3 ► ULN2803 ×3 ► Relais-Spulen (12 V)
- L/N Einspeisung ──► Sicherung T1A ► NTC ► Varistor ► HLK-5M12 (12 V) ► AP63203 (3,3 V)
-                                                                               │ UART + RUN/BOOT
- ═════════════════════ Stiftleiste 1×8 (Netzpotential!) ═══════════════════════╪═══════════════
- Frontplatine:                                         ISO7741 (verstärkt, 8 mm, Schlitz)
-                                                                               │
- KNX ─► NanoBCU ─► RP2040 "KNX-Controller" ─► 74HC595 ×4 (LEDs), 74HC165 ×2 (Taster), USB-C
+ Kanaleingang (unten, von LS/FI) ─► Hall CC6920 ─► Relais HF163F-L16 (bistabil) ─► Abgang (oben)
+        │                              │ IOUT / VZCR
+        └─ Teiler 4×560k + 6,19k        │
+               │ U_xx                   ▼
+               └────────────► 3 × ADS131M08 (je 4 Kanäle U + I, simultan, Takt 8,192 MHz)
+                                         ▲ SPI (SCK/MOSI/MISO, CS je ADC über Auswahlbit + CS_ADC)
+ L/N (unten) ─► T1A ► NTC ► Varistor ► HLK-5M12 (12 V) ► AP63203 (3,3 V)        │
+                                                                              74HC595 ×4 ─► ULN2003A ×4 ─► 24 Spulen
+                                                         Wächter 74LVC1G123 ─► /OE  │
+ ═════════════════ ISO7762 (verstärkt, 8 mm, Frässchlitz) ═══════════════════════╪════════════
+ SELV-Insel (Basis, links): KNX-Klemme (unten) · X1 2×7 · BASE_ID 0 Ω · DS18B20
+                                         │ X1 (direkt gesteckt)
+ Controllerfront: NanoBCU V2 · RP2040 (einziger Controller) · USB-C · 14 RGB-Lichtpunkte · 74HC165 · Taster
 ```
 
-## Leistungsplatine (`leistung/`)
+## Grundplatine (`leistung/`)
 
+**Aufbau und Lagen**
 - 206 × 86 mm, **4 Lagen**:
-  - **F.Cu:** Laststrompfade als Kupferflächen (5,5 mm breit) und 230-V-Netzteil.
-  - **In1.Cu:** durchgehende GND_M-Fläche. GND_M liegt auf N-Potential, ist also netzbezogen.
-  - **In2.Cu und B.Cu:** Kleinspannungs-Signale. Die SMD-Bauteile sitzen auf B.Cu.
-- Das komplette Messteil liegt auf **N-Potential**. GND_M und N sind über einen NetTie verbunden. Diese Platine enthält also **keine SELV**.
-- 12 Spalten im Raster 29,5 mm mit je zwei Kanälen (14,75 mm Klemmenraster):
-  - Relaisreihe A: Körper y 18–30,7 mm.
-  - Relaisreihe B: Körper y 37–49,7 mm.
-  - Die Relais sind abwechselnd gedreht. So stehen immer Spule neben Spule oder Kontakt neben Kontakt; die Kontaktpins sind diagonal um 7,2 mm versetzt.
-- Klemmen:
-  - Abgänge WAGO 2604-1101 oben (Pins y 5,5 / 13,7).
-  - Eingänge unten (Pins y 72,3 / 80,5).
-  - Einspeisung L und N je als 2-polige WAGO 2604-1102 unten rechts.
-- Hall-Sensoren bei y 63,5 im Eingangsstrompfad. Die Teilerketten stehen senkrecht direkt neben der Kanalklemme.
-- Steuerblöcke auf der Unterseite unter den Relaiskörpern:
-  - Spalten 0/2/4: ADCs (Reihe A) und ULN2803 (Reihe B).
-  - Spalte 1: RP2040 + Flash.
-  - Spalte 3: Schieberegister und Temperatursensor.
-  - Spalte 5: Regler.
-- Steckverbinder zur Frontplatine: 1×8 oben rechts (x 185,5 mm, y 19,2 mm).
+  - F.Cu: Lastströme als Kupferflächen.
+  - In1: GND_M-Fläche (netzbezogen).
+  - In2/B.Cu: Signale.
+  - SMD-Bauteile sitzen auf B.Cu.
+- **Kein Mikrocontroller.** Alles hängt am isolierten SPI der Front.
 
-### Netzklassen und Regeln
+**Relais**
+- 12 × Hongfa HF163F-L16 (24 × 10 mm), in 6 Spalten zu 26 mm und zwei Reihen (A: y 17,3–27,3, B: y 33,3–43,3).
+- Die Relais sind abwechselnd gedreht. So liegen an den Spaltengrenzen immer Spule neben Spule oder Kontakt neben Kontakt mit ≥ 4 mm.
+
+**Kanäle und Klemmen**
+- Raster **13 mm**: Kanal k bei x = 26,5 + 13·(k−1). Ein- und Ausgangsklemme sowie Hall-Sensor stehen auf derselben Linie.
+- Lastbahnen 4 mm breit (2 oz außen, ohne Lötstopp und mit Lot verstärkt), in den Engstellen zwischen den Relaisreihen 3,5 mm. Schmaler als beim ersten Entwurf, damit zwischen den Bahnen Platz für Durchkontaktierungen der Steuerleitungen bleibt (Via-Kupfer ≥ 3,05 mm zum Lastkupfer).
+- Lange Steuer- und Versorgungsnetze (SPI, Latch, OE, SEL, ADC-Takt, +12 V, +3,3 V) laufen als Sammelschienen auf In2 zwischen y 48 und 64 (gen/trunks.py).
+
+**SELV-Insel** x 0–10 mm, auf ganzer Höhe:
+- KNX-Klemme unten (y 76–82);
+- X1-Stiftleiste 2 × 7 (Pin 1 bei x 2,5 / y 40, im Buckel → steckt direkt in die Front);
+- Seite 1 des ISO7762 (Mitte x 13,7 / y 36, Unterseite, Frässchlitz darunter);
+- DS18B20 und BASE_ID-Widerstand.
+- Die Netzseite beginnt erst bei x ≥ 18 mm.
+
+**Netzteil-Spalte** rechts (x 176–206):
+- L L / N N unten (WAGO 2604-1102, L bei 178/183, N bei 191/196);
+- HLK-5M12, Feinsicherung, NTC, Varistor;
+- darunter auf B.Cu Regler und Elko.
+
+### Ansteuerung über SPI (Front → ISO7762 → Basis)
+
+| Signal | Basis |
+|---|---|
+| SCK_M, MOSI_M | 595-Kette (4 Register, 32 Bit) und alle drei ADCs |
+| LATCH_M | RCLK der 595-Kette, Trigger des Wächters |
+| CS_ADC_M | ODER-verknüpft mit SEL_A/B/C (74LVC1G32) → CS des gewählten ADC |
+| MISO_M | DOUT der ADCs (hochohmig ohne CS) |
+| IRQ_M | DRDY von ADC A (alle ADCs laufen synchron) |
+
+**Belegung der 595-Kette** (erstes geschobenes Byte landet im letzten Register):
+
+| Register | Bits |
+|---|---|
+| U0–U2 | SET/RST Kanal 1–12: Kanal k: SET = Bit 2(k−1), RST = Bit 2(k−1)+1 |
+| U3 | Q0 SEL_A, Q1 SEL_B, Q2 SEL_C (low = ADC gewählt), Q3 ADC_SYNC (low = Reset/Sync) |
+
+**Wächter.** Der 74LVC1G123 läuft etwa 220 ms (470 kΩ / 470 nF).
+- Bleiben die LATCH-Flanken aus, geht /OE der Register high. Dann gibt es keine Spulenpulse, und die bistabilen Relais halten ihren Zustand.
+- Beim Einschalten bleibt /OE high, bis der erste Zyklus kommt.
+
+**Spulen.** 12 V, Doppelspule.
+- Treiber: ULN2003A (TSSOP-16), 6 Spulen je Baustein, Freilauf über COM an +12 V.
+- Puls ≥ 75 ms (5 × Schaltzeit laut Datenblatt).
+
+### Netzklassen
 
 | Klasse | Netze | Abstand / Breite |
 |---|---|---|
-| HV | `LIN_*`, `LS_*`, `LOUT_*`, `UA/UB/UC_*`, `L_SUP`, `L_F`, `L_NTC` | 3,2 mm / 1,0 mm |
-| PWR | `+12V_M`, `GND_M`, `N`, `SET_*`, `RST_*` | 0,15 mm / 0,5 mm |
-| Default | alles andere | 0,15 mm / 0,2 mm |
+| HV | `LIN_*`, `LS_*`, `LOUT_*`, `UA/UB/UC_*`, `L_SUP`, `L_F`, `L_NTC` | 3,2 / 1,0 mm |
+| PWR | `+12V_M`, `GND_M`, `N`, `SET_*`, `RST_*` | 0,15 / 0,5 mm |
+| Default | Rest | 0,15 / 0,2 mm |
 
-Die Zusatzregeln in `aktor_leistung.kicad_dru` (50 Regeln) werden von `gen/gen_rules.py` erzeugt:
+Zusatzregeln (`gen/gen_rules.py`):
+- Netz ↔ Kleinspannung 3 mm
+- fremde Phase 4 mm
+- offener Kontakt 3 mm
+- **SELV-Insel ↔ alles andere 8 mm** (außer innerhalb des ISO7762)
 
-- **Netz ↔ Kleinspannung:** 3 mm.
-- **Je Kanal:**
-  - fremde Phase 4 mm,
-  - offener Kontakt 3 mm,
-  - gleiches Potential LIN/LS 0,25 mm,
-  - innerhalb der Teilerkette 0,4 mm.
+## Controllerfront (`front/`)
 
-### Relaisbeschaltung je Kanal
+- 206 × 45 mm (y 20,5–65,5 im Bezugssystem der Basis, Buckelbreite), 2 Lagen.
+- Aufbau nach [common/controllerfront](../common/controllerfront/README.md):
+  - NanoBCU V2 (VCC2 = 5 V) als einzige Versorgung,
+  - RP2040 + 16 MB Flash,
+  - USB-C mit BOOT/RESET,
+  - 14 WS2812B-2020 (NETZ, HAND, K1–K12),
+  - 2 × 74HC165 für HAND + 12 Kanaltaster, PROG.
+- Kanal-Lichtpunkte und Taster stehen genau über den Kanalklemmen (Raster 13 mm), NETZ/HAND rechts.
+- X1-Buchse auf der Unterseite, deckungsgleich mit der Stiftleiste der Basis.
+- 1-Wire direkt an GPIO3 (DS2484 entfällt); I²C nur auf Testpunkten.
 
-| Kanal | Eingang | Ausgang |
-|---|---|---|
-| ungerade (1, 3, …) | Pin 3 (LS) | Pin 4 (LOUT) |
-| gerade (2, 4, …) | Pin 4 | Pin 3 |
+## Offene Prüfpunkte vor der Bestellung
 
-Spule: Pin 5 = +12 V, Pin 1 = SET, Pin 2 = RESET. Pulsdauer mindestens 50 ms, Schaltzeit höchstens 10 ms.
-
-### RP2040 Mess-Controller – GPIO
-
-| GPIO | Funktion |
-|---|---|
-| 0 / 1 | UART TX / RX zur Frontplatine (über Isolator) |
-| 2–5 | Schieberegister SER, CLK, LAT, OE |
-| 6 | BOOT (von der Frontplatine) |
-| 10–12 | SPI zu den ADCs |
-| 13–15 | CS_A … CS_C |
-| 17–19 | DRDY_A … DRDY_C |
-| 21 | ADC-Takt (8,192 MHz) |
-| 22 | ADC-SYNC |
-| 26 | Temperatur-NTC |
-
-## Frontplatine (`front/`)
-
-- 206 × 50 mm (Koordinaten y 15–65 im Bezugssystem der Leistungsplatine), 2 Lagen.
-- **Oben:** je Kanal grüne LED (y 30), rote LED (y 33,5) und Taster (y 40,5). NETZ- und HAND-LED oben links.
-- **Unten links (Seite der Einspeisung):** KNX-Klemme, PROG (mit LED), BOOT, USB-C.
-- **Unterseite:**
-  - RP2040 + Flash + Quarz im oberen Streifen.
-  - NanoBCU mittig unten.
-  - Schieberegister rechts unten.
-- **Rechts außen:** ISO7741 über einem 1-mm-Frässchlitz. Rechts davon liegt die Netzseite mit der Buchsenleiste zur Leistungsplatine.
-  - Dort gilt **8 mm** Abstand zwischen Netz- und KNX-Seite (`aktor_front.kicad_dru`).
-  - Für die automatische Verdrahtung wird die Netzseite zuerst in einem eigenen Bereich verlegt, danach die KNX-Seite mit einer Sperrfläche.
-
-### RP2040 KNX-Controller – GPIO
-
-| GPIO | Funktion |
-|---|---|
-| 0 / 1 | KNX-UART (NanoBCU) |
-| 2 | SAV (Bus-Spannungsausfall) |
-| 4 / 5 | UART zum Mess-Controller |
-| 6 / 7 | RUN / BOOT des Mess-Controllers (Firmware durchreichen) |
-| 8–11 | LED-Schieberegister |
-| 12–14 | Taster-Schieberegister |
-| 15 / 16 | PROG-LED / PROG-Taste |
-| USB | USB-C (UF2) |
-
-### Verbindung der Platinen (1×8, Raster 2,54 mm)
-
-| Pin | Signal |
-|---|---|
-| 1 | +3V3_M |
-| 2 | GND_M |
-| 3 | M_RX |
-| 4 | M_TX |
-| 5 | M_RUN_ISO |
-| 6 | M_BOOT |
-| 7 | GND_M |
-| 8 | +3V3_M |
-
-**Achtung:** Alle 8 Leitungen liegen auf Netzpotential. Die Trennung erfolgt erst auf der Frontplatine im ISO7741.
-
-## Offene Prüfpunkte
-
-- Beschaltung von REFIN am ADS131M08 (interne Referenz) gegen das Datenblatt prüfen.
-- Pinbelegung ISO7741 ↔ verwendetes Symbol (ADuM1401-Belegung) prüfen.
-- Ob der CC6920BSO-30A den Einschaltstrom von 500 A / 2 ms verträgt.
-- Genaue HFE20-Bestellnummer (W+AgSnO2, 12 V, Doppelspule).
-- Einbaulage der USB-C-Buchse: stehend, von vorne erreichbar.
-- Stapelabstand der beiden Platinen ca. 22 mm (Relais 15,7 mm, HLK-Modul ca. 18 mm).
+1. **HF163F-L16:** Lochbild der 16-A-Ausführung und Belegung der Spulenpins (1/2/3, gemeinsamer Pin) gegen die Hongfa-Zeichnung prüfen. Der Footprint beruht auf dem Raster des HF163F-L.
+2. **Einschaltstrom Mean Well HLG-600** gegen 192 A / 1,2 ms des Relais prüfen; Nullpunktschaltung ist vorgesehen.
+3. ISO7762: Kanalrichtung gegen X1-Belegung, Verfügbarkeit bei LCSC.
+4. REFIN-Beschaltung ADS131M08.
+5. Stehende USB-C-Buchse (Footprint ist Platzhalter, liegend).
+6. CC6920BSO-30A bei 192-A-Spitzen (Hall-Leiterwiderstand 0,9 mΩ).

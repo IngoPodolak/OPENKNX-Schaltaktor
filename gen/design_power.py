@@ -1,4 +1,4 @@
-"""Schaltplan der Leistungsplatine (Netzseite, Bezug N) des 16-fach-Schaltaktors."""
+"""Schaltplan der Grundplatine (Basis) des 12-fach-Schaltaktors, Designrichtlinie 4. Fassung (kein Controller auf der Basis)."""
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 from schem import Sheet, write_project
@@ -61,7 +61,7 @@ def rp2040_core(s, v33, gnd, pre, gpio):
         nets[str(pin)] = gpio.get(g)
     nets = {k: v for k, v in nets.items() if v is not None}
     s.add("MCU_RaspberryPi:RP2040", ref("U"), "RP2040", "", nets)
-    s.add("Memory_Flash:W25Q128JVS", ref("U"), "W25Q16JVSSIQ", "Package_SO:SOIC-8_5.23x5.23mm_P1.27mm",
+    s.add("Memory_Flash:W25Q128JVS", ref("U"), "W25Q128JVSIQ", "Package_SO:SOIC-8_5.23x5.23mm_P1.27mm",
           {"1": pre + "QSPI_SS", "2": pre + "QSPI_SD1", "3": pre + "QSPI_SD2", "4": gnd, "5": pre + "QSPI_SD0",
            "6": pre + "QSPI_SCLK", "7": pre + "QSPI_SD3", "8": v33})
     C(s, "100n", v33, gnd)
@@ -103,64 +103,101 @@ def build():
     C(s, "22u", V33, GND, C1206)
     s.add("Device:FerriteBead_Small", ref("FB"), "600R@100MHz", "Inductor_SMD:L_0603_1608Metric", {"1": V33, "2": V33A})
     C(s, "10u", V33A, GND, C0805)
-    # Temperatur
-    s.add("Device:Thermistor_NTC", ref("TH"), "NTC 10k B3950", R0603, {"1": V33, "2": "NTC_M"})
-    R(s, "10k 1%", "NTC_M", GND)
-    C(s, "100n", "NTC_M", GND)
     for n in [V12, V33, V33A, GND, "N", "L_SUP"]:
         flag(s, n)
     sheets.append(s)
 
-    # ---------------- Mess-Controller, Isolation, Relaistreiber ----------------
-    s = Sheet("controller.kicad_sch", "Mess-Controller, Trennstelle, Relaistreiber", "A2")
-    s.note("RP2040 Netzseite: ADC-Abtastung, Leistungsberechnung, Relaispulse, Nullpunktschaltung.")
-    s.note("Trennstelle (ISO7741) sitzt auf der Frontplatine. J zur Frontplatine fuehrt Netzpotenzial (N)!")
-    gpio = {0: "M_TX", 1: "M_RX", 2: "SR_SER", 3: "SR_CLK", 4: "SR_LAT", 5: "SR_OE", 6: "M_BOOT",
-            10: "ADC_SCLK", 11: "ADC_DIN", 12: "ADC_DOUT", 13: "CS_A", 14: "CS_B", 15: "CS_C", 16: "CS_D",
-            17: "DRDY_A", 18: "DRDY_B", 19: "DRDY_C", 20: "DRDY_D", 21: "ADC_CLK", 22: "ADC_SYNC", 26: "NTC_M"}
-    for i, L in enumerate("ABCD"):
-        if i >= NADC:
-            gpio[13 + i] = None
-            gpio[17 + i] = None
-    rp2040_core(s, V33, GND, "M_", gpio)
-    # RUN kommt von der KNX-Seite
-    R(s, "0R", "M_RUN_ISO", "M_RUN")
-    s.add("Connector_Generic:Conn_01x04", ref("J"), "SWD (nur ohne Netz!)", "Connector_PinHeader_1.27mm:PinHeader_1x04_P1.27mm_Vertical_SMD_Pin1Left",
-          {"1": V33, "2": "M_SWCLK", "3": "M_SWDIO", "4": GND})
-    s.add("Connector_Generic:Conn_02x04_Odd_Even", ref("J"), "zur Frontplatine (Netzseite!)",
-          "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical",
-          {"1": V33, "2": GND, "3": "M_RX", "4": "M_TX", "5": "M_RUN_ISO", "6": "M_BOOT", "7": GND, "8": V33})
-    flag(s, "M_DVDD")
-    # Schieberegister + ULN2803 fuer 32 Spulen
+    # ---------------- SELV-Insel, Trennstelle, Ausgaberegister, Waechter ----------------
+    s = Sheet("schnittstelle.kicad_sch", "SELV-Insel (KNX, X1), Isolator ISO7762, Register, Waechter", "A2")
+    s.note("Designrichtlinie 4. Fassung: Die Basis hat KEINEN Mikrocontroller. Der RP2040 der Front steuert ueber SPI durch den ISO7762.")
+    s.note("SELV-Insel links unten: KNX-Klemme, X1, Seite 1 ISO7762, BASE_ID, 1-Wire-Fuehler. 8 mm + Fraesschlitz zur Netzseite.")
+    s.note("Zyklus: Front schiebt 4 Byte in die 595-Kette (Spulen + ADC-Auswahl), LATCH steigend uebernimmt und triggert den Waechter.")
+    s.note("Waechter 74LVC1G123 (ca. 220 ms): ohne LATCH-Impulse -> /OE high -> keine Spulenpulse, bistabile Relais halten (Ausfallzustand).")
+    GK = "GND_K"
+    s.add("aktor:KNX_Klemme", ref("X"), "KNX", "", {"1": "KNX+", "2": GK})
+    s.add("Connector_Generic:Conn_02x07_Odd_Even", ref("J"), "X1 zur Front (SELV)",
+          "Connector_PinHeader_2.54mm:PinHeader_2x07_P2.54mm_Vertical",
+          {"1": "KNX+", "2": GK, "3": GK, "4": GK, "5": "+5V_F", "6": "+3V3_F", "7": "F_SCK", "8": "F_MOSI",
+           "9": "F_MISO", "10": "F_CS_ADC", "11": "F_LATCH", "12": "F_IRQ", "13": "1WIRE", "14": "BASE_ID"})
+    R(s, "0R (Kennung Schaltaktor)", "BASE_ID", GK)
+    s.add("Sensor_Temperature:DS18B20", ref("U"), "DS18B20 (Geraetetemperatur)", "Package_TO_SOT_THT:TO-92_Inline",
+          {"1": GK, "2": "1WIRE", "3": "+3V3_F"})
+    s.add("aktor:ISO7762", ref("U"), "ISO7762DWR", "",
+          {"1": "+3V3_F", "2": "F_SCK", "3": "F_MOSI", "4": "F_CS_ADC", "5": "F_LATCH", "6": "F_MISO", "7": "F_IRQ",
+           "8": GK, "9": GND, "10": "IRQ_M", "11": "MISO_M", "12": "LATCH_M", "13": "CS_ADC_M", "14": "MOSI_M",
+           "15": "SCK_M", "16": V33})
+    C(s, "100n", "+3V3_F", GK)
+    C(s, "1u", "+3V3_F", GK)
+    C(s, "100n", V33, GND)
+    C(s, "1u", V33, GND)
+    for n in ["+3V3_F", GK, "KNX+", "+5V_F"]:
+        flag(s, n)
+    # Waechter: Q high solange LATCH-Flanken kommen; /OE = NOT Q
+    s.add("74xGxx:74LVC1G123", ref("U"), "74LVC1G123DCUR", "Package_SO:VSSOP-8_2.3x2mm_P0.5mm",
+          {"1": GND, "2": "LATCH_M", "3": "WD_CLR", "5": "WD_Q", "6": "WD_C", "7": "WD_RC", "4": GND, "8": V33})
+    R(s, "470k", "WD_RC", V33)
+    C(s, "470n", "WD_C", "WD_RC")
+    R(s, "10k", "WD_CLR", V33)
+    C(s, "1u", "WD_CLR", GND)       # Einschalt-Reset: Ausgaenge bleiben aus bis zum ersten gueltigen Zyklus
+    C(s, "100n", V33, GND)
+    s.add("74xGxx:74LVC1G04", ref("U"), "74LVC1G04GW", "Package_TO_SOT_SMD:SOT-353_SC-70-5",
+          {"2": "WD_Q", "4": "SR_OE", "3": GND, "5": V33})
     R(s, "10k", "SR_OE", V33)
-    NDRV = (2 * NCH + 7) // 8
-    for u in range(NDRV):
-        ser = "SR_SER" if u == 0 else "SR_D%d" % u
-        nxt = "SR_D%d" % (u + 1) if u < NDRV - 1 else None
-        q = ["Q%d_%d" % (u, i) for i in range(8)]
+    C(s, "100n", V33, GND)
+    # 595-Kette: U0..U2 Spulen (SET/RST je Kanal, 24 Bit), U3 Auswahl ADC A..C + SYNC
+    NB = 2 * NCH
+    NDRV = (NB + 7) // 8
+    chain = ["MOSI_M"] + ["SR_D%d" % (u + 1) for u in range(NDRV)] + [None]
+    bits = []
+    for u in range(NDRV + 1):
+        if u < NDRV:
+            q = ["Q%d_%d" % (u, i) if 8 * u + i < NB else None for i in range(8)]
+            bits += q
+        else:
+            q = ["SEL_A", "SEL_B", "SEL_C", "ADC_SYNC", None, None, None, None]
         s.add("74xx:74HC595", ref("U"), "74HC595PW", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm",
               {"15": q[0], "1": q[1], "2": q[2], "3": q[3], "4": q[4], "5": q[5], "6": q[6], "7": q[7],
-               "8": GND, "9": nxt, "10": V33, "11": "SR_CLK", "12": "SR_LAT", "13": "SR_OE", "14": ser, "16": V33})
+               "8": GND, "9": chain[u + 1], "10": V33, "11": "SCK_M", "12": "LATCH_M", "13": "SR_OE", "14": chain[u],
+               "16": V33})
         C(s, "100n", V33, GND)
-        outs = []
-        for j in range(4):
-            ch = u * 4 + j + 1
-            outs += (["SET_%02d" % ch, "RST_%02d" % ch] if ch <= NCH else [None, None])
-        s.add("Transistor_Array:ULN2803A", ref("U"), "ULN2803ADWR", "Package_SO:SOIC-18W_7.5x11.6mm_P1.27mm",
-              {"1": q[0], "2": q[1], "3": q[2], "4": q[3], "5": q[4], "6": q[5], "7": q[6], "8": q[7], "9": GND,
-               "10": V12, "18": outs[0], "17": outs[1], "16": outs[2], "15": outs[3], "14": outs[4],
-               "13": outs[5], "12": outs[6], "11": outs[7]})
+    # Spulentreiber: 4x ULN2003A (TSSOP-16), je 6 Kanaele (3 Relais), Freilauf ueber COM an +12 V
+    coils = []
+    for ch in range(1, NCH + 1):
+        coils += ["SET_%02d" % ch, "RST_%02d" % ch]
+    for d in range(NB // 6):
+        ins = bits[6 * d: 6 * d + 6] + [None]
+        outs = coils[6 * d: 6 * d + 6] + [None]
+        nets = {"8": GND, "9": V12}
+        for k in range(7):
+            if ins[k]:
+                nets[str(k + 1)] = ins[k]
+                nets[str(16 - k)] = outs[k]
+        s.add("Transistor_Array:ULN2003A", ref("U"), "ULN2003APWR", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", nets)
+        C(s, "100n", V12, GND)
+    # Auswahl im Ruhezustand inaktiv (Register hochohmig bei /OE high)
+    for n in ["SEL_A", "SEL_B", "SEL_C", "ADC_SYNC"]:
+        R(s, "10k", n, V33)
+    # Chip-Select je ADC: CS_x = CS_ADC ODER SEL_x (beide low-aktiv)
+    for L in "ABC"[:NADC]:
+        s.add("74xGxx:74LVC1G32", ref("U"), "74LVC1G32GW", "Package_TO_SOT_SMD:SOT-353_SC-70-5",
+              {"1": "CS_ADC_M", "2": "SEL_" + L, "4": "CS_" + L, "3": GND, "5": V33})
+        C(s, "100n", V33, GND)
+    # Takt fuer die ADCs
+    s.add("Oscillator:ASE-xxxMHz", ref("Y"), "8.192MHz ASE-8.192MHZ-LC-T", "",
+          {"1": V33, "2": GND, "3": "ADC_CLK", "4": V33})
+    C(s, "100n", V33, GND)
+    R(s, "10k", "IRQ_M", V33)
     sheets.append(s)
 
     # ---------------- ADCs ----------------
     s = Sheet("adc.kicad_sch", "Messwandler ADS131M08 (%dx)" % NADC, "A2")
-    s.note("Je ADC 4 Kanaele: AIN(2j)=Spannung, AIN(2j+1)=Strom. Gemeinsamer SPI-Bus, Takt 8,192 MHz vom RP2040 (GPOUT0).")
+    s.note("Je ADC 4 Kanaele: AIN(2j)=Spannung, AIN(2j+1)=Strom. SPI ueber ISO7762 von der Front, Takt 8,192 MHz vom Oszillator, alle ADCs synchron (DRDY nur von A).")
     s.note("REFIN: interne Referenz genutzt, Beschaltung vor Fertigung gegen Datenblatt pruefen.")
     ainp = ["29", "32", "1", "4", "5", "8", "9", "12"]
     ainn = ["30", "31", "2", "3", "6", "7", "10", "11"]
     for a, L in enumerate("ABCD"[:NADC]):
-        nets = {"15": V33A, "26": V33, "24": "CAP_" + L, "14": "REFIN_" + L, "17": "CS_" + L, "19": "ADC_SCLK",
-                "21": "ADC_DIN", "20": "ADC_DOUT", "18": "DRDY_" + L, "16": "ADC_SYNC", "23": "ADC_CLK",
+        nets = {"15": V33A, "26": V33, "24": "CAP_" + L, "14": "REFIN_" + L, "17": "CS_" + L, "19": "SCK_M",
+                "21": "MOSI_M", "20": "MISO_M", "18": ("IRQ_M" if L == "A" else None), "16": "ADC_SYNC", "23": "ADC_CLK",
                 "27": GND, "13": GND, "28": GND, "25": GND}
         for j in range(4):
             ch = a * 4 + j + 1
@@ -197,9 +234,9 @@ def build():
                   {"1": "LIN_" + c, "2": "LIN_" + c, "3": "LS_" + c, "4": "LS_" + c, "8": V33, "7": "IOUT_" + c,
                    "6": "IZ_" + c, "5": GND})
             C(s, "100n", V33, GND)
-            s.add("aktor:HFE20_2C", ref("K"), "HFE20-1/12-HT-L2 (W+AgSnO2)", "",
-                  {("3" if ch % 2 else "4"): "LS_" + c, ("4" if ch % 2 else "3"): "LOUT_" + c, "5": V12,
-                   "1": "SET_" + c, "2": "RST_" + c})  # Kontakte je nach Einbaulage vertauscht (Layout)
+            s.add("aktor:HF163F_L16", ref("K"), "HF163F-L16/12-HT-L2", "",
+                  {"4": "LS_" + c, "5": "LOUT_" + c, "2": V12,
+                   "1": "SET_" + c, "3": "RST_" + c})  # Ein-/Ausgangskontakt legt das Layout fest
             R(s, "560k 1%", "LIN_" + c, "UA_" + c, R1206)
             R(s, "560k 1%", "UA_" + c, "UB_" + c, R1206)
             R(s, "560k 1%", "UB_" + c, "UC_" + c, R1206)

@@ -26,18 +26,18 @@ def fp(name, descr, body):
         f.write(s)
 
 
-# Hongfa HFE20-1, 1 Form A, Doppelspule. Datenblatt "PCB Layout (Bottom view)", hier Draufsicht (gespiegelt).
-# Unten: Pin1 (0,0), Pin5 (0,3.75), Pin2 (0,7.5), Pin4 (25.3,0), Pin3 (20.3,7.5); Rand 2.15 links / 2.75 oben; 29 x 12.7
+# Hongfa HF163F-L16 (24 x 10 x 15,7). Raster nach HF163F-L (Spule x=0: 0/-3,75/-7,5; Kontakte (17,5/-7,5) und (21/0)).
+# Kontaktbohrungen fuer 16 A auf 1,4 mm erweitert. VOR BESTELLUNG gegen Hongfa-Zeichnung HF163F-L16 pruefen.
 b = ""
-b += pad("1", 0, 0, (2.0, 2.0), 1.1)
-b += pad("5", 0, 3.75, (2.0, 2.0), 1.1)
-b += pad("2", 0, 7.5, (2.0, 2.0), 1.1)
-b += pad("4", -25.3, 0, (3.2, 3.2), 1.6)
-b += pad("3", -20.3, 7.5, (3.2, 3.2), 1.6)
-b += rect(2.15, -2.75, 2.15 - 29, -2.75 + 12.7, "F.SilkS")
-b += rect(2.15, -2.75, 2.15 - 29, -2.75 + 12.7, "F.Fab", 0.1)
-b += rect(2.4, -3.0, 2.15 - 29.25, -2.75 + 12.95, "F.CrtYd", 0.05)
-fp("Relay_Hongfa_HFE20-1_1A_2C", "Hongfa HFE20-1 1 Form A Doppelspule, Pins 1/5/2 Spule (5=+), 3/4 Kontakt, Datenblatt 2025 Rev.1.00", b)
+b += pad("1", 0, 0, (1.8, 1.8), 1.1)
+b += pad("2", 0, -3.75, (1.8, 1.8), 1.1)
+b += pad("3", 0, -7.5, (1.8, 1.8), 1.1)
+b += pad("4", 17.5, -7.5, (2.8, 2.8), 1.4)
+b += pad("5", 21.0, 0, (2.8, 2.8), 1.4)
+b += rect(-1.5, -8.75, 22.5, 1.25, "F.SilkS")
+b += rect(-1.5, -8.75, 22.5, 1.25, "F.Fab", 0.1)
+b += rect(-1.75, -9.0, 22.75, 1.5, "F.CrtYd", 0.05)
+fp("Relay_Hongfa_HF163F-L16", "Hongfa HF163F-L16 1 Form A Doppelspule, Spule 1/2/3, Kontakte 4/5", b)
 
 # WAGO 2604-1101: 1-polig, 2 Loetstifte im Abstand 8.2, D1.3; 2.7 von Seite, 2.9 von hinten, 5.2 von vorn; 7.4 x 16.3
 b = ""

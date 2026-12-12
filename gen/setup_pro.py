@@ -9,7 +9,7 @@ def cls(name, clr, tw, vd, vdr):
     return c
 if "front" in p:
     d["net_settings"]["classes"] = [cls("Default", 0.15, 0.2, 0.6, 0.3), cls("PWR", 0.2, 0.4, 0.6, 0.3)]
-    d["net_settings"]["netclass_patterns"] = [{"netclass": "PWR", "pattern": x} for x in ["VBUS_USB", "KNX*"]]
+    d["net_settings"]["netclass_patterns"] = [{"netclass": "PWR", "pattern": x} for x in ["KNX", "KNX+"]]
     json.dump(d, open(p, "w"), indent=2); print("ok front"); sys.exit()
 d["net_settings"]["classes"] = [cls("Default", 0.15, 0.2, 0.6, 0.3), cls("HV", 3.2, 1.0, 0.8, 0.4), cls("PWR", 0.15, 0.5, 0.8, 0.4)]
 pats = [{"netclass": "HV", "pattern": x} for x in ["LIN_*", "LS_*", "LOUT_*", "UA_*", "UB_*", "UC_*", "L_SUP", "L_F", "L_NTC"]]
