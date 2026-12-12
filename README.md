@@ -1,5 +1,7 @@
 # OpenKNX Schaltaktor 12-fach mit Leistungsmessung
 
+> **Umstellung auf die gemeinsame Controllerfront (Designrichtlinie 3. Fassung, 12.12.2026):** NanoBCU, RP2040, USB-C und adressierbare RGB-LEDs wandern auf die Frontplatine, die Trennung (ISO7741) auf die Basis. Konzept, Blockschaltbild und Pinbelegung: [`common/controllerfront/`](common/controllerfront/README.md). Die KiCad-Daten dieses Geräts sind noch auf dem alten Stand und werden nachgezogen.
+
 KNX-Schaltaktor auf OpenKNX-Basis für die Hutschiene (12 TE) oder Aufputz:
 
 - **12 Kanäle**, je **20 A AC1**, Einschaltstrom **500 A / 2 ms** (bistabile Relais Hongfa HFE20 mit Wolfram-Vorkontakt)

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 2026-12-12 (Designrichtlinie 3. Fassung)
+- Gemeinsamer Baustein `common/controllerfront/`: Frontplatine als kompletter KNX-Controller (NanoBCU V2 mit VCC2 5 V, RP2040 + 16 MB Flash, USB-C vorne, adressierbare RGB-LEDs, PROG-LED diskret, 74HC165), busversorgt; Blockschaltbild, Verbinder X1 (2 × 7), GPIO-Belegung, 10 Vorschaubilder der Frontoptik.
+- Designrichtlinie 3. Fassung: USB-C in der Front unter der Magnetkappe, KNX-Klemme bleibt unten, Trennung ISO7741 auf der Basis, Basis-Controller für Echtzeitaufgaben.
+- Offen: KiCad-Daten auf die Controllerfront umstellen; Form der Kanalanzeige nach Auswahl der Vorschau.
+
 ## 2026-12-12
 - Repository angelegt, Dokumentation und gemeinsame OpenKNX-Designrichtlinie.
 - Frontplatine: KNX-Klemme, PROG, BOOT und USB-C nach unten auf die Einspeiseseite verlegt (Designrichtlinie).
