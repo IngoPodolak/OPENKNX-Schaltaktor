@@ -7,7 +7,7 @@ Jede Variante muss die [OpenKNX-Designrichtlinie](openknx-designrichtlinie.md) e
 
 | Was | Datei | Größe |
 |---|---|---|
-| Kanalzahl, ADC-Anzahl | `gen/design_power.py` | `NCH = 12`, `NADC = 3` |
+| Kanalzahl | `gen/design_power.py` | `NCH = 12` (ein Messchip, ein halbes Register und ein halber Treiber je Kanal) |
 | Schaltung je Kanal (Relais, Hall, Teiler) | `gen/design_power.py` (Kanal-Blätter) | |
 | Frontplatine (KNX, LEDs, Taster, Isolator) | `gen/design_front.py` | Kanalzahl aus der Schleife `range(1, 13)` |
 | Symbole und Footprints | `gen/gen_lib.py`, `gen/gen_fp.py` | |
@@ -20,8 +20,8 @@ Jede Variante muss die [OpenKNX-Designrichtlinie](openknx-designrichtlinie.md) e
 
 | Variante | Änderung |
 |---|---|
-| **6-fach, 6 TE** | `NCH = 6`, `NADC = 2`, `NCOL = 3`; Platinenbreite 101 mm (Insel 18 + 3 × 26 + Netzteil 5 mm zu knapp → Netzteil-Modul kleiner wählen). |
-| **ohne Messung (nur Schalten)** | Hall-Sensoren durch Drahtbrücke/Kupfer ersetzen, Teiler und ADCs entfallen. Die Sicherungsüberwachung entfällt dann ebenfalls, oder man setzt einen einfachen Spannungsdetektor je Kanal ein. |
+| **6-fach, 6 TE** | `NCH = 6`, `NCOL = 3`; Platinenbreite 101 mm (Insel 18 + 3 × 26 + Netzteil 5 mm zu knapp → Netzteil-Modul kleiner wählen). |
+| **ohne Messung (nur Schalten)** | Hall-Sensoren durch Drahtbrücke/Kupfer ersetzen, Teiler und Messchips entfallen. Die Sicherungsüberwachung entfällt dann ebenfalls, oder man setzt einen einfachen Spannungsdetektor je Kanal ein. |
 | **500 A Einschaltstrom** | Relais HFE20 (29 × 12,7) statt HF163F-L16: Spalten 29,5 mm, dann nur noch 10 Kanäle in 12 TE (Insel + Netzteil). |
 | **Jalousieaktor** | Hardware identisch. Nur die Firmware (Kanalpaare) ändert sich. |
 | **Aufputz** | Platinen identisch. Nur das Gehäuse-Unterteil ändert sich (`gehaeuse/`). |

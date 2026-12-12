@@ -194,6 +194,8 @@ for j in range(NCOL):
 
 # ---------- Hall-Sensor, LIN, Messteile je Kanal ----------
 pretracks, vias = [], []
+blchan = {}
+BL_Y = 49.75
 for ch in range(1, 13):
     t = T(ch)
     rs = chan[ch]
@@ -214,7 +216,9 @@ for ch in range(1, 13):
     # Hall-Kleinspannungspins: Via direkt links neben jedem Pad
     for pin in ("5", "6", "7", "8"):
         px, py = padpos(hall, pin)
-        nm = comps[hall][0].nets[pin]
+        nm = comps[hall][0].nets.get(pin)
+        if not nm:
+            continue
         vias.append((nm, t - 6.35, py, 0.3, 0.55))
         pretracks.append((nm, [(px, py), (t - 6.35, py)], 0.3, "F.Cu"))
     # Teilerkette (Unterseite, rechts unter der Lastbahn)
@@ -226,10 +230,23 @@ for ch in range(1, 13):
         pretracks.append((comps[a_][0].nets["2"], [padpos(a_, "2"), padpos(b_, "1")], 0.5, "B.Cu"))
     p1 = padpos(chain[0], "1")
     pretracks.append((li, [p1, (t + 1.6, BOT_PIN_Y - 1.6), (t, BOT_PIN_Y)], 0.6, "B.Cu"))
-    lv = [r for r in rs if comps[r][0].lib_id in ("Device:R", "Device:C") and r not in chain] + [hallcap[ch]]
-    rows = (47.6, 50.6, 53.6, 62.6, 65.6)
-    for i, r in enumerate(lv):
-        place(r, t - 3.9 - 1.7 * (i % 2), rows[i // 2], 90, bottom=True)
+    # Messchip des Kanals direkt beim Teiler (Unterseite), darunter die Kleinteile
+    blc = [r for r in order if comps[r][0].lib_id == "aktor:BL0942" and comps[r][0].nets.get("4") == "U_%02d" % ch][0]
+    blcap = order[order.index(blc) + 1]
+    place(blc, t - 4.75, BL_Y, 90, bottom=True)
+    blchan[ch] = (blc, blcap)
+    # U_xx von Hand: Teilerende -> unter dem Messchip hindurch -> VP (Pin 4); der Autorouter kommt vom Teilerende nicht weg
+    ux, uy = padpos(chain[3], "2")
+    vx, vy = padpos(blc, "4")
+    if ch == 1:
+        print("U-Leitung", (round(ux - t, 2), uy), (round(vx - t, 2), vy), [(n, tuple(round(v, 2) for v in padpos(blc, n))) for n in ("1", "7", "8", "14")])
+    pretracks.append(("U_%02d" % ch, [(ux, uy), (vx + 1.6, uy), (vx, uy + 1.6), (vx, vy)], 0.2, "B.Cu"))
+    lv = [r for r in rs if comps[r][0].lib_id in ("Device:R", "Device:C") and r not in chain] + [hallcap[ch], blcap]
+    slots_ = [(t - 3.9, 55.2), (t - 3.9, 58.2), (t - 3.9, 61.2), (t - 3.9, 64.2), (t - 5.6, 64.2),
+              (t - 3.9, 67.2), (t - 5.6, 67.2)]
+    assert len(lv) <= len(slots_), (ch, len(lv))
+    for r, (sx, sy) in zip(lv, slots_):
+        place(r, sx, sy, 90, bottom=True)
 
 # ---------- SELV-Insel links ----------
 isl = [r for r in order if comps[r][2] == "schnittstelle.kicad_sch"]
@@ -333,6 +350,8 @@ used = set([knx, x1, iso, ds, rid] + isocaps + [xl, xn, ps, fuse, rv, ntc])
 for ch in chan:
     used |= set(chan[ch])
 used |= set(hallcap.values())
+for _b in blchan.values():
+    used |= set(_b)
 rest = [r for r in order if r not in used]
 adc = [r for r in rest if comps[r][2] == "adc.kicad_sch"]
 blocks = []
@@ -353,7 +372,8 @@ if cur:
 regs = []
 for j in range(NCOL):
     regs += regions(j)
-regs.append((178.0, 18.0, 205.0, 38.0))      # oberer Teil der Netzteilspalte
+regs.append((178.0, 18.0, 191.0, 38.0))      # oberer Teil der Netzteilspalte, links
+regs.append((191.6, 21.5, 205.0, 38.0))      # rechts
 for bl in blocks:
     for r in bl[1:]:
         ROT[r] = 90
@@ -364,22 +384,23 @@ lid = lambda r: comps[r][0].lib_id
 ics = [r for r in grp_of]
 sr = [r for r in ics if lid(r) == "74xx:74HC595"]
 uln = [r for r in ics if lid(r).startswith("Transistor_Array")]
-adcs = [r for r in ics if lid(r) == "aktor:ADS131M08_TQFP"]
-gates = [r for r in ics if lid(r) == "74xGxx:74LVC1G32"]
-osc = [r for r in ics if lid(r).startswith("Oscillator")]
-# Bereich je Spalte: 2*j = Reihe A, 2*j+1 = Reihe B, 12 = Netzteilspalte oben
-# je Spalte j: Register + Treiber des Relaispaars nebeneinander (90 Grad) im Bereich 2j+1,
-# im Bereich 2j die ADCs (ungerade Spalten) bzw. CS-Gatter/Oszillator (gerade Spalten)
+bl = [r for r in ics if lid(r) == "aktor:BL0942"]
+bufs = [r for r in ics if lid(r) == "74xGxx:74LVC1G125"]
+# je Spalte j (Kanaele 2j+1, 2j+2): Bereich 2j+1 = Register + Spulentreiber, Bereich 2j = die zwei Messchips,
+# ZX-Puffer und Pull-ups dort, wo noch Platz ist
 for r in sr + uln:
     ROT[r] = 90
+for ic in sr + uln + bufs:
+    for r in grp_of[ic][1:]:
+        ROT[r] = 90
 plan = []
 for j in range(NCOL):
     plan.append((2 * j + 1, [sr[j], uln[j]]))
-plan += [(0, [gates[0], osc[0]]), (2, [adcs[0]]), (4, [gates[1]]), (6, [adcs[1]]), (8, [gates[2]]), (10, [adcs[2]])]
+    plan.append((2 * j, [bufs[2 * j], bufs[2 * j + 1]]))
 done = set()
 left = []
 for ri, lst in plan:
-    if lst[0] in sr:   # Register + Treiber: erst beide ICs nebeneinander, dann die Kondensatoren
+    if len(lst) > 1:   # mehrere ICs: erst beide ICs nebeneinander, dann die Kondensatoren
         todo = [[grp_of[ic][0] for ic in lst] + [x for ic in lst for x in grp_of[ic][1:]]]
     else:
         todo = [grp_of[ic] for ic in lst]
@@ -395,7 +416,7 @@ for ri, lst in plan:
         done.add(ic)
 queue = [grp_of[ic] for ic in ics if ic not in done]
 queue = [regs and q for q in queue]
-order_regs = [12] + list(range(12))
+order_regs = [12, 13] + list(range(12))
 for g_ in queue + ([left] if left else []):
     left = []
     for ri in order_regs:
@@ -404,8 +425,16 @@ for g_ in queue + ([left] if left else []):
             regs[ri] = (regs[ri][0], max(b[3] for b in bb) + 0.4, regs[ri][2], regs[ri][3])
             break
     else:
-        left += g_
-print("nicht platziert:", left)
+        for r1 in g_:      # Gruppe passt nirgends am Stueck: Teile einzeln unterbringen
+            for ri in order_regs:
+                if regs[ri][0] < regs[ri][2] and not pack([r1], regs[ri]):
+                    b1 = bbox_mm(r1)
+                    if b1[2] <= regs[ri][2] + 0.01 and b1[3] <= regs[ri][3] + 0.01:
+                        regs[ri] = (b1[2] + 0.3, regs[ri][1], regs[ri][2], regs[ri][3])
+                        break
+            else:
+                left.append(r1)
+print("nicht platziert:", left, [tuple(round(v,1) for v in r) for r in regs])
 
 # ---------- Zonen ----------
 for name, x0, y0, x1, y1 in power_rects:
@@ -432,6 +461,18 @@ for name, x0, y0, x1, y1 in power_rects:
     for x, y in ((x0 - e, y0 - e), (x1 + e, y0 - e), (x1 + e, y1 + e), (x0 - e, y1 + e)):
         o.Append(MM(x), MM(y))
     board.Add(ka)
+    # In1 (N-Flaeche) nicht unter Lastkupfer: zwischen F.Cu und In1 liegen nur ca. 0,2 mm Prepreg
+    kn = pcbnew.ZONE(board)
+    kn.SetIsRuleArea(True)
+    kn.SetDoNotAllowCopperPour(True)
+    kn.SetDoNotAllowTracks(False); kn.SetDoNotAllowVias(False); kn.SetDoNotAllowPads(False); kn.SetDoNotAllowFootprints(False)
+    kn.SetLayer(pcbnew.In1_Cu)
+    kn.SetZoneName("N-Aussparung")
+    o = kn.Outline(); o.NewOutline()
+    e = 1.0
+    for x, y in ((x0 - e, y0 - e), (x1 + e, y0 - e), (x1 + e, y1 + e), (x0 - e, y1 + e)):
+        o.Append(MM(x), MM(y))
+    board.Add(kn)
 
 for nm, pts, w in hv_tracks:
     pretracks.append((nm, pts, w, "F.Cu"))

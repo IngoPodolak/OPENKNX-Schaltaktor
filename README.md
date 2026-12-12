@@ -3,7 +3,7 @@
 KNX-Schaltaktor auf OpenKNX-Basis für die Hutschiene (12 TE) oder Aufputz:
 
 - **12 Kanäle in 12 TE**, je **16 A** (max. 20 A), Einschaltstrom **192 A / 1,2 ms**: bistabile Relais Hongfa HF163F-L16. Geeignet für Induktionskochfeld, Hebeanlage, Mean Well HLG-600 und CEE-Steckdosen 16 A.
-- **Wirkleistungsmessung je Kanal**: Strom (Hall-Sensor) und Spannung des eigenen Kanals gleichzeitig. Daraus kommen Urms, Irms, P, S, cos φ und kWh sowie die erkannte Phase L1/L2/L3.
+- **Leistungsmessung je Kanal**: ein Energiemess-Chip BL0942 je Kanal mit Hall-Stromsensor und Spannungsteiler am eigenen Kanal. Er liefert Urms, Irms, Wirkleistung, Energie und Frequenz fertig berechnet.
 - **Sicherungs-/FI-Überwachung je Kanal**: Ist der Eingang spannungslos, leuchtet die LED rot und ein KNX-Alarm geht raus.
 - **400-V-Drehstromgruppen**: drei beliebige Kanäle frei koppelbar; Drehfeld- und Phasenausfall-Prüfung.
 - **Jalousie/Rollladen** auf Kanalpaaren, mit Laufzeiterkennung über den Motorstrom und Verriegelung per Software.
@@ -11,7 +11,7 @@ KNX-Schaltaktor auf OpenKNX-Basis für die Hutschiene (12 TE) oder Aufputz:
 - WAGO-Hebelklemmen: **Eingänge, L L N N und KNX unten**, **Abgänge oben**. USB-C vorne im Servicefeld der Front.
 - **Gemeinsame Controllerfront** der OpenKNX-Familie (NanoBCU, RP2040, RGB-Lichtpunkte); die Basis hat keinen eigenen Controller.
 
-> **Status:** Entwicklung. Schaltpläne fertig. Controllerfront fertig verdrahtet, Fertigungsdaten in `fertigung/`. Basis platziert, die Verdrahtung ist noch offen: Die Logik zwischen den Relais braucht eine überarbeitete Aufteilung (siehe CHANGELOG).
+> **Status:** Entwicklung. Schaltpläne fertig (ein Messchip BL0942 je Kanal). Controllerfront fertig verdrahtet, Fertigungsdaten in `fertigung/`. Basis regelkonform platziert, Verdrahtung noch offen (siehe CHANGELOG).
 > Kein zertifiziertes Gerät. Einbau nur durch eine Elektrofachkraft. Vor dem ersten Einbau Hochspannungsprüfung (siehe [Sicherheit](docs/sicherheit.md)).
 
 ## Gemeinsame Basis
@@ -65,7 +65,7 @@ Die KiCad-Projekte lassen sich direkt in **KiCad 7 oder neuer** öffnen. Alle Bi
 | Relais | Hongfa HF163F-L16, bistabil, 16 A (max. 20 A), 192 A / 1,2 ms |
 | Schaltstrom | 16 A AC1 je Kanal, 230/400 V |
 | Summenstrom | Startwert 120 A je Gerät, im Wärmetest bestätigen |
-| Messung | 3 × TI ADS131M08 (24 Kanäle simultan), 12 × Cross Chip CC6920BSO-30A |
+| Messung | 12 × Belling BL0942 (ein Messchip je Kanal), 12 × Cross Chip CC6920BSO-30A |
 | Ausfallzustand | Wächter in Hardware: ohne Front/Bus keine Spulenpulse, bistabile Relais halten |
 | Versorgung Netzseite | L/N, gekapseltes Modul HLK-5M12 (12 V) + AP63203 (3,3 V) |
 | KNX | KNX-Klemme unten auf der Basis (SELV-Insel), NanoBCU V2 + RP2040 auf der Controllerfront |

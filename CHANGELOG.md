@@ -9,7 +9,10 @@
 - Controllerfront vollständig verdrahtet (DRC ohne Abstandsfehler), Gerber/BOM/CPL in `fertigung/`.
 - Basis: Lastbahnen 4 mm (2 oz), Router-Sperrflächen auf Lastkupfer + 3,05 mm, Sammelschienen auf In2 (`gen/trunks.py`).
 - Basis: je Relaispaar ein 74HC595 + ULN2003A direkt nebeneinander (6 + 6 statt 4 + 4), Spulenleitungen bleiben in der Spalte; 595-Kette 6 Byte, Register 0 Q4–Q7 = SEL_A/B/C, ADC_SYNC.
-- Offen: Verdrahtung der Basis. Freerouting kommt auch nach der Umstellung nicht unter ca. 110 offene Verbindungen, weil Durchkontaktierungen nur in kleinen Fenstern zwischen den Lastbahnen möglich sind.
+- Messung vereinfacht: je Kanal ein Energiemess-Chip BL0942 statt 3 × ADS131M08. Die Firmware liest fertige Werte (Urms, Irms, P, Energie, Frequenz); Taktgeber, CS-Gatter und lange Messleitungen entfallen. Nulldurchgang (ZX) des gewählten Kanals über 74LVC1G125 auf IRQ.
+- N-Fläche auf In1 unter allen Lastbahnen ausgespart.
+- Messchip sitzt direkt beim Teiler und Hall-Sensor seines Kanals (Unterseite); Spannungsleitung U_xx von Hand unter dem Chip geführt.
+- Offen: Verdrahtung der Basis. Platzierung ist regelkonform; der Autorouter lässt noch ca. 130 Verbindungen offen (davon ca. 50 Versorgung). Nächster Schritt: Leitungen je Spalte nach festem Muster per Skript.
 
 ## 2026-12-12
 - Repository angelegt, Dokumentation und gemeinsame OpenKNX-Designrichtlinie.

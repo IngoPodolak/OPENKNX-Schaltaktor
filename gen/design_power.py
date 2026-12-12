@@ -101,9 +101,7 @@ def build():
     s.add("Device:L", ref("L"), "6.8u 2A", "Inductor_SMD:L_Taiyo-Yuden_NR-50xx", {"1": "SW_33", "2": V33})
     C(s, "22u", V33, GND, C1206)
     C(s, "22u", V33, GND, C1206)
-    s.add("Device:FerriteBead_Small", ref("FB"), "600R@100MHz", "Inductor_SMD:L_0603_1608Metric", {"1": V33, "2": V33A})
-    C(s, "10u", V33A, GND, C0805)
-    for n in [V12, V33, V33A, GND, "N", "L_SUP"]:
+    for n in [V12, V33, GND, "N", "L_SUP"]:
         flag(s, n)
     sheets.append(s)
 
@@ -111,7 +109,7 @@ def build():
     s = Sheet("schnittstelle.kicad_sch", "SELV-Insel (KNX, X1), Isolator ISO7762, Register, Waechter", "A2")
     s.note("Designrichtlinie 4. Fassung: Die Basis hat KEINEN Mikrocontroller. Der RP2040 der Front steuert ueber SPI durch den ISO7762.")
     s.note("SELV-Insel links unten: KNX-Klemme, X1, Seite 1 ISO7762, BASE_ID, 1-Wire-Fuehler. 8 mm + Fraesschlitz zur Netzseite.")
-    s.note("Zyklus: Front schiebt 6 Byte in die 595-Kette (je Relaispaar ein Register; Register 0 auch ADC-Auswahl), LATCH steigend uebernimmt und triggert den Waechter.")
+    s.note("Zyklus: Front schiebt 6 Byte in die 595-Kette (je Relaispaar ein Register: Spulen, Messchip-Auswahl, ZX-Freigabe), LATCH steigend uebernimmt und triggert den Waechter.")
     s.note("Waechter 74LVC1G123 (ca. 220 ms): ohne LATCH-Impulse -> /OE high -> keine Spulenpulse, bistabile Relais halten (Ausfallzustand).")
     GK = "GND_K"
     s.add("aktor:KNX_Klemme", ref("X"), "KNX", "", {"1": "KNX+", "2": GK})
@@ -124,7 +122,7 @@ def build():
           {"1": GK, "2": "1WIRE", "3": "+3V3_F"})
     s.add("aktor:ISO7762", ref("U"), "ISO7762DWR", "",
           {"1": "+3V3_F", "2": "F_SCK", "3": "F_MOSI", "4": "F_CS_ADC", "5": "F_LATCH", "6": "F_MISO", "7": "F_IRQ",
-           "8": GK, "9": GND, "10": "IRQ_M", "11": "MISO_M", "12": "LATCH_M", "13": "CS_ADC_M", "14": "MOSI_M",
+           "8": GK, "9": GND, "10": "IRQ_M", "11": "MISO_M", "12": "LATCH_M", "13": "MEN_M", "14": "MOSI_M",
            "15": "SCK_M", "16": V33})
     C(s, "100n", "+3V3_F", GK)
     C(s, "1u", "+3V3_F", GK)
@@ -145,17 +143,22 @@ def build():
     R(s, "10k", "SR_OE", V33)
     C(s, "100n", V33, GND)
     # 595-Kette: je Relaispaar (Spalte) ein 74HC595 + ULN2003A direkt daneben, damit die Spulenleitungen lokal bleiben.
-    # Register j: Q0 SET(2j+1), Q1 RST(2j+1), Q2 SET(2j+2), Q3 RST(2j+2); Register 0 zusaetzlich Q4..Q7 = SEL_A/B/C, ADC_SYNC.
+    # Register j: Q0 SET(2j+1), Q1 RST(2j+1), Q2 SET(2j+2), Q3 RST(2j+2); Q4, Q5 = NCS der beiden Messchips, Q6, Q7 = ZX-Freigabe (alle low-aktiv).
     NPAIR = NCH // 2
     chain = ["MOSI_M"] + ["SR_D%d" % (u + 1) for u in range(NPAIR - 1)] + [None]
     for u in range(NPAIR):
         q = ["Q%d_%d" % (u, i) for i in range(4)]
-        q += (["SEL_A", "SEL_B", "SEL_C", "ADC_SYNC"] if u == 0 else [None] * 4)
+        ca, cb = "%02d" % (2 * u + 1), "%02d" % (2 * u + 2)
+        q += ["NCS_" + ca, "NCS_" + cb, "ZXE_" + ca, "ZXE_" + cb]
         s.add("74xx:74HC595", ref("U"), "74HC595PW", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm",
               {"15": q[0], "1": q[1], "2": q[2], "3": q[3], "4": q[4], "5": q[5], "6": q[6], "7": q[7],
                "8": GND, "9": chain[u + 1], "10": V33, "11": "SCK_M", "12": "LATCH_M", "13": "SR_OE", "14": chain[u],
                "16": V33})
         C(s, "100n", V33, GND)
+        for n in ["NCS_" + ca, "NCS_" + cb]:
+            R(s, "4.7k", n, V33)       # gegen den internen Pull-down des BL0942, solange die Register hochohmig sind
+        for n in ["ZXE_" + ca, "ZXE_" + cb]:
+            R(s, "10k", n, V33)
         a_, b_ = "%02d" % (2 * u + 1), "%02d" % (2 * u + 2)
         outs = ["SET_" + a_, "RST_" + a_, "SET_" + b_, "RST_" + b_]
         nets = {"8": GND, "9": V12}
@@ -166,44 +169,30 @@ def build():
             nets[str(k + 1)] = GND
         s.add("Transistor_Array:ULN2003A", ref("U"), "ULN2003APWR", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", nets)
         C(s, "100n", V12, GND)
-    # Auswahl im Ruhezustand inaktiv (Register hochohmig bei /OE high)
-    for n in ["SEL_A", "SEL_B", "SEL_C", "ADC_SYNC"]:
-        R(s, "10k", n, V33)
-    # Chip-Select je ADC: CS_x = CS_ADC ODER SEL_x (beide low-aktiv)
-    for L in "ABC"[:NADC]:
-        s.add("74xGxx:74LVC1G32", ref("U"), "74LVC1G32GW", "Package_TO_SOT_SMD:SOT-353_SC-70-5",
-              {"1": "CS_ADC_M", "2": "SEL_" + L, "4": "CS_" + L, "3": GND, "5": V33})
+        # Nulldurchgang: ZX des gewaehlten Kanals auf die gemeinsame Leitung IRQ_M (Freigabe low-aktiv)
+        for cc in (ca, cb):
+            s.add("74xGxx:74LVC1G125", ref("U"), "74LVC1G125GW", "Package_TO_SOT_SMD:SOT-353_SC-70-5",
+                  {"1": "ZXE_" + cc, "2": "ZX_" + cc, "4": "IRQ_M", "3": GND, "5": V33})
         C(s, "100n", V33, GND)
-    # Takt fuer die ADCs
-    s.add("Oscillator:ASE-xxxMHz", ref("Y"), "8.192MHz ASE-8.192MHZ-LC-T", "",
-          {"1": V33, "2": GND, "3": "ADC_CLK", "4": V33})
+    # Takt der Messchips nur waehrend einer Messchip-Abfrage (MEN high): sonst sehen sie das Schieben der Register nicht
+    s.add("74xGxx:74LVC1G08", ref("U"), "74LVC1G08GW", "Package_TO_SOT_SMD:SOT-353_SC-70-5",
+          {"1": "SCK_M", "2": "MEN_M", "4": "BL_SCK", "3": GND, "5": V33})
     C(s, "100n", V33, GND)
-    R(s, "10k", "IRQ_M", V33)
+    R(s, "10k", "MISO_M", V33)
+    R(s, "10k", "IRQ_M", GND)
     sheets.append(s)
 
-    # ---------------- ADCs ----------------
-    s = Sheet("adc.kicad_sch", "Messwandler ADS131M08 (%dx)" % NADC, "A2")
-    s.note("Je ADC 4 Kanaele: AIN(2j)=Spannung, AIN(2j+1)=Strom. SPI ueber ISO7762 von der Front, Takt 8,192 MHz vom Oszillator, alle ADCs synchron (DRDY nur von A).")
-    s.note("REFIN: interne Referenz genutzt, Beschaltung vor Fertigung gegen Datenblatt pruefen.")
-    ainp = ["29", "32", "1", "4", "5", "8", "9", "12"]
-    ainn = ["30", "31", "2", "3", "6", "7", "10", "11"]
-    for a, L in enumerate("ABCD"[:NADC]):
-        nets = {"15": V33A, "26": V33, "24": "CAP_" + L, "14": "REFIN_" + L, "17": "CS_" + L, "19": "SCK_M",
-                "21": "MOSI_M", "20": "MISO_M", "18": ("IRQ_M" if L == "A" else None), "16": "ADC_SYNC", "23": "ADC_CLK",
-                "27": GND, "13": GND, "28": GND, "25": GND}
-        for j in range(4):
-            ch = a * 4 + j + 1
-            used = ch <= NCH
-            nets[ainp[2 * j]] = ("U_%02d" % ch) if used else GND
-            nets[ainn[2 * j]] = GND
-            nets[ainp[2 * j + 1]] = ("IP_%02d" % ch) if used else GND
-            nets[ainn[2 * j + 1]] = ("IN_%02d" % ch) if used else GND
-        s.add("aktor:ADS131M08_TQFP", ref("U"), "ADS131M08IPBSR", "", nets)
-        C(s, "220n", "CAP_" + L, GND)
-        C(s, "1u", "REFIN_" + L, GND)
-        C(s, "1u", V33A, GND)
-        C(s, "100n", V33A, GND)
-        C(s, "1u", V33, GND)
+    # ---------------- Messchips ----------------
+    s = Sheet("messung.kicad_sch", "Messchips BL0942 (je Kanal einer)", "A2")
+    s.note("Je Kanal ein BL0942: rechnet Urms, Irms, Wirkleistung, Energie und Frequenz selbst. Die Front liest per SPI (<= 900 kHz, CPOL 0 / CPHA 1).")
+    s.note("Auswahl: NCS_xx aus dem Register des Relaispaars. ZX (Spannungs-Nulldurchgang) des gewaehlten Kanals ueber 74LVC2G125 auf IRQ_M.")
+    s.note("Spannung: 4x560k + 510R -> 52 mV eff. bei 230 V (max. 70 mV). Strom: Hall-Ausgang ueber 10u + 33k/1k -> 26 mV eff. bei 20 A (max. 30 mV).")
+    for ch in range(1, NCH + 1):
+        c = "%02d" % ch
+        s.newrow()
+        s.add("aktor:BL0942", ref("U"), "BL0942 (TSSOP-14)", "",
+              {"1": V33, "2": "IP_" + c, "3": GND, "4": "U_" + c, "5": GND, "6": GND, "7": "NCS_" + c,
+               "8": None, "9": "ZX_" + c, "10": None, "11": V33, "12": "BL_SCK", "13": "MOSI_M", "14": "MISO_M"})
         C(s, "100n", V33, GND)
     sheets.append(s)
 
@@ -213,7 +202,7 @@ def build():
         s = Sheet("kanal_%02d-%02d.kicad_sch" % (blk * 4 + 1, last),
                   "Kanaele %d-%d" % (blk * 4 + 1, last), "A2")
         s.note("Strompfad: Eingang -> Hall-Sensor -> Relais -> Ausgang. 20 A, Leiterbahnen 2 oz + verzinnt.")
-        s.note("Spannungsteiler 4x560k (1206, je 200 V) + 6,19k: 358 Vpk -> 0,99 Vpk (ADC +-1,2 V), Messstrom ca. 0,1 mA.")
+        s.note("Spannungsteiler 4x560k (1206, je 200 V) + 510R fuer den BL0942 (Blatt Messung), Messstrom ca. 0,1 mA.")
         for j in range(4):
             ch = blk * 4 + j + 1
             if ch > NCH:
@@ -224,7 +213,7 @@ def build():
             s.add("aktor:Klemme", ref("X"), "Ausgang %d" % ch, "", {"1": "LOUT_" + c}, fields={"Klemme": "%d" % ch})
             s.add("aktor:CC6920BSO", ref("U"), "CC6920BSO-30A", "",
                   {"1": "LIN_" + c, "2": "LIN_" + c, "3": "LS_" + c, "4": "LS_" + c, "8": V33, "7": "IOUT_" + c,
-                   "6": "IZ_" + c, "5": GND})
+                   "6": None, "5": GND})
             C(s, "100n", V33, GND)
             s.add("aktor:HF163F_L16", ref("K"), "HF163F-L16/12-HT-L2", "",
                   {"4": "LS_" + c, "5": "LOUT_" + c, "2": V12,
@@ -233,14 +222,11 @@ def build():
             R(s, "560k 1%", "UA_" + c, "UB_" + c, R1206)
             R(s, "560k 1%", "UB_" + c, "UC_" + c, R1206)
             R(s, "560k 1%", "UC_" + c, "U_" + c, R1206)
-            R(s, "6.19k 0.1%", "U_" + c, GND)
-            C(s, "10n C0G", "U_" + c, GND)
-            R(s, "3.3k 0.1%", "IOUT_" + c, "IP_" + c)
-            R(s, "10k 0.1%", "IP_" + c, GND)
-            C(s, "10n C0G", "IP_" + c, GND)
-            R(s, "3.3k 0.1%", "IZ_" + c, "IN_" + c)
-            R(s, "10k 0.1%", "IN_" + c, GND)
-            C(s, "10n C0G", "IN_" + c, GND)
+            R(s, "510R 0.1%", "U_" + c, GND)
+            C(s, "10u X5R", "IOUT_" + c, "IC_" + c)
+            R(s, "33k 0.1%", "IC_" + c, "IP_" + c)
+            R(s, "1k 0.1%", "IP_" + c, GND)
+            C(s, "33n C0G", "IP_" + c, GND)
         sheets.append(s)
     return sheets
 

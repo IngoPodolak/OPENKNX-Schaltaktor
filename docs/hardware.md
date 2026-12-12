@@ -6,11 +6,10 @@ Stand 12.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
 
 ```
  Kanaleingang (unten, von LS/FI) ─► Hall CC6920 ─► Relais HF163F-L16 (bistabil) ─► Abgang (oben)
-        │                              │ IOUT / VZCR
-        └─ Teiler 4×560k + 6,19k        │
-               │ U_xx                   ▼
-               └────────────► 3 × ADS131M08 (je 4 Kanäle U + I, simultan, Takt 8,192 MHz)
-                                         ▲ SPI (SCK/MOSI/MISO, CS je ADC über Auswahlbit + CS_ADC)
+        │                              │ Ausgang über 10 µF + 33k/1k
+        └─ Teiler 4×560k + 510 Ω        ▼
+               └────────────► BL0942 je Kanal (rechnet Urms, Irms, P, Energie, Frequenz; ZX = Nulldurchgang)
+                                         ▲ SPI ≤ 900 kHz (Takt nur bei MEN), NCS und ZX-Freigabe aus dem 595 des Relaispaars
  L/N (unten) ─► T1A ► NTC ► Varistor ► HLK-5M12 (12 V) ► AP63203 (3,3 V)        │
                                                                               74HC595 ×6 ─► ULN2003A ×6 ─► 24 Spulen
                                                          Wächter 74LVC1G123 ─► /OE  │
@@ -25,7 +24,7 @@ Stand 12.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
 **Aufbau und Lagen**
 - 206 × 86 mm, **4 Lagen**:
   - F.Cu: Lastströme als Kupferflächen.
-  - In1: GND_M-Fläche (netzbezogen).
+  - In1: GND_M-Fläche (netzbezogen), **unter allen Lastbahnen ausgespart** (zwischen F.Cu und In1 liegen nur ca. 0,2 mm Prepreg).
   - In2/B.Cu: Signale.
   - SMD-Bauteile sitzen auf B.Cu.
 - **Kein Mikrocontroller.** Alles hängt am isolierten SPI der Front.
@@ -55,19 +54,19 @@ Stand 12.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
 
 | Signal | Basis |
 |---|---|
-| SCK_M, MOSI_M | 595-Kette (6 Register, 48 Bit) und alle drei ADCs |
+| SCK_M, MOSI_M | 595-Kette (6 Register, 48 Bit); MOSI auch an alle Messchips |
 | LATCH_M | RCLK der 595-Kette, Trigger des Wächters |
-| CS_ADC_M | ODER-verknüpft mit SEL_A/B/C (74LVC1G32) → CS des gewählten ADC |
-| MISO_M | DOUT der ADCs (hochohmig ohne CS) |
-| IRQ_M | DRDY von ADC A (alle ADCs laufen synchron) |
+| MEN_M (X1: CS_ADC) | high = Takt an die Messchips durchschalten (BL_SCK = SCK UND MEN, 74LVC1G08). Bei low sehen die Messchips das Schieben der Register nicht |
+| MISO_M | SDO der Messchips (nur der gewählte treibt), Pull-up 10 k |
+| IRQ_M | Spannungs-Nulldurchgang (ZX) des freigegebenen Kanals über 74LVC1G125, Pull-down 10 k |
+
+**Ablauf einer Abfrage:** MEN low → 6 Byte schieben (NCS des Kanals low) → LATCH → MEN high → Lesebefehl 0x58 + Register an den BL0942, 3 Datenbyte + Prüfsumme lesen (CPOL 0, CPHA 1) → MEN low → 6 Byte mit NCS high → LATCH.
 
 **Belegung der 595-Kette** (erstes geschobenes Byte landet im letzten Register):
 
 | Register | Bits |
 |---|---|
-| Register j (j = 0…5, ein Register je Relaispaar, Kanäle 2j+1 und 2j+2) | Q0 SET(2j+1), Q1 RST(2j+1), Q2 SET(2j+2), Q3 RST(2j+2) |
-| Register 0 zusätzlich | Q4 SEL_A, Q5 SEL_B, Q6 SEL_C (low = ADC gewählt), Q7 ADC_SYNC (low = Reset/Sync) |
-| Register 1…5 | Q4–Q7 frei |
+| Register j (j = 0…5, ein Register je Relaispaar, Kanäle 2j+1 und 2j+2) | Q0 SET(2j+1), Q1 RST(2j+1), Q2 SET(2j+2), Q3 RST(2j+2), Q4 NCS(2j+1), Q5 NCS(2j+2), Q6 ZX-Freigabe(2j+1), Q7 ZX-Freigabe(2j+2); NCS und Freigabe low-aktiv, Pull-ups halten sie im Ausfallzustand inaktiv |
 
 Die Front schiebt 6 Byte je Zyklus. Register und Treiber sitzen je Relaispaar direkt nebeneinander, damit die Spulenleitungen innerhalb der Spalte bleiben.
 
@@ -111,6 +110,6 @@ Zusatzregeln (`gen/gen_rules.py`):
 1. **HF163F-L16:** Lochbild der 16-A-Ausführung und Belegung der Spulenpins (1/2/3, gemeinsamer Pin) gegen die Hongfa-Zeichnung prüfen. Der Footprint beruht auf dem Raster des HF163F-L.
 2. **Einschaltstrom Mean Well HLG-600** gegen 192 A / 1,2 ms des Relais prüfen; Nullpunktschaltung ist vorgesehen.
 3. ISO7762: Kanalrichtung gegen X1-Belegung, Verfügbarkeit bei LCSC.
-4. REFIN-Beschaltung ADS131M08.
+4. BL0942: SDO hochohmig bei NCS high und Gleichtaktbereich der Eingänge am Musteraufbau bestätigen (Datenblatt nennt nur die Eingangspegel ±42 mV / ±100 mV Spitze).
 5. Stehende USB-C-Buchse (Footprint ist Platzhalter, liegend).
 6. CC6920BSO-30A bei 192-A-Spitzen (Hall-Leiterwiderstand 0,9 mΩ).

@@ -69,3 +69,11 @@ In den Innenlagen halten alle Kleinspannungsleiter 3,2 mm Abstand zu den 230-V-B
 - Kein Motorschutz. Drehstrommotoren über Schütz schalten.
 - Jalousien nur mit Software-Verriegelung (keine Umschaltrelais).
 - Gehäuse aus PC-FR (UL 94 V-0). PLA ist ungeeignet.
+
+## Innenlage unter Lastkupfer
+
+Die N-bezogene Fläche auf In1 ist unter allen Lastbahnen (zuzüglich 1 mm) ausgespart. Zwischen F.Cu und In1 liegen nur etwa 0,2 mm Prepreg; das soll bei Stoßspannungen nicht die Strecke zwischen L und N sein. Signale kreuzen Lastbahnen nur auf In2 oder B.Cu (mindestens 1,2 mm FR4 dazwischen).
+
+## Erwärmung und Summenstrom
+
+Lastbahnen 4 mm, 2 oz, verzinnt: bei 16 A Dauerstrom überschlägig 35–40 K Erwärmung. Die Firmware begrenzt deshalb den Summenstrom des Geräts (Vorschlag 100 A) und meldet Überschreitung; die Gerätetemperatur misst der DS18B20.

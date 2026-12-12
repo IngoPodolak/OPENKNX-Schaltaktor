@@ -14,7 +14,8 @@
 
 - **Strom:** Hall-Sensor Cross Chip CC6920BSO-30A im Eingangsstrompfad. ±30 A Messbereich, weil 20 A effektiv einen Scheitelwert von 28 A haben. 0,9 mΩ, Basisisolierung. Ein Shunt ist nicht möglich, weil jeder Kanal an einer anderen Phase liegen kann.
 - **Spannung:** hochohmiger Teiler vom Kanaleingang gegen N.
-- **Abtastung:** 3 × ADS131M08 (24 bit, simultan). Damit werden 12 Spannungen und 12 Ströme synchron erfasst.
+- **Auswertung:** ein BL0942 je Kanal. Der Chip tastet Spannung und Strom selbst ab und liefert Urms, Irms, Wirkleistung, Energie und Frequenz als Register. Die Firmware liest je Kanal etwa einmal pro Sekunde; es gibt keine schnelle Abtastung im RP2040.
+- **Nulldurchgang / Phase:** Der ZX-Ausgang des gewählten Kanals liegt auf einer gemeinsamen Leitung zur Front. Damit sind Schalten im Nulldurchgang und die Phasenzuordnung (Vergleich der ZX-Zeitpunkte nacheinander) möglich; beides ist optional in der Firmware.
 - **Berechnung im Mess-Controller:**
   - Urms, Irms, P, S, cos φ, kWh;
   - Phase (0°/120°/240° gegenüber der Versorgungsphase → L1/L2/L3).
@@ -75,7 +76,7 @@ Geräte-LEDs: NETZ grün, HAND gelb, PROG rot.
 
 | Teil | Basis | Aufgaben |
 |---|---|---|
-| Controllerfront (einziger Controller) | OpenKNX, Basis OAM-SwitchActuator | ETS-Applikation, Objekte, Bedienung, ADC-Abtastung über isoliertes SPI, Leistungsberechnung, Relaispulse, Nullpunktschaltung |
+| Controllerfront (einziger Controller) | OpenKNX, Basis OAM-SwitchActuator | ETS-Applikation, Objekte, Bedienung, Abfrage der Messchips über isoliertes SPI, Leistungsberechnung, Relaispulse, Nullpunktschaltung |
 
 Es gibt nur eine Firmware (Front). Updates laufen über KNX (OpenKNX-Toolbox), im Notfall über USB-C (BOOT halten, einstecken).
 
