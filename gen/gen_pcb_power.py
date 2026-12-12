@@ -368,19 +368,30 @@ adcs = [r for r in ics if lid(r) == "aktor:ADS131M08_TQFP"]
 gates = [r for r in ics if lid(r) == "74xGxx:74LVC1G32"]
 osc = [r for r in ics if lid(r).startswith("Oscillator")]
 # Bereich je Spalte: 2*j = Reihe A, 2*j+1 = Reihe B, 12 = Netzteilspalte oben
-plan = [(0, [sr[0]]), (1, [uln[0]]), (2, [adcs[0]]), (3, [gates[0], uln[1]]), (4, [sr[1]]), (5, [sr[3], osc[0]]),
-        (6, [adcs[1]]), (7, [gates[1], uln[2]]), (8, [sr[2]]), (9, [gates[2]]), (10, [adcs[2]]), (11, [uln[3]])]
+# je Spalte j: Register + Treiber des Relaispaars nebeneinander (90 Grad) im Bereich 2j+1,
+# im Bereich 2j die ADCs (ungerade Spalten) bzw. CS-Gatter/Oszillator (gerade Spalten)
+for r in sr + uln:
+    ROT[r] = 90
+plan = []
+for j in range(NCOL):
+    plan.append((2 * j + 1, [sr[j], uln[j]]))
+plan += [(0, [gates[0], osc[0]]), (2, [adcs[0]]), (4, [gates[1]]), (6, [adcs[1]]), (8, [gates[2]]), (10, [adcs[2]])]
 done = set()
 left = []
 for ri, lst in plan:
-    for ic in lst:
-        g_ = grp_of[ic]
+    if lst[0] in sr:   # Register + Treiber: erst beide ICs nebeneinander, dann die Kondensatoren
+        todo = [[grp_of[ic][0] for ic in lst] + [x for ic in lst for x in grp_of[ic][1:]]]
+    else:
+        todo = [grp_of[ic] for ic in lst]
+    for g_ in todo:
+        ic = g_[0]
         if pack(g_, regs[ri]):
             print("passt nicht", ic, regs[ri], [tuple(round(v,1) for v in bbox_mm(r)) for r in g_[:2]])
             left += g_
         else:
             bb = [bbox_mm(r) for r in g_]
             regs[ri] = (regs[ri][0], max(b[3] for b in bb) + 0.4, regs[ri][2], regs[ri][3])
+    for ic in lst:
         done.add(ic)
 queue = [grp_of[ic] for ic in ics if ic not in done]
 queue = [regs and q for q in queue]

@@ -67,7 +67,7 @@ if mode == "export":
         z.SetIsRuleArea(True)
         z.SetDoNotAllowTracks(True); z.SetDoNotAllowVias(True); z.SetDoNotAllowPads(False)
         z.SetDoNotAllowCopperPour(False); z.SetDoNotAllowFootprints(False)
-        ls = pcbnew.LSET(); ls.AddLayer(pcbnew.F_Cu); ls.AddLayer(pcbnew.B_Cu); z.SetLayerSet(ls)
+        ls = pcbnew.LSET(); ls.AddLayer(pcbnew.F_Cu); ls.AddLayer(pcbnew.In2_Cu); ls.AddLayer(pcbnew.B_Cu); z.SetLayerSet(ls)
         ol = z.Outline(); ol.NewOutline()
         for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
             ol.Append(pcbnew.FromMM(x), pcbnew.FromMM(y))

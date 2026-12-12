@@ -8,12 +8,8 @@
 - `common/` aus der Gerätefamilie übernommen.
 - Controllerfront vollständig verdrahtet (DRC ohne Abstandsfehler), Gerber/BOM/CPL in `fertigung/`.
 - Basis: Lastbahnen 4 mm (2 oz), Router-Sperrflächen auf Lastkupfer + 3,05 mm, Sammelschienen auf In2 (`gen/trunks.py`).
-- Offen: Die Basis lässt sich mit Freerouting so nicht fertig verdrahten. Durchkontaktierungen sind nur in wenigen Fenstern zwischen den Lastbahnen möglich, und Spulen- sowie 595-Leitungen laufen quer über mehrere Kanäle. Geplant: je Relaispaar ein eigener 595 + Treiber, damit diese Leitungen lokal bleiben.
-
-## 2026-12-12 (Designrichtlinie 3. Fassung)
-- Gemeinsamer Baustein `common/controllerfront/` (NanoBCU V2, RP2040, USB-C, adressierbare RGB-LEDs, 74HC165), busversorgt.
-- Frontoptik festgelegt: Variante 1 „Lichtpunkt“ (ein runder RGB-Lichtpunkt je Kanal) für alle Geräte.
-- Handbetrieb nur mit Busspannung; Taster bei allen Geräten; Kanalsicherungen unten bei den Eingangsklemmen.
+- Basis: je Relaispaar ein 74HC595 + ULN2003A direkt nebeneinander (6 + 6 statt 4 + 4), Spulenleitungen bleiben in der Spalte; 595-Kette 6 Byte, Register 0 Q4–Q7 = SEL_A/B/C, ADC_SYNC.
+- Offen: Verdrahtung der Basis. Freerouting kommt auch nach der Umstellung nicht unter ca. 110 offene Verbindungen, weil Durchkontaktierungen nur in kleinen Fenstern zwischen den Lastbahnen möglich sind.
 
 ## 2026-12-12
 - Repository angelegt, Dokumentation und gemeinsame OpenKNX-Designrichtlinie.

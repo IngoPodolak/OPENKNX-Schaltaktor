@@ -12,7 +12,7 @@ Stand 12.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
                └────────────► 3 × ADS131M08 (je 4 Kanäle U + I, simultan, Takt 8,192 MHz)
                                          ▲ SPI (SCK/MOSI/MISO, CS je ADC über Auswahlbit + CS_ADC)
  L/N (unten) ─► T1A ► NTC ► Varistor ► HLK-5M12 (12 V) ► AP63203 (3,3 V)        │
-                                                                              74HC595 ×4 ─► ULN2003A ×4 ─► 24 Spulen
+                                                                              74HC595 ×6 ─► ULN2003A ×6 ─► 24 Spulen
                                                          Wächter 74LVC1G123 ─► /OE  │
  ═════════════════ ISO7762 (verstärkt, 8 mm, Frässchlitz) ═══════════════════════╪════════════
  SELV-Insel (Basis, links): KNX-Klemme (unten) · X1 2×7 · BASE_ID 0 Ω · DS18B20
@@ -55,7 +55,7 @@ Stand 12.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
 
 | Signal | Basis |
 |---|---|
-| SCK_M, MOSI_M | 595-Kette (4 Register, 32 Bit) und alle drei ADCs |
+| SCK_M, MOSI_M | 595-Kette (6 Register, 48 Bit) und alle drei ADCs |
 | LATCH_M | RCLK der 595-Kette, Trigger des Wächters |
 | CS_ADC_M | ODER-verknüpft mit SEL_A/B/C (74LVC1G32) → CS des gewählten ADC |
 | MISO_M | DOUT der ADCs (hochohmig ohne CS) |
@@ -65,15 +65,18 @@ Stand 12.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
 
 | Register | Bits |
 |---|---|
-| U0–U2 | SET/RST Kanal 1–12: Kanal k: SET = Bit 2(k−1), RST = Bit 2(k−1)+1 |
-| U3 | Q0 SEL_A, Q1 SEL_B, Q2 SEL_C (low = ADC gewählt), Q3 ADC_SYNC (low = Reset/Sync) |
+| Register j (j = 0…5, ein Register je Relaispaar, Kanäle 2j+1 und 2j+2) | Q0 SET(2j+1), Q1 RST(2j+1), Q2 SET(2j+2), Q3 RST(2j+2) |
+| Register 0 zusätzlich | Q4 SEL_A, Q5 SEL_B, Q6 SEL_C (low = ADC gewählt), Q7 ADC_SYNC (low = Reset/Sync) |
+| Register 1…5 | Q4–Q7 frei |
+
+Die Front schiebt 6 Byte je Zyklus. Register und Treiber sitzen je Relaispaar direkt nebeneinander, damit die Spulenleitungen innerhalb der Spalte bleiben.
 
 **Wächter.** Der 74LVC1G123 läuft etwa 220 ms (470 kΩ / 470 nF).
 - Bleiben die LATCH-Flanken aus, geht /OE der Register high. Dann gibt es keine Spulenpulse, und die bistabilen Relais halten ihren Zustand.
 - Beim Einschalten bleibt /OE high, bis der erste Zyklus kommt.
 
 **Spulen.** 12 V, Doppelspule.
-- Treiber: ULN2003A (TSSOP-16), 6 Spulen je Baustein, Freilauf über COM an +12 V.
+- Treiber: ULN2003A (TSSOP-16), einer je Relaispaar (4 von 7 Stufen genutzt, freie Eingänge auf GND), Freilauf über COM an +12 V.
 - Puls ≥ 75 ms (5 × Schaltzeit laut Datenblatt).
 
 ### Netzklassen

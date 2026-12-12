@@ -111,7 +111,7 @@ def build():
     s = Sheet("schnittstelle.kicad_sch", "SELV-Insel (KNX, X1), Isolator ISO7762, Register, Waechter", "A2")
     s.note("Designrichtlinie 4. Fassung: Die Basis hat KEINEN Mikrocontroller. Der RP2040 der Front steuert ueber SPI durch den ISO7762.")
     s.note("SELV-Insel links unten: KNX-Klemme, X1, Seite 1 ISO7762, BASE_ID, 1-Wire-Fuehler. 8 mm + Fraesschlitz zur Netzseite.")
-    s.note("Zyklus: Front schiebt 4 Byte in die 595-Kette (Spulen + ADC-Auswahl), LATCH steigend uebernimmt und triggert den Waechter.")
+    s.note("Zyklus: Front schiebt 6 Byte in die 595-Kette (je Relaispaar ein Register; Register 0 auch ADC-Auswahl), LATCH steigend uebernimmt und triggert den Waechter.")
     s.note("Waechter 74LVC1G123 (ca. 220 ms): ohne LATCH-Impulse -> /OE high -> keine Spulenpulse, bistabile Relais halten (Ausfallzustand).")
     GK = "GND_K"
     s.add("aktor:KNX_Klemme", ref("X"), "KNX", "", {"1": "KNX+", "2": GK})
@@ -144,34 +144,26 @@ def build():
           {"2": "WD_Q", "4": "SR_OE", "3": GND, "5": V33})
     R(s, "10k", "SR_OE", V33)
     C(s, "100n", V33, GND)
-    # 595-Kette: U0..U2 Spulen (SET/RST je Kanal, 24 Bit), U3 Auswahl ADC A..C + SYNC
-    NB = 2 * NCH
-    NDRV = (NB + 7) // 8
-    chain = ["MOSI_M"] + ["SR_D%d" % (u + 1) for u in range(NDRV)] + [None]
-    bits = []
-    for u in range(NDRV + 1):
-        if u < NDRV:
-            q = ["Q%d_%d" % (u, i) if 8 * u + i < NB else None for i in range(8)]
-            bits += q
-        else:
-            q = ["SEL_A", "SEL_B", "SEL_C", "ADC_SYNC", None, None, None, None]
+    # 595-Kette: je Relaispaar (Spalte) ein 74HC595 + ULN2003A direkt daneben, damit die Spulenleitungen lokal bleiben.
+    # Register j: Q0 SET(2j+1), Q1 RST(2j+1), Q2 SET(2j+2), Q3 RST(2j+2); Register 0 zusaetzlich Q4..Q7 = SEL_A/B/C, ADC_SYNC.
+    NPAIR = NCH // 2
+    chain = ["MOSI_M"] + ["SR_D%d" % (u + 1) for u in range(NPAIR - 1)] + [None]
+    for u in range(NPAIR):
+        q = ["Q%d_%d" % (u, i) for i in range(4)]
+        q += (["SEL_A", "SEL_B", "SEL_C", "ADC_SYNC"] if u == 0 else [None] * 4)
         s.add("74xx:74HC595", ref("U"), "74HC595PW", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm",
               {"15": q[0], "1": q[1], "2": q[2], "3": q[3], "4": q[4], "5": q[5], "6": q[6], "7": q[7],
                "8": GND, "9": chain[u + 1], "10": V33, "11": "SCK_M", "12": "LATCH_M", "13": "SR_OE", "14": chain[u],
                "16": V33})
         C(s, "100n", V33, GND)
-    # Spulentreiber: 4x ULN2003A (TSSOP-16), je 6 Kanaele (3 Relais), Freilauf ueber COM an +12 V
-    coils = []
-    for ch in range(1, NCH + 1):
-        coils += ["SET_%02d" % ch, "RST_%02d" % ch]
-    for d in range(NB // 6):
-        ins = bits[6 * d: 6 * d + 6] + [None]
-        outs = coils[6 * d: 6 * d + 6] + [None]
+        a_, b_ = "%02d" % (2 * u + 1), "%02d" % (2 * u + 2)
+        outs = ["SET_" + a_, "RST_" + a_, "SET_" + b_, "RST_" + b_]
         nets = {"8": GND, "9": V12}
-        for k in range(7):
-            if ins[k]:
-                nets[str(k + 1)] = ins[k]
-                nets[str(16 - k)] = outs[k]
+        for k in range(4):
+            nets[str(k + 1)] = q[k]
+            nets[str(16 - k)] = outs[k]
+        for k in range(4, 7):          # ungenutzte Eingaenge auf GND
+            nets[str(k + 1)] = GND
         s.add("Transistor_Array:ULN2003A", ref("U"), "ULN2003APWR", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", nets)
         C(s, "100n", V12, GND)
     # Auswahl im Ruhezustand inaktiv (Register hochohmig bei /OE high)
