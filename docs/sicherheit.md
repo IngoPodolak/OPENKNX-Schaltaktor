@@ -1,0 +1,71 @@
+# Sicherheit und Isolation
+
+> Kein zertifiziertes Gerät. Einbau, Prüfung und Inbetriebnahme nur durch eine Elektrofachkraft.
+
+## Potentialbereiche
+
+| Bereich | Potential | Wo |
+|---|---|---|
+| Lastkreise | je Kanal eigene Phase möglich (L1/L2/L3), 400 V zwischen Kanälen | Leistungsplatine F.Cu, Klemmen, Relais |
+| Messteil, Relaistreiber, Mess-Controller | netzbezogen (GND_M = N) | Leistungsplatine In1/In2/B.Cu |
+| KNX, Bedienung, USB-C | SELV | Frontplatine links vom ISO7741 |
+
+## Abstände
+
+| Zwischen | Luft-/Kriechstrecke | Umsetzung |
+|---|---|---|
+| Netz ↔ netzbezogene Kleinspannung | ≥ 3,0 mm | Regel in `aktor_leistung.kicad_dru` |
+| Kanal ↔ Nachbarkanal (400 V) | ≥ 4,0 mm | Regel + Frässchlitze zwischen Kontaktpins |
+| offener Relaiskontakt | ≥ 3,0 mm | Regel je Kanal |
+| Netzseite ↔ KNX/SELV | ≥ 8,0 mm (verstärkt) | ISO7741 (Gehäuse 8 mm), 1-mm-Schlitz darunter, Regel in `aktor_front.kicad_dru` |
+
+Innenlage In1 (GND_M) liegt unter den 230-V-Flächen der Oberseite.
+Zwischen beiden liegt das Prepreg (ca. 0,2 mm). Das ist Basisisolierung zwischen Netz und **netzbezogener** Kleinspannung und damit zulässig.
+SELV gibt es auf der Leistungsplatine nicht.
+In den Innenlagen halten alle Kleinspannungsleiter 3,2 mm Abstand zu den 230-V-Bohrungen.
+
+## Netzteil
+
+- Nur gekapseltes Modul **HLK-5M12**. Kein Kondensatornetzteil, kein trafoloser Buck.
+- Davor:
+  - Feinsicherung **T 1 A** (Littelfuse 443, SMD 2410),
+  - Einschalt-NTC 10 Ω,
+  - Varistor **S07K275**.
+- Der Durchschleifpfad L/N (16 A) läuft an der Feinsicherung vorbei.
+
+## Spannungsmessung
+
+- Teiler je Kanal: **4 × 560 kΩ (1206) in Reihe** + 6,19 kΩ, 10 nF.
+- Jeder 1206-Widerstand sieht höchstens etwa 100 V.
+- Querstrom etwa 0,1 mA. Bei 12 Kanälen an einem FI ergibt das 1,2 mA. Das liegt weit unter der Auslöseschwelle eines 30-mA-FI.
+
+## Relais
+
+- Hongfa HFE20, bistabil, Kontakt **W+AgSnO2** (Wolfram-Vorkontakt) für 500 A / 2 ms.
+- Nullpunktschaltung reduziert die Kontaktbelastung zusätzlich.
+
+## Prüfung vor dem ersten Einbau
+
+1. Sichtprüfung:
+   - Schlitze gefräst,
+   - keine Lötbrücken,
+   - Abstände der THT-Lötstellen.
+2. **Hochspannungsprüfung** 2,5–4 kV AC (oder 3,5–5,6 kV DC), 60 s:
+   - Prüfspannung zwischen allen L/N-/Kanalklemmen (gebrückt) und KNX + USB-Schirm (gebrückt).
+   - Kein Durchschlag, Ableitstrom < 1 mA.
+3. Isolationsmessung 500 V DC zwischen benachbarten Kanälen: > 100 MΩ.
+4. Erstes Einschalten:
+   - KNX/USB **ohne** Netz,
+   - danach Netz über einen Trenntrafo mit Strombegrenzung.
+
+## Thermik
+
+- Je Kanal fallen bei 20 A etwa 2–2,5 W Verlust an.
+- Summenstrom-Startwert 120 A je Gerät. Den Endwert im Wärmetest bestätigen.
+- Ein Temperatursensor auf der Leistungsplatine löst Warnung und Lastabwurf aus.
+
+## Grenzen
+
+- Kein Motorschutz. Drehstrommotoren über Schütz schalten.
+- Jalousien nur mit Software-Verriegelung (keine Umschaltrelais).
+- Gehäuse aus PC-FR (UL 94 V-0). PLA ist ungeeignet.

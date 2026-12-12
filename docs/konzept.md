@@ -1,0 +1,81 @@
+# Konzept und Funktionen
+
+## Messung je Kanal
+
+- **Strom:** Hall-Sensor Cross Chip CC6920BSO-30A im Eingangsstrompfad. ±30 A Messbereich, weil 20 A effektiv einen Scheitelwert von 28 A haben. 0,9 mΩ, Basisisolierung. Ein Shunt ist nicht möglich, weil jeder Kanal an einer anderen Phase liegen kann.
+- **Spannung:** hochohmiger Teiler vom Kanaleingang gegen N.
+- **Abtastung:** 3 × ADS131M08 (24 bit, simultan). Damit werden 12 Spannungen und 12 Ströme synchron erfasst.
+- **Berechnung im Mess-Controller:**
+  - Urms, Irms, P, S, cos φ, kWh;
+  - Phase (0°/120°/240° gegenüber der Versorgungsphase → L1/L2/L3).
+- **Unterschiedliche FI je Kanal funktionieren.** Bedingungen:
+  - Der Last-N läuft nicht durch den Aktor.
+  - L/N der Versorgung kommen aus demselben Kreis.
+
+## Sicherungs-/FI-Überwachung
+
+- Eingang unter 50 V bei vorhandener Versorgung → nach einstellbarer Verzögerung Alarm „Sicherung/FI ausgelöst“.
+- Die Überwachung funktioniert auch bei ausgeschaltetem Relais.
+- Fehlt die Versorgung, gibt es keinen Kanalalarm, sondern die Meldung „Messteil ohne Versorgung“.
+- Weitere Alarme:
+  - Strom-Grenzwert,
+  - Lastausfall (ein, aber kein Strom),
+  - optional Abschalten bei Überlast.
+
+## LED-Bild je Kanal
+
+| Zustand | LED |
+|---|---|
+| aus, Eingang hat Spannung | aus |
+| ein | grün |
+| Eingang spannungslos | rot dauerhaft |
+| Grenzwert überschritten | rot blinkend |
+| Lastausfall | grün blinkend |
+| Handbetrieb / gesperrt | rot + grün |
+
+Geräte-LEDs: NETZ grün, HAND gelb, PROG rot.
+
+## Nullpunktschaltung
+
+- **Einschalten** im Spannungsnulldurchgang des eigenen Kanals.
+- **Ausschalten** im Stromnulldurchgang.
+- Die Relais-Schaltzeit wird bei jedem Schalten nachgemessen und ausgeglichen.
+- Je Kanal in der ETS abschaltbar.
+
+## Drehstromgruppen (400 V)
+
+- Drei beliebige Kanäle lassen sich zu einer Gruppe koppeln, bis zu 4 Gruppen.
+- Jede Phase schaltet in ihrem Nulldurchgang, also um 3,3 ms versetzt.
+- Die Gruppe misst Summenleistung und den Strom je Phase.
+- Prüfungen:
+  - Drehfeld,
+  - Phasenzuordnung,
+  - Phasenausfall, optional mit Abschalten der ganzen Gruppe.
+
+## Jalousie/Rollladen
+
+- Kanalpaare 1+2 … 11+12, frei gemischt mit Schaltkanälen. Der ungerade Kanal fährt auf, der gerade ab.
+- **Laufzeit:** Der Strom fällt am Endschalter auf null. Daraus lernt der Aktor die Fahrzeit und meldet die Position in %.
+- **Verriegelung per Software:**
+  - Nie beide Relais eines Paars gleichzeitig ein.
+  - Umschaltpause 500 ms.
+  - Fließt auf beiden Kanälen Strom: Notabschaltung und Alarm.
+
+## Firmware
+
+| Teil | Basis | Aufgaben |
+|---|---|---|
+| KNX-Controller (Frontplatine) | OpenKNX, Basis OAM-SwitchActuator | ETS-Applikation, Objekte, Bedienung, Weiterreichen von Firmware-Updates |
+| Mess-Controller (Leistungsplatine) | eigene Firmware | Abtastung, Berechnung, Relaispulse, Nullpunktschaltung |
+
+Updates laufen über KNX (OpenKNX-Toolbox). Im Notfall geht es über USB-C: BOOT halten und einstecken.
+
+## Objekte je Kanal
+
+| Objekt | DPT |
+|---|---|
+| Schalten, Status, Sperre | 1.001 |
+| Spannung, Strom, Wirk-/Scheinleistung, cos φ | 14.x |
+| Energie | 13.010 (Wh) |
+| Erkannte Phase | 5.010 (1/2/3) |
+| Eingang spannungslos, Lastausfall, Grenzwert | 1.005 |

@@ -1,0 +1,7 @@
+(version 1)
+(rule "Netz zu SELV (verstaerkte Isolierung)"
+  (constraint clearance (min 8.0mm))
+  (condition "(A.NetName == 'GND_M' || A.NetName == '+3V3_M' || A.NetName == 'M_*') && !(B.NetName == 'GND_M' || B.NetName == '+3V3_M' || B.NetName == 'M_*') && !A.insideCourtyard('U4') && !B.insideCourtyard('U4')"))
+(rule "Isolator intern (Gehaeuse 8 mm Kriechstrecke, Schlitz darunter)"
+  (constraint clearance (min 0.15mm))
+  (condition "A.insideCourtyard('U4') && B.insideCourtyard('U4')"))

@@ -1,0 +1,151 @@
+(version 1)
+(rule "Netz zu Kleinspannung (Basisisolierung)"
+  (constraint clearance (min 3.0mm))
+  (condition "(A.NetName == 'LIN_*' || A.NetName == 'LS_*' || A.NetName == 'LOUT_*' || A.NetName == 'UA_*' || A.NetName == 'UB_*' || A.NetName == 'UC_*' || A.NetName == 'L_SUP' || A.NetName == 'L_F' || A.NetName == 'L_NTC')"))
+(rule "Kanal 01 zu fremder Phase (400 V)"
+  (constraint clearance (min 4.0mm))
+  (condition "(A.NetName == 'LIN_01' || A.NetName == 'LS_01' || A.NetName == 'LOUT_01' || A.NetName == 'UA_01' || A.NetName == 'UB_01' || A.NetName == 'UC_01') && (B.NetName == 'LIN_*' || B.NetName == 'LS_*' || B.NetName == 'LOUT_*' || B.NetName == 'UA_*' || B.NetName == 'UB_*' || B.NetName == 'UC_*' || B.NetName == 'L_SUP' || B.NetName == 'L_F' || B.NetName == 'L_NTC') && !(B.NetName == 'LIN_01' || B.NetName == 'LS_01' || B.NetName == 'LOUT_01' || B.NetName == 'UA_01' || B.NetName == 'UB_01' || B.NetName == 'UC_01')"))
+(rule "Kanal 01 offener Kontakt"
+  (constraint clearance (min 3.0mm))
+  (condition "A.NetName == 'LOUT_01' && (B.NetName == 'LS_01' || B.NetName == 'LIN_01')"))
+(rule "Kanal 01 gleiches Potenzial"
+  (constraint clearance (min 0.25mm))
+  (condition "(A.NetName == 'LIN_01' || A.NetName == 'LS_01') && (B.NetName == 'LIN_01' || B.NetName == 'LS_01')"))
+(rule "Kanal 01 Spannungsteiler"
+  (constraint clearance (min 0.4mm))
+  (condition "(A.NetName == 'LIN_01' || A.NetName == 'UA_01' || A.NetName == 'UB_01' || A.NetName == 'UC_01' || A.NetName == 'U_01') && (B.NetName == 'LIN_01' || B.NetName == 'UA_01' || B.NetName == 'UB_01' || B.NetName == 'UC_01' || B.NetName == 'U_01')"))
+(rule "Kanal 02 zu fremder Phase (400 V)"
+  (constraint clearance (min 4.0mm))
+  (condition "(A.NetName == 'LIN_02' || A.NetName == 'LS_02' || A.NetName == 'LOUT_02' || A.NetName == 'UA_02' || A.NetName == 'UB_02' || A.NetName == 'UC_02') && (B.NetName == 'LIN_*' || B.NetName == 'LS_*' || B.NetName == 'LOUT_*' || B.NetName == 'UA_*' || B.NetName == 'UB_*' || B.NetName == 'UC_*' || B.NetName == 'L_SUP' || B.NetName == 'L_F' || B.NetName == 'L_NTC') && !(B.NetName == 'LIN_02' || B.NetName == 'LS_02' || B.NetName == 'LOUT_02' || B.NetName == 'UA_02' || B.NetName == 'UB_02' || B.NetName == 'UC_02')"))
+(rule "Kanal 02 offener Kontakt"
+  (constraint clearance (min 3.0mm))
+  (condition "A.NetName == 'LOUT_02' && (B.NetName == 'LS_02' || B.NetName == 'LIN_02')"))
+(rule "Kanal 02 gleiches Potenzial"
+  (constraint clearance (min 0.25mm))
+  (condition "(A.NetName == 'LIN_02' || A.NetName == 'LS_02') && (B.NetName == 'LIN_02' || B.NetName == 'LS_02')"))
+(rule "Kanal 02 Spannungsteiler"
+  (constraint clearance (min 0.4mm))
+  (condition "(A.NetName == 'LIN_02' || A.NetName == 'UA_02' || A.NetName == 'UB_02' || A.NetName == 'UC_02' || A.NetName == 'U_02') && (B.NetName == 'LIN_02' || B.NetName == 'UA_02' || B.NetName == 'UB_02' || B.NetName == 'UC_02' || B.NetName == 'U_02')"))
+(rule "Kanal 03 zu fremder Phase (400 V)"
+  (constraint clearance (min 4.0mm))
+  (condition "(A.NetName == 'LIN_03' || A.NetName == 'LS_03' || A.NetName == 'LOUT_03' || A.NetName == 'UA_03' || A.NetName == 'UB_03' || A.NetName == 'UC_03') && (B.NetName == 'LIN_*' || B.NetName == 'LS_*' || B.NetName == 'LOUT_*' || B.NetName == 'UA_*' || B.NetName == 'UB_*' || B.NetName == 'UC_*' || B.NetName == 'L_SUP' || B.NetName == 'L_F' || B.NetName == 'L_NTC') && !(B.NetName == 'LIN_03' || B.NetName == 'LS_03' || B.NetName == 'LOUT_03' || B.NetName == 'UA_03' || B.NetName == 'UB_03' || B.NetName == 'UC_03')"))
+(rule "Kanal 03 offener Kontakt"
+  (constraint clearance (min 3.0mm))
+  (condition "A.NetName == 'LOUT_03' && (B.NetName == 'LS_03' || B.NetName == 'LIN_03')"))
+(rule "Kanal 03 gleiches Potenzial"
+  (constraint clearance (min 0.25mm))
+  (condition "(A.NetName == 'LIN_03' || A.NetName == 'LS_03') && (B.NetName == 'LIN_03' || B.NetName == 'LS_03')"))
+(rule "Kanal 03 Spannungsteiler"
+  (constraint clearance (min 0.4mm))
+  (condition "(A.NetName == 'LIN_03' || A.NetName == 'UA_03' || A.NetName == 'UB_03' || A.NetName == 'UC_03' || A.NetName == 'U_03') && (B.NetName == 'LIN_03' || B.NetName == 'UA_03' || B.NetName == 'UB_03' || B.NetName == 'UC_03' || B.NetName == 'U_03')"))
+(rule "Kanal 04 zu fremder Phase (400 V)"
+  (constraint clearance (min 4.0mm))
+  (condition "(A.NetName == 'LIN_04' || A.NetName == 'LS_04' || A.NetName == 'LOUT_04' || A.NetName == 'UA_04' || A.NetName == 'UB_04' || A.NetName == 'UC_04') && (B.NetName == 'LIN_*' || B.NetName == 'LS_*' || B.NetName == 'LOUT_*' || B.NetName == 'UA_*' || B.NetName == 'UB_*' || B.NetName == 'UC_*' || B.NetName == 'L_SUP' || B.NetName == 'L_F' || B.NetName == 'L_NTC') && !(B.NetName == 'LIN_04' || B.NetName == 'LS_04' || B.NetName == 'LOUT_04' || B.NetName == 'UA_04' || B.NetName == 'UB_04' || B.NetName == 'UC_04')"))
+(rule "Kanal 04 offener Kontakt"
+  (constraint clearance (min 3.0mm))
+  (condition "A.NetName == 'LOUT_04' && (B.NetName == 'LS_04' || B.NetName == 'LIN_04')"))
+(rule "Kanal 04 gleiches Potenzial"
+  (constraint clearance (min 0.25mm))
+  (condition "(A.NetName == 'LIN_04' || A.NetName == 'LS_04') && (B.NetName == 'LIN_04' || B.NetName == 'LS_04')"))
+(rule "Kanal 04 Spannungsteiler"
+  (constraint clearance (min 0.4mm))
+  (condition "(A.NetName == 'LIN_04' || A.NetName == 'UA_04' || A.NetName == 'UB_04' || A.NetName == 'UC_04' || A.NetName == 'U_04') && (B.NetName == 'LIN_04' || B.NetName == 'UA_04' || B.NetName == 'UB_04' || B.NetName == 'UC_04' || B.NetName == 'U_04')"))
+(rule "Kanal 05 zu fremder Phase (400 V)"
+  (constraint clearance (min 4.0mm))
+  (condition "(A.NetName == 'LIN_05' || A.NetName == 'LS_05' || A.NetName == 'LOUT_05' || A.NetName == 'UA_05' || A.NetName == 'UB_05' || A.NetName == 'UC_05') && (B.NetName == 'LIN_*' || B.NetName == 'LS_*' || B.NetName == 'LOUT_*' || B.NetName == 'UA_*' || B.NetName == 'UB_*' || B.NetName == 'UC_*' || B.NetName == 'L_SUP' || B.NetName == 'L_F' || B.NetName == 'L_NTC') && !(B.NetName == 'LIN_05' || B.NetName == 'LS_05' || B.NetName == 'LOUT_05' || B.NetName == 'UA_05' || B.NetName == 'UB_05' || B.NetName == 'UC_05')"))
+(rule "Kanal 05 offener Kontakt"
+  (constraint clearance (min 3.0mm))
+  (condition "A.NetName == 'LOUT_05' && (B.NetName == 'LS_05' || B.NetName == 'LIN_05')"))
+(rule "Kanal 05 gleiches Potenzial"
+  (constraint clearance (min 0.25mm))
+  (condition "(A.NetName == 'LIN_05' || A.NetName == 'LS_05') && (B.NetName == 'LIN_05' || B.NetName == 'LS_05')"))
+(rule "Kanal 05 Spannungsteiler"
+  (constraint clearance (min 0.4mm))
+  (condition "(A.NetName == 'LIN_05' || A.NetName == 'UA_05' || A.NetName == 'UB_05' || A.NetName == 'UC_05' || A.NetName == 'U_05') && (B.NetName == 'LIN_05' || B.NetName == 'UA_05' || B.NetName == 'UB_05' || B.NetName == 'UC_05' || B.NetName == 'U_05')"))
+(rule "Kanal 06 zu fremder Phase (400 V)"
+  (constraint clearance (min 4.0mm))
+  (condition "(A.NetName == 'LIN_06' || A.NetName == 'LS_06' || A.NetName == 'LOUT_06' || A.NetName == 'UA_06' || A.NetName == 'UB_06' || A.NetName == 'UC_06') && (B.NetName == 'LIN_*' || B.NetName == 'LS_*' || B.NetName == 'LOUT_*' || B.NetName == 'UA_*' || B.NetName == 'UB_*' || B.NetName == 'UC_*' || B.NetName == 'L_SUP' || B.NetName == 'L_F' || B.NetName == 'L_NTC') && !(B.NetName == 'LIN_06' || B.NetName == 'LS_06' || B.NetName == 'LOUT_06' || B.NetName == 'UA_06' || B.NetName == 'UB_06' || B.NetName == 'UC_06')"))
+(rule "Kanal 06 offener Kontakt"
+  (constraint clearance (min 3.0mm))
+  (condition "A.NetName == 'LOUT_06' && (B.NetName == 'LS_06' || B.NetName == 'LIN_06')"))
+(rule "Kanal 06 gleiches Potenzial"
+  (constraint clearance (min 0.25mm))
+  (condition "(A.NetName == 'LIN_06' || A.NetName == 'LS_06') && (B.NetName == 'LIN_06' || B.NetName == 'LS_06')"))
+(rule "Kanal 06 Spannungsteiler"
+  (constraint clearance (min 0.4mm))
+  (condition "(A.NetName == 'LIN_06' || A.NetName == 'UA_06' || A.NetName == 'UB_06' || A.NetName == 'UC_06' || A.NetName == 'U_06') && (B.NetName == 'LIN_06' || B.NetName == 'UA_06' || B.NetName == 'UB_06' || B.NetName == 'UC_06' || B.NetName == 'U_06')"))
+(rule "Kanal 07 zu fremder Phase (400 V)"
+  (constraint clearance (min 4.0mm))
+  (condition "(A.NetName == 'LIN_07' || A.NetName == 'LS_07' || A.NetName == 'LOUT_07' || A.NetName == 'UA_07' || A.NetName == 'UB_07' || A.NetName == 'UC_07') && (B.NetName == 'LIN_*' || B.NetName == 'LS_*' || B.NetName == 'LOUT_*' || B.NetName == 'UA_*' || B.NetName == 'UB_*' || B.NetName == 'UC_*' || B.NetName == 'L_SUP' || B.NetName == 'L_F' || B.NetName == 'L_NTC') && !(B.NetName == 'LIN_07' || B.NetName == 'LS_07' || B.NetName == 'LOUT_07' || B.NetName == 'UA_07' || B.NetName == 'UB_07' || B.NetName == 'UC_07')"))
+(rule "Kanal 07 offener Kontakt"
+  (constraint clearance (min 3.0mm))
+  (condition "A.NetName == 'LOUT_07' && (B.NetName == 'LS_07' || B.NetName == 'LIN_07')"))
+(rule "Kanal 07 gleiches Potenzial"
+  (constraint clearance (min 0.25mm))
+  (condition "(A.NetName == 'LIN_07' || A.NetName == 'LS_07') && (B.NetName == 'LIN_07' || B.NetName == 'LS_07')"))
+(rule "Kanal 07 Spannungsteiler"
+  (constraint clearance (min 0.4mm))
+  (condition "(A.NetName == 'LIN_07' || A.NetName == 'UA_07' || A.NetName == 'UB_07' || A.NetName == 'UC_07' || A.NetName == 'U_07') && (B.NetName == 'LIN_07' || B.NetName == 'UA_07' || B.NetName == 'UB_07' || B.NetName == 'UC_07' || B.NetName == 'U_07')"))
+(rule "Kanal 08 zu fremder Phase (400 V)"
+  (constraint clearance (min 4.0mm))
+  (condition "(A.NetName == 'LIN_08' || A.NetName == 'LS_08' || A.NetName == 'LOUT_08' || A.NetName == 'UA_08' || A.NetName == 'UB_08' || A.NetName == 'UC_08') && (B.NetName == 'LIN_*' || B.NetName == 'LS_*' || B.NetName == 'LOUT_*' || B.NetName == 'UA_*' || B.NetName == 'UB_*' || B.NetName == 'UC_*' || B.NetName == 'L_SUP' || B.NetName == 'L_F' || B.NetName == 'L_NTC') && !(B.NetName == 'LIN_08' || B.NetName == 'LS_08' || B.NetName == 'LOUT_08' || B.NetName == 'UA_08' || B.NetName == 'UB_08' || B.NetName == 'UC_08')"))
+(rule "Kanal 08 offener Kontakt"
+  (constraint clearance (min 3.0mm))
+  (condition "A.NetName == 'LOUT_08' && (B.NetName == 'LS_08' || B.NetName == 'LIN_08')"))
+(rule "Kanal 08 gleiches Potenzial"
+  (constraint clearance (min 0.25mm))
+  (condition "(A.NetName == 'LIN_08' || A.NetName == 'LS_08') && (B.NetName == 'LIN_08' || B.NetName == 'LS_08')"))
+(rule "Kanal 08 Spannungsteiler"
+  (constraint clearance (min 0.4mm))
+  (condition "(A.NetName == 'LIN_08' || A.NetName == 'UA_08' || A.NetName == 'UB_08' || A.NetName == 'UC_08' || A.NetName == 'U_08') && (B.NetName == 'LIN_08' || B.NetName == 'UA_08' || B.NetName == 'UB_08' || B.NetName == 'UC_08' || B.NetName == 'U_08')"))
+(rule "Kanal 09 zu fremder Phase (400 V)"
+  (constraint clearance (min 4.0mm))
+  (condition "(A.NetName == 'LIN_09' || A.NetName == 'LS_09' || A.NetName == 'LOUT_09' || A.NetName == 'UA_09' || A.NetName == 'UB_09' || A.NetName == 'UC_09') && (B.NetName == 'LIN_*' || B.NetName == 'LS_*' || B.NetName == 'LOUT_*' || B.NetName == 'UA_*' || B.NetName == 'UB_*' || B.NetName == 'UC_*' || B.NetName == 'L_SUP' || B.NetName == 'L_F' || B.NetName == 'L_NTC') && !(B.NetName == 'LIN_09' || B.NetName == 'LS_09' || B.NetName == 'LOUT_09' || B.NetName == 'UA_09' || B.NetName == 'UB_09' || B.NetName == 'UC_09')"))
+(rule "Kanal 09 offener Kontakt"
+  (constraint clearance (min 3.0mm))
+  (condition "A.NetName == 'LOUT_09' && (B.NetName == 'LS_09' || B.NetName == 'LIN_09')"))
+(rule "Kanal 09 gleiches Potenzial"
+  (constraint clearance (min 0.25mm))
+  (condition "(A.NetName == 'LIN_09' || A.NetName == 'LS_09') && (B.NetName == 'LIN_09' || B.NetName == 'LS_09')"))
+(rule "Kanal 09 Spannungsteiler"
+  (constraint clearance (min 0.4mm))
+  (condition "(A.NetName == 'LIN_09' || A.NetName == 'UA_09' || A.NetName == 'UB_09' || A.NetName == 'UC_09' || A.NetName == 'U_09') && (B.NetName == 'LIN_09' || B.NetName == 'UA_09' || B.NetName == 'UB_09' || B.NetName == 'UC_09' || B.NetName == 'U_09')"))
+(rule "Kanal 10 zu fremder Phase (400 V)"
+  (constraint clearance (min 4.0mm))
+  (condition "(A.NetName == 'LIN_10' || A.NetName == 'LS_10' || A.NetName == 'LOUT_10' || A.NetName == 'UA_10' || A.NetName == 'UB_10' || A.NetName == 'UC_10') && (B.NetName == 'LIN_*' || B.NetName == 'LS_*' || B.NetName == 'LOUT_*' || B.NetName == 'UA_*' || B.NetName == 'UB_*' || B.NetName == 'UC_*' || B.NetName == 'L_SUP' || B.NetName == 'L_F' || B.NetName == 'L_NTC') && !(B.NetName == 'LIN_10' || B.NetName == 'LS_10' || B.NetName == 'LOUT_10' || B.NetName == 'UA_10' || B.NetName == 'UB_10' || B.NetName == 'UC_10')"))
+(rule "Kanal 10 offener Kontakt"
+  (constraint clearance (min 3.0mm))
+  (condition "A.NetName == 'LOUT_10' && (B.NetName == 'LS_10' || B.NetName == 'LIN_10')"))
+(rule "Kanal 10 gleiches Potenzial"
+  (constraint clearance (min 0.25mm))
+  (condition "(A.NetName == 'LIN_10' || A.NetName == 'LS_10') && (B.NetName == 'LIN_10' || B.NetName == 'LS_10')"))
+(rule "Kanal 10 Spannungsteiler"
+  (constraint clearance (min 0.4mm))
+  (condition "(A.NetName == 'LIN_10' || A.NetName == 'UA_10' || A.NetName == 'UB_10' || A.NetName == 'UC_10' || A.NetName == 'U_10') && (B.NetName == 'LIN_10' || B.NetName == 'UA_10' || B.NetName == 'UB_10' || B.NetName == 'UC_10' || B.NetName == 'U_10')"))
+(rule "Kanal 11 zu fremder Phase (400 V)"
+  (constraint clearance (min 4.0mm))
+  (condition "(A.NetName == 'LIN_11' || A.NetName == 'LS_11' || A.NetName == 'LOUT_11' || A.NetName == 'UA_11' || A.NetName == 'UB_11' || A.NetName == 'UC_11') && (B.NetName == 'LIN_*' || B.NetName == 'LS_*' || B.NetName == 'LOUT_*' || B.NetName == 'UA_*' || B.NetName == 'UB_*' || B.NetName == 'UC_*' || B.NetName == 'L_SUP' || B.NetName == 'L_F' || B.NetName == 'L_NTC') && !(B.NetName == 'LIN_11' || B.NetName == 'LS_11' || B.NetName == 'LOUT_11' || B.NetName == 'UA_11' || B.NetName == 'UB_11' || B.NetName == 'UC_11')"))
+(rule "Kanal 11 offener Kontakt"
+  (constraint clearance (min 3.0mm))
+  (condition "A.NetName == 'LOUT_11' && (B.NetName == 'LS_11' || B.NetName == 'LIN_11')"))
+(rule "Kanal 11 gleiches Potenzial"
+  (constraint clearance (min 0.25mm))
+  (condition "(A.NetName == 'LIN_11' || A.NetName == 'LS_11') && (B.NetName == 'LIN_11' || B.NetName == 'LS_11')"))
+(rule "Kanal 11 Spannungsteiler"
+  (constraint clearance (min 0.4mm))
+  (condition "(A.NetName == 'LIN_11' || A.NetName == 'UA_11' || A.NetName == 'UB_11' || A.NetName == 'UC_11' || A.NetName == 'U_11') && (B.NetName == 'LIN_11' || B.NetName == 'UA_11' || B.NetName == 'UB_11' || B.NetName == 'UC_11' || B.NetName == 'U_11')"))
+(rule "Kanal 12 zu fremder Phase (400 V)"
+  (constraint clearance (min 4.0mm))
+  (condition "(A.NetName == 'LIN_12' || A.NetName == 'LS_12' || A.NetName == 'LOUT_12' || A.NetName == 'UA_12' || A.NetName == 'UB_12' || A.NetName == 'UC_12') && (B.NetName == 'LIN_*' || B.NetName == 'LS_*' || B.NetName == 'LOUT_*' || B.NetName == 'UA_*' || B.NetName == 'UB_*' || B.NetName == 'UC_*' || B.NetName == 'L_SUP' || B.NetName == 'L_F' || B.NetName == 'L_NTC') && !(B.NetName == 'LIN_12' || B.NetName == 'LS_12' || B.NetName == 'LOUT_12' || B.NetName == 'UA_12' || B.NetName == 'UB_12' || B.NetName == 'UC_12')"))
+(rule "Kanal 12 offener Kontakt"
+  (constraint clearance (min 3.0mm))
+  (condition "A.NetName == 'LOUT_12' && (B.NetName == 'LS_12' || B.NetName == 'LIN_12')"))
+(rule "Kanal 12 gleiches Potenzial"
+  (constraint clearance (min 0.25mm))
+  (condition "(A.NetName == 'LIN_12' || A.NetName == 'LS_12') && (B.NetName == 'LIN_12' || B.NetName == 'LS_12')"))
+(rule "Kanal 12 Spannungsteiler"
+  (constraint clearance (min 0.4mm))
+  (condition "(A.NetName == 'LIN_12' || A.NetName == 'UA_12' || A.NetName == 'UB_12' || A.NetName == 'UC_12' || A.NetName == 'U_12') && (B.NetName == 'LIN_12' || B.NetName == 'UA_12' || B.NetName == 'UB_12' || B.NetName == 'UC_12' || B.NetName == 'U_12')"))
+(rule "Versorgung L intern"
+  (constraint clearance (min 0.4mm))
+  (condition "(A.NetName == 'L_SUP' || A.NetName == 'L_F' || A.NetName == 'L_NTC') && (B.NetName == 'L_SUP' || B.NetName == 'L_F' || B.NetName == 'L_NTC')"))
