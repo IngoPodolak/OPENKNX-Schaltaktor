@@ -12,12 +12,15 @@ Abweichungen stehen begründet in der README des jeweiligen Geräts.
 |---|---|
 | Lötstopplack | **schwarz** (beide Platinen, beide Seiten) |
 | Bestückungsdruck | **weiß** |
-| Gehäuse | 3D-Druck **schwarz**, Beschriftung **weiß** (Zweifarbdruck: Schrift als eigener Körper), Material PC-FR (UL 94 V-0) oder ASA/PETG für Kleinspannungsgeräte, **kein PLA** |
+| Gehäuse | 3D-Druck **schwarz**, Beschriftung **weiß** (Mehrfarbdruck, z. B. Bambu H2C/AMS, Schrift als eigener Körper bzw. 3MF), Material PC-FR (UL 94 V-0) für 230-V-Geräte, PETG/ASA für reine Kleinspannung, **kein PLA** |
+| Beschriftungsfeld | dunkelgrau, 0,5 mm vertieft, durchgehend unter den Kanälen |
+| LED-Fenster | klar (transparentes Filament) |
 | Frontkappe | magnetisch, mit Gerätename, Kanalnummern, „OpenKNX“ |
 | Frontblende | Kanalnummern oben, LEDs darunter, Taster darunter, Typzeile unten; LED-Fenster klar |
 | Kanal-LEDs | je Kanal zwei einzelne 0603-LEDs: **grün** = Ausgang ein, **rot** = Fehler (z. B. Sicherung ausgelöst, Überlast, Antrieb fehlt) |
 | Geräte-LEDs | grün NETZ, gelb HAND, rot PROG |
-| Taster | ein Taster je Kanal direkt unter den LEDs, dazu PROG (Front) und BOOT (unten bei USB-C) |
+| Bedienelement je Kanal | Taster direkt unter den LEDs (geräteabhängig auch Schiebeschalter EIN/BUS/AUS), dazu PROG (Front) und BOOT (unten bei USB-C) |
+| LED-Farben | grün = ein; rot = Fehler (Sicherung/FI/Überstrom); rot blinkend = Grenzwert; gelb/orange = Handbetrieb |
 
 ## 2. Anschlüsse und ihre Lage
 
@@ -43,7 +46,8 @@ Ansicht **von vorne im eingebauten Zustand**:
 | Eingänge (von LS/FI) | **immer unten** – auch Kleinspannungs-Einspeisungen (z. B. 24 V für Stellantriebe) |
 | Abgänge (zu Reihenklemmen/Verbraucher) | **immer oben** |
 | Versorgung L + N | **unten** (wenn das Gerät eine hat), je **2 Klemmstellen** pro Leiter zum Durchbrücken auf das nächste Gerät |
-| Lastspannungs-Einspeisung | ebenfalls doppelt (z. B. Ux Ux Nx Nx) zum Durchbrücken |
+| Lastspannungs-Einspeisung | ebenfalls doppelt zum Durchbrücken: 24-V-Geräte **+ + − −**, Lastspannung z. B. **Ux Ux Nx Nx** |
+| Klemmenschächte | oben und unten offen bis knapp über die Platine, damit die Hebel frei aufschwenken |
 | KNX-Klemme | **immer unten**, auf der Grundplatine |
 | USB-C | **direkt neben der KNX-Klemme**, stehend, von vorne erreichbar; BOOT-Taster daneben |
 | Lage | alle Anschlüsse auf der **Grundplatine** (Hutschienen-Ebene), nichts auf dem Buckel; links/rechts innerhalb der Unterseite frei |
