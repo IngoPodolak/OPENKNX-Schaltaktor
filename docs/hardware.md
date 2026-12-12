@@ -23,7 +23,8 @@ Stand 12.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
 
 **Aufbau und Lagen**
 - 206 × 86 mm, **4 Lagen**:
-  - F.Cu: Lastströme als Kupferflächen.
+  - F.Cu: Lastströme im Kanalbereich (Klemme → Hall-Sensor → oberes Ende der Kanalbahn) und kurze Stücke an den Relais; sonst Massefläche.
+  - In1 (2 oz): die langen Lastbahnen durch die Relaisreihen (LS der Kanäle mit Relais in Reihe A, LOUT der Kanäle mit Relais in Reihe B). Übergang F.Cu → In1 über 6 Durchkontaktierungen 0,9/0,5 mm je Kanal bei y 46–48.
   - In1: GND_M-Fläche (netzbezogen), **unter allen Lastbahnen ausgespart** (zwischen F.Cu und In1 liegen nur ca. 0,2 mm Prepreg).
   - In2/B.Cu: Signale.
   - SMD-Bauteile sitzen auf B.Cu.
@@ -35,7 +36,7 @@ Stand 12.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
 
 **Kanäle und Klemmen**
 - Raster **13 mm**: Kanal k bei x = 26,5 + 13·(k−1). Ein- und Ausgangsklemme sowie Hall-Sensor stehen auf derselben Linie.
-- Lastbahnen 4 mm breit (2 oz außen, ohne Lötstopp und mit Lot verstärkt), in den Engstellen zwischen den Relaisreihen 3,5 mm. Schmaler als beim ersten Entwurf, damit zwischen den Bahnen Platz für Durchkontaktierungen der Steuerleitungen bleibt (Via-Kupfer ≥ 3,05 mm zum Lastkupfer).
+- Lastbahnen 4 mm breit (2 oz außen, ohne Lötstopp und mit Lot verstärkt), die Innenlagenbahnen zwischen den Relaisreihen 3,5 mm (2 oz, nicht verstärkbar). Schmaler als beim ersten Entwurf, damit zwischen den Bahnen Platz für Durchkontaktierungen der Steuerleitungen bleibt (Via-Kupfer ≥ 3,05 mm zum Lastkupfer).
 - Lange Steuer- und Versorgungsnetze (SPI, Latch, OE, SEL, ADC-Takt, +12 V, +3,3 V) laufen als Sammelschienen auf In2 zwischen y 48 und 64 (gen/trunks.py).
 
 **SELV-Insel** x 0–10 mm, auf ganzer Höhe:

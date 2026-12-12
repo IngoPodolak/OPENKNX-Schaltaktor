@@ -112,12 +112,12 @@ power_rects = []   # (net, x0, y0, x1, y1)
 slots = []
 
 
-def R_(netname, x0, y0, x1, y1):
-    power_rects.append((netname, min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
+def R_(netname, x0, y0, x1, y1, lay="F"):
+    power_rects.append((netname, min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1), lay))
 
 
-def pad_rect(netname, p, r=1.4):
-    R_(netname, p[0] - r, p[1] - r, p[0] + r, p[1] + r)
+def pad_rect(netname, p, r=1.4, lay="F"):
+    R_(netname, p[0] - r, p[1] - r, p[0] + r, p[1] + r, lay)
 
 
 def relay(ref, xj, top, rot):
@@ -136,9 +136,22 @@ def set_contacts(kref, ch, in_pin, out_pin):
             p.SetNet(net(c.nets[p.GetNumber()]))
 
 
-def term_out(ch, x):
+def term_out(ch, x, lay="F"):
     n = "LOUT_%02d" % ch
-    R_(n, x - TW / 2, 3.0, x + TW / 2, 14.6)
+    R_(n, x - TW / 2, 3.0, x + TW / 2, 14.6, lay)      # Klemmenstifte verbinden die Lagen
+
+
+IL = "In1"          # lange Lastbahnen durch die Relaisreihen liegen auf der Innenlage (2 oz): dort gilt der
+                    # 3-mm-Abstand fuer Durchkontaktierungen nur noch um die Stifte, nicht entlang der ganzen Bahn
+hvvias = []         # Uebergang F.Cu -> In1 am oberen Ende der Kanalbahn (Kanaele mit Relais in Reihe A)
+
+
+def transition(ch, t):
+    n = "LS_%02d" % ch
+    R_(n, t - TW / 2, 46.0, t + 4.0, 48.5)                 # F.Cu-Flaeche ueber den Vias
+    for vx in (t + 0.95, t + 2.25, t + 3.55):
+        for vy in (46.55, 47.95):
+            hvvias.append((n, vx, vy))
 
 
 # ---------- Klemmen, Relais, Lastbahnen ----------
@@ -161,15 +174,16 @@ for j in range(NCOL):
         pad_rect(n, p5); R_(n, p5[0] - 1.4, 16.0, to + TW / 2, p5[1] + 1.4); term_out(odd, to)
         n = "LS_%02d" % odd
         cl = xj + 9.6
-        pad_rect(n, p4); R_(n, p4[0] - 1.4, p4[1] - 1.4, cl + NW / 2, p4[1] + 1.4)
-        R_(n, cl - NW / 2, p4[1] - 1.4, cl + NW / 2, 48.5)
-        R_(n, to - TW / 2, 46.0, cl + NW / 2, 48.5)
+        pad_rect(n, p4, lay=IL); R_(n, p4[0] - 1.4, p4[1] - 1.4, cl + NW / 2, p4[1] + 1.4, IL)
+        R_(n, cl - NW / 2, p4[1] - 1.4, cl + NW / 2, 48.5, IL)
+        R_(n, to - TW / 2, 46.0, max(cl + NW / 2, to + 4.85), 48.5, IL)
+        transition(odd, to)
         q4, q5 = relay(ke, xj, ROW_B, 0)        # q4 (xj+20, 34.25) Ausgang, q5 (xj+23.5, 41.75) Eingang
         set_contacts(ke, even, "5", "4")
         n = "LOUT_%02d" % even
         cr = xj + 17.6
-        pad_rect(n, q4); R_(n, cr - NW / 2, q4[1] - 1.4, q4[0] + 1.4, q4[1] + 1.4)
-        R_(n, cr - NW / 2, 14.0, cr + NW / 2, q4[1] + 1.4); term_out(even, te)
+        pad_rect(n, q4, lay=IL); R_(n, cr - NW / 2, q4[1] - 1.4, q4[0] + 1.4, q4[1] + 1.4, IL)
+        R_(n, cr - NW / 2, 14.0, cr + NW / 2, q4[1] + 1.4, IL); term_out(even, te, IL)
         n = "LS_%02d" % even
         pad_rect(n, q5); R_(n, te - TW / 2, q5[1] - 1.4, q5[0] + 1.4, 48.5)
     else:
@@ -180,22 +194,23 @@ for j in range(NCOL):
         pad_rect(n, q4); R_(n, te - TW / 2, 14.0, q4[0] + 1.4, q4[1]); term_out(even, te)
         n = "LS_%02d" % even
         cr = xj + 17.6
-        pad_rect(n, q5); R_(n, cr - NW / 2, q5[1] - 1.4, q5[0] + 1.4, q5[1] + 1.4)
-        R_(n, cr - NW / 2, q5[1] - 1.4, cr + NW / 2, 49.0)
-        R_(n, cr - NW / 2, 46.5, te + TW / 2, 49.0)
+        pad_rect(n, q5, lay=IL); R_(n, cr - NW / 2, q5[1] - 1.4, q5[0] + 1.4, q5[1] + 1.4, IL)
+        R_(n, cr - NW / 2, q5[1] - 1.4, cr + NW / 2, 48.5, IL)
+        R_(n, cr - NW / 2, 46.0, te + 4.85, 48.5, IL)
+        transition(even, te)
         p4, p5 = relay(ko, xj, ROW_B, 180)      # p5 (xj+2.5, 34.25) Ausgang, p4 (xj+6, 41.75) Eingang
         set_contacts(ko, odd, "4", "5")
         n = "LOUT_%02d" % odd
         cl = xj + 8.4
-        pad_rect(n, p5); R_(n, p5[0] - 1.4, p5[1] - 1.4, cl + NW / 2, p5[1] + 1.4)
-        R_(n, cl - NW / 2, 14.0, cl + NW / 2, p5[1] + 1.4); term_out(odd, to)
+        pad_rect(n, p5, lay=IL); R_(n, p5[0] - 1.4, p5[1] - 1.4, cl + NW / 2, p5[1] + 1.4, IL)
+        R_(n, cl - NW / 2, 14.0, cl + NW / 2, p5[1] + 1.4, IL); term_out(odd, to, IL)
         n = "LS_%02d" % odd
         pad_rect(n, p4); R_(n, to - TW / 2, p4[1] - 1.4, to + TW / 2, 48.5)
 
 # ---------- Hall-Sensor, LIN, Messteile je Kanal ----------
 pretracks, vias = [], []
 blchan = {}
-BL_Y = 52.0
+BL_Y = 53.7
 for ch in range(1, 13):
     t = T(ch)
     rs = chan[ch]
@@ -237,7 +252,7 @@ for ch in range(1, 13):
     pretracks.append((li, [p1, (XL, BOT_PIN_Y - 1.3), (t, BOT_PIN_Y)], 0.6, "B.Cu"))
     # Messchip des Kanals ueber dem Teiler (Unterseite), Kleinteile links und rechts davon
     blc = [r for r in order if comps[r][0].lib_id == "aktor:BL0942" and comps[r][0].nets.get("4") == "U_%02d" % ch][0]
-    blcap = order[order.index(blc) + 1]
+    blcap = None
     for rot in (0, 180):        # Pins 1-7 (Messeingaenge) links, Pins 8-14 (Bus) rechts zur Via-Gasse
         place(blc, t + 1.6, BL_Y, rot, bottom=True)
         if padpos(blc, "1")[0] < padpos(blc, "14")[0]:
@@ -247,12 +262,12 @@ for ch in range(1, 13):
     ux, uy = padpos(chain[3], "2")
     vx, vy = padpos(blc, "4")
     pretracks.append(("U_%02d" % ch, [(ux, uy), (ux, 58.2), (t + 0.2, 58.2), (t + 0.2, vy), (vx, vy)], 0.2, "B.Cu"))
-    lv = [hallcap[ch]] + [r for r in rs if comps[r][0].lib_id in ("Device:R", "Device:C") and r not in chain]
-    slots_ = [(t - 5.0, 54.3), (t - 3.3, 54.3), (t - 5.0, 51.3), (t - 3.3, 51.3), (t - 5.0, 48.3), (t - 3.3, 48.3)]
+    lv = [r for r in rs if comps[r][0].lib_id in ("Device:R", "Device:C") and r not in chain]
+    lv.insert(1, hallcap[ch])
+    slots_ = [(t - 5.0, 54.3), (t - 3.3, 51.3), (t - 3.3, 54.3), (t - 5.0, 51.3), (t - 5.0, 48.3), (t - 3.3, 48.3)]
     assert len(lv) <= len(slots_), (ch, len(lv))
     for r, (sx, sy) in zip(lv, slots_):
         place(r, sx, sy, 90, bottom=True)
-    place(blcap, t + 2.9, 56.4, 0, bottom=True)
 
 # ---------- SELV-Insel links ----------
 isl = [r for r in order if comps[r][2] == "schnittstelle.kicad_sch"]
@@ -357,7 +372,7 @@ for ch in chan:
     used |= set(chan[ch])
 used |= set(hallcap.values())
 for _b in blchan.values():
-    used |= set(_b)
+    used.add(_b[0])
 rest = [r for r in order if r not in used]
 adc = [r for r in rest if comps[r][2] == "adc.kicad_sch"]
 blocks = []
@@ -450,9 +465,12 @@ for g_ in queue + ([left] if left else []):
 print("nicht platziert:", left, [tuple(round(v,1) for v in r) for r in regs])
 
 # ---------- Zonen ----------
-for name, x0, y0, x1, y1 in power_rects:
+trans_nets = {n for n, _, _ in hvvias}
+keep = []           # Sperrflaechen nur fuer den Rasterrouter (Durchkontaktierungen), nicht in der Platine gespeichert
+for name, x0, y0, x1, y1, lay in power_rects:
+    L_ = pcbnew.F_Cu if lay == "F" else pcbnew.In1_Cu
     z = pcbnew.ZONE(board)
-    z.SetLayer(pcbnew.F_Cu)
+    z.SetLayer(L_)
     z.SetNet(net(name))
     ol = z.Outline(); ol.NewOutline()
     for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
@@ -462,30 +480,34 @@ for name, x0, y0, x1, y1 in power_rects:
     z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
     z.SetAssignedPriority(10)
     board.Add(z)
-    # Sperrflaeche fuer den Autorouter (nur F.Cu)
-    ka = pcbnew.ZONE(board)
-    ka.SetIsRuleArea(True)
-    ka.SetDoNotAllowTracks(True); ka.SetDoNotAllowVias(True)
-    ka.SetDoNotAllowCopperPour(False); ka.SetDoNotAllowPads(False); ka.SetDoNotAllowFootprints(False)
-    ka.SetLayer(pcbnew.F_Cu)
-    ka.SetZoneName("HV-Sperre")
-    o = ka.Outline(); o.NewOutline()
-    e = 3.05  # Via-Kupfer >= 3,05 mm zum Lastkupfer (Regel 3 mm)
-    for x, y in ((x0 - e, y0 - e), (x1 + e, y0 - e), (x1 + e, y1 + e), (x0 - e, y1 + e)):
-        o.Append(MM(x), MM(y))
-    board.Add(ka)
-    # In1 (N-Flaeche) nicht unter Lastkupfer: zwischen F.Cu und In1 liegen nur ca. 0,2 mm Prepreg
+    # Via-Kupfer: >= 3,05 mm zu Lastkupfer auf der Oberseite, >= 1,0 mm (in der Ebene) zu Lastkupfer auf In1
+    e = 3.05 if lay == "F" else 1.0
+    keep.append([x0 - e, y0 - e, x1 + e, y1 + e])
+    # Masse nie direkt ueber/unter Lastkupfer der Nachbarlage: zwischen F.Cu und In1 liegen nur ca. 0,2 mm Prepreg
+    e = 1.0
+    cy0, cy1 = y0 - e, y1 + e
+    if name in trans_nets:      # am Uebergang F.Cu/In1 liegen beide Lagen desselben Netzes uebereinander:
+        if lay == "F":          # dort keine Aussparung (Masse haelt ohnehin 3 mm Abstand in der Lage)
+            cy0 = max(cy0, 50.0)
+        else:
+            cy1 = min(cy1, 45.0)
+    if cy1 - cy0 < 0.5:
+        continue
     kn = pcbnew.ZONE(board)
     kn.SetIsRuleArea(True)
     kn.SetDoNotAllowCopperPour(True)
-    kn.SetDoNotAllowTracks(False); kn.SetDoNotAllowVias(False); kn.SetDoNotAllowPads(False); kn.SetDoNotAllowFootprints(False)
-    kn.SetLayer(pcbnew.In1_Cu)
+    kn.SetDoNotAllowTracks(lay != "F"); kn.SetDoNotAllowVias(False); kn.SetDoNotAllowPads(False); kn.SetDoNotAllowFootprints(False)
+    kn.SetLayer(pcbnew.In1_Cu if lay == "F" else pcbnew.F_Cu)
     kn.SetZoneName("N-Aussparung")
     o = kn.Outline(); o.NewOutline()
-    e = 1.0
-    for x, y in ((x0 - e, y0 - e), (x1 + e, y0 - e), (x1 + e, y1 + e), (x0 - e, y1 + e)):
+    for x, y in ((x0 - e, cy0), (x1 + e, cy0), (x1 + e, cy1), (x0 - e, cy1)):
         o.Append(MM(x), MM(y))
     board.Add(kn)
+for nm, vx, vy in hvvias:
+    via = pcbnew.PCB_VIA(board)
+    via.SetPosition(pcbnew.VECTOR2I(MM(vx), MM(vy)))
+    via.SetWidth(MM(0.9)); via.SetDrill(MM(0.5)); via.SetNet(net(nm))
+    board.Add(via)
 
 for nm, pts, w in hv_tracks:
     pretracks.append((nm, pts, w, "F.Cu"))
@@ -550,9 +572,10 @@ def zone(netname, layer, pts, name, prio=0, clr=0.3):
 
 # In1: GND_M (Netzseite) erst ab 8 mm hinter der Insel; GND_K auf der Insel (In1 + B.Cu)
 zone("GND_M", pcbnew.In1_Cu, [(18.0, 0.3), (W - 0.3, 0.3), (W - 0.3, H - 0.3), (18.0, H - 0.3)], "GND_M_In1")
+zone("GND_M", pcbnew.F_Cu, [(18.0, 0.3), (W - 0.3, 0.3), (W - 0.3, H - 0.3), (18.0, H - 0.3)], "GND_M_F")
 for lay in (pcbnew.In1_Cu, pcbnew.B_Cu):
     zone("GND_K", lay, [(0.3, 2.0), (ISL_E, 2.0), (ISL_E, H - 0.3), (0.3, H - 0.3)], "GND_K_Insel", prio=1)
 
 pcbnew.SaveBoard(OUT, board)
-json.dump({"chan": chan, "hallcap": hallcap, "island": [r for r in isl]}, open(OUT + ".map.json", "w"))
+json.dump({"keep": keep, "chan": chan, "hallcap": hallcap, "island": [r for r in isl]}, open(OUT + ".map.json", "w"))
 print("gespeichert", OUT, len(comps), "Bauteile")

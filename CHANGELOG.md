@@ -16,7 +16,9 @@
 - Nulldurchgang: ZX von Kanal 1 fest auf IRQ; die Puffer je Kanal entfallen.
 - Sammelschienen auf In2 mit 1,3 mm Raster (Via je Schiene in der Gasse), +3,3 V durch die Hall-Vias.
 - Eigener Rasterrouter mit Verdrängen (`gen/mr_*.py`, `gen/mr_core.c`) statt Freerouting.
-- Offen: Verdrahtung der Basis. Platzierung regelkonform; der eigene Router verlegt alle kurzen Verbindungen, es bleiben aber je nach Reihenfolge rund 100 Verbindungen offen. Ursache: Unter den Lastbahnen (F.Cu) sind im Umkreis von 3 mm keine Durchkontaktierungen möglich. Nächster Ansatz: Lastbahnen auf die Innenlage In1 (2 oz, breiter) legen, dann gilt der 3-mm-Abstand nur noch um die Stifte.
+- Lange Lastbahnen durch die Relaisreihen auf die Innenlage In1 gelegt (Übergang über 6 Vias je Kanal), Massefläche zusätzlich auf F.Cu; Sperrflächen für den Router stehen jetzt in der Begleitdatei statt in der Platine.
+- Router: runde Stifte exakt gerastert, Abstände rasterfest, kurze Verbindungen werden zuerst verlegt und bleiben fest (`gen/route_all.sh`), Masse über Flächen auf B.Cu/In2 (`gen/pour_gnd.py`).
+- Offen: Verdrahtung der Basis. Stand nach KiCad-Prüfung: 77 von rund 700 Verbindungen offen (davon 34 × +3,3 V, 11 × Masse, rund 20 Busanschlüsse), dazu 32 knappe Abstandsfehler aus dem Router. Die Platine im Repo enthält deshalb nur die geprüfte Platzierung.
 
 ## 2026-12-12
 - Repository angelegt, Dokumentation und gemeinsame OpenKNX-Designrichtlinie.

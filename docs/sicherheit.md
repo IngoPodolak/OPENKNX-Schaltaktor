@@ -77,3 +77,9 @@ Die N-bezogene Fläche auf In1 ist unter allen Lastbahnen (zuzüglich 1 mm) ausg
 ## Erwärmung und Summenstrom
 
 Lastbahnen 4 mm, 2 oz, verzinnt: bei 16 A Dauerstrom überschlägig 35–40 K Erwärmung. Die Firmware begrenzt deshalb den Summenstrom des Geräts (Vorschlag 100 A) und meldet Überschreitung; die Gerätetemperatur misst der DS18B20.
+
+## Lastbahnen auf der Innenlage (Stand 12.12.2026)
+
+Die langen Lastbahnen durch die Relaisreihen liegen auf In1. Damit gilt der 3-mm-Abstand für Durchkontaktierungen nur noch um Stifte und um das Lastkupfer der Oberseite; zu den Innenlagenbahnen halten Durchkontaktierungen 1 mm Abstand in der Ebene. Masseflächen und Signale liegen nie direkt über oder unter einer Innenlagenbahn auf der Nachbarlage (F.Cu), Signale kreuzen nur auf In2/B.Cu (über 1 mm FR4).
+
+Erwärmung der Innenlagenbahn (3,5 mm × 70 µm, ca. 25 mm lang, 0,08 Ω/m): bei 16 A rund 0,5 W je Bahn. Überschlag nach IPC-2221 (außen) etwa 30 K, die Formel für Innenlagen ist deutlich pessimistischer. Bewertung: 16 A Dauerstrom je Kanal mit Summenstromgrenze vertretbar, 20 A nicht dauerhaft. Am Muster mit Wärmebild nachmessen.

@@ -13,7 +13,9 @@ for f in b.GetFootprints():
         r = p.GetBoundingBox()
         th = p.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH)
         lay = ["F", "B", "I2"] if th else (["B"] if p.IsOnLayer(pcbnew.B_Cu) else ["F"])
+        c_, sz = p.GetPosition(), p.GetSize()
         out["pads"].append({"net": p.GetNetname(), "ref": f.GetReference(), "num": p.GetNumber(), "lay": lay, "th": th,
+                            "c": [MM(c_.x), MM(c_.y)], "r": MM(min(sz.x, sz.y)) / 2,
                             "bb": [MM(r.GetX()), MM(r.GetY()), MM(r.GetRight()), MM(r.GetBottom())]})
 for t in b.GetTracks():
     if t.GetClass() == "PCB_VIA":
@@ -23,9 +25,6 @@ for t in b.GetTracks():
         s, e = t.GetStart(), t.GetEnd()
         out["tracks"].append({"net": t.GetNetname(), "lay": LN[t.GetLayer()], "w": MM(t.GetWidth()),
                               "p": [MM(s.x), MM(s.y), MM(e.x), MM(e.y)]})
-for z in b.Zones():
-    if z.GetIsRuleArea() and z.GetZoneName() == "HV-Sperre":
-        r = z.GetBoundingBox()
-        out["keepF"].append([MM(r.GetX()), MM(r.GetY()), MM(r.GetRight()), MM(r.GetBottom())])
+out["keepF"] = json.load(open(sys.argv[1] + ".map.json"))["keep"]     # vom Generator: Via-Sperrflaechen der Lastbahnen
 json.dump(out, open(sys.argv[2], "w"))
 print("Pads", len(out["pads"]), "Bahnen", len(out["tracks"]), "Vias", len(out["vias"]))

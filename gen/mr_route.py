@@ -18,7 +18,7 @@ SELV = ("KNX+", "GND_K", "+3V3_F", "+5V_F", "1WIRE", "BASE_ID")
 ishv = lambda n: n.startswith(HVP) or n in HVN
 isselv = lambda n: n in SELV or n.startswith("F_")
 TRK, CLR, VIA_D = 0.2, 0.15, 0.6
-R_TRK = CLR + TRK / 2 + 0.05          # Abstand Bahnmitte - fremdes Kupfer (mit Rasterzuschlag)
+R_TRK = CLR + TRK / 2 + 0.05          # Abstand Bahnmitte - fremdes Kupfer; Pads und Vias werden um G/2 vergroessert gerastert
 R_VIA = CLR + VIA_D / 2 + 0.05
 R_HV, R_HVV = 3.0 + TRK / 2 + 0.1, 3.0 + VIA_D / 2 + 0.1
 
@@ -75,13 +75,15 @@ def put(net, lay, cells, routable=True):
         items.setdefault(net, []).append([(lay, cells)])
 
 for p in SRC["pads"]:
-    c = rect(*p["bb"])
+    bb = p["bb"]
+    c = rect(bb[0] - G / 2, bb[1] - G / 2, bb[2] + G / 2, bb[3] + G / 2)     # Hindernis: eher zu gross
+    ct = disk(p["c"][0], p["c"][1], max(p["r"] - 0.05, 0.1)) if p["th"] else rect(*bb)   # Anschlussflaeche: sicher im Kupfer
     k = nid(p["net"])
     parts = []
     for l in p["lay"]:
         if l in LAY:
             own[LAY[l]].ravel()[c] = k
-            parts.append((LAY[l], c))
+            parts.append((LAY[l], ct))
         else:
             (fhv if ishv(p["net"]) else fany).ravel()[c] = True
     if not p["th"] and "B" in p["lay"]:
@@ -95,7 +97,7 @@ for t in SRC["tracks"]:
     elif t["lay"] == "F":
         (fhv if ishv(t["net"]) else fany).ravel()[c] = True
 for v in SRC["vias"]:
-    c = disk(v["x"], v["y"], v["d"] / 2)
+    c = disk(v["x"], v["y"], v["d"] / 2 + G / 2)
     k = nid(v["net"])
     own[0].ravel()[c] = k; own[1].ravel()[c] = k
     fany.ravel()[c] = True
@@ -137,7 +139,7 @@ def span(n):
     cs = np.concatenate([c for it in items[n] for _, c in it])
     return (cs % W).max() - (cs % W).min() + (cs // W).max() - (cs // W).min()
 
-todo = [n for n in items if not ishv(n) and not n.startswith("U_") and n != "GND_K" and len(items[n]) > 1
+todo = [n for n in items if not ishv(n) and n != "GND_K" and len(items[n]) > 1
         and any(fnmatch.fnmatchcase(n, p) for p in PATS)]
 FIRST = set(os.environ.get("FIRST", "").split(","))
 todo.sort(key=lambda n: (0 if n in FIRST else 1, prio(n), span(n)))
@@ -188,7 +190,7 @@ def emit(net, k, n, tree, blocked):
         x1, y1, l1 = pts[i + 1]
         if l1 != l0:
             r["vias"].append({"net": net, "x": round(x0, 3), "y": round(y0, 3)})
-            vc = disk(x0, y0, VIA_D / 2)
+            vc = disk(x0, y0, VIA_D / 2 + G / 2)
             for l in (0, 1):
                 own[l].ravel()[vc] = k
                 r["cells"].append((l, vc))

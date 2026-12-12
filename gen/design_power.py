@@ -194,7 +194,6 @@ def build():
         s.add("aktor:BL0942", ref("U"), "BL0942 (TSSOP-14)", "",
               {"1": V33, "2": "IP_" + c, "3": GND, "4": "U_" + c, "5": GND, "6": GND, "7": "NCS_" + c,
                "8": None, "9": ("IRQ_M" if ch == 1 else None), "10": None, "11": V33, "12": "BL_SCK", "13": "MOSI_M", "14": "MISO_M"})
-        C(s, "100n", V33, GND)
     sheets.append(s)
 
     # ---------------- Kanaele ----------------
