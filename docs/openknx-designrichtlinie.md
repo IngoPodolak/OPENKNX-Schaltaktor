@@ -1,6 +1,6 @@
 # OpenKNX-Designrichtlinie (gemeinsame Basis aller Geräte)
 
-> Stand 12.12.2026. Ersetzt die frühere Festlegung „KNX oben links“: KNX und USB-C sitzen jetzt immer auf der Seite der Einspeisung.
+> Stand 12.12.2026. Ersetzt die frühere Festlegung „KNX oben links“: Alle Anschlüsse (Eingänge, L+N, KNX, USB-C) unten in der Basis, Abgänge oben.
 
 Diese Richtlinie gilt für alle eigenen OpenKNX-Geräte (Schaltaktor, LED-Dimmer, Heizungsaktor, …).
 Jedes neue Gerät und jede Variante wird zuerst gegen diese Liste geprüft.
@@ -21,26 +21,30 @@ Abweichungen stehen begründet in der README des jeweiligen Geräts.
 
 ## 2. Anschlüsse und ihre Lage
 
+Ansicht: **von vorne im eingebauten Zustand** (Blick auf die Front mit den LEDs, Hutschiene waagerecht).
+
 ```
-          OBEN  ── Abgänge zu den Reihenklemmen / Verbrauchern (WAGO-Hebelklemmen)
-   ┌────────────────────────────────────────────────────────────┐
-   │  K1   K2   K3   …                                     Kn   │
-   │  ●●   ●●   ●●   LEDs je Kanal                         ●●   │
-   │  [T]  [T]  [T]  Taster je Kanal                       [T]  │
-   │                                                            │
-   │  KNX  PROG BOOT USB-C                       L L   N N      │
-   └────────────────────────────────────────────────────────────┘
-          UNTEN ── Eingänge von Sicherung (LS/FI), Einspeisung, KNX, USB-C
+            ┌───────────────────────────────────────────────┐
+ OBEN       │  Abgänge zu Reihenklemmen / Verbrauchern       │   Basis (nahe Hutschiene)
+            ├───────────────────────────────────────────────┤
+            │        Front: K1 … Kn, LEDs, Taster           │   erhöhte Front
+            ├───────────────────────────────────────────────┤
+ UNTEN      │  Eingänge von LS/FI (230 V oder 24 V)          │   Basis (nahe Hutschiene)
+            │  L + N Aktorversorgung (2× je Leiter)          │
+            │  KNX-Klemme + USB-C daneben                    │
+            └───────────────────────────────────────────────┘
 ```
 
 | Regel | Festlegung |
 |---|---|
-| Eingänge (von LS/FI) | **immer unten** |
-| Abgänge (zu Reihenklemmen/Verbraucher) | **immer oben** |
-| Einspeisung L + N | **unten**, je **2 Klemmstellen** pro Leiter zum Durchbrücken auf das nächste Gerät |
-| KNX-Klemme | **auf derselben Seite wie die Einspeisung (unten)** – links oder rechts ist frei; Standard: KNX-Spalte links (KNX, PROG, BOOT, USB-C), Gerätespalte rechts (NETZ/Versorgung, HAND) |
-| USB-C | **direkt neben der KNX-Klemme**, stehend, von vorne erreichbar (Firmware/Debug) |
-| Klemmen | WAGO-Hebelklemmen (Serie 2604 für 230 V/16–20 A, Serie 2601 für Kleinspannung) |
+| Eingänge von den Sicherungen (LS/FI) – **auch bei 24 V** | **immer unten** |
+| Abgänge zu Reihenklemmen/Verbrauchern | **immer oben** |
+| Einspeisung L + N für die Aktorversorgung (falls vorhanden) | **unten**, je **2 Klemmstellen** pro Leiter zum Durchbrücken |
+| KNX-Klemme | **unten** |
+| USB-C | **direkt neben der KNX-Klemme** |
+| Ebene | **alle Anschlüsse in der Basis (nahe Hutschiene)**, die Front trägt nur LEDs, Taster und Beschriftung |
+| links/rechts | frei, je Gerät festlegen |
+| Klemmen | WAGO-Hebelklemmen (2604 für 230 V/16–20 A, 2601 für Kleinspannung) |
 | KNX-Anschluss | Standard-Busklemme rot/schwarz, steckbar |
 
 ## 3. Mechanik
