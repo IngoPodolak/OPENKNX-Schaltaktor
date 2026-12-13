@@ -1,5 +1,8 @@
 # Änderungen
 
+## 2026-12-13 (lieferbare Bauteile)
+- Isolator: Chipanalog CA-IS3762LW (LCSC C528660, lagernd) als Bestückung, ISO7762FDWR bleibt Alternative. Pinbelegung, Gehäuse (SOIC-16 breit, 8 mm Kriechstrecke, verstärkte Isolierung, 5 kV) und Ruhepegel Low sind laut Datenblatt gleich; an der Platine ändert sich nichts.
+
 ## 2026-12-13 (Gesamtprüfung, Korrekturen)
 - **Controllerfront, USB-C:** liegende Buchse durch die stehende GCT USB4115-03-C ersetzt (Höhe 9,25 mm, Einführung von vorn unter der Magnetkappe; Lötbild aus der KiCad-Bibliothek). USB-Netze, +5 V, MISO, CS und 1-Wire im Bereich der Buchse neu verlegt, R2 (CC2) unter die Buchse gesetzt. Prüfung ohne offene Verbindung und ohne Abstandsfehler. Die Buchse ist bei LCSC derzeit nicht lagernd (Bezug z. B. über DigiKey), also selbst bestücken oder beistellen.
 - **Isolator:** ISO7762**F**DWR statt ISO7762DWR (Ruhepegel Low). Grund: Mit Ruhepegel High läge LATCH beim Einschalten auf High, der Wächter 74LVC1G123 würde beim Loslassen von CLR einmal auslösen und die Register 200 ms lang mit zufälligem Inhalt freigeben (Relais könnten schalten). Mit Low bleibt alles gesperrt, bis die Front den ersten Übernahmeimpuls schickt.

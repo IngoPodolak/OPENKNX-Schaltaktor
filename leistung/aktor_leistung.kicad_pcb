@@ -3586,7 +3586,7 @@
         (effects (font (size 1 1) (thickness 0.15)) (justify mirror))
       (tstamp 772d3609-6648-4ada-bb67-e0d4e132dea1)
     )
-    (fp_text value "ISO7762FDWR" (at 0 -6.1 180) (layer "B.Fab")
+    (fp_text value "CA-IS3762LW (oder ISO7762FDWR)" (at 0 -6.1 180) (layer "B.Fab")
         (effects (font (size 1 1) (thickness 0.15)) (justify mirror))
       (tstamp 98a8d383-688d-4967-9314-a87cfd786c93)
     )

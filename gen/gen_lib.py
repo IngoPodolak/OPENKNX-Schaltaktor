@@ -87,7 +87,7 @@ syms.append(sym("BL0942", "U", "BL0942 (TSSOP-14)", "Package_SO:TSSOP-14_4.4x5mm
                 right=[("14", "TX_SDO", O), ("13", "RX_SDI", I), ("12", "SCLK_BPS", I), ("11", "SEL", I),
                        ("10", "CF1", O), ("9", "ZX", O), ("8", "CF2", O)], w=15.24,
                 desc="Energiemess-IC: Urms, Irms, Wirkleistung, Energie, Frequenz, Nulldurchgang; SPI <= 900 kHz"))
-syms.append(sym("ISO7762", "U", "ISO7762FDWR", "Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm",
+syms.append(sym("ISO7762", "U", "CA-IS3762LW (oder ISO7762FDWR)", "Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm",
                 left=[("1", "VCC1", PI), ("2", "INA", I), ("3", "INB", I), ("4", "INC", I), ("5", "IND", I),
                       ("6", "OUTE", O), ("7", "OUTF", O), ("8", "GND1", PI)],
                 right=[("16", "VCC2", PI), ("15", "OUTA", O), ("14", "OUTB", O), ("13", "OUTC", O), ("12", "OUTD", O),

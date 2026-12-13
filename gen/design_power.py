@@ -120,7 +120,7 @@ def build():
     R(s, "0R (Kennung Schaltaktor)", "BASE_ID", GK)
     s.add("Sensor_Temperature:DS18B20", ref("U"), "DS18B20 (Geraetetemperatur)", "Package_TO_SOT_THT:TO-92_Inline",
           {"1": GK, "2": "1WIRE", "3": "+3V3_F"})
-    s.add("aktor:ISO7762", ref("U"), "ISO7762FDWR", "",
+    s.add("aktor:ISO7762", ref("U"), "CA-IS3762LW (oder ISO7762FDWR)", "",
           {"1": "+3V3_F", "2": "F_SCK", "3": "F_MOSI", "4": "F_CS_ADC", "5": "F_LATCH", "6": "F_MISO", "7": "F_IRQ",
            "8": GK, "9": GND, "10": "IRQ_M", "11": "MISO_M", "12": "LATCH_M", "13": "MEN_M", "14": "MOSI_M",
            "15": "SCK_M", "16": V33})

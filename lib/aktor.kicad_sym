@@ -140,7 +140,7 @@
   )
   (symbol "ISO7762" (in_bom yes) (on_board yes)
     (property "Reference" "U" (at 0 15.24 0) (effects (font (size 1.27 1.27))))
-    (property "Value" "ISO7762FDWR" (at 0 12.70 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "CA-IS3762LW (oder ISO7762FDWR)" (at 0 12.70 0) (effects (font (size 1.27 1.27))))
     (property "Footprint" "Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
     (property "Description" "6-Kanal Digitalisolator verstaerkt, 4 hin / 2 zurueck, Ausgang Standard high" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))

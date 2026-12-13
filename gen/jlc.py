@@ -13,7 +13,7 @@ for m in re.finditer(r'\(footprint "([^"]+)"(.*?)\n  \)', t, re.S):
     tht = "thru_hole" in body and " smd " not in body
     fps[ref.group(1)] = (val.group(1) if val else "", m.group(1).split(":")[-1], tht)
 LCSC = {  # nur gepruefte Nummern; alle anderen bei der Bestellung im JLCPCB-Assistenten zuordnen
-    "RP2040": "C2040", "CC6920BSO-30A": "C2880434", "BL0942 (TSSOP-14)": "C2909509",
+    "RP2040": "C2040", "CC6920BSO-30A": "C2880434", "BL0942 (TSSOP-14)": "C2909509", "CA-IS3762LW (oder ISO7762FDWR)": "C528660",
 }
 bom = collections.OrderedDict()
 with open(pos) as f:
