@@ -1,0 +1,20 @@
+diff --git a/src/SwitchActuatorModule.share.xml b/src/SwitchActuatorModule.share.xml
+index 1169e8f..11aa020 100644
+--- a/src/SwitchActuatorModule.share.xml
++++ b/src/SwitchActuatorModule.share.xml
+@@ -4,6 +4,7 @@
+   <op:config name="%SWA_NumChannelsDefault%" value="%N%" />
+   <op:config name="%SWA_HardwareSelect%" value="0" />
+   <op:config name="%SWA_HasFrontControls%" value="0" />
++  <op:config name="%SWA_FixedCanMeasure%" value="0" />
+ 
+   <ManufacturerData>
+     <Manufacturer RefId="M-00FA">
+@@ -166,6 +167,7 @@
+                   </when>
+                   <when test="%SWA_HardwareSelect%">
+                     <Assign TargetParamRefRef="%AID%_UP-%TT%00003_R-%TT%0000301" Value="15" />
++                    <Assign TargetParamRefRef="%AID%_P-%TT%00004_R-%TT%0000401" Value="%SWA_FixedCanMeasure%" /> <!-- feste Hardware mit Messung -->
+                   </when>
+                 </choose>
+ 

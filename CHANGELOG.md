@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2026-12-13 (ETS-Applikation)
+- **ETS-Applikation Schaltaktor12 0.1** auf Basis von OpenKNX `OAM-SwitchActuator`: 12 Kanäle, Strommessung fest eingeschaltet, Frontbedienung, Logikmodul und Funktionsblöcke. Kennung `0xAF53`. Geprüft mit OpenKNXproducer 4.3.12 (keine Fehler), Bausatz für die knxprod in `firmware/release/`.
+- Firmware (Hardwareschicht) folgt; Jalousiebetrieb über Kanalpaare in einer späteren Version.
+
 ## 2026-12-13 (Grundplatine auf 0,2 mm Abstand umgebaut)
 - **Grundplatine erfüllt jetzt die Grenzwerte von JLCPCB für 2 oz Kupfer:** Leiterbahnabstand 0,2 mm, Leiterbahnbreite 0,2 mm, Restring 0,2 mm. KiCad-Prüfung mit diesen Regeln: keine offene Verbindung, kein Abstandsfehler. Die Lastbahnen sind dafür **nicht** schmaler geworden (weiter 4 mm), die Erwärmung bleibt wie bisher.
 - Kanalzone neu aufgeteilt (Unterseite, je Kanal gleich):
