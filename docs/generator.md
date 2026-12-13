@@ -21,7 +21,7 @@ python3 gen/gen_fp.py             # lib/aktor.pretty
 python3 gen/design_power.py       # Schaltplan Leistungsplatine -> leistung/
 python3 gen/design_front.py       # Schaltplan Frontplatine     -> front/
 python3 gen/gen_pcb_power.py      # Platzierung, Strompfade, Schlitze, Innenlage GND_M
-python3 gen/gen_rules.py          # leistung/aktor_leistung.kicad_dru
+python3 gen/gen_rules.py leistung/aktor_leistung.kicad_dru
 python3 gen/setup_pro.py leistung/aktor_leistung.kicad_pro   # Netzklassen (nach dem Speichern der Platine!)
 python3 gen/gen_pcb_front.py
 python3 gen/setup_pro.py front/aktor_front.kicad_pro
@@ -76,6 +76,8 @@ python3 gen/mr_import.py leistung/aktor_leistung.kicad_pcb ergebnis.json
 - Durchkontaktierungen nur dort, wo auf F.Cu kein Lastkupfer in 3 mm Nähe liegt.
 - Bleibt ein Netz offen, darf es fremde, schon verlegte Signalbahnen verdrängen; die kommen danach neu an die Reihe. Versorgungsnetze werden nicht verdrängt.
 - Masse: jedes Pad braucht nur den Weg zur nächsten Durchkontaktierung (In1 ist Massefläche).
-- Stand: verlegt alle kurzen Verbindungen und den Großteil der Busse; etwa 100 Verbindungen bleiben offen (siehe CHANGELOG).
+- Fluchtweg: mit `ESC=<mm>` bleibt vor jedem Pin der 16-poligen Bausteine (Register, Spulentreiber) ein Streifen nach außen frei, damit Nachbarleitungen mittlere Pins nicht einschließen; `ESCX` nennt Netze ohne Fluchtweg.
+- Der ganze Ablauf steht in `gen/route_all.sh`: Schienen, zuerst die kurzen Verbindungen (bleiben fest), dann alles Übrige, Masseflächen auf B.Cu/In2. Dauer etwa 10 Minuten.
+- Stand: verlegt die Grundplatine vollständig (0 offen); das Ergebnis wird immer mit dem KiCad-DRC gegengeprüft (`gen/drc.py`).
 
 Nach dem Routing in KiCad alle Zonen neu füllen (B) und den DRC laufen lassen.

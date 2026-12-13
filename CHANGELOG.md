@@ -1,5 +1,16 @@
 # Änderungen
 
+## 2026-12-13 (Grundplatine vollständig verdrahtet)
+- Grundplatine fertig verdrahtet: KiCad-Prüfung ohne offene Verbindung und ohne Abstands- oder Kurzschlussfehler (alle Isolationsregeln aktiv). Fertigungsdaten der Basis (Gerber, Bohrdaten, BOM, CPL) in `fertigung/`, Ansichten in `docs/bilder/`.
+- Fenster zwischen den Relais fest vorverdrahtet (`gen/gen_pcb_power.py`): Busseite des Registers mit Stichleitung und eigener Durchkontaktierung je Anschluss (zwei versetzte Spalten neben den Spulenpins), +3,3 V der Pins 16/10 unter dem Baustein verbunden, Masse von Treiber/Register und beiden Kondensatoren an der einzigen möglichen Durchkontaktierung der Q-Seite, NCS-Leitungen samt Pull-up kreuzungsfrei.
+- Wächter 74LVC1G123: Zeitglied (R/C) direkt an den Pins 6/7 platziert und fest verbunden.
+- Router (`gen/mr_route.py`): reservierter Fluchtweg vor den Pins von Register und Treiber (`ESC`, `ESCX`), lange Busse bevorzugt auf In2, Masse erkennt schon angeschlossene Teilstücke; zwei Fehler behoben (eingeschlossener Startpunkt wurde als fertig gemeldet; eigene Bahnen hoben den Abstand zu fremden Pads auf).
+- Regel „Innenlage: Via zu Lastbahn“ (1,0 mm) in den Entwurfsregeln; `gen/gen_rules.py` braucht die Zieldatei als Argument.
+- Massefläche hält Abstand zur Netzbrücke N–GND_M (`gen/pour_gnd.py`).
+- Ablauf in einem Schritt: `gen/route_all.sh` (Schienen, kurze Verbindungen, Rest, Masseflächen).
+- Bekannte Hinweise der Prüfung (keine Fehler): 13 Durchkontaktierungen und 4 Schienenenden, die nur auf einer Lage angeschlossen sind; Bestückungsdruck über Lötflächen (wird beim Fertiger beschnitten).
+- Vor einer Bestellung noch zu prüfen: Lötbild und 16-A-Typ des Relais HF163F-L16 gegen das Datenblatt, BL0942 (SDO hochohmig bei NCS = 1), USB-C-Bauform der Front.
+
 ## 2026-12-12 (Umbau auf Designrichtlinie 4. Fassung)
 - Basis ohne Mikrocontroller: 595-Kette, ULN2003A und 3 × ADS131M08 direkt am SPI der Front über ISO7762, Wächter 74LVC1G123.
 - SELV-Insel links auf der Basis: KNX-Klemme unten, X1 (2 × 7) direkt gesteckt, BASE_ID 0 Ω, DS18B20.
@@ -18,7 +29,7 @@
 - Eigener Rasterrouter mit Verdrängen (`gen/mr_*.py`, `gen/mr_core.c`) statt Freerouting.
 - Lange Lastbahnen durch die Relaisreihen auf die Innenlage In1 gelegt (Übergang über 6 Vias je Kanal), Massefläche zusätzlich auf F.Cu; Sperrflächen für den Router stehen jetzt in der Begleitdatei statt in der Platine.
 - Router: runde Stifte exakt gerastert, Abstände rasterfest, kurze Verbindungen werden zuerst verlegt und bleiben fest (`gen/route_all.sh`), Masse über Flächen auf B.Cu/In2 (`gen/pour_gnd.py`).
-- Offen: Verdrahtung der Basis. Stand nach KiCad-Prüfung: 77 von rund 700 Verbindungen offen (davon 34 × +3,3 V, 11 × Masse, rund 20 Busanschlüsse), dazu 32 knappe Abstandsfehler aus dem Router. Die Platine im Repo enthält deshalb nur die geprüfte Platzierung.
+- Stand an diesem Tag (überholt, siehe 13.12.): Verdrahtung der Basis offen. KiCad-Prüfung: 77 von rund 700 Verbindungen offen (davon 34 × +3,3 V, 11 × Masse, rund 20 Busanschlüsse), dazu 32 knappe Abstandsfehler aus dem Router. Die Platine im Repo enthält deshalb nur die geprüfte Platzierung.
 
 ## 2026-12-12
 - Repository angelegt, Dokumentation und gemeinsame OpenKNX-Designrichtlinie.

@@ -1,6 +1,6 @@
 # Hardware
 
-Stand 12.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.md](openknx-designrichtlinie.md) und [common/controllerfront](../common/controllerfront/README.md)).
+Stand 13.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.md](openknx-designrichtlinie.md) und [common/controllerfront](../common/controllerfront/README.md)).
 
 ## Blockschaltbild
 
@@ -122,4 +122,13 @@ Zusatzregeln (`gen/gen_rules.py`):
 
 - **Kanalzone** (y 47–57, je Kanal 13 mm breit): Messchip BL0942 (Bus-Pins zur Gasse rechts), Kleinteile links, darunter der Spannungsteiler als 2×2-Block (y 60–69). Durchkontaktierungen sind nur in der Gasse zwischen zwei Kanälen möglich (x = T − 7,1), weil oben die Lastbahnen liegen.
 - **Sammelschienen** auf In2 zwischen y 53 und 65 (Raster ≥ 1,3 mm, `gen/trunks.py`); die +3,3-V-Schiene läuft durch das Versorgungs-Via jedes Hall-Sensors.
-- **Fenster zwischen den Relais** (Reihe B): Treiber oben, Register unten, Kleinteile daneben. Dort sind keine Durchkontaktierungen möglich.
+- **Fenster zwischen den Relais** (Reihe B): Treiber oben, Register unten, Kleinteile (2 Kondensatoren, 2 Pull-ups) auf der Q-Seite. Unter den Bausteinen liegen die Lastbahnen der Innenlage, Durchkontaktierungen gehen deshalb nur in einem 2 mm breiten Feld neben den Spulenpins und an einer Stelle zwischen den beiden Bausteinen. Dieses Fenster ist fest vorverdrahtet: jeder Busanschluss des Registers (Takt, Übernahme, Freigabe, Daten ein/aus, +3,3 V) und +12 V des Treibers hat eine eigene Durchkontaktierung im Feld, die Masse sitzt an der Stelle zwischen den Bausteinen.
+
+## Ansichten der Grundplatine (Stand 13.12.2026)
+
+| Lage | Bild |
+|---|---|
+| Oberseite (Lastkupfer, Klemmen) | ![Oberseite](bilder/basis_oben.png) |
+| Innenlage 1 (Masse, lange Lastbahnen) | ![Innenlage 1](bilder/basis_innen1.png) |
+| Innenlage 2 (Sammelschienen, Busse) | ![Innenlage 2](bilder/basis_innen2.png) |
+| Unterseite (Messung, Register, Treiber) | ![Unterseite](bilder/basis_unten.png) |

@@ -11,7 +11,7 @@ KNX-Schaltaktor auf OpenKNX-Basis für die Hutschiene (12 TE) oder Aufputz:
 - WAGO-Hebelklemmen: **Eingänge, L L N N und KNX unten**, **Abgänge oben**. USB-C vorne im Servicefeld der Front.
 - **Gemeinsame Controllerfront** der OpenKNX-Familie (NanoBCU, RP2040, RGB-Lichtpunkte); die Basis hat keinen eigenen Controller.
 
-> **Status:** Entwicklung. Schaltpläne fertig (ein Messchip BL0942 je Kanal). Controllerfront fertig verdrahtet, Fertigungsdaten in `fertigung/`. Basis regelkonform platziert, Verdrahtung noch offen (siehe CHANGELOG).
+> **Status:** Entwicklung. Schaltpläne fertig (ein Messchip BL0942 je Kanal). Controllerfront fertig verdrahtet, Fertigungsdaten in `fertigung/`. Grundplatine vollständig verdrahtet (KiCad-Prüfung ohne offene Verbindung und ohne Abstandsfehler), Fertigungsdaten beider Platinen in `fertigung/`. Noch kein Muster gebaut; vor einer Bestellung die offenen Bauteilprüfungen im CHANGELOG beachten.
 > Kein zertifiziertes Gerät. Einbau nur durch eine Elektrofachkraft. Vor dem ersten Einbau Hochspannungsprüfung (siehe [Sicherheit](docs/sicherheit.md)).
 
 ## Gemeinsame Basis
@@ -49,7 +49,7 @@ gen/         Python-Generatoren (KiCad 7): Bibliothek, Schaltpläne, Platzierung
 lib/         Projektbibliothek: Symbole (aktor.kicad_sym) und Footprints (aktor.pretty)
 leistung/    KiCad-Projekt Grundplatine (Basis, 4 Lagen)
 front/       KiCad-Projekt Controllerfront (2 Lagen)
-fertigung/   Gerber, Bohrdaten, BOM, CPL für JLCPCB (folgt)
+fertigung/   Gerber, Bohrdaten, BOM, CPL für JLCPCB
 gehaeuse/    3D-Druck-Gehäuse (folgt)
 firmware/    OpenKNX-Firmware (folgt)
 ```

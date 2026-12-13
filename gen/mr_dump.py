@@ -17,6 +17,12 @@ for f in b.GetFootprints():
         out["pads"].append({"net": p.GetNetname(), "ref": f.GetReference(), "num": p.GetNumber(), "lay": lay, "th": th,
                             "c": [MM(c_.x), MM(c_.y)], "r": MM(min(sz.x, sz.y)) / 2,
                             "bb": [MM(r.GetX()), MM(r.GetY()), MM(r.GetRight()), MM(r.GetBottom())]})
+for f in b.GetFootprints():        # Netzbruecke (NetTie): das Kupfer zwischen den beiden Pads ist fuer alle Netze gesperrt
+    if f.GetReference().startswith("NT"):
+        ps = sorted((MM(p.GetPosition().x), MM(p.GetPosition().y)) for p in f.Pads())
+        (xa, ya), (xb, yb) = ps[0], ps[-1]
+        out["pads"].append({"net": "", "ref": f.GetReference(), "num": "x", "lay": ["B" if f.IsFlipped() else "F"], "th": False,
+                            "c": [(xa + xb) / 2, ya], "r": 0.2, "bb": [xa + 0.25, ya - 0.25, xb - 0.25, ya + 0.25]})
 for t in b.GetTracks():
     if t.GetClass() == "PCB_VIA":
         v = t.GetPosition()

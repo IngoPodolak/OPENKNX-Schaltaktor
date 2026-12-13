@@ -32,6 +32,11 @@ SELV = ["KNX+", "GND_K", "+3V3_F", "+5V_F", "F_*", "1WIRE", "BASE_ID"]
 r.append('(rule "SELV-Insel zu Netzseite (verstaerkt 8 mm)"\n  (constraint clearance (min 8.0mm))\n  (condition "%s && !%s && !A.insideCourtyard(\'%s\') && !B.insideCourtyard(\'%s\')"))'
          % (anyof("A", SELV), anyof("B", SELV), iso, iso))
 r.append('(rule "Isolator intern"\n  (constraint clearance (min 0.15mm))\n  (condition "A.insideCourtyard(\'%s\') && B.insideCourtyard(\'%s\')"))' % (iso, iso))
+# Innenlage In1: fremde Durchkontaktierungen duerfen bis 1,0 mm an die Lastbahnen (Abstand in der Ebene, im FR4).
+# Ohne diese Regel zieht der Zonenfueller das Lastkupfer 3 mm von jeder Via zurueck und trennt die Bahn auf.
+hvn = "(B.NetName == 'LS_*' || B.NetName == 'LOUT_*' || B.NetName == 'LIN_*')"
+nothv = "!(A.NetName == 'LS_*' || A.NetName == 'LOUT_*' || A.NetName == 'LIN_*' || A.NetName == 'UA_*' || A.NetName == 'UB_*' || A.NetName == 'UC_*' || A.NetName == 'L_*')"
+r.append('(rule "Innenlage: Via zu Lastbahn"\n  (layer "In1.Cu")\n  (constraint clearance (min 1.0mm))\n  (condition "A.Type == \'Via\' && %s && %s"))' % (nothv, hvn))
 print("Isolator:", iso)
 open(sys.argv[1], "w").write("\n".join(r) + "\n")
 print("Regeln:", len(r) - 1)

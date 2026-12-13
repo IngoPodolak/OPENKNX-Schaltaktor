@@ -171,7 +171,7 @@ for j in range(NCOL):
         p4, p5 = relay(ko, xj, ROW_A, 180)      # p5 (xj+2.5, 18.25) Ausgang, p4 (xj+6, 25.75) Eingang
         set_contacts(ko, odd, "4", "5")
         n = "LOUT_%02d" % odd
-        pad_rect(n, p5); R_(n, p5[0] - 1.4, 16.0, to + TW / 2, p5[1] + 1.4); term_out(odd, to)
+        pad_rect(n, p5); R_(n, p5[0] - 1.4, 16.0, to + TW / 2, p5[1] + 1.4); R_(n, to - TW / 2, 14.0, to + TW / 2, 16.5); term_out(odd, to)
         n = "LS_%02d" % odd
         cl = xj + 9.6
         pad_rect(n, p4, lay=IL); R_(n, p4[0] - 1.4, p4[1] - 1.4, cl + NW / 2, p4[1] + 1.4, IL)
@@ -210,7 +210,7 @@ for j in range(NCOL):
 # ---------- Hall-Sensor, LIN, Messteile je Kanal ----------
 pretracks, vias = [], []
 blchan = {}
-BL_Y = 53.7
+BL_Y = 53.6
 for ch in range(1, 13):
     t = T(ch)
     rs = chan[ch]
@@ -228,14 +228,20 @@ for ch in range(1, 13):
     R_(ls, t - 1.15, HALL_Y - 5.0, t + TW / 2, HALL_Y - 0.25)
     R_(li, t - 1.15, HALL_Y + 0.25, t + TW / 2, HALL_Y + 5.0)
     R_(li, t - TW / 2, HALL_Y + 4.9, t + TW / 2, 83.5)
-    # Hall-Kleinspannungspins: Via direkt links neben jedem Pad
-    for pin in ("5", "6", "7", "8"):
+    # Hall-Kleinspannungspins: Masse (5) und Versorgung (8) per Via bei x = T - 5,8; der Ausgang (7) laeuft auf der
+    # Oberseite in der Gasse nach oben und wechselt erst bei y 52,6 die Lage (unten ist die Gasse sonst zu eng)
+    for pin in ("5", "7", "8"):
         px, py = padpos(hall, pin)
         nm = comps[hall][0].nets.get(pin)
         if not nm:
             continue
-        vias.append((nm, t - 6.2, py, 0.3, 0.55))
-        pretracks.append((nm, [(px, py), (t - 6.2, py)], 0.3, "F.Cu"))
+        if pin == "7":
+            vias.append((nm, t - 6.45, 52.6, 0.3, 0.55))
+            pretracks.append((nm, [(px, py), (t - 6.45, py), (t - 6.45, 52.6)], 0.25, "F.Cu"))
+        else:
+            vias.append((nm, t - 5.8, py, 0.3, 0.55))
+            pretracks.append((nm, [(px, py), (t - 5.8, py)], 0.3, "F.Cu"))
+    hall_vcc_y = padpos(hall, "8")[1]
     # Teilerkette als 2x2-Block unten (Unterseite): links R1, R2 aufwaerts, rechts R3, R4 aufwaerts, U oben rechts.
     # So bleibt darueber (y 47..57) die ganze Kanalbreite frei von Netzspannung fuer Messchip und Kleinteile.
     chain = [r for r in rs if comps[r][0].value.startswith("560k")]
@@ -254,7 +260,7 @@ for ch in range(1, 13):
     blc = [r for r in order if comps[r][0].lib_id == "aktor:BL0942" and comps[r][0].nets.get("4") == "U_%02d" % ch][0]
     blcap = None
     for rot in (0, 180):        # Pins 1-7 (Messeingaenge) links, Pins 8-14 (Bus) rechts zur Via-Gasse
-        place(blc, t + 1.6, BL_Y, rot, bottom=True)
+        place(blc, t + 1.3, BL_Y, rot, bottom=True)
         if padpos(blc, "1")[0] < padpos(blc, "14")[0]:
             break
     blchan[ch] = (blc, blcap)
@@ -262,12 +268,43 @@ for ch in range(1, 13):
     ux, uy = padpos(chain[3], "2")
     vx, vy = padpos(blc, "4")
     pretracks.append(("U_%02d" % ch, [(ux, uy), (ux, 58.2), (t + 0.2, 58.2), (t + 0.2, vy), (vx, vy)], 0.2, "B.Cu"))
-    lv = [r for r in rs if comps[r][0].lib_id in ("Device:R", "Device:C") and r not in chain]
-    lv.insert(1, hallcap[ch])
-    slots_ = [(t - 5.0, 54.3), (t - 3.3, 51.3), (t - 3.3, 54.3), (t - 5.0, 51.3), (t - 5.0, 48.3), (t - 3.3, 48.3)]
-    assert len(lv) <= len(slots_), (ch, len(lv))
-    for r, (sx, sy) in zip(lv, slots_):
-        place(r, sx, sy, 90, bottom=True)
+    # Kleinteile links vom Messchip, geordnet wie dessen Pins (von oben: NCS, Masse, Masse, U, Masse, IP, +3,3 V)
+    lv = {comps[r][0].value.split()[0]: r for r in rs if comps[r][0].lib_id in ("Device:R", "Device:C") and r not in chain}
+    hc = hallcap[ch]
+
+    def put2(r, x, y, netbottom, rots=(90, 270)):
+        """Bauteil so drehen, dass das Pad des Netzes netbottom unten bzw. rechts liegt; gibt (Pad dieses Netzes, anderes Pad)"""
+        pn = [n_ for n_, v_ in comps[r][0].nets.items() if v_ == netbottom][0]
+        po = [n_ for n_ in comps[r][0].nets if n_ != pn][0]
+        for rot in rots:
+            place(r, x, y, rot, bottom=True)
+            a_, b_ = padpos(r, pn), padpos(r, po)
+            if (a_[1] - b_[1]) + (a_[0] - b_[0]) > 0:
+                break
+        return a_, b_
+
+    put2(lv["10u"], t - 5.3, 51.3, "IC_%02d" % ch)
+    put2(lv["33k"], t - 3.6, 51.3, "IP_%02d" % ch)
+    put2(lv["33n"], t - 3.6, 48.3, "IP_%02d" % ch)
+    _, kg = put2(lv["1k"], t - 3.6, 54.3, "IP_%02d" % ch)           # IP unten (zu Pin 2), Masse oben (zu Pin 3)
+    h3, hg = put2(hc, t - 5.3, 54.3, "+3V3_M")                      # +3,3 V unten, Masse oben
+    ru, rg = put2(lv["510R"], t - 0.4, 57.1, "U_%02d" % ch, rots=(0, 180))
+    b1, b3 = padpos(blc, "1"), padpos(blc, "3")
+    # Masse: 1k, Kondensator und Pin 3 des Messchips haengen zusammen an einem eigenen Via in der Gasse;
+    # Pin 3 geht ausserdem unter dem Gehaeuse an den 510R
+    pretracks.append(("GND_M", [kg, hg], 0.25, "B.Cu"))
+    pretracks.append(("GND_M", [hg, (t - 6.6, hg[1]), (t - 7.15, 53.0)], 0.25, "B.Cu"))
+    vias.append(("GND_M", t - 7.15, 53.0, 0.3, 0.6))
+    pretracks.append(("GND_M", [b3, (t - 2.6, b3[1]), (kg[0] + 0.4, kg[1] + 0.25), kg], 0.2, "B.Cu"))
+    pretracks.append(("GND_M", [b3, (t - 0.45, b3[1]), (t - 0.45, 56.2), rg], 0.2, "B.Cu"))
+    # +3,3 V: Hall-Via -> links an den Vias vorbei nach oben -> Kondensator und Messchip Pin 1
+    pretracks.append(("+3V3_M", [(t - 5.8, hall_vcc_y), (t - 6.45, hall_vcc_y - 0.65), (t - 6.45, 56.9)], 0.25, "B.Cu"))
+    pretracks.append(("+3V3_M", [(t - 6.45, 56.9), (t - 2.75, 56.9), (t - 2.75, 56.1), (b1[0] - 0.75, b1[1]), b1], 0.25, "B.Cu"))
+    pretracks.append(("+3V3_M", [(t - 6.45, 56.9), (t - 6.45, 55.6), (t - 5.95, h3[1]), h3], 0.25, "B.Cu"))
+    # IP: Pin 2 geradeaus an den 1k
+    b2 = padpos(blc, "2")
+    kip = padpos(lv["1k"], [n_ for n_, v_ in comps[lv["1k"]][0].nets.items() if v_ == "IP_%02d" % ch][0])
+    pretracks.append(("IP_%02d" % ch, [b2, kip], 0.2, "B.Cu"))
 
 # ---------- SELV-Insel links ----------
 isl = [r for r in order if comps[r][2] == "schnittstelle.kicad_sch"]
@@ -315,6 +352,8 @@ hv_tracks = [
     ("L_NTC", [(192.6, 63.0), (189.8, 52.6)], 1.2),
     ("L_NTC", [(192.6, 63.0), (196.8, 62.6)], 1.0),
     ("N", [(196.0, BOT_PIN_Y), (201.8, 66.0), (201.8, 54.5), (195.8, 52.6)], 1.5),
+    ("L_SUP", [(183.0, BOT_PIN_Y), (183.0, BOT_PIN_Y + 8.2)], 3.0),      # beide Stiftreihen der Klemmen verbinden
+    ("N", [(191.0, BOT_PIN_Y), (191.0, BOT_PIN_Y + 8.2)], 3.0),
 ]
 bridges = [(nm, [(xa, yy), (xb, yy)], 3.0, lay) for nm, xa, xb in (("L_SUP", 178.0, 183.0), ("N", 191.0, 196.0))
            for yy in (BOT_PIN_Y, BOT_PIN_Y + 8.2) for lay in ("F.Cu", "B.Cu")]
@@ -412,7 +451,7 @@ done = set()
 for j in range(NCOL):
     xj = col_x(j)
     even = j % 2 == 0
-    cx = xj + 9.1 if even else xj + 16.9
+    cx = xj + 10.0 if even else xj + 16.0
     side = -1 if even else 1                      # Richtung zu den Spulenpins
     for rot in (0, 180):
         place(sr[j], cx, 39.4, rot, bottom=True)
@@ -421,8 +460,58 @@ for j in range(NCOL):
     place(uln[j], cx, 33.4, rot, bottom=True)
     px = cx - side * 4.85
     rest_ = grp_of[sr[j]][1:] + grp_of[uln[j]][1:]
-    for r, yy in zip(rest_, (31.6, 34.6, 37.6, 40.6)):
-        place(r, px, yy, 90, bottom=True)
+    # Kleinteile auf der Q-Seite, von oben: Kondensator 12 V, Kondensator 3,3 V, Pull-up NCS a, Pull-up NCS b.
+    # Reihenfolge und Drehung so, dass Masse, +3,3 V und die NCS-Leitungen ohne Kreuzung fest verlegt werden koennen;
+    # die einzige Durchkontaktierung, die auf dieser Seite Platz hat (Luecke zwischen den Lastbahnen auf In1), bekommt Masse.
+    s_ = -side
+    X_ = lambda u: cx + s_ * u
+    Y_ = lambda v: 36.4 + v
+    nets_ = lambda r: set(comps[r][0].nets.values())
+
+    def top(r, y, nettop):
+        pn = [n_ for n_, v_ in comps[r][0].nets.items() if v_ == nettop][0]
+        po = [n_ for n_ in comps[r][0].nets if n_ != pn][0]
+        for rot in (90, 270):
+            place(r, px, y, rot, bottom=True)
+            if padpos(r, pn)[1] < padpos(r, po)[1]:
+                break
+        return padpos(r, pn), padpos(r, po)
+
+    c12 = [r for r in rest_ if "+12V_M" in nets_(r)][0]
+    c33 = [r for r in rest_ if "GND_M" in nets_(r) and r != c12][0]
+    na = comps[sr[j]][0].nets["5" if even else "3"]
+    nb = comps[sr[j]][0].nets["6" if even else "2"]
+    ra = [r for r in rest_ if na in nets_(r)][0]
+    rb = [r for r in rest_ if nb in nets_(r)][0]
+    _, g12 = top(c12, 31.6, "+12V_M")
+    g33, v33 = top(c33, 34.6, "GND_M")
+    va, pa = top(ra, 37.6, "+3V3_M")
+    if even:
+        pb, vb = top(rb, 40.6, nb)
+    else:
+        vb, pb = top(rb, 40.6, "+3V3_M")
+    pretracks.append(("GND_M", [g12, g33, (X_(4.0), g33[1]), (X_(4.0), Y_(-0.3)), (X_(3.55), Y_(0)), (X_(3.3), Y_(0))], 0.25, "B.Cu"))
+    gp = padpos(uln[j], "8") if even else padpos(sr[j], "8")
+    pretracks.append(("GND_M", [gp, (X_(3.3), gp[1]), (X_(3.3), Y_(0))], 0.25, "B.Cu"))
+    vias.append(("GND_M", X_(3.3), Y_(0), 0.3, 0.6))
+    pretracks.append(("+3V3_M", [v33, va], 0.25, "B.Cu"))
+    qa = padpos(sr[j], "5" if even else "3")
+    qb = padpos(sr[j], "6" if even else "2")
+    pretracks.append((na, [qa, (X_(4.0), qa[1]), (X_(4.0), Y_(2.3)), (X_(4.5), pa[1]), pa], 0.2, "B.Cu"))
+    pretracks.append((nb, [qb, (X_(4.0), qb[1]), (X_(4.4), Y_(3.6) if even else pb[1]), pb], 0.2, "B.Cu"))
+    # Busseite: jeder Anschluss bekommt fest eine kurze Stichleitung zu einer eigenen Durchkontaktierung im schmalen
+    # Via-Feld neben den Spulenpins (zwei versetzte Spalten). Der Router verbindet die Vias dann frei auf In2.
+    fan = [(padpos(sr[j], n_), comps[sr[j]][0].nets[n_]) for n_ in ("9", "11", "12", "13", "14", "16")
+           if comps[sr[j]][0].nets.get(n_)]
+    fan.append((padpos(uln[j], "9"), "+12V_M"))
+    fan.sort(key=lambda f_: f_[0][1])
+    for i_, ((fx, fy), fn) in enumerate(fan):
+        vx_ = X_(-4.5 if i_ % 2 == 0 else -5.3)
+        pretracks.append((fn, [(fx, fy), (vx_, fy)], 0.2, "B.Cu"))
+        vias.append((fn, vx_, fy, 0.3, 0.6))
+    # +3,3 V der beiden Pins 16 und 10 des Registers unter dem Baustein verbinden (spart eine Durchkontaktierung)
+    p16, p10 = padpos(sr[j], "16"), padpos(sr[j], "10")
+    pretracks.append(("+3V3_M", [p16, (X_(-1.5), p16[1]), (X_(-1.5), p10[1]), p10], 0.2, "B.Cu"))
     done |= {sr[j], uln[j]}
     regs[2 * j + 1] = (0, 0, 0, 0)
 
@@ -462,6 +551,28 @@ for g_ in queue + ([left] if left else []):
                         break
             else:
                 left.append(r1)
+# Watchdog (74LVC1G123): Zeitglied direkt an die Pins 6/7 setzen und fest verbinden
+wd = [r for r in order if "1G123" in comps[r][0].lib_id or "1G123" in comps[r][0].value]
+if wd:
+    wd = wd[0]
+    w6, w7 = padpos(wd, "6"), padpos(wd, "7")
+    cwd = [r for r in order if set(comps[r][0].nets.values()) == {"WD_C", "WD_RC"}][0]
+    rwd = [r for r in order if set(comps[r][0].nets.values()) == {"WD_RC", "+3V3_M"}][0]
+    ym = (w6[1] + w7[1]) / 2
+
+    def top2(r, x, y, nettop):
+        pn = [n_ for n_, v_ in comps[r][0].nets.items() if v_ == nettop][0]
+        po = [n_ for n_ in comps[r][0].nets if n_ != pn][0]
+        for rot in (90, 270):
+            place(r, x, y, rot, bottom=True)
+            if padpos(r, pn)[1] < padpos(r, po)[1]:
+                break
+        return padpos(r, pn), padpos(r, po)
+
+    ct, cb = top2(cwd, w6[0] + 2.3, ym, "WD_C")
+    rt, rb = top2(rwd, w6[0] + 4.0, ym, "+3V3_M")
+    pretracks.append(("WD_C", [w6, (w6[0] + 1.1, w6[1]), (w6[0] + 1.6, ct[1]), ct], 0.2, "B.Cu"))
+    pretracks.append(("WD_RC", [w7, (w7[0] + 1.1, w7[1]), (w7[0] + 1.6, cb[1]), cb, rb], 0.2, "B.Cu"))
 print("nicht platziert:", left, [tuple(round(v,1) for v in r) for r in regs])
 
 # ---------- Zonen ----------
