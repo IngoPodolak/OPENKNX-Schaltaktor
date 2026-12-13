@@ -81,3 +81,9 @@ python3 gen/mr_import.py leistung/aktor_leistung.kicad_pcb ergebnis.json
 - Stand: verlegt die Grundplatine vollständig (0 offen); das Ergebnis wird immer mit dem KiCad-DRC gegengeprüft (`gen/drc.py`).
 
 Nach dem Routing in KiCad alle Zonen neu füllen (B) und den DRC laufen lassen.
+
+### Hinweise (Stand 13.12.2026)
+
+- `gen/design_power.py` und `gen/design_front.py` schreiben die Projektdatei (`.kicad_pro`) neu. Danach immer `python3 gen/setup_pro.py <projekt>.kicad_pro` aufrufen, sonst prüft der DRC mit den KiCad-Vorgaben statt mit den Projektregeln.
+- Controllerfront: Die Buchse USB4115-03-C und ihre Umgebung (USB-Netze, +5 V, MISO, CS, 1-Wire, R2) sind von Hand in der Platine verlegt. `gen/gen_pcb_front.py` erzeugt nur die Platzierung; ein kompletter Neuaufbau der Front verwirft diese Handarbeit.
+- Skripte, die eine Platine aus einem anderen Ordner laden und im Projektordner speichern, überschreiben ebenfalls die Projektdatei.

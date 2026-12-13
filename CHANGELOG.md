@@ -1,5 +1,13 @@
 # Änderungen
 
+## 2026-12-13 (Gesamtprüfung, Korrekturen)
+- **Controllerfront, USB-C:** liegende Buchse durch die stehende GCT USB4115-03-C ersetzt (Höhe 9,25 mm, Einführung von vorn unter der Magnetkappe; Lötbild aus der KiCad-Bibliothek). USB-Netze, +5 V, MISO, CS und 1-Wire im Bereich der Buchse neu verlegt, R2 (CC2) unter die Buchse gesetzt. Prüfung ohne offene Verbindung und ohne Abstandsfehler. Die Buchse ist bei LCSC derzeit nicht lagernd (Bezug z. B. über DigiKey), also selbst bestücken oder beistellen.
+- **Isolator:** ISO7762**F**DWR statt ISO7762DWR (Ruhepegel Low). Grund: Mit Ruhepegel High läge LATCH beim Einschalten auf High, der Wächter 74LVC1G123 würde beim Loslassen von CLR einmal auslösen und die Register 200 ms lang mit zufälligem Inhalt freigeben (Relais könnten schalten). Mit Low bleibt alles gesperrt, bis die Front den ersten Übernahmeimpuls schickt.
+- **Messung:** Filterkondensator 33 nF am Spannungseingang VP jedes BL0942 (parallel zum 510 Ω, Grenzfrequenz 9,5 kHz) ergänzt; Grundplatine danach neu verdrahtet (weiter ohne offene Verbindung und ohne Abstandsfehler).
+- Netzliste der Front war veraltet (Stand 11.12.), neu erzeugt.
+- Geprüft und in Ordnung: Pinbelegung ISO7762, 74HC595, ULN2003A, BL0942, AP63203, 74LVC1G123, RP2040 (SPI0, UART0, USB, Quarz, Flash), X1 Stift für Stift deckungsgleich zwischen Basis und Front, Pegel der Messeingänge (Strom 39 mV Spitze bei 30 A, Spannung 81 mV Spitze bei 253 V), Spulenstrom 50 mA je Impuls am ULN2003A.
+- Hinweise für Aufbau und Firmware stehen in docs/hardware.md, Abschnitt „Ergebnis der Gesamtprüfung“.
+
 ## 2026-12-13 (Grundplatine vollständig verdrahtet)
 - Grundplatine fertig verdrahtet: KiCad-Prüfung ohne offene Verbindung und ohne Abstands- oder Kurzschlussfehler (alle Isolationsregeln aktiv). Fertigungsdaten der Basis (Gerber, Bohrdaten, BOM, CPL) in `fertigung/`, Ansichten in `docs/bilder/`.
 - Fenster zwischen den Relais fest vorverdrahtet (`gen/gen_pcb_power.py`): Busseite des Registers mit Stichleitung und eigener Durchkontaktierung je Anschluss (zwei versetzte Spalten neben den Spulenpins), +3,3 V der Pins 16/10 unter dem Baustein verbunden, Masse von Treiber/Register und beiden Kondensatoren an der einzigen möglichen Durchkontaktierung der Q-Seite, NCS-Leitungen samt Pull-up kreuzungsfrei.

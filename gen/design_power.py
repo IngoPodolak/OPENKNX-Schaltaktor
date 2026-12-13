@@ -120,7 +120,7 @@ def build():
     R(s, "0R (Kennung Schaltaktor)", "BASE_ID", GK)
     s.add("Sensor_Temperature:DS18B20", ref("U"), "DS18B20 (Geraetetemperatur)", "Package_TO_SOT_THT:TO-92_Inline",
           {"1": GK, "2": "1WIRE", "3": "+3V3_F"})
-    s.add("aktor:ISO7762", ref("U"), "ISO7762DWR", "",
+    s.add("aktor:ISO7762", ref("U"), "ISO7762FDWR", "",
           {"1": "+3V3_F", "2": "F_SCK", "3": "F_MOSI", "4": "F_CS_ADC", "5": "F_LATCH", "6": "F_MISO", "7": "F_IRQ",
            "8": GK, "9": GND, "10": "IRQ_M", "11": "MISO_M", "12": "LATCH_M", "13": "MEN_M", "14": "MOSI_M",
            "15": "SCK_M", "16": V33})
@@ -227,6 +227,7 @@ def build():
             R(s, "33k 0.1%", "IC_" + c, "IP_" + c)
             R(s, "1k 0.1%", "IP_" + c, GND)
             C(s, "33n C0G", "IP_" + c, GND)
+            C(s, "33n C0G", "U_" + c, GND)      # Filter am Spannungseingang VP (510R || 33n = 9,5 kHz), wie in der BL0942-Applikation
         sheets.append(s)
     return sheets
 

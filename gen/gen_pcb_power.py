@@ -269,7 +269,8 @@ for ch in range(1, 13):
     vx, vy = padpos(blc, "4")
     pretracks.append(("U_%02d" % ch, [(ux, uy), (ux, 58.2), (t + 0.2, 58.2), (t + 0.2, vy), (vx, vy)], 0.2, "B.Cu"))
     # Kleinteile links vom Messchip, geordnet wie dessen Pins (von oben: NCS, Masse, Masse, U, Masse, IP, +3,3 V)
-    lv = {comps[r][0].value.split()[0]: r for r in rs if comps[r][0].lib_id in ("Device:R", "Device:C") and r not in chain}
+    lv = {comps[r][0].value.split()[0] + ("U" if comps[r][0].value.startswith("33n") and ("U_%02d" % ch) in comps[r][0].nets.values() else ""): r
+          for r in rs if comps[r][0].lib_id in ("Device:R", "Device:C") and r not in chain}
     hc = hallcap[ch]
 
     def put2(r, x, y, netbottom, rots=(90, 270)):
@@ -289,6 +290,9 @@ for ch in range(1, 13):
     _, kg = put2(lv["1k"], t - 3.6, 54.3, "IP_%02d" % ch)           # IP unten (zu Pin 2), Masse oben (zu Pin 3)
     h3, hg = put2(hc, t - 5.3, 54.3, "+3V3_M")                      # +3,3 V unten, Masse oben
     ru, rg = put2(lv["510R"], t - 0.4, 57.1, "U_%02d" % ch, rots=(0, 180))
+    # Filterkondensator am Spannungseingang direkt neben dem 510R (U-Pad links, Masse rechts zur Gasse)
+    cg, cu = put2(lv["33nU"], t + 2.6, 57.15, "GND_M", rots=(0, 180))
+    pretracks.append(("U_%02d" % ch, [ru, (cu[0] - 0.6, ru[1]), cu], 0.2, "B.Cu"))
     b1, b3 = padpos(blc, "1"), padpos(blc, "3")
     # Masse: 1k, Kondensator und Pin 3 des Messchips haengen zusammen an einem eigenen Via in der Gasse;
     # Pin 3 geht ausserdem unter dem Gehaeuse an den 510R

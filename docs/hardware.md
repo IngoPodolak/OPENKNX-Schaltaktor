@@ -132,3 +132,34 @@ Zusatzregeln (`gen/gen_rules.py`):
 | Innenlage 1 (Masse, lange Lastbahnen) | ![Innenlage 1](bilder/basis_innen1.png) |
 | Innenlage 2 (Sammelschienen, Busse) | ![Innenlage 2](bilder/basis_innen2.png) |
 | Unterseite (Messung, Register, Treiber) | ![Unterseite](bilder/basis_unten.png) |
+
+## Ergebnis der Gesamtprüfung (13.12.2026)
+
+**Verpolung und Fehlanschluss**
+- L und N an der Geräteeinspeisung vertauscht: kein Schaden, aber die Spannungsmessung stimmt nicht mehr (die Elektronik liegt dann auf L; Kanäle derselben Phase zeigen 0 V, andere Phasen 400 V). Die Firmware soll das erkennen und als Fehler anzeigen. Die Trennung zur KNX-Seite bleibt voll erhalten.
+- N nicht angeschlossen: Gerät bleibt aus, Relais behalten ihren Zustand.
+- Eingang und Ausgang eines Kanals vertauscht: kein Schaden; die Sicherungserkennung sieht dann die Lastseite und die Leistung wird negativ.
+- KNX verpolt: hängt vom Verpolschutz der NanoBCU ab (auf der Front ist keiner zusätzlich); der Messteiler für die Busspannung verträgt es.
+- X1 lässt sich nur in einer Lage stecken, wenn die Front verschraubt ist; ohne Gehäuse beim Aufstecken auf Pin 1 achten.
+
+**Einschalten und Ausfall**
+- Ohne Front oder ohne Übernahmeimpulse sind die Register hochohmig, die Treiber aus (Pull-down im ULN2003A), die Messchips abgewählt (Pull-ups) und der Messtakt gesperrt.
+- Die Firmware schiebt zuerst Nullen in die Kette und gibt dann den ersten Übernahmeimpuls; danach alle < 200 ms einen weiteren.
+- Netz weg, KNX da: Front läuft weiter, die Basis antwortet nicht (MISO bleibt Low) → Anzeige NETZ.
+
+**Leistungsbilanz**
+- 12-V-Netzteil 5 W: Logik und Messung brauchen etwa 0,8 W, eine Spule 0,6 W für 75 ms. Die Firmware schaltet deshalb höchstens 4 Spulen gleichzeitig (gestaffelt), nie Setz- und Rücksetzspule eines Relais zusammen.
+- Front aus dem KNX-Bus: RP2040, Isolator und 14 RGB-LEDs. LED-Helligkeit in der Firmware begrenzen (Richtwert ≤ 10 %), sonst reicht der Busstrom nicht.
+
+**X1**
+- Pin 10 heißt in der gemeinsamen Front „CS_ADC“. Beim Schaltaktor gibt er den Takt der Messchips frei (High = Messtakt an); welcher Chip antwortet, bestimmen die NCS-Bits im Register.
+- Stapelabstand 22 mm: Die Stiftleiste der Basis braucht etwa 17,5–19,5 mm Stiftlänge über der Platine (lange Ausführung) für eine 8,5 mm hohe Buchse.
+
+**Messung**
+- Der Nulldurchgang kommt nur von Kanal 1. Ist dessen Sicherung aus, schaltet die Firmware ohne Nulldurchgang.
+- Hall-Sensor und 12-Bit-Äquivalent der Kette: kleine Lasten unter etwa 20 W werden ungenau gemessen.
+- Der 100-nF-Kondensator des Hall-Sensors versorgt auch den Messchip (etwa 5 mm Leiterbahn).
+
+**OpenKNX**
+- RP2040 + NanoBCU an UART0 entspricht den üblichen OpenKNX-Geräten; Stack, ETS-Applikation und das Schaltaktor-Modul lassen sich verwenden.
+- Neu zu schreiben ist die Hardware-Schicht: Relais über die 595-Kette (statt GPIO) und BL0942 über SPI mit Chip-Auswahl aus dem Register.

@@ -26,8 +26,8 @@ def build():
     s.add("Device:D_Schottky", ref("D"), "B5819WS", "Diode_SMD:D_SOD-323F", {"1": V5, "2": "VCC2_BCU"})
     C(s, "10u", "VCC2_BCU", GND, C0805)
     # USB-C
-    s.add("Connector:USB_C_Receptacle_USB2.0_16P", ref("J"), "USB-C (stehend, unter Magnetkappe)",
-          "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+    s.add("Connector:USB_C_Receptacle_USB2.0_16P", ref("J"), "USB4115-03-C (USB-C stehend)",
+          "Connector_USB:USB_C_Receptacle_GCT_USB4115-03-C",
           {"A1": GND, "A12": GND, "B1": GND, "B12": GND, "A4": "VBUS_USB", "A9": "VBUS_USB", "B4": "VBUS_USB",
            "B9": "VBUS_USB", "A5": "CC1", "B5": "CC2", "A6": "USB_D+", "B6": "USB_D+", "A7": "USB_D-",
            "B7": "USB_D-", "S1": GND})
