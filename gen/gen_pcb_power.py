@@ -637,6 +637,11 @@ for nm, pts, w, layer in pretracks:
         t_.SetNet(net(nm))
         t_.SetLocked(True)
         board.Add(t_)
+# DS18B20 (TO-92): Bohrung 0,65 mm, damit der Restring 0,2 mm betraegt (JLCPCB, 2 oz)
+for f_ in board.GetFootprints():
+    if "TO-92" in f_.GetFPID().GetUniStringLibItemName():
+        for p_ in f_.Pads():
+            p_.SetDrillSize(pcbnew.VECTOR2I(MM(0.65), MM(0.65)))
 for nm, x, y, drill, size in vias:
     v = pcbnew.PCB_VIA(board)
     v.SetPosition(pcbnew.VECTOR2I(MM(x), MM(y)))
