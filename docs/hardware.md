@@ -114,7 +114,7 @@ Zusatzregeln (`gen/gen_rules.py`):
 1. **HF163F-L16:** Lochbild der 16-A-Ausführung und Belegung der Spulenpins (1/2/3, gemeinsamer Pin) gegen die Hongfa-Zeichnung prüfen. Der Footprint beruht auf dem Raster des HF163F-L.
 2. **Einschaltstrom Mean Well HLG-600** gegen 192 A / 1,2 ms des Relais prüfen; Nullpunktschaltung ist vorgesehen.
 3. ISO7762: Kanalrichtung gegen X1-Belegung, Verfügbarkeit bei LCSC.
-4. BL0942: SDO hochohmig bei NCS high und Gleichtaktbereich der Eingänge am Musteraufbau bestätigen (Datenblatt nennt nur die Eingangspegel ±42 mV / ±100 mV Spitze).
+4. BL0942: SDO wird laut Datenblatt nach dem Lesevorgang hochohmig (geklärt, MISO darf geteilt werden). Am Musteraufbau noch den Gleichtaktbereich der Eingänge bestätigen (das Datenblatt nennt nur die Eingangspegel).
 5. Stehende USB-C-Buchse (Footprint ist Platzhalter, liegend).
 6. CC6920BSO-30A bei 192-A-Spitzen (Hall-Leiterwiderstand 0,9 mΩ).
 

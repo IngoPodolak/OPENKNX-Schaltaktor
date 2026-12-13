@@ -9,7 +9,9 @@
 - Massefläche hält Abstand zur Netzbrücke N–GND_M (`gen/pour_gnd.py`).
 - Ablauf in einem Schritt: `gen/route_all.sh` (Schienen, kurze Verbindungen, Rest, Masseflächen).
 - Bekannte Hinweise der Prüfung (keine Fehler): 13 Durchkontaktierungen und 4 Schienenenden, die nur auf einer Lage angeschlossen sind; Bestückungsdruck über Lötflächen (wird beim Fertiger beschnitten).
-- Vor einer Bestellung noch zu prüfen: Lötbild und 16-A-Typ des Relais HF163F-L16 gegen das Datenblatt, BL0942 (SDO hochohmig bei NCS = 1), USB-C-Bauform der Front.
+- Geklärt: Die Reihe HF163F-L16 ist laut Hersteller die 16-A-Ausführung (16 A / 277 V AC, höchstens 20 A, Einschaltstrom 192 A / 1,2 ms, 24 × 10 × 15,7 mm); die 10-A-Angabe gehört zur Reihe HF163F-L.
+- Geklärt: BL0942 schaltet SDO nach dem Ende eines Lesevorgangs hochohmig (Datenblatt, Abschnitt SPI). Die 12 Messchips dürfen sich also MISO teilen, ein Puffer je Chip ist nicht nötig. A2_NCS hat intern einen Pull-down, die 4,7-kΩ-Pull-ups auf der Platine sind deshalb erforderlich und vorhanden.
+- Vor einer Bestellung noch zu prüfen: Lötbild und Pinbelegung des Relais HF163F-L16 gegen die Maßzeichnung des Herstellers (das Lötbild ist bisher von der Reihe HF163F-L übernommen), USB-C-Bauform der Front.
 
 ## 2026-12-12 (Umbau auf Designrichtlinie 4. Fassung)
 - Basis ohne Mikrocontroller: 595-Kette, ULN2003A und 3 × ADS131M08 direkt am SPI der Front über ISO7762, Wächter 74LVC1G123.
