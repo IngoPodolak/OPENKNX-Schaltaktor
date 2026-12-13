@@ -110,7 +110,7 @@ for v, x, y in (("PROG", 8.0, 29.5), ("BOOT", 9.4, 46.0), ("RESET", 9.4, 52.0)):
     place(r, x, y, 90)
     used.add(r)
 usb = by(lambda c: c.lib_id.startswith("Connector:USB_C"))[0]
-place(usb, 8.0, 59.6, 0)      # GCT USB4115-03-C, stehend; USB-Netze und R2 (CC2, 8,9/64,2) sind von Hand verlegt, siehe docs/generator.md
+place(usb, 8.0, 59.6, 0)      # Shou Han TYPE-C 16P LTH8.8, stehend; USB-Netze und R2 (CC2, 8,9/64,2) sind von Hand verlegt, siehe docs/generator.md
 used |= {progled, usb}
 # USB-Beschaltung oben direkt neben der Buchse
 usbn = {"CC1", "CC2", "USB_D+", "USB_D-", "VBUS_USB"}

@@ -1,6 +1,7 @@
 # Änderungen
 
 ## 2026-12-13 (lieferbare Bauteile)
+- USB-C der Front: Shou Han TYPE-C 16P LTH8.8 (LCSC C5187469, stehend, 8,8 mm, bei JLCPCB bestückbar) statt GCT USB4115-03-C. Lötbild nach der Herstellerzeichnung: 16 Lötflächen 0,30 × 0,87 mm, 4 Haltelaschen als Langloch 0,85 × 0,60 mm bei ±2,40 / ±2,15 mm, 2 Führungsbohrungen bei ±3,75 mm. Pin- und Lochlage sind mit der bisherigen Buchse identisch, die Verdrahtung bleibt (eine Leiterbahn um 0,15 mm versetzt). Die GCT-Buchse passt mechanisch weiter auf dieses Lötbild und kann als Ersatz dienen.
 - Nulldurchgang je Kanal über Dioden (12 × 1N4148WS auf eine gemeinsame Meldeleitung) versucht und wieder verworfen: Die Leitung vom Pin ZX muss in der Gasse zwischen zwei Kanälen an den Durchkontaktierungen der Schienen vorbei, dafür ist dort kein Platz (zwei Verdrahtungsläufe, 109 bzw. 26 offene Verbindungen). Die Platine bleibt beim Stand davor.
 - Stattdessen in der Firmware: Die Nulldurchgänge aller drei Phasen werden aus dem Kurvenform-Register der Messchips bestimmt (zwei Abtastwerte um den Nulldurchgang, dazwischen interpoliert). ZX von Kanal 1 bleibt als Zeitbezug verdrahtet, ist dafür aber nicht nötig.
 - Isolator: Chipanalog CA-IS3762LW (LCSC C528660, lagernd) als Bestückung, ISO7762FDWR bleibt Alternative. Pinbelegung, Gehäuse (SOIC-16 breit, 8 mm Kriechstrecke, verstärkte Isolierung, 5 kV) und Ruhepegel Low sind laut Datenblatt gleich; an der Platine ändert sich nichts.
