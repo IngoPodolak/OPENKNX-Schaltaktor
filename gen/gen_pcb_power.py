@@ -236,8 +236,9 @@ for ch in range(1, 13):
         if not nm:
             continue
         if pin == "7":
-            vias.append((nm, t - 6.45, 52.6, 0.2, 0.6))
-            pretracks.append((nm, [(px, py), (t - 6.45, py), (t - 6.45, 52.6)], 0.25, "F.Cu"))
+            vias.append((nm, t - 6.7, 52.6, 0.2, 0.6))
+            pretracks.append((nm, [(px, py), (t - 6.7, py), (t - 6.7, 52.6)], 0.25, "F.Cu"))
+            pretracks.append((nm, [(t - 6.7, 52.6), (t - 6.2, 52.1), (t - 5.3, 51.93)], 0.2, "B.Cu"))
         else:
             vias.append((nm, t - 5.8, py, 0.2, 0.6))
             pretracks.append((nm, [(px, py), (t - 5.8, py)], 0.3, "F.Cu"))
@@ -284,11 +285,23 @@ for ch in range(1, 13):
                 break
         return a_, b_
 
-    put2(lv["10u"], t - 5.3, 51.3, "IC_%02d" % ch)
-    put2(lv["33k"], t - 3.6, 51.3, "IP_%02d" % ch)
-    put2(lv["33n"], t - 3.6, 48.3, "IP_%02d" % ch)
+    # Linke Spalte: 10u (IC oben, IOUT unten zur Durchkontaktierung), darunter der 33n (Masse oben, IP unten).
+    # Rechte Spalte: 33k (IC oben, IP unten), darunter der 1k (Masse oben, IP unten). Damit liegen IC, Masse und IP
+    # je in einer Reihe nebeneinander, und die Auswahlleitung (NCS) laeuft bei y = 51,15 unter 10u und 33k hindurch.
+    c10, c10o = put2(lv["10u"], t - 5.3, 51.15, "IOUT_%02d" % ch)
+    k33, k33c = put2(lv["33k"], t - 3.6, 51.15, "IP_%02d" % ch)
+    n33, n33g = put2(lv["33n"], t - 5.3, 53.9, "IP_%02d" % ch)
+    pretracks.append(("IC_%02d" % ch, [k33c, c10o], 0.2, "B.Cu"))
+    b7 = padpos(blc, "7")
+    if comps[blc][0].nets.get("9"):      # Meldeleitung (nur Kanal 1): gleich neben dem Pin in die Gasse und auf die Innenlage
+        b9 = padpos(blc, "9")
+        pretracks.append((comps[blc][0].nets["9"], [b9, (t + 5.45, b9[1])], 0.2, "B.Cu"))
+        vias.append((comps[blc][0].nets["9"], t + 5.45, b9[1], 0.2, 0.6))
+    pretracks.append(("NCS_%02d" % ch, [b7, (t - 2.45, b7[1]), (t - 2.8, 51.15), (t - 6.1, 51.15)], 0.2, "B.Cu"))
     _, kg = put2(lv["1k"], t - 3.6, 54.3, "IP_%02d" % ch)           # IP unten (zu Pin 2), Masse oben (zu Pin 3)
-    h3, hg = put2(hc, t - 5.3, 54.3, "+3V3_M")                      # +3,3 V unten, Masse oben
+    h3, hcg = put2(hc, t - 5.45, 57.8, "+3V3_M")                    # 100n unter der Masseleitung: Masse oben, +3,3 V unten
+    hg = n33g                                                       # Masse des 33n: hier sitzt die Durchkontaktierung
+    pretracks.append(("IP_%02d" % ch, [n33, padpos(lv["1k"], [n_ for n_, v_ in comps[lv["1k"]][0].nets.items() if v_ == "IP_%02d" % ch][0])], 0.2, "B.Cu"))
     ru, rg = put2(lv["510R"], t - 0.4, 57.1, "U_%02d" % ch, rots=(0, 180))
     # Filterkondensator am Spannungseingang direkt neben dem 510R (U-Pad links, Masse rechts zur Gasse)
     cg, cu = put2(lv["33nU"], t + 2.6, 57.15, "GND_M", rots=(0, 180))
@@ -297,14 +310,35 @@ for ch in range(1, 13):
     # Masse: 1k, Kondensator und Pin 3 des Messchips haengen zusammen an einem eigenen Via in der Gasse;
     # Pin 3 geht ausserdem unter dem Gehaeuse an den 510R
     pretracks.append(("GND_M", [kg, hg], 0.25, "B.Cu"))
-    pretracks.append(("GND_M", [hg, (t - 6.6, hg[1]), (t - 7.15, 53.0)], 0.25, "B.Cu"))
-    vias.append(("GND_M", t - 7.15, 53.0, 0.2, 0.6))
-    pretracks.append(("GND_M", [b3, (t - 2.6, b3[1]), (kg[0] + 0.4, kg[1] + 0.25), kg], 0.2, "B.Cu"))
+    pretracks.append(("GND_M", [hg, (t - 5.95, hg[1])], 0.25, "B.Cu"))
+    vias.append(("GND_M", t - 5.95, hg[1], 0.2, 0.6))
+    # Gasse rechts vom Messchip, fest verlegt fuer 0,2 mm Abstand: je Leitung eine Durchkontaktierung in einer
+    # Spalte (x = T + 5,45) genau auf ihrer Schiene (In2): Takt 54,3 / MOSI 55,3 / MISO 56,7; Masse des
+    # Filterkondensators bei 57,7. Pin 11 (SEL = +3,3 V) haengt an der +3,3-V-Leitung des rechten Nachbarn.
+    b12, b13, b14, b11 = [padpos(blc, n_) for n_ in ("12", "13", "14", "11")]
+    VX = t + 5.45
+    pretracks.append(("BL_SCK", [b12, (t + 5.0, b12[1]), (VX, 54.3)], 0.2, "B.Cu")); vias.append(("BL_SCK", VX, 54.3, 0.2, 0.6))
+    pretracks.append(("MOSI_M", [b13, (t + 4.95, b13[1]), (t + 5.1, 55.1), (VX, 55.3)], 0.2, "B.Cu")); vias.append(("MOSI_M", VX, 55.3, 0.2, 0.6))
+    pretracks.append(("MISO_M", [b14, (t + 4.4, b14[1]), (t + 4.85, 56.0), (VX, 56.6), (VX, 56.7)], 0.2, "B.Cu")); vias.append(("MISO_M", VX, 56.7, 0.2, 0.6))
+    pretracks.append(("GND_M", [cg, (t + 4.9, cg[1]), (VX, 57.7)], 0.2, "B.Cu")); vias.append(("GND_M", VX, 57.7, 0.2, 0.6))
+    if ch < 12:
+        pretracks.append(("+3V3_M", [b11, (t + 5.95, b11[1]), (t + 6.1, b11[1] + 0.15), (t + 6.1, 55.15), (t + 6.55, 55.6)], 0.2, "B.Cu"))
+    # Der Stromeingang (IP) laeuft links an den Pins des Messchips entlang nach unten zu Pin 2. Die Massepins
+    # liegen damit rechts davon und bekommen ihre Masse von zwei Seiten: Pin 3 und der 510R von der Masse-
+    # Durchkontaktierung des Hall-Sensors (unter der +3,3-V-Leitung durch), Pins 5/6 unter dem Gehaeuse hindurch
+    # hindurch ueber den Filterkondensator von dessen Durchkontaktierung in der rechten Gasse.
+    b2_, b5, b6 = padpos(blc, "2"), padpos(blc, "5"), padpos(blc, "6")
+    pretracks.append(("IP_%02d" % ch, [k33, (t - 3.0, k33[1]), (t - 2.8, k33[1] + 0.23), (t - 2.8, 54.6), (t - 2.5, 54.9), b2_], 0.2, "B.Cu"))
+    hgv = padpos(hall, "5")[1]
+    pretracks.append(("GND_M", [(t - 5.8, hgv), hcg], 0.25, "B.Cu"))
+    pretracks.append(("+3V3_M", [h3, (h3[0], 59.3), (t - 5.8, hall_vcc_y)], 0.25, "B.Cu"))
+    pretracks.append(("GND_M", [(t - 5.8, hgv), (t - 5.45, 56.45), (t - 1.9, 56.45), (t - 1.5, 56.85), rg], 0.25, "B.Cu"))
+    pretracks.append(("GND_M", [b6, b5, (t + 2.6, b5[1]), (t + 2.9, b5[1] + 0.3), (t + 2.9, 56.3), (t + 3.25, 56.75), cg], 0.2, "B.Cu"))
     pretracks.append(("GND_M", [b3, (t - 0.45, b3[1]), (t - 0.45, 56.2), rg], 0.2, "B.Cu"))
     # +3,3 V: Hall-Via -> links an den Vias vorbei nach oben -> Kondensator und Messchip Pin 1
     pretracks.append(("+3V3_M", [(t - 5.8, hall_vcc_y), (t - 6.45, hall_vcc_y - 0.65), (t - 6.45, 56.9)], 0.25, "B.Cu"))
-    pretracks.append(("+3V3_M", [(t - 6.45, 56.9), (t - 2.75, 56.9), (t - 2.75, 56.1), (b1[0] - 0.75, b1[1]), b1], 0.25, "B.Cu"))
-    pretracks.append(("+3V3_M", [(t - 6.45, 56.9), (t - 6.45, 55.6), (t - 5.95, h3[1]), h3], 0.25, "B.Cu"))
+    pretracks.append(("+3V3_M", [(t - 6.45, 56.9), (t - 6.45, 55.6), (t - 6.3, 55.45), (t - 5.45, 55.45), (t - 5.0, 55.9),
+                                 (t - 2.75, 55.9), (b1[0] - 0.75, b1[1]), b1], 0.2, "B.Cu"))
     # IP: Pin 2 geradeaus an den 1k
     b2 = padpos(blc, "2")
     kip = padpos(lv["1k"], [n_ for n_, v_ in comps[lv["1k"]][0].nets.items() if v_ == "IP_%02d" % ch][0])
@@ -577,10 +611,68 @@ if wd:
     rt, rb = top2(rwd, w6[0] + 4.0, ym, "+3V3_M")
     pretracks.append(("WD_C", [w6, (w6[0] + 1.1, w6[1]), (w6[0] + 1.6, ct[1]), ct], 0.2, "B.Cu"))
     pretracks.append(("WD_RC", [w7, (w7[0] + 1.1, w7[1]), (w7[0] + 1.6, cb[1]), cb, rb], 0.2, "B.Cu"))
+# Schaltregler 3,3 V von Hand: Eingangskondensator hochkant rechts neben dem Regler (Masse oben an Pin 4, +12 V unten
+# und unter dem Gehaeuse hindurch an die Pins 2/3), Schaltknoten und Bootstrap laufen zwischen dessen Pads nach
+# rechts, der Bootstrap-Kondensator sitzt direkt dahinter, der Schaltknoten geht breit weiter zur Drossel.
+reg_ = [r for r in order if "AP63203" in comps[r][0].value]
+if reg_:
+    u1 = reg_[0]
+    pr = {n_: padpos(u1, n_) for n_ in "123456"}
+    c2 = [r for r in order if comps[r][0].value.startswith("10u 25V")][0]
+    c3 = [r for r in order if set(comps[r][0].nets.values()) == {"BST_33", "SW_33"}][0]
+    l1 = [r for r in order if set(comps[r][0].nets.values()) == {"SW_33", "+3V3_M"}][0]
+    ux, uy = (pr["2"][0] + pr["5"][0]) / 2, pr["5"][1]
+    c2g, c2p = top2(c2, ux + 3.55, uy - 0.225, "GND_M")
+    c3s, c3b = top2(c3, ux + 5.45, uy - 0.075, "SW_33")
+    lsw = padpos(l1, [n_ for n_, v_ in comps[l1][0].nets.items() if v_ == "SW_33"][0])
+    X = lambda dx: ux + dx
+    Y = lambda dy: uy + dy
+    pretracks.append(("GND_M", [pr["4"], (X(1.85), pr["4"][1]), (X(2.45), c2g[1] + 0.2), c2g], 0.4, "B.Cu"))
+    vias.append(("GND_M", c2g[0], c2g[1] - 0.85, 0.3, 0.7))
+    pretracks.append(("SW_33", [pr["5"], (X(1.9), Y(0)), (X(2.45), Y(-0.55)), (X(8.55), Y(-0.55)), (X(10.85), Y(-2.85)),
+                                (lsw[0] - 0.7, lsw[1] + 1.7), lsw], 0.4, "B.Cu"))
+    pretracks.append(("BST_33", [pr["6"], (X(1.95), pr["6"][1]), (X(2.22), Y(0.68)), (X(2.22), Y(0.4)), (X(2.47), Y(0.15)),
+                                 (X(4.55), Y(0.15)), (X(4.95), Y(0.55)), c3b], 0.2, "B.Cu"))
+    pretracks.append(("+12V_M", [c2p, (X(2.55), Y(1.65)), (X(0.3), Y(1.65)), (X(0), Y(1.35)), (X(0), pr["3"][1]), pr["3"]], 0.3, "B.Cu"))
+    pretracks.append(("+12V_M", [(X(0), pr["2"][1]), pr["2"]], 0.3, "B.Cu"))
+    if wd:
+        w5 = padpos(wd, "5")
+        pretracks.append(("WD_Q", [w5, (X(2.7), Y(2.35))], 0.2, "B.Cu"))
+        vias.append(("WD_Q", X(2.7), Y(2.35), 0.2, 0.6))
+# Watchdog-Ruecksetzeingang: 10k so drehen, dass sein WD_CLR-Pad neben dem des 1u liegt, und fest verbinden
+if wd:
+    r3 = [r for r in order if set(comps[r][0].nets.values()) == {"WD_CLR", "+3V3_M"}]
+    c11 = [r for r in order if set(comps[r][0].nets.values()) == {"WD_CLR", "GND_M"}]
+    if r3 and c11:
+        r3, c11 = r3[0], c11[0]
+        pw = lambda r: padpos(r, [n_ for n_, v_ in comps[r][0].nets.items() if v_ == "WD_CLR"][0])
+        cw = pw(c11)
+        fp3 = comps[r3][1]
+        x3, y3 = pcbnew.ToMM(fp3.GetPosition().x), pcbnew.ToMM(fp3.GetPosition().y)
+        best = min((0, 180, 90, 270), key=lambda rot: (place(r3, x3, y3, rot, bottom=True), abs(pw(r3)[0] - cw[0]) + abs(pw(r3)[1] - cw[1]))[1])
+        place(r3, x3, y3, best, bottom=True)
+        rw, w3 = pw(r3), padpos(wd, "3")
+        pretracks.append(("WD_CLR", [rw, cw], 0.2, "B.Cu"))
+        dx = rw[0] - (w3[0] + 0.8)
+        pretracks.append(("WD_CLR", [w3, (w3[0] + 0.8, w3[1]), (rw[0], w3[1] + abs(dx)), rw], 0.2, "B.Cu"))
+# Netzbruecke N - GND_M: Masse-Pad fest an eine Durchkontaktierung; Stuetzkondensator des Watchdogs ebenso
+for r in order:
+    if "NetTie" in comps[r][0].lib_id:
+        g = padpos(r, [n_ for n_, v_ in comps[r][0].nets.items() if v_ == "GND_M"][0])
+        pretracks.append(("GND_M", [g, (g[0] + 0.75, g[1] - 0.25)], 0.2, "B.Cu"))
+        vias.append(("GND_M", g[0] + 0.75, g[1] - 0.25, 0.2, 0.6))
+if wd:
+    w8 = padpos(wd, "8")
+    cs_ = [r for r in order if set(comps[r][0].nets.values()) == {"+3V3_M", "GND_M"} and comps[r][0].lib_id == "Device:C"]
+    cw_ = min(cs_, key=lambda r: abs(padpos(r, "1")[0] - w8[0]) + abs(padpos(r, "1")[1] - w8[1]))
+    g = padpos(cw_, [n_ for n_, v_ in comps[cw_][0].nets.items() if v_ == "GND_M"][0])
+    pretracks.append(("GND_M", [g, (g[0], g[1] + 1.0)], 0.2, "B.Cu"))
+    vias.append(("GND_M", g[0], g[1] + 1.0, 0.2, 0.6))
 print("nicht platziert:", left, [tuple(round(v,1) for v in r) for r in regs])
 
 # ---------- Zonen ----------
 trans_nets = {n for n, _, _ in hvvias}
+keep_top = []        # nur Oberseite
 keep = []           # Sperrflaechen nur fuer den Rasterrouter (Durchkontaktierungen), nicht in der Platine gespeichert
 for name, x0, y0, x1, y1, lay in power_rects:
     L_ = pcbnew.F_Cu if lay == "F" else pcbnew.In1_Cu
@@ -598,6 +690,8 @@ for name, x0, y0, x1, y1, lay in power_rects:
     # Via-Kupfer: >= 3,05 mm zu Lastkupfer auf der Oberseite, >= 1,0 mm (in der Ebene) zu Lastkupfer auf In1
     e = 3.05 if lay == "F" else 1.0
     keep.append([x0 - e, y0 - e, x1 + e, y1 + e])
+    if lay == "F":
+        keep_top.append([x0 - e, y0 - e, x1 + e, y1 + e])
     # Masse nie direkt ueber/unter Lastkupfer der Nachbarlage: zwischen F.Cu und In1 liegen nur ca. 0,2 mm Prepreg
     e = 1.0
     cy0, cy1 = y0 - e, y1 + e
@@ -697,5 +791,5 @@ for lay in (pcbnew.In1_Cu, pcbnew.B_Cu):
     zone("GND_K", lay, [(0.3, 2.0), (ISL_E, 2.0), (ISL_E, H - 0.3), (0.3, H - 0.3)], "GND_K_Insel", prio=1)
 
 pcbnew.SaveBoard(OUT, board)
-json.dump({"keep": keep, "chan": chan, "hallcap": hallcap, "island": [r for r in isl]}, open(OUT + ".map.json", "w"))
+json.dump({"keep": keep, "keep_top": keep_top, "chan": chan, "hallcap": hallcap, "island": [r for r in isl]}, open(OUT + ".map.json", "w"))
 print("gespeichert", OUT, len(comps), "Bauteile")

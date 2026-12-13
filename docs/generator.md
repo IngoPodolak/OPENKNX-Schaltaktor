@@ -72,12 +72,15 @@ python3 gen/mr_route.py mr.json ergebnis.json ["Netzmuster,..."]   # verdrahten 
 python3 gen/mr_import.py leistung/aktor_leistung.kicad_pcb ergebnis.json
 ```
 
-- Raster 0,1 mm, Lagen B.Cu und In2, Abstände wie in den Regeln (0,15 mm Signal, 3,0 mm zu Netzspannung, SELV-Insel getrennt).
+- Raster 0,1 mm, Lagen B.Cu und In2, Abstände wie in den Regeln (0,2 mm Signal – Grenze von JLCPCB bei 2 oz; `CLR` ändert den Wert, 3,0 mm zu Netzspannung, SELV-Insel getrennt).
 - Durchkontaktierungen nur dort, wo auf F.Cu kein Lastkupfer in 3 mm Nähe liegt.
 - Bleibt ein Netz offen, darf es fremde, schon verlegte Signalbahnen verdrängen; die kommen danach neu an die Reihe. Versorgungsnetze werden nicht verdrängt.
 - Masse: jedes Pad braucht nur den Weg zur nächsten Durchkontaktierung (In1 ist Massefläche).
 - Fluchtweg: mit `ESC=<mm>` bleibt vor jedem Pin der 16-poligen Bausteine (Register, Spulentreiber) ein Streifen nach außen frei, damit Nachbarleitungen mittlere Pins nicht einschließen; `ESCX` nennt Netze ohne Fluchtweg.
-- Der ganze Ablauf steht in `gen/route_all.sh`: Schienen, zuerst die kurzen Verbindungen (bleiben fest), dann alles Übrige, Masseflächen auf B.Cu/In2. Dauer etwa 10 Minuten.
+- Der ganze Ablauf steht in `gen/route_all.sh`: Schienen, zuerst die kurzen Verbindungen (bleiben fest), dann alles Übrige, Masseflächen auf B.Cu/In2. Dauer etwa 10 Minuten. Danach `python3 gen/silk.py basis <platine>` für die Beschriftung.
+- Stellgrößen von `route_all.sh`: `ESC2` (Fluchtweg der letzten Stufe, Vorgabe 0.7), `FIRST2` (Netze, die zuerst verlegt werden), `BOARD=<kopie.kicad_pcb>` und `T=<ordner>/` für einen Lauf auf einer Kopie (mit `.map.json` und `.kicad_pro` daneben). Bleibt nach einer Änderung etwas offen, zwei Varianten nebeneinander rechnen und die fehlerfreie übernehmen.
+- Viele Verbindungen der Kanalzone, des Schaltreglers und des Watchdogs legt schon `gen/gen_pcb_power.py` fest (Liste `pretracks`); der Router verlegt nur den Rest.
+- `python3 gen/mr_dump.py <platine> <json> F` gibt statt In2 die Oberseite als zweite Lage aus (mit `mr_import.py … F` zurück); gedacht für Spulenleitungen unter den Relais, derzeit nicht benutzt.
 - Stand: verlegt die Grundplatine vollständig (0 offen); das Ergebnis wird immer mit dem KiCad-DRC gegengeprüft (`gen/drc.py`).
 
 Nach dem Routing in KiCad alle Zonen neu füllen (B) und den DRC laufen lassen.

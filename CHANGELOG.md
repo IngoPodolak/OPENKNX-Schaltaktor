@@ -1,7 +1,24 @@
 # Änderungen
 
+## 2026-12-13 (Grundplatine auf 0,2 mm Abstand umgebaut)
+- **Grundplatine erfüllt jetzt die Grenzwerte von JLCPCB für 2 oz Kupfer:** Leiterbahnabstand 0,2 mm, Leiterbahnbreite 0,2 mm, Restring 0,2 mm. KiCad-Prüfung mit diesen Regeln: keine offene Verbindung, kein Abstandsfehler. Die Lastbahnen sind dafür **nicht** schmaler geworden (weiter 4 mm), die Erwärmung bleibt wie bisher.
+- Kanalzone neu aufgeteilt (Unterseite, je Kanal gleich):
+  - Kleinteile links vom Messchip so geordnet, dass jedes Netz in einer Reihe liegt: oben 10 µF und 33 kΩ (IC), darunter 33 nF und 1 kΩ (Masse oben, IP unten). Die Auswahlleitung NCS läuft unter 10 µF und 33 kΩ hindurch zu Pin 7.
+  - Der Stromeingang IP läuft links an den Pins entlang zu Pin 2. Die Massepins bekommen ihre Masse von rechts und unten: Pins 5/6 unter dem Gehäuse hindurch über den Filterkondensator, Pin 3 und der 510 Ω von der Masse-Durchkontaktierung des Hall-Sensors.
+  - Der 100-nF-Kondensator sitzt jetzt direkt zwischen den beiden Durchkontaktierungen des Hall-Sensors (Masse/+3,3 V). Der Messchip hängt mit rund 10 mm Leitung an demselben Kondensator.
+  - Gasse zwischen zwei Kanälen: eine feste Spalte Durchkontaktierungen genau auf den Sammelschienen der Innenlage (Takt, MOSI, MISO, Masse); alle Anschlüsse der Busseite des Messchips sind fest verlegt.
+  - Sammelschienen auf In2 neu: Takt 54,3 / MOSI 55,3 / MISO 56,7 / +3,3 V 59,9 mm.
+- Schaltregler 3,3 V von Hand verlegt: Eingangskondensator hochkant direkt am Regler (Masse an Pin 4, +12 V unter dem Gehäuse an Pin 2/3), Schaltknoten 0,4 mm breit ohne Lagenwechsel zur Drossel, Bootstrap-Kondensator direkt dahinter. Vorher lief der Schaltknoten mit 0,2 mm über zwei Durchkontaktierungen.
+- Watchdog: 10 kΩ gedreht und Rücksetzleitung fest verlegt; eigene Masse-Durchkontaktierung für den Stützkondensator und für die Netzbrücke N–GND_M.
+- Meldeleitung IRQ (Kanal 1) fest in die Gasse gelegt.
+- Regeln: Netzklassen und Mindestabstand 0,2 mm (`gen/setup_pro.py`), Ausnahme im Isolator 0,2 statt 0,15 mm (`gen/gen_rules.py`), Router-Vorgabe `CLR` 0,2 mm.
+- `gen/route_all.sh`: letzte Stufe mit `ESC2=0.7` und dem Schiebetakt zuerst (`FIRST2`); mit `BOARD=` und `T=` lassen sich mehrere Varianten nebeneinander rechnen. Der Lauf ist empfindlich: kleine Änderungen an der Platzierung können einzelne Verbindungen offen lassen, dann `ESC2` (0.7–0.8) oder `FIRST2` variieren und immer mit dem KiCad-DRC gegenprüfen.
+- Versuch, die Spulenleitungen der Relais vorab auf Ober- und Unterseite zu legen (`COIL=1`, `mr_dump.py … F`): funktioniert, nimmt aber dem Bus Platz und ist deshalb abgeschaltet.
+- Bleibt: 13 Hinweise „Bauteilrahmen überlappen“ (10 µF/33 nF je Kanal und Eingangskondensator/Zeitglied am Regler stehen 0,3 mm auseinander – bestückbar), einige Leitungsstummel der Auswahlleitungen (ohne Funktion), Bestückungsdruck über Lötflächen.
+- Fertigungsdaten der Grundplatine neu erzeugt (Gerber, Bohrdaten, BOM, CPL).
+
 ## 2026-12-13 (zweite Gesamtprüfung)
-- **Offen, Grundplatine – Fertigung mit 2 oz Kupfer:** JLCPCB verlangt bei 2 oz mindestens 0,2 mm Leiterbahnabstand und 0,2 mm Restring. Die Restringe sind korrigiert (alle Signal-Durchkontaktierungen 0,6 / 0,2 mm, DS18B20-Bohrung 0,65 mm). Der Abstand der Signalleitungen beträgt aber an rund 260 Stellen nur 0,15 mm. Vier Verdrahtungsläufe mit 0,2 mm ließen 17 bis 55 Verbindungen offen: Die Gasse zwischen zwei Kanälen (1,4 mm für Durchkontaktierungen) fasst bei 0,2 mm Abstand die Leitungen der Messchips nicht mehr. Dafür muss die Kanalzone neu aufgeteilt werden (z. B. Lastbahnen dort 3,4 statt 4 mm, damit zwei Via-Spalten passen). Die Platine im Repo ist deshalb weiter die mit 0,15 mm. **So bei JLCPCB mit 2 oz nicht bestellen.**
+- Fertigung mit 2 oz Kupfer: JLCPCB verlangt mindestens 0,2 mm Leiterbahnabstand und 0,2 mm Restring. Restringe korrigiert (alle Signal-Durchkontaktierungen 0,6 / 0,2 mm, DS18B20-Bohrung 0,65 mm). Der Abstand war an diesem Stand noch 0,15 mm (erledigt, siehe oben).
 - Leistungsbilanz korrigiert: Der Hall-Sensor CC6920BSO braucht typ. 20 mA (nicht 10 mA), zusammen 240 mA. Logik und Messung liegen damit bei etwa 1,2–1,3 W aus dem 12-V-Netzteil; für Spulen bleiben rund 300 mA, die Grenze „höchstens 4 Spulen gleichzeitig“ bleibt.
 - Messauflösung: Der Hall-Sensor rauscht; nach dem Filter rechne ich mit einer Grundanzeige von einigen 0,1 A. Kleine Ströme (unter etwa 0,3 A) sind als Stromwert nicht verlässlich; die Wirkleistung mittelt das Rauschen besser weg. Am Muster nachmessen.
 - USB-C-Buchse: Der Hersteller empfiehlt 0,8 mm Platinendicke (Haltelaschen 0,95 mm lang). Die Front deshalb in 1,0 mm bestellen; bei 1,6 mm ragen die Laschen nicht durch und halten nur über das Lot im Loch.

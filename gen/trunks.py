@@ -9,7 +9,7 @@ import pcbnew
 # Schienen auf In2 mit mindestens 1,3 mm Abstand: auf jeder passt eine Durchkontaktierung (0,6 mm) in der Gasse
 # zwischen zwei Kanaelen (x = T - 7,1). Die Lagen weichen den Vias der Hall-Sensoren (x = T - 6,2) aus;
 # die +3,3-V-Schiene laeuft genau durch deren Versorgungs-Via (Pin 8, y = 59,905).
-TRUNKS = [("BL_SCK", 54.3, 0.2), ("MOSI_M", 56.7, 0.2), ("MISO_M", 58.0, 0.2), ("+3V3_M", 59.905, 0.3)]
+TRUNKS = [("BL_SCK", 54.3, 0.2), ("MOSI_M", 55.3, 0.2), ("MISO_M", 56.7, 0.2), ("+3V3_M", 59.905, 0.3)]
 # Nur die Leitungen der Messchips laufen als Schienen: Reihenfolge wie deren Pins 12 / 13 / 14, je eine Via in der
 # Gasse. Gemieden: Hall-Masse-Via (y 56,1), Hall-Ausgangs-Via (y 53,65). Die +3,3-V-Schiene laeuft durch das
 # Versorgungs-Via jedes Hall-Sensors. Takt, Uebernahme, Freigabe und +12 V der Register/Treiber verlegt der Router

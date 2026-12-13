@@ -87,8 +87,8 @@ Die Front schiebt 6 Byte je Zyklus. Register und Treiber sitzen je Relaispaar di
 | Klasse | Netze | Abstand / Breite |
 |---|---|---|
 | HV | `LIN_*`, `LS_*`, `LOUT_*`, `UA/UB/UC_*`, `L_SUP`, `L_F`, `L_NTC` | 3,2 / 1,0 mm |
-| PWR | `+12V_M`, `GND_M`, `N`, `SET_*`, `RST_*` | 0,15 / 0,5 mm |
-| Default | Rest | 0,15 / 0,2 mm |
+| PWR | `+12V_M`, `GND_M`, `N`, `SET_*`, `RST_*` | 0,2 / 0,5 mm (Vorgabe; verlegt mit 0,2–0,4 mm) |
+| Default | Rest | 0,2 / 0,2 mm |
 
 Zusatzregeln (`gen/gen_rules.py`):
 - Netz ↔ Kleinspannung 3 mm
@@ -121,6 +121,7 @@ Zusatzregeln (`gen/gen_rules.py`):
 ## Aufteilung der Unterseite (Stand der Platzierung)
 
 - **Kanalzone** (y 47–57, je Kanal 13 mm breit): Messchip BL0942 (Bus-Pins zur Gasse rechts), Kleinteile links, darunter der Spannungsteiler als 2×2-Block (y 60–69). Durchkontaktierungen sind nur in der Gasse zwischen zwei Kanälen möglich (x = T − 7,1), weil oben die Lastbahnen liegen.
+  - Reihenfolge links vom Messchip (von oben): 10 µF und 33 kΩ, darunter 33 nF und 1 kΩ; der 100 nF sitzt zwischen den beiden Durchkontaktierungen des Hall-Sensors. Die meisten Verbindungen dieser Zone sind im Generator fest vorgegeben, damit überall 0,2 mm Abstand bleibt (Grenze von JLCPCB bei 2 oz).
 - **Sammelschienen** auf In2 zwischen y 53 und 65 (Raster ≥ 1,3 mm, `gen/trunks.py`); die +3,3-V-Schiene läuft durch das Versorgungs-Via jedes Hall-Sensors.
 - **Fenster zwischen den Relais** (Reihe B): Treiber oben, Register unten, Kleinteile (2 Kondensatoren, 2 Pull-ups) auf der Q-Seite. Unter den Bausteinen liegen die Lastbahnen der Innenlage, Durchkontaktierungen gehen deshalb nur in einem 2 mm breiten Feld neben den Spulenpins und an einer Stelle zwischen den beiden Bausteinen. Dieses Fenster ist fest vorverdrahtet: jeder Busanschluss des Registers (Takt, Übernahme, Freigabe, Daten ein/aus, +3,3 V) und +12 V des Treibers hat eine eigene Durchkontaktierung im Feld, die Masse sitzt an der Stelle zwischen den Bausteinen.
 

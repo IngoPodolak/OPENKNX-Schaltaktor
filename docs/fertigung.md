@@ -4,7 +4,7 @@
 
 | Platine | Lagen | Größe | Kupfer | Besonderheiten |
 |---|---|---|---|---|
-| Grundplatine | 4 | 206 × 86 mm, 1,6 mm | außen 2 oz, **innen 2 oz** (Lastbahnen auf In1) | Frässchlitz unter dem Isolator; kleinste Bohrung 0,2 mm; **Leiterbahnabstand noch 0,15 mm – JLCPCB verlangt bei 2 oz 0,2 mm, siehe CHANGELOG** |
+| Grundplatine | 4 | 206 × 86 mm, 1,6 mm | außen 2 oz, **innen 2 oz** (Lastbahnen auf In1) | Frässchlitz unter dem Isolator; kleinste Bohrung 0,2 mm; Leiterbahnbreite, -abstand und Restring mindestens 0,2 mm (Grenzwerte von JLCPCB bei 2 oz) |
 | Front | 2 | 206 × 45 mm, **1,0 mm** | 1 oz | Controllerfront, nur SELV; 1,0 mm wegen der Haltelaschen der USB-C-Buchse |
 
 Gemeinsame Bestelloptionen:

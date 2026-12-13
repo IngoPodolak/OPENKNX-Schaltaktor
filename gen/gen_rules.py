@@ -31,7 +31,7 @@ if os.path.exists(pcb):
 SELV = ["KNX+", "GND_K", "+3V3_F", "+5V_F", "F_*", "1WIRE", "BASE_ID"]
 r.append('(rule "SELV-Insel zu Netzseite (verstaerkt 8 mm)"\n  (constraint clearance (min 8.0mm))\n  (condition "%s && !%s && !A.insideCourtyard(\'%s\') && !B.insideCourtyard(\'%s\')"))'
          % (anyof("A", SELV), anyof("B", SELV), iso, iso))
-r.append('(rule "Isolator intern"\n  (constraint clearance (min 0.15mm))\n  (condition "A.insideCourtyard(\'%s\') && B.insideCourtyard(\'%s\')"))' % (iso, iso))
+r.append('(rule "Isolator intern"\n  (constraint clearance (min 0.2mm))\n  (condition "A.insideCourtyard(\'%s\') && B.insideCourtyard(\'%s\')"))' % (iso, iso))
 # Innenlage In1: fremde Durchkontaktierungen duerfen bis 1,0 mm an die Lastbahnen (Abstand in der Ebene, im FR4).
 # Ohne diese Regel zieht der Zonenfueller das Lastkupfer 3 mm von jeder Via zurueck und trennt die Bahn auf.
 hvn = "(B.NetName == 'LS_*' || B.NetName == 'LOUT_*' || B.NetName == 'LIN_*')"

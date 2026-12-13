@@ -23,7 +23,7 @@ HVN = ("L_SUP", "L_F", "L_NTC")
 SELV = ("KNX+", "GND_K", "+3V3_F", "+5V_F", "1WIRE", "BASE_ID")
 ishv = lambda n: n.startswith(HVP) or n in HVN
 isselv = lambda n: n in SELV or n.startswith("F_")
-TRK, CLR, VIA_D = 0.2, float(os.environ.get("CLR", "0.15")), 0.6   # CLR=0.2 fuer die Grenze von JLCPCB bei 2 oz Kupfer (noch nicht verdrahtbar)
+TRK, CLR, VIA_D = 0.2, float(os.environ.get("CLR", "0.2")), 0.6   # 0,2 mm: Grenze von JLCPCB bei 2 oz Kupfer
 R_TRK = CLR + TRK / 2 + 0.05          # Abstand Bahnmitte - fremdes Kupfer; Pads und Vias werden um G/2 vergroessert gerastert
 R_VIA = CLR + VIA_D / 2 + 0.05
 R_HV, R_HVV = 3.0 + TRK / 2 + 0.1, 3.0 + VIA_D / 2 + 0.1
@@ -216,6 +216,7 @@ fany_static = fany.copy()
 routed = {}          # Netz -> {"cells": [(Lage, Zellen)], "tracks": [...], "vias": [...], "fcells": [...]}
 ZERO = np.zeros(2 * N, np.uint8)
 LC = np.array([0, 2], np.int32)
+LCALL = np.array([int(v) for v in os.environ["LCALL"].split(",")], np.int32) if os.environ.get("LCALL") else None   # Lagenkosten fuer alle Netze
 LCB = np.array([3, 0], np.int32)        # lange Busnetze bevorzugt auf In2, damit B.Cu zwischen den Bausteinen frei bleibt
 DISK3 = ndi.generate_binary_structure(2, 1)
 
@@ -382,7 +383,7 @@ def route_net(net, soft=False):
                 for l, c in its[i]:
                     dst[l].ravel()[c] = 1
             n = lib.route(W, H, blocked.reshape(-1), viaok.reshape(-1), tree.reshape(-1), dst.reshape(-1), path,
-                          len(path), 300, LCB if len(its) > 6 else LC, pen.reshape(-1))
+                          len(path), 300, LCALL if LCALL is not None else (LCB if len(its) > 6 else LC), pen.reshape(-1))
             if n < 0:
                 if tree_n == 1 and len(rest) > 1 and restarts < 3:
                     # der Startpunkt ist eingeschlossen: als offen zaehlen und von einem anderen Teil aus weitermachen
