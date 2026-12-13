@@ -186,7 +186,7 @@ def build():
     # ---------------- Messchips ----------------
     s = Sheet("messung.kicad_sch", "Messchips BL0942 (je Kanal einer)", "A2")
     s.note("Je Kanal ein BL0942: rechnet Urms, Irms, Wirkleistung, Energie und Frequenz selbst. Die Front liest per SPI (<= 900 kHz, CPOL 0 / CPHA 1).")
-    s.note("Auswahl: NCS_xx aus dem Register des Relaispaars. ZX (Spannungs-Nulldurchgang) von Kanal 1 liegt fest auf IRQ_M (Bezug fuer Nulldurchgang/Phasenlage).")
+    s.note("Auswahl: NCS_xx aus dem Register des Relaispaars. ZX (Spannungs-Nulldurchgang) von Kanal 1 liegt auf IRQ_M (Zeitbezug). Die Nulldurchgaenge aller Phasen bestimmt die Firmware aus dem Kurvenform-Register der Messchips.")
     s.note("Spannung: 4x560k + 510R -> 52 mV eff. bei 230 V (max. 70 mV). Strom: Hall-Ausgang ueber 10u + 33k/1k -> 26 mV eff. bei 20 A (max. 30 mV).")
     for ch in range(1, NCH + 1):
         c = "%02d" % ch

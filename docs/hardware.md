@@ -156,7 +156,7 @@ Zusatzregeln (`gen/gen_rules.py`):
 - Stapelabstand 22 mm: Die Stiftleiste der Basis braucht etwa 17,5–19,5 mm Stiftlänge über der Platine (lange Ausführung) für eine 8,5 mm hohe Buchse.
 
 **Messung**
-- Der Nulldurchgang kommt nur von Kanal 1. Ist dessen Sicherung aus, schaltet die Firmware ohne Nulldurchgang.
+- Nulldurchgang: Nur ZX von Kanal 1 ist verdrahtet. Für alle Kanäle und Phasen bestimmt die Firmware den Nulldurchgang aus dem Kurvenform-Register des jeweiligen Messchips (über SPI, unabhängig von Kanal 1). Eine Dioden-Verknüpfung aller ZX-Ausgänge passt in der jetzigen Kanalzone nicht (siehe CHANGELOG).
 - Hall-Sensor und 12-Bit-Äquivalent der Kette: kleine Lasten unter etwa 20 W werden ungenau gemessen.
 - Der 100-nF-Kondensator des Hall-Sensors versorgt auch den Messchip (etwa 5 mm Leiterbahn).
 

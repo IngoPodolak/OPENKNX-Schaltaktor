@@ -1,6 +1,8 @@
 # Änderungen
 
 ## 2026-12-13 (lieferbare Bauteile)
+- Nulldurchgang je Kanal über Dioden (12 × 1N4148WS auf eine gemeinsame Meldeleitung) versucht und wieder verworfen: Die Leitung vom Pin ZX muss in der Gasse zwischen zwei Kanälen an den Durchkontaktierungen der Schienen vorbei, dafür ist dort kein Platz (zwei Verdrahtungsläufe, 109 bzw. 26 offene Verbindungen). Die Platine bleibt beim Stand davor.
+- Stattdessen in der Firmware: Die Nulldurchgänge aller drei Phasen werden aus dem Kurvenform-Register der Messchips bestimmt (zwei Abtastwerte um den Nulldurchgang, dazwischen interpoliert). ZX von Kanal 1 bleibt als Zeitbezug verdrahtet, ist dafür aber nicht nötig.
 - Isolator: Chipanalog CA-IS3762LW (LCSC C528660, lagernd) als Bestückung, ISO7762FDWR bleibt Alternative. Pinbelegung, Gehäuse (SOIC-16 breit, 8 mm Kriechstrecke, verstärkte Isolierung, 5 kV) und Ruhepegel Low sind laut Datenblatt gleich; an der Platine ändert sich nichts.
 
 ## 2026-12-13 (Gesamtprüfung, Korrekturen)
