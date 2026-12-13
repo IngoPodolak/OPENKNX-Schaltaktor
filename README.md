@@ -11,7 +11,7 @@ KNX-Schaltaktor auf OpenKNX-Basis für die Hutschiene (12 TE) oder Aufputz:
 - WAGO-Hebelklemmen: **Eingänge, L L N N und KNX unten**, **Abgänge oben**. USB-C vorne im Servicefeld der Front.
 - **Gemeinsame Controllerfront** der OpenKNX-Familie (NanoBCU, RP2040, RGB-Lichtpunkte); die Basis hat keinen eigenen Controller.
 
-> **Status:** Entwicklung. Schaltpläne fertig (ein Messchip BL0942 je Kanal). Controllerfront fertig verdrahtet, Fertigungsdaten in `fertigung/`. Beide Platinen vollständig verdrahtet (KiCad-Prüfung ohne offene Verbindung und ohne Abstandsfehler), Fertigungsdaten in `fertigung/`. Noch kein Muster gebaut; vor einer Bestellung die offenen Bauteilprüfungen im CHANGELOG beachten.
+> **Status:** Entwicklung. Schaltpläne fertig (ein Messchip BL0942 je Kanal). Controllerfront fertig verdrahtet, Fertigungsdaten in `fertigung/`. Beide Platinen vollständig verdrahtet (KiCad-Prüfung ohne offene Verbindung und ohne Abstandsfehler), Fertigungsdaten in `fertigung/`. Noch kein Muster gebaut. **Offen:** Die Grundplatine hält den von JLCPCB bei 2 oz Kupfer verlangten Leiterbahnabstand von 0,2 mm noch nicht ein (siehe CHANGELOG).
 > Kein zertifiziertes Gerät. Einbau nur durch eine Elektrofachkraft. Vor dem ersten Einbau Hochspannungsprüfung (siehe [Sicherheit](docs/sicherheit.md)).
 
 ## Gemeinsame Basis

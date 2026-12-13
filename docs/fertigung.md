@@ -4,12 +4,12 @@
 
 | Platine | Lagen | Größe | Kupfer | Besonderheiten |
 |---|---|---|---|---|
-| Grundplatine | 4 | 206 × 86 mm | außen 2 oz, innen 1 oz | Frässchlitz unter dem ISO7762; Laststrombahnen ohne Lötstopp, mit Lot verstärkt |
-| Front | 2 | 206 × 45 mm | 1 oz | Controllerfront, nur SELV |
+| Grundplatine | 4 | 206 × 86 mm, 1,6 mm | außen 2 oz, **innen 2 oz** (Lastbahnen auf In1) | Frässchlitz unter dem Isolator; kleinste Bohrung 0,2 mm; **Leiterbahnabstand noch 0,15 mm – JLCPCB verlangt bei 2 oz 0,2 mm, siehe CHANGELOG** |
+| Front | 2 | 206 × 45 mm, **1,0 mm** | 1 oz | Controllerfront, nur SELV; 1,0 mm wegen der Haltelaschen der USB-C-Buchse |
 
 Gemeinsame Bestelloptionen:
 
-- FR4 TG155, 1,6 mm
+- FR4 TG155
 - **Lötstopp schwarz, Bestückungsdruck weiß**
 - Oberfläche HASL bleifrei, alternativ ENIG
 - „Remove Order Number“: Specify a location (Feld auf der Unterseite)
@@ -27,7 +27,7 @@ Gemeinsame Bestelloptionen:
 
 ## Ausgabe
 
-Die Fertigungsdaten werden in `fertigung/` erzeugt (folgt):
+Die Fertigungsdaten werden in `fertigung/` erzeugt:
 
 - `*-gerber.zip`: Gerber und Bohrdaten
 - `*-bom.csv`: Comment, Designator, Footprint, LCSC

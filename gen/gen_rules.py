@@ -25,7 +25,7 @@ pcb = sys.argv[1].replace(".kicad_dru", ".kicad_pcb")
 iso = "U?"
 if os.path.exists(pcb):
     t = open(pcb).read()
-    m = re.search(r'fp_text reference "(U\d+)"[^\n]*\n(?:[^\n]*\n){0,6}?[^\n]*fp_text value "ISO7762DWR"', t)
+    m = re.search(r'fp_text reference "(U\d+)"[^\n]*\n(?:[^\n]*\n){0,6}?[^\n]*fp_text value "(?:ISO7762|CA-IS3762)[^"]*"', t)
     if m:
         iso = m.group(1)
 SELV = ["KNX+", "GND_K", "+3V3_F", "+5V_F", "F_*", "1WIRE", "BASE_ID"]

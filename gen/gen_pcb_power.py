@@ -236,10 +236,10 @@ for ch in range(1, 13):
         if not nm:
             continue
         if pin == "7":
-            vias.append((nm, t - 6.45, 52.6, 0.3, 0.55))
+            vias.append((nm, t - 6.45, 52.6, 0.2, 0.6))
             pretracks.append((nm, [(px, py), (t - 6.45, py), (t - 6.45, 52.6)], 0.25, "F.Cu"))
         else:
-            vias.append((nm, t - 5.8, py, 0.3, 0.55))
+            vias.append((nm, t - 5.8, py, 0.2, 0.6))
             pretracks.append((nm, [(px, py), (t - 5.8, py)], 0.3, "F.Cu"))
     hall_vcc_y = padpos(hall, "8")[1]
     # Teilerkette als 2x2-Block unten (Unterseite): links R1, R2 aufwaerts, rechts R3, R4 aufwaerts, U oben rechts.
@@ -298,7 +298,7 @@ for ch in range(1, 13):
     # Pin 3 geht ausserdem unter dem Gehaeuse an den 510R
     pretracks.append(("GND_M", [kg, hg], 0.25, "B.Cu"))
     pretracks.append(("GND_M", [hg, (t - 6.6, hg[1]), (t - 7.15, 53.0)], 0.25, "B.Cu"))
-    vias.append(("GND_M", t - 7.15, 53.0, 0.3, 0.6))
+    vias.append(("GND_M", t - 7.15, 53.0, 0.2, 0.6))
     pretracks.append(("GND_M", [b3, (t - 2.6, b3[1]), (kg[0] + 0.4, kg[1] + 0.25), kg], 0.2, "B.Cu"))
     pretracks.append(("GND_M", [b3, (t - 0.45, b3[1]), (t - 0.45, 56.2), rg], 0.2, "B.Cu"))
     # +3,3 V: Hall-Via -> links an den Vias vorbei nach oben -> Kondensator und Messchip Pin 1
@@ -497,7 +497,7 @@ for j in range(NCOL):
     pretracks.append(("GND_M", [g12, g33, (X_(4.0), g33[1]), (X_(4.0), Y_(-0.3)), (X_(3.55), Y_(0)), (X_(3.3), Y_(0))], 0.25, "B.Cu"))
     gp = padpos(uln[j], "8") if even else padpos(sr[j], "8")
     pretracks.append(("GND_M", [gp, (X_(3.3), gp[1]), (X_(3.3), Y_(0))], 0.25, "B.Cu"))
-    vias.append(("GND_M", X_(3.3), Y_(0), 0.3, 0.6))
+    vias.append(("GND_M", X_(3.3), Y_(0), 0.2, 0.6))
     pretracks.append(("+3V3_M", [v33, va], 0.25, "B.Cu"))
     qa = padpos(sr[j], "5" if even else "3")
     qb = padpos(sr[j], "6" if even else "2")
@@ -512,7 +512,7 @@ for j in range(NCOL):
     for i_, ((fx, fy), fn) in enumerate(fan):
         vx_ = X_(-4.5 if i_ % 2 == 0 else -5.3)
         pretracks.append((fn, [(fx, fy), (vx_, fy)], 0.2, "B.Cu"))
-        vias.append((fn, vx_, fy, 0.3, 0.6))
+        vias.append((fn, vx_, fy, 0.2, 0.6))
     # +3,3 V der beiden Pins 16 und 10 des Registers unter dem Baustein verbinden (spart eine Durchkontaktierung)
     p16, p10 = padpos(sr[j], "16"), padpos(sr[j], "10")
     pretracks.append(("+3V3_M", [p16, (X_(-1.5), p16[1]), (X_(-1.5), p10[1]), p10], 0.2, "B.Cu"))

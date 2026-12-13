@@ -16,7 +16,7 @@ for t in r["tracks"]:
 for v in r["vias"]:
     via = pcbnew.PCB_VIA(b)
     via.SetPosition(pcbnew.VECTOR2I(MM(v["x"]), MM(v["y"])))
-    via.SetWidth(MM(0.6)); via.SetDrill(MM(0.3)); via.SetNet(b.FindNet(v["net"]))
+    via.SetWidth(MM(0.6)); via.SetDrill(MM(0.2))      # Restring 0,2 mm (JLCPCB, 2 oz); via.SetNet(b.FindNet(v["net"]))
     b.Add(via)
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 pcbnew.SaveBoard(bp, b)

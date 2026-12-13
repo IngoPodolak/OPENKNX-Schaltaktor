@@ -23,7 +23,7 @@ HVN = ("L_SUP", "L_F", "L_NTC")
 SELV = ("KNX+", "GND_K", "+3V3_F", "+5V_F", "1WIRE", "BASE_ID")
 ishv = lambda n: n.startswith(HVP) or n in HVN
 isselv = lambda n: n in SELV or n.startswith("F_")
-TRK, CLR, VIA_D = 0.2, 0.15, 0.6
+TRK, CLR, VIA_D = 0.2, float(os.environ.get("CLR", "0.15")), 0.6   # CLR=0.2 fuer die Grenze von JLCPCB bei 2 oz Kupfer (noch nicht verdrahtbar)
 R_TRK = CLR + TRK / 2 + 0.05          # Abstand Bahnmitte - fremdes Kupfer; Pads und Vias werden um G/2 vergroessert gerastert
 R_VIA = CLR + VIA_D / 2 + 0.05
 R_HV, R_HVV = 3.0 + TRK / 2 + 0.1, 3.0 + VIA_D / 2 + 0.1
@@ -175,7 +175,7 @@ hvid = np.array([k for n, k in ids.items() if ishv(n)], np.int16)
 hvd = [dist(np.isin(own[l], hvid)) for l in (0, 1)]
 hv_trk = [d < R_HV for d in hvd]
 via_static = (hvd[0] >= R_HVV) & (hvd[1] >= R_HVV) & (dist(fkeep) >= VIA_D / 2 + 0.05) & (dist(fhv) >= R_HVV) \
-    & (dist(smdB) >= VIA_D / 2 + 0.15)
+    & (dist(smdB) >= VIA_D / 2 + CLR)
 xs = np.arange(W) * G
 ys = np.arange(H) * G
 edge = np.zeros((H, W), bool)
@@ -460,7 +460,7 @@ for net, r in routed.items():
             continue
         cs = np.unique(np.concatenate(cs))
         d = dist((trk[l] != 0) & (trk[l] != k)).ravel()[cs]
-        if d.min() < 0.19:
+        if d.min() < CLR + 0.04:
             bad[net] = round(float(d.min()), 2)
 if bad:
     print("ABSTAND zu klein:", bad)

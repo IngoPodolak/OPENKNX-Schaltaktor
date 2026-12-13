@@ -148,7 +148,7 @@ Zusatzregeln (`gen/gen_rules.py`):
 - Netz weg, KNX da: Front läuft weiter, die Basis antwortet nicht (MISO bleibt Low) → Anzeige NETZ.
 
 **Leistungsbilanz**
-- 12-V-Netzteil 5 W: Logik und Messung brauchen etwa 0,8 W, eine Spule 0,6 W für 75 ms. Die Firmware schaltet deshalb höchstens 4 Spulen gleichzeitig (gestaffelt), nie Setz- und Rücksetzspule eines Relais zusammen.
+- 12-V-Netzteil 5 W: Logik und Messung brauchen etwa 1,2–1,3 W (davon 12 Hall-Sensoren mit je typ. 20 mA), eine Spule 0,6 W für 75 ms. Die Firmware schaltet deshalb höchstens 4 Spulen gleichzeitig (gestaffelt), nie Setz- und Rücksetzspule eines Relais zusammen.
 - Front aus dem KNX-Bus: RP2040, Isolator und 14 RGB-LEDs. LED-Helligkeit in der Firmware begrenzen (Richtwert ≤ 10 %), sonst reicht der Busstrom nicht.
 
 **X1**
@@ -157,7 +157,7 @@ Zusatzregeln (`gen/gen_rules.py`):
 
 **Messung**
 - Nulldurchgang: Nur ZX von Kanal 1 ist verdrahtet. Für alle Kanäle und Phasen bestimmt die Firmware den Nulldurchgang aus dem Kurvenform-Register des jeweiligen Messchips (über SPI, unabhängig von Kanal 1). Eine Dioden-Verknüpfung aller ZX-Ausgänge passt in der jetzigen Kanalzone nicht (siehe CHANGELOG).
-- Hall-Sensor und 12-Bit-Äquivalent der Kette: kleine Lasten unter etwa 20 W werden ungenau gemessen.
+- Hall-Sensor: Stromwerte unter etwa 0,3 A sind wegen des Sensorrauschens nicht verlässlich; die Wirkleistung kleiner Lasten ist ungenau (am Muster nachmessen).
 - Der 100-nF-Kondensator des Hall-Sensors versorgt auch den Messchip (etwa 5 mm Leiterbahn).
 
 **OpenKNX**

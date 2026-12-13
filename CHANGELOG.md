@@ -1,5 +1,13 @@
 # Änderungen
 
+## 2026-12-13 (zweite Gesamtprüfung)
+- **Offen, Grundplatine – Fertigung mit 2 oz Kupfer:** JLCPCB verlangt bei 2 oz mindestens 0,2 mm Leiterbahnabstand und 0,2 mm Restring. Die Restringe sind korrigiert (alle Signal-Durchkontaktierungen 0,6 / 0,2 mm, DS18B20-Bohrung 0,65 mm). Der Abstand der Signalleitungen beträgt aber an rund 260 Stellen nur 0,15 mm. Ein erster Verdrahtungslauf mit 0,2 mm ließ 17 Verbindungen offen; die Platine im Repo ist deshalb weiter die mit 0,15 mm. **So bei JLCPCB mit 2 oz nicht bestellen.**
+- Leistungsbilanz korrigiert: Der Hall-Sensor CC6920BSO braucht typ. 20 mA (nicht 10 mA), zusammen 240 mA. Logik und Messung liegen damit bei etwa 1,2–1,3 W aus dem 12-V-Netzteil; für Spulen bleiben rund 300 mA, die Grenze „höchstens 4 Spulen gleichzeitig“ bleibt.
+- Messauflösung: Der Hall-Sensor rauscht; nach dem Filter rechne ich mit einer Grundanzeige von einigen 0,1 A. Kleine Ströme (unter etwa 0,3 A) sind als Stromwert nicht verlässlich; die Wirkleistung mittelt das Rauschen besser weg. Am Muster nachmessen.
+- USB-C-Buchse: Der Hersteller empfiehlt 0,8 mm Platinendicke (Haltelaschen 0,95 mm lang). Die Front deshalb in 1,0 mm bestellen; bei 1,6 mm ragen die Laschen nicht durch und halten nur über das Lot im Loch.
+- Geprüft und in Ordnung: Netzliste und Platine beider Platinen stimmen überein; Hall-Sensor (Pinbelegung, 44 mV/A bei 3,3 V, 600 V Arbeitsisolation), WAGO 2604 (Raster 5 mm, Höhe 16,7 mm), Gerber-Pakete vollständig (2 bzw. 4 Kupferlagen, Bohrdaten getrennt).
+- Hinweis Schaltplan: Beim Wächter 74LVC1G123 fehlt im Schaltplan die Versorgungseinheit des Symbols; auf der Platine sind Pin 4 (Masse) und Pin 8 (+3,3 V) angeschlossen.
+
 ## 2026-12-13 (lieferbare Bauteile)
 - USB-C der Front: Shou Han TYPE-C 16P LTH8.8 (LCSC C5187469, stehend, 8,8 mm, bei JLCPCB bestückbar) statt GCT USB4115-03-C. Lötbild nach der Herstellerzeichnung: 16 Lötflächen 0,30 × 0,87 mm, 4 Haltelaschen als Langloch 0,85 × 0,60 mm bei ±2,40 / ±2,15 mm, 2 Führungsbohrungen bei ±3,75 mm. Pin- und Lochlage sind mit der bisherigen Buchse identisch, die Verdrahtung bleibt (eine Leiterbahn um 0,15 mm versetzt). Die GCT-Buchse passt mechanisch weiter auf dieses Lötbild und kann als Ersatz dienen.
 - Nulldurchgang je Kanal über Dioden (12 × 1N4148WS auf eine gemeinsame Meldeleitung) versucht und wieder verworfen: Die Leitung vom Pin ZX muss in der Gasse zwischen zwei Kanälen an den Durchkontaktierungen der Schienen vorbei, dafür ist dort kein Platz (zwei Verdrahtungsläufe, 109 bzw. 26 offene Verbindungen). Die Platine bleibt beim Stand davor.
