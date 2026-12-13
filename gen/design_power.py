@@ -168,7 +168,7 @@ def build():
         C(s, "100n", V33, GND)
         for n in ["NCS_" + ca, "NCS_" + cb]:
             R(s, "4.7k", n, V33)       # gegen den internen Pull-down des BL0942, solange die Register hochohmig sind
-        outs = ["SET_" + ca, "RST_" + ca, "SET_" + cb, "RST_" + cb]
+        outs = ["RST_" + ca, "SET_" + ca, "RST_" + cb, "SET_" + cb]
         nets = {"8": GND, "9": V12}
         for k in range(4):             # unbenutzte Eingaenge bleiben offen (interner Pull-down)
             nets[str(inpin[k])] = qc[k]
@@ -217,7 +217,7 @@ def build():
             C(s, "100n", V33, GND)
             s.add("aktor:HF163F_L16", ref("K"), "HF163F-L16/12-HT-L2", "",
                   {"4": "LS_" + c, "5": "LOUT_" + c, "2": V12,
-                   "1": "SET_" + c, "3": "RST_" + c})  # Ein-/Ausgangskontakt legt das Layout fest
+                   "1": "RST_" + c, "3": "SET_" + c})  # Pin 3 (Reihe des Kontakts bei 17,5 mm) = Setzspule laut Datenblatt
             R(s, "560k 1%", "LIN_" + c, "UA_" + c, R1206)
             R(s, "560k 1%", "UA_" + c, "UB_" + c, R1206)
             R(s, "560k 1%", "UB_" + c, "UC_" + c, R1206)

@@ -67,8 +67,8 @@ Stand 13.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
 
 | Register | Bits |
 |---|---|
-| gerades Register j (0, 2, 4), Kanäle a = 2j+1, b = 2j+2 | Q1 SET a, Q2 RST a, Q3 SET b, Q4 RST b, Q5 NCS a, Q6 NCS b |
-| ungerades Register j (1, 3, 5) | Q7 SET a, Q6 RST a, Q5 SET b, Q4 RST b, Q3 NCS a, Q2 NCS b |
+| gerades Register j (0, 2, 4), Kanäle a = 2j+1, b = 2j+2 | Q1 RST a, Q2 SET a, Q3 RST b, Q4 SET b, Q5 NCS a, Q6 NCS b |
+| ungerades Register j (1, 3, 5) | Q7 RST a, Q6 SET a, Q5 RST b, Q4 SET b, Q3 NCS a, Q2 NCS b |
 
 Die Belegung hängt von der Einbaulage ab (ungerade Paare sind um 180° gedreht), damit die Leitungen Register → Treiber ohne Kreuzung und ohne Durchkontaktierung unter den Bausteinen laufen. NCS ist low-aktiv; Pull-ups halten es im Ausfallzustand inaktiv.
 

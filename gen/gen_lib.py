@@ -49,7 +49,7 @@ syms = []
 
 # Hongfa HF163F-L16, 1 Form A, Doppelspule (L2), 24 x 10 x 15,7 mm. Spulenpins 1/2/3 (2 = gemeinsam, VOR BESTELLUNG PRUEFEN)
 syms.append(sym("HF163F_L16", "K", "HF163F-L16/12-HT-L2", "aktor:Relay_Hongfa_HF163F-L16",
-                left=[("2", "COIL+", P), ("1", "SET", P), ("3", "RESET", P)],
+                left=[("2", "COIL+", P), ("3", "SET", P), ("1", "RESET", P)],
                 right=[("4", "K4", P), None, ("5", "K5", P)], w=12.7,
                 desc="Bistabiles Relais 16 A (max. 20 A), 192 A/1,2 ms, 12 V Doppelspule"))
 

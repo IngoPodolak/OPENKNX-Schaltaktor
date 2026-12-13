@@ -26,12 +26,14 @@ def fp(name, descr, body):
         f.write(s)
 
 
-# Hongfa HF163F-L16 (24 x 10 x 15,7). Raster nach HF163F-L (Spule x=0: 0/-3,75/-7,5; Kontakte (17,5/-7,5) und (21/0)).
-# Kontaktbohrungen fuer 16 A auf 1,4 mm erweitert. VOR BESTELLUNG gegen Hongfa-Zeichnung HF163F-L16 pruefen.
+# Hongfa HF163F-L16 (24 x 10 x 15,7), geprueft gegen die Herstellerzeichnung (Datenblatt 2021 Rev. 1.00, PCB Layout):
+# Spule x=0 bei 0 / -3,75 (nur Doppelspule) / -7,5; Kontakte (17,5 / -7,5) und (21 / 0); Bohrungen 5 x 1,2 mm
+# (Standardanschluss "-HT-"; die Breitstift-Ausfuehrung "-H1A-" braeuchte 5 x 1,5 mm und passt hier nicht).
+# Pin 3 = Setzspule (-), Pin 2 = gemeinsam (+), Pin 1 = Ruecksetzspule (-). Kontaktbohrungen 1,4 mm.
 b = ""
-b += pad("1", 0, 0, (1.8, 1.8), 1.1)
-b += pad("2", 0, -3.75, (1.8, 1.8), 1.1)
-b += pad("3", 0, -7.5, (1.8, 1.8), 1.1)
+b += pad("1", 0, 0, (1.8, 1.8), 1.2)
+b += pad("2", 0, -3.75, (1.8, 1.8), 1.2)
+b += pad("3", 0, -7.5, (1.8, 1.8), 1.2)
 b += pad("4", 17.5, -7.5, (2.8, 2.8), 1.4)
 b += pad("5", 21.0, 0, (2.8, 2.8), 1.4)
 b += rect(-1.5, -8.75, 22.5, 1.25, "F.SilkS")

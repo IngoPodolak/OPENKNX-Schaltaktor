@@ -11,7 +11,9 @@
 - Bekannte Hinweise der Prüfung (keine Fehler): 13 Durchkontaktierungen und 4 Schienenenden, die nur auf einer Lage angeschlossen sind; Bestückungsdruck über Lötflächen (wird beim Fertiger beschnitten).
 - Geklärt: Die Reihe HF163F-L16 ist laut Hersteller die 16-A-Ausführung (16 A / 277 V AC, höchstens 20 A, Einschaltstrom 192 A / 1,2 ms, 24 × 10 × 15,7 mm); die 10-A-Angabe gehört zur Reihe HF163F-L.
 - Geklärt: BL0942 schaltet SDO nach dem Ende eines Lesevorgangs hochohmig (Datenblatt, Abschnitt SPI). Die 12 Messchips dürfen sich also MISO teilen, ein Puffer je Chip ist nicht nötig. A2_NCS hat intern einen Pull-down, die 4,7-kΩ-Pull-ups auf der Platine sind deshalb erforderlich und vorhanden.
-- Vor einer Bestellung noch zu prüfen: Lötbild und Pinbelegung des Relais HF163F-L16 gegen die Maßzeichnung des Herstellers (das Lötbild ist bisher von der Reihe HF163F-L übernommen), USB-C-Bauform der Front.
+- Relais HF163F-L16 gegen die Maßzeichnung des Herstellers geprüft (Datenblatt 2021 Rev. 1.00): Lötbild stimmt (Spulenpins 0 / 3,75 / 7,5 mm, Kontakte bei 17,5 und 21 mm). Zwei Korrekturen: Bohrung der Spulenpins 1,2 mm statt 1,1 mm; Setz- und Rücksetzspule waren vertauscht benannt (Pin 3 = Setzen, Pin 1 = Rücksetzen, Pin 2 = +12 V). Das Kupfer bleibt gleich, getauscht sind die Netznamen und damit die Bitfolge im Register (siehe docs/hardware.md).
+- Bestellbezeichnung: HF163F-L16/12-HT-L2 (Standardanschluss, Standardspule 0,6 W, Doppelspule). Die Breitstift-Ausführung „-H1A-“ braucht 1,5-mm-Bohrungen und passt nicht.
+- Vor einer Bestellung noch zu prüfen: USB-C-Bauform der Front.
 
 ## 2026-12-12 (Umbau auf Designrichtlinie 4. Fassung)
 - Basis ohne Mikrocontroller: 595-Kette, ULN2003A und 3 × ADS131M08 direkt am SPI der Front über ISO7762, Wächter 74LVC1G123.
