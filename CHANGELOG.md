@@ -13,7 +13,9 @@
 - Geklärt: BL0942 schaltet SDO nach dem Ende eines Lesevorgangs hochohmig (Datenblatt, Abschnitt SPI). Die 12 Messchips dürfen sich also MISO teilen, ein Puffer je Chip ist nicht nötig. A2_NCS hat intern einen Pull-down, die 4,7-kΩ-Pull-ups auf der Platine sind deshalb erforderlich und vorhanden.
 - Relais HF163F-L16 gegen die Maßzeichnung des Herstellers geprüft (Datenblatt 2021 Rev. 1.00): Lötbild stimmt (Spulenpins 0 / 3,75 / 7,5 mm, Kontakte bei 17,5 und 21 mm). Zwei Korrekturen: Bohrung der Spulenpins 1,2 mm statt 1,1 mm; Setz- und Rücksetzspule waren vertauscht benannt (Pin 3 = Setzen, Pin 1 = Rücksetzen, Pin 2 = +12 V). Das Kupfer bleibt gleich, getauscht sind die Netznamen und damit die Bitfolge im Register (siehe docs/hardware.md).
 - Bestellbezeichnung: HF163F-L16/12-HT-L2 (Standardanschluss, Standardspule 0,6 W, Doppelspule). Die Breitstift-Ausführung „-H1A-“ braucht 1,5-mm-Bohrungen und passt nicht.
-- Vor einer Bestellung noch zu prüfen: USB-C-Bauform der Front.
+- HLG-600H als Last geprüft: Einschaltstrom 70 A / 1 ms bei 230 V (Datenblatt), das Relais verträgt 192 A / 1,2 ms. Mean Well lässt an einem B16-Automaten nur ein Gerät zu (zwei an C16); das gilt für den Automaten vor dem Kanal.
+- ISO7762DWR (LCSC C5216456) ist bei LCSC derzeit nicht lagernd. Ausweichtypen im gleichen Gehäuse: ISO7762FDWR (Ruhepegel Low statt High) und ISO6762DWR; Pinbelegung und Ruhepegel vor dem Tausch gegen das Datenblatt prüfen.
+- **Offen, Controllerfront:** Die Richtlinie verlangt die USB-C-Buchse stehend nach vorn unter der Magnetkappe. Bestückt ist bisher die liegende Buchse TYPE-C-31-M-12, deren Öffnung parallel zur Platine zeigt. Die Front braucht eine stehende Buchse (Kandidat: Shou Han TYPE-C 16P LTH8.8, LCSC C5187469, 8,8 mm hoch bei 11,6 mm zwischen Platine und Frontfläche) und danach eine neue Verdrahtung. Die Fertigungsdaten der Front bis dahin nicht bestellen.
 
 ## 2026-12-12 (Umbau auf Designrichtlinie 4. Fassung)
 - Basis ohne Mikrocontroller: 595-Kette, ULN2003A und 3 × ADS131M08 direkt am SPI der Front über ISO7762, Wächter 74LVC1G123.
