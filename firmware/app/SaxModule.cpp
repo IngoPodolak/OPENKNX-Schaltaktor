@@ -23,7 +23,7 @@ enum
     K_UPDOWN = 0, K_STOPSTEP = 1, K_POS = 2, K_SLATPOS = 3, K_POSSTATUS = 4, K_SLATSTATUS = 5, K_MOVING = 6,
     K_TOP = 7, K_BOTTOM = 8, K_LOCK = 9, K_LEARN = 10, K_ACTUAL = 11, K_SETPOINT = 12, K_SETPOINTSTATUS = 13,
     K_HEATCOOL = 14, K_OUTPUT = 15, K_FAULT = 16, K_PHASEFAULT = 17, K_FORCE = 18, K_LINK = 19, K_HOURS = 20,
-    K_CYCLES = 21, K_RESET = 22, K_MAINT = 23, K_LOAD = 24, K_UNDER = 25, K_OVER = 26
+    K_CYCLES = 21, K_RESET = 22, K_MAINT = 23, K_LOAD = 24, K_UNDER = 25, K_OVER = 26, K_RESTART = 27, K_RESTARTING = 28
 };
 enum { A_NONE = 0, A_UP = 1, A_DOWN = 2, A_STOP = 3 };
 
@@ -948,6 +948,18 @@ void SaxModule::processExtraKo(uint8_t ch, uint8_t idx, GroupObject &k)
                 s->applySwitch(linkResult(ch, e.bus));
             break;
         }
+        case K_RESTART:
+            if (_func[ch] == SAX_MEASURE || !PBITS(RestartKo, ch) || !(bool)k.value(DPT_Trigger) || e.forced || s->isLocked())
+                break;
+            logInfoP("Kanal %u: Neustart (%u s aus)", ch + 1, PWORD(RestartTime, ch));
+            if (s->isRelayActive())
+            {
+                e.restartRequested = true; // Wiedereinschalten startet, sobald der Kanal aus ist
+                s->applySwitch(false);
+            }
+            else
+                e.restartAt = millis() | 1;
+            break;
         case K_RESET:
             if ((bool)k.value(DPT_Reset) && PBITS(CountersOn, ch))
             {
@@ -1011,6 +1023,33 @@ void SaxModule::extLoop(uint8_t ch, uint32_t dt)
             e.maint = maint;
         }
     }
+    // Wiedereinschalten nach Ausschalten (Reset-Funktion)
+    if (_func[ch] != SAX_MEASURE && (PBITS(AutoOn, ch) || PBITS(RestartKo, ch)))
+    {
+        if (e.primed && e.lastRelay && !relay && !e.forced && (PBITS(AutoOn, ch) || e.restartRequested))
+        {
+            e.restartAt = millis() | 1;
+            e.restartRequested = false;
+        }
+        if (relay && !e.lastRelay)
+            e.restartAt = 0; // zwischendurch von Hand eingeschaltet
+        if (e.restartAt && millis() - e.restartAt >= (uint32_t)PWORD(RestartTime, ch) * 1000)
+        {
+            e.restartAt = 0;
+            if (!relay && !e.forced && !s->isLocked())
+            {
+                logInfoP("Kanal %u: wieder eingeschaltet", ch + 1);
+                s->applySwitch(true);
+            }
+        }
+        const int8_t running = e.restartAt != 0 || e.restartRequested;
+        if (running != e.sentRestarting)
+        {
+            ko(ch, K_RESTARTING).value((bool)running, DPT_Switch);
+            e.sentRestarting = running;
+        }
+    }
+
     e.lastRelay = relay;
     e.primed = true;
 

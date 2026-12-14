@@ -18,10 +18,10 @@
 #define MAIN_FirmwareName "Schaltaktor REG 12CH (OpenKNX)"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 83
-#define MAIN_ApplicationVersion 6
+#define MAIN_ApplicationVersion 7
 #define MAIN_ApplicationEncoding iso-8859-15
 #define MAIN_ParameterSize 14227
-#define MAIN_MaxKoNumber 913
+#define MAIN_MaxKoNumber 937
 #define MAIN_OrderNumber "OpenKnxSchaltaktor12"
 #define BASE_ModuleVersion 24
 #define UCT_ModuleVersion 5
@@ -4227,6 +4227,13 @@
 #define SAX_Ch1UnderThreshold                   13691      // uint16_t
 #define SAX_Ch1OverThreshold                    13693      // uint16_t
 #define SAX_Ch1AlarmDelay                       13695      // uint8_t
+#define SAX_Ch1AutoOn                           13683      // 1 Bit, Bit 3
+#define     SAX_Ch1AutoOnMask 0x08
+#define     SAX_Ch1AutoOnShift 3
+#define SAX_Ch1RestartKo                        13683      // 1 Bit, Bit 2
+#define     SAX_Ch1RestartKoMask 0x04
+#define     SAX_Ch1RestartKoShift 2
+#define SAX_Ch1RestartTime                      13696      // uint16_t
 #define SAX_Ch2FunctionSel                      13698      // 3 Bits, Bit 7-5
 #define     SAX_Ch2FunctionSelMask 0xE0
 #define     SAX_Ch2FunctionSelShift 5
@@ -4318,6 +4325,13 @@
 #define SAX_Ch2UnderThreshold                   13739      // uint16_t
 #define SAX_Ch2OverThreshold                    13741      // uint16_t
 #define SAX_Ch2AlarmDelay                       13743      // uint8_t
+#define SAX_Ch2AutoOn                           13731      // 1 Bit, Bit 3
+#define     SAX_Ch2AutoOnMask 0x08
+#define     SAX_Ch2AutoOnShift 3
+#define SAX_Ch2RestartKo                        13731      // 1 Bit, Bit 2
+#define     SAX_Ch2RestartKoMask 0x04
+#define     SAX_Ch2RestartKoShift 2
+#define SAX_Ch2RestartTime                      13744      // uint16_t
 #define SAX_Ch3FunctionSel                      13746      // 3 Bits, Bit 7-5
 #define     SAX_Ch3FunctionSelMask 0xE0
 #define     SAX_Ch3FunctionSelShift 5
@@ -4409,6 +4423,13 @@
 #define SAX_Ch3UnderThreshold                   13787      // uint16_t
 #define SAX_Ch3OverThreshold                    13789      // uint16_t
 #define SAX_Ch3AlarmDelay                       13791      // uint8_t
+#define SAX_Ch3AutoOn                           13779      // 1 Bit, Bit 3
+#define     SAX_Ch3AutoOnMask 0x08
+#define     SAX_Ch3AutoOnShift 3
+#define SAX_Ch3RestartKo                        13779      // 1 Bit, Bit 2
+#define     SAX_Ch3RestartKoMask 0x04
+#define     SAX_Ch3RestartKoShift 2
+#define SAX_Ch3RestartTime                      13792      // uint16_t
 #define SAX_Ch4FunctionSel                      13794      // 3 Bits, Bit 7-5
 #define     SAX_Ch4FunctionSelMask 0xE0
 #define     SAX_Ch4FunctionSelShift 5
@@ -4500,6 +4521,13 @@
 #define SAX_Ch4UnderThreshold                   13835      // uint16_t
 #define SAX_Ch4OverThreshold                    13837      // uint16_t
 #define SAX_Ch4AlarmDelay                       13839      // uint8_t
+#define SAX_Ch4AutoOn                           13827      // 1 Bit, Bit 3
+#define     SAX_Ch4AutoOnMask 0x08
+#define     SAX_Ch4AutoOnShift 3
+#define SAX_Ch4RestartKo                        13827      // 1 Bit, Bit 2
+#define     SAX_Ch4RestartKoMask 0x04
+#define     SAX_Ch4RestartKoShift 2
+#define SAX_Ch4RestartTime                      13840      // uint16_t
 #define SAX_Ch5FunctionSel                      13842      // 3 Bits, Bit 7-5
 #define     SAX_Ch5FunctionSelMask 0xE0
 #define     SAX_Ch5FunctionSelShift 5
@@ -4591,6 +4619,13 @@
 #define SAX_Ch5UnderThreshold                   13883      // uint16_t
 #define SAX_Ch5OverThreshold                    13885      // uint16_t
 #define SAX_Ch5AlarmDelay                       13887      // uint8_t
+#define SAX_Ch5AutoOn                           13875      // 1 Bit, Bit 3
+#define     SAX_Ch5AutoOnMask 0x08
+#define     SAX_Ch5AutoOnShift 3
+#define SAX_Ch5RestartKo                        13875      // 1 Bit, Bit 2
+#define     SAX_Ch5RestartKoMask 0x04
+#define     SAX_Ch5RestartKoShift 2
+#define SAX_Ch5RestartTime                      13888      // uint16_t
 #define SAX_Ch6FunctionSel                      13890      // 3 Bits, Bit 7-5
 #define     SAX_Ch6FunctionSelMask 0xE0
 #define     SAX_Ch6FunctionSelShift 5
@@ -4682,6 +4717,13 @@
 #define SAX_Ch6UnderThreshold                   13931      // uint16_t
 #define SAX_Ch6OverThreshold                    13933      // uint16_t
 #define SAX_Ch6AlarmDelay                       13935      // uint8_t
+#define SAX_Ch6AutoOn                           13923      // 1 Bit, Bit 3
+#define     SAX_Ch6AutoOnMask 0x08
+#define     SAX_Ch6AutoOnShift 3
+#define SAX_Ch6RestartKo                        13923      // 1 Bit, Bit 2
+#define     SAX_Ch6RestartKoMask 0x04
+#define     SAX_Ch6RestartKoShift 2
+#define SAX_Ch6RestartTime                      13936      // uint16_t
 #define SAX_Ch7FunctionSel                      13938      // 3 Bits, Bit 7-5
 #define     SAX_Ch7FunctionSelMask 0xE0
 #define     SAX_Ch7FunctionSelShift 5
@@ -4773,6 +4815,13 @@
 #define SAX_Ch7UnderThreshold                   13979      // uint16_t
 #define SAX_Ch7OverThreshold                    13981      // uint16_t
 #define SAX_Ch7AlarmDelay                       13983      // uint8_t
+#define SAX_Ch7AutoOn                           13971      // 1 Bit, Bit 3
+#define     SAX_Ch7AutoOnMask 0x08
+#define     SAX_Ch7AutoOnShift 3
+#define SAX_Ch7RestartKo                        13971      // 1 Bit, Bit 2
+#define     SAX_Ch7RestartKoMask 0x04
+#define     SAX_Ch7RestartKoShift 2
+#define SAX_Ch7RestartTime                      13984      // uint16_t
 #define SAX_Ch8FunctionSel                      13986      // 3 Bits, Bit 7-5
 #define     SAX_Ch8FunctionSelMask 0xE0
 #define     SAX_Ch8FunctionSelShift 5
@@ -4864,6 +4913,13 @@
 #define SAX_Ch8UnderThreshold                   14027      // uint16_t
 #define SAX_Ch8OverThreshold                    14029      // uint16_t
 #define SAX_Ch8AlarmDelay                       14031      // uint8_t
+#define SAX_Ch8AutoOn                           14019      // 1 Bit, Bit 3
+#define     SAX_Ch8AutoOnMask 0x08
+#define     SAX_Ch8AutoOnShift 3
+#define SAX_Ch8RestartKo                        14019      // 1 Bit, Bit 2
+#define     SAX_Ch8RestartKoMask 0x04
+#define     SAX_Ch8RestartKoShift 2
+#define SAX_Ch8RestartTime                      14032      // uint16_t
 #define SAX_Ch9FunctionSel                      14034      // 3 Bits, Bit 7-5
 #define     SAX_Ch9FunctionSelMask 0xE0
 #define     SAX_Ch9FunctionSelShift 5
@@ -4955,6 +5011,13 @@
 #define SAX_Ch9UnderThreshold                   14075      // uint16_t
 #define SAX_Ch9OverThreshold                    14077      // uint16_t
 #define SAX_Ch9AlarmDelay                       14079      // uint8_t
+#define SAX_Ch9AutoOn                           14067      // 1 Bit, Bit 3
+#define     SAX_Ch9AutoOnMask 0x08
+#define     SAX_Ch9AutoOnShift 3
+#define SAX_Ch9RestartKo                        14067      // 1 Bit, Bit 2
+#define     SAX_Ch9RestartKoMask 0x04
+#define     SAX_Ch9RestartKoShift 2
+#define SAX_Ch9RestartTime                      14080      // uint16_t
 #define SAX_Ch10FunctionSel                     14082      // 3 Bits, Bit 7-5
 #define     SAX_Ch10FunctionSelMask 0xE0
 #define     SAX_Ch10FunctionSelShift 5
@@ -5046,6 +5109,13 @@
 #define SAX_Ch10UnderThreshold                  14123      // uint16_t
 #define SAX_Ch10OverThreshold                   14125      // uint16_t
 #define SAX_Ch10AlarmDelay                      14127      // uint8_t
+#define SAX_Ch10AutoOn                          14115      // 1 Bit, Bit 3
+#define     SAX_Ch10AutoOnMask 0x08
+#define     SAX_Ch10AutoOnShift 3
+#define SAX_Ch10RestartKo                       14115      // 1 Bit, Bit 2
+#define     SAX_Ch10RestartKoMask 0x04
+#define     SAX_Ch10RestartKoShift 2
+#define SAX_Ch10RestartTime                     14128      // uint16_t
 #define SAX_Ch11FunctionSel                     14130      // 3 Bits, Bit 7-5
 #define     SAX_Ch11FunctionSelMask 0xE0
 #define     SAX_Ch11FunctionSelShift 5
@@ -5137,6 +5207,13 @@
 #define SAX_Ch11UnderThreshold                  14171      // uint16_t
 #define SAX_Ch11OverThreshold                   14173      // uint16_t
 #define SAX_Ch11AlarmDelay                      14175      // uint8_t
+#define SAX_Ch11AutoOn                          14163      // 1 Bit, Bit 3
+#define     SAX_Ch11AutoOnMask 0x08
+#define     SAX_Ch11AutoOnShift 3
+#define SAX_Ch11RestartKo                       14163      // 1 Bit, Bit 2
+#define     SAX_Ch11RestartKoMask 0x04
+#define     SAX_Ch11RestartKoShift 2
+#define SAX_Ch11RestartTime                     14176      // uint16_t
 #define SAX_Ch12FunctionSel                     14178      // 3 Bits, Bit 7-5
 #define     SAX_Ch12FunctionSelMask 0xE0
 #define     SAX_Ch12FunctionSelShift 5
@@ -5228,6 +5305,13 @@
 #define SAX_Ch12UnderThreshold                  14219      // uint16_t
 #define SAX_Ch12OverThreshold                   14221      // uint16_t
 #define SAX_Ch12AlarmDelay                      14223      // uint8_t
+#define SAX_Ch12AutoOn                          14211      // 1 Bit, Bit 3
+#define     SAX_Ch12AutoOnMask 0x08
+#define     SAX_Ch12AutoOnShift 3
+#define SAX_Ch12RestartKo                       14211      // 1 Bit, Bit 2
+#define     SAX_Ch12RestartKoMask 0x04
+#define     SAX_Ch12RestartKoShift 2
+#define SAX_Ch12RestartTime                     14224      // uint16_t
 #define SAX_PhasePowerSend                      14226      // 1 Bit, Bit 7
 #define     SAX_PhasePowerSendMask 0x80
 #define     SAX_PhasePowerSendShift 7
@@ -5321,6 +5405,12 @@
 #define ParamSAX_Ch1OverThreshold                    (knx.paramWord(SAX_Ch1OverThreshold))
 // Verzögerung der Strommeldungen
 #define ParamSAX_Ch1AlarmDelay                       (knx.paramByte(SAX_Ch1AlarmDelay))
+// Nach dem Ausschalten automatisch wieder einschalten
+#define ParamSAX_Ch1AutoOn                           ((bool)(knx.paramByte(SAX_Ch1AutoOn) & SAX_Ch1AutoOnMask))
+// Objekt Neustart (aus, warten, ein)
+#define ParamSAX_Ch1RestartKo                        ((bool)(knx.paramByte(SAX_Ch1RestartKo) & SAX_Ch1RestartKoMask))
+// Auszeit
+#define ParamSAX_Ch1RestartTime                      (knx.paramWord(SAX_Ch1RestartTime))
 // Funktion
 #define ParamSAX_Ch2FunctionSel                      ((knx.paramByte(SAX_Ch2FunctionSel) & SAX_Ch2FunctionSelMask) >> SAX_Ch2FunctionSelShift)
 // Phase
@@ -5407,6 +5497,12 @@
 #define ParamSAX_Ch2OverThreshold                    (knx.paramWord(SAX_Ch2OverThreshold))
 // Verzögerung der Strommeldungen
 #define ParamSAX_Ch2AlarmDelay                       (knx.paramByte(SAX_Ch2AlarmDelay))
+// Nach dem Ausschalten automatisch wieder einschalten
+#define ParamSAX_Ch2AutoOn                           ((bool)(knx.paramByte(SAX_Ch2AutoOn) & SAX_Ch2AutoOnMask))
+// Objekt Neustart (aus, warten, ein)
+#define ParamSAX_Ch2RestartKo                        ((bool)(knx.paramByte(SAX_Ch2RestartKo) & SAX_Ch2RestartKoMask))
+// Auszeit
+#define ParamSAX_Ch2RestartTime                      (knx.paramWord(SAX_Ch2RestartTime))
 // Funktion
 #define ParamSAX_Ch3FunctionSel                      ((knx.paramByte(SAX_Ch3FunctionSel) & SAX_Ch3FunctionSelMask) >> SAX_Ch3FunctionSelShift)
 // Phase
@@ -5493,6 +5589,12 @@
 #define ParamSAX_Ch3OverThreshold                    (knx.paramWord(SAX_Ch3OverThreshold))
 // Verzögerung der Strommeldungen
 #define ParamSAX_Ch3AlarmDelay                       (knx.paramByte(SAX_Ch3AlarmDelay))
+// Nach dem Ausschalten automatisch wieder einschalten
+#define ParamSAX_Ch3AutoOn                           ((bool)(knx.paramByte(SAX_Ch3AutoOn) & SAX_Ch3AutoOnMask))
+// Objekt Neustart (aus, warten, ein)
+#define ParamSAX_Ch3RestartKo                        ((bool)(knx.paramByte(SAX_Ch3RestartKo) & SAX_Ch3RestartKoMask))
+// Auszeit
+#define ParamSAX_Ch3RestartTime                      (knx.paramWord(SAX_Ch3RestartTime))
 // Funktion
 #define ParamSAX_Ch4FunctionSel                      ((knx.paramByte(SAX_Ch4FunctionSel) & SAX_Ch4FunctionSelMask) >> SAX_Ch4FunctionSelShift)
 // Phase
@@ -5579,6 +5681,12 @@
 #define ParamSAX_Ch4OverThreshold                    (knx.paramWord(SAX_Ch4OverThreshold))
 // Verzögerung der Strommeldungen
 #define ParamSAX_Ch4AlarmDelay                       (knx.paramByte(SAX_Ch4AlarmDelay))
+// Nach dem Ausschalten automatisch wieder einschalten
+#define ParamSAX_Ch4AutoOn                           ((bool)(knx.paramByte(SAX_Ch4AutoOn) & SAX_Ch4AutoOnMask))
+// Objekt Neustart (aus, warten, ein)
+#define ParamSAX_Ch4RestartKo                        ((bool)(knx.paramByte(SAX_Ch4RestartKo) & SAX_Ch4RestartKoMask))
+// Auszeit
+#define ParamSAX_Ch4RestartTime                      (knx.paramWord(SAX_Ch4RestartTime))
 // Funktion
 #define ParamSAX_Ch5FunctionSel                      ((knx.paramByte(SAX_Ch5FunctionSel) & SAX_Ch5FunctionSelMask) >> SAX_Ch5FunctionSelShift)
 // Phase
@@ -5665,6 +5773,12 @@
 #define ParamSAX_Ch5OverThreshold                    (knx.paramWord(SAX_Ch5OverThreshold))
 // Verzögerung der Strommeldungen
 #define ParamSAX_Ch5AlarmDelay                       (knx.paramByte(SAX_Ch5AlarmDelay))
+// Nach dem Ausschalten automatisch wieder einschalten
+#define ParamSAX_Ch5AutoOn                           ((bool)(knx.paramByte(SAX_Ch5AutoOn) & SAX_Ch5AutoOnMask))
+// Objekt Neustart (aus, warten, ein)
+#define ParamSAX_Ch5RestartKo                        ((bool)(knx.paramByte(SAX_Ch5RestartKo) & SAX_Ch5RestartKoMask))
+// Auszeit
+#define ParamSAX_Ch5RestartTime                      (knx.paramWord(SAX_Ch5RestartTime))
 // Funktion
 #define ParamSAX_Ch6FunctionSel                      ((knx.paramByte(SAX_Ch6FunctionSel) & SAX_Ch6FunctionSelMask) >> SAX_Ch6FunctionSelShift)
 // Phase
@@ -5751,6 +5865,12 @@
 #define ParamSAX_Ch6OverThreshold                    (knx.paramWord(SAX_Ch6OverThreshold))
 // Verzögerung der Strommeldungen
 #define ParamSAX_Ch6AlarmDelay                       (knx.paramByte(SAX_Ch6AlarmDelay))
+// Nach dem Ausschalten automatisch wieder einschalten
+#define ParamSAX_Ch6AutoOn                           ((bool)(knx.paramByte(SAX_Ch6AutoOn) & SAX_Ch6AutoOnMask))
+// Objekt Neustart (aus, warten, ein)
+#define ParamSAX_Ch6RestartKo                        ((bool)(knx.paramByte(SAX_Ch6RestartKo) & SAX_Ch6RestartKoMask))
+// Auszeit
+#define ParamSAX_Ch6RestartTime                      (knx.paramWord(SAX_Ch6RestartTime))
 // Funktion
 #define ParamSAX_Ch7FunctionSel                      ((knx.paramByte(SAX_Ch7FunctionSel) & SAX_Ch7FunctionSelMask) >> SAX_Ch7FunctionSelShift)
 // Phase
@@ -5837,6 +5957,12 @@
 #define ParamSAX_Ch7OverThreshold                    (knx.paramWord(SAX_Ch7OverThreshold))
 // Verzögerung der Strommeldungen
 #define ParamSAX_Ch7AlarmDelay                       (knx.paramByte(SAX_Ch7AlarmDelay))
+// Nach dem Ausschalten automatisch wieder einschalten
+#define ParamSAX_Ch7AutoOn                           ((bool)(knx.paramByte(SAX_Ch7AutoOn) & SAX_Ch7AutoOnMask))
+// Objekt Neustart (aus, warten, ein)
+#define ParamSAX_Ch7RestartKo                        ((bool)(knx.paramByte(SAX_Ch7RestartKo) & SAX_Ch7RestartKoMask))
+// Auszeit
+#define ParamSAX_Ch7RestartTime                      (knx.paramWord(SAX_Ch7RestartTime))
 // Funktion
 #define ParamSAX_Ch8FunctionSel                      ((knx.paramByte(SAX_Ch8FunctionSel) & SAX_Ch8FunctionSelMask) >> SAX_Ch8FunctionSelShift)
 // Phase
@@ -5923,6 +6049,12 @@
 #define ParamSAX_Ch8OverThreshold                    (knx.paramWord(SAX_Ch8OverThreshold))
 // Verzögerung der Strommeldungen
 #define ParamSAX_Ch8AlarmDelay                       (knx.paramByte(SAX_Ch8AlarmDelay))
+// Nach dem Ausschalten automatisch wieder einschalten
+#define ParamSAX_Ch8AutoOn                           ((bool)(knx.paramByte(SAX_Ch8AutoOn) & SAX_Ch8AutoOnMask))
+// Objekt Neustart (aus, warten, ein)
+#define ParamSAX_Ch8RestartKo                        ((bool)(knx.paramByte(SAX_Ch8RestartKo) & SAX_Ch8RestartKoMask))
+// Auszeit
+#define ParamSAX_Ch8RestartTime                      (knx.paramWord(SAX_Ch8RestartTime))
 // Funktion
 #define ParamSAX_Ch9FunctionSel                      ((knx.paramByte(SAX_Ch9FunctionSel) & SAX_Ch9FunctionSelMask) >> SAX_Ch9FunctionSelShift)
 // Phase
@@ -6009,6 +6141,12 @@
 #define ParamSAX_Ch9OverThreshold                    (knx.paramWord(SAX_Ch9OverThreshold))
 // Verzögerung der Strommeldungen
 #define ParamSAX_Ch9AlarmDelay                       (knx.paramByte(SAX_Ch9AlarmDelay))
+// Nach dem Ausschalten automatisch wieder einschalten
+#define ParamSAX_Ch9AutoOn                           ((bool)(knx.paramByte(SAX_Ch9AutoOn) & SAX_Ch9AutoOnMask))
+// Objekt Neustart (aus, warten, ein)
+#define ParamSAX_Ch9RestartKo                        ((bool)(knx.paramByte(SAX_Ch9RestartKo) & SAX_Ch9RestartKoMask))
+// Auszeit
+#define ParamSAX_Ch9RestartTime                      (knx.paramWord(SAX_Ch9RestartTime))
 // Funktion
 #define ParamSAX_Ch10FunctionSel                     ((knx.paramByte(SAX_Ch10FunctionSel) & SAX_Ch10FunctionSelMask) >> SAX_Ch10FunctionSelShift)
 // Phase
@@ -6095,6 +6233,12 @@
 #define ParamSAX_Ch10OverThreshold                   (knx.paramWord(SAX_Ch10OverThreshold))
 // Verzögerung der Strommeldungen
 #define ParamSAX_Ch10AlarmDelay                      (knx.paramByte(SAX_Ch10AlarmDelay))
+// Nach dem Ausschalten automatisch wieder einschalten
+#define ParamSAX_Ch10AutoOn                          ((bool)(knx.paramByte(SAX_Ch10AutoOn) & SAX_Ch10AutoOnMask))
+// Objekt Neustart (aus, warten, ein)
+#define ParamSAX_Ch10RestartKo                       ((bool)(knx.paramByte(SAX_Ch10RestartKo) & SAX_Ch10RestartKoMask))
+// Auszeit
+#define ParamSAX_Ch10RestartTime                     (knx.paramWord(SAX_Ch10RestartTime))
 // Funktion
 #define ParamSAX_Ch11FunctionSel                     ((knx.paramByte(SAX_Ch11FunctionSel) & SAX_Ch11FunctionSelMask) >> SAX_Ch11FunctionSelShift)
 // Phase
@@ -6181,6 +6325,12 @@
 #define ParamSAX_Ch11OverThreshold                   (knx.paramWord(SAX_Ch11OverThreshold))
 // Verzögerung der Strommeldungen
 #define ParamSAX_Ch11AlarmDelay                      (knx.paramByte(SAX_Ch11AlarmDelay))
+// Nach dem Ausschalten automatisch wieder einschalten
+#define ParamSAX_Ch11AutoOn                          ((bool)(knx.paramByte(SAX_Ch11AutoOn) & SAX_Ch11AutoOnMask))
+// Objekt Neustart (aus, warten, ein)
+#define ParamSAX_Ch11RestartKo                       ((bool)(knx.paramByte(SAX_Ch11RestartKo) & SAX_Ch11RestartKoMask))
+// Auszeit
+#define ParamSAX_Ch11RestartTime                     (knx.paramWord(SAX_Ch11RestartTime))
 // Funktion
 #define ParamSAX_Ch12FunctionSel                     ((knx.paramByte(SAX_Ch12FunctionSel) & SAX_Ch12FunctionSelMask) >> SAX_Ch12FunctionSelShift)
 // Phase
@@ -6267,6 +6417,12 @@
 #define ParamSAX_Ch12OverThreshold                   (knx.paramWord(SAX_Ch12OverThreshold))
 // Verzögerung der Strommeldungen
 #define ParamSAX_Ch12AlarmDelay                      (knx.paramByte(SAX_Ch12AlarmDelay))
+// Nach dem Ausschalten automatisch wieder einschalten
+#define ParamSAX_Ch12AutoOn                          ((bool)(knx.paramByte(SAX_Ch12AutoOn) & SAX_Ch12AutoOnMask))
+// Objekt Neustart (aus, warten, ein)
+#define ParamSAX_Ch12RestartKo                       ((bool)(knx.paramByte(SAX_Ch12RestartKo) & SAX_Ch12RestartKoMask))
+// Auszeit
+#define ParamSAX_Ch12RestartTime                     (knx.paramWord(SAX_Ch12RestartTime))
 // Leistung je Phase senden
 #define ParamSAX_PhasePowerSend                      ((bool)(knx.paramByte(SAX_PhasePowerSend) & SAX_PhasePowerSendMask))
 // Phasen automatisch erkennen
@@ -6299,303 +6455,327 @@
 #define SAX_KoCh1Load 614
 #define SAX_KoCh1Under 615
 #define SAX_KoCh1Over 616
-#define SAX_KoCh2UpDown 617
-#define SAX_KoCh2StopStep 618
-#define SAX_KoCh2Position 619
-#define SAX_KoCh2SlatPosition 620
-#define SAX_KoCh2PositionStatus 621
-#define SAX_KoCh2SlatStatus 622
-#define SAX_KoCh2Moving 623
-#define SAX_KoCh2TopEnd 624
-#define SAX_KoCh2BottomEnd 625
-#define SAX_KoCh2Lock 626
-#define SAX_KoCh2Learn 627
-#define SAX_KoCh2Actual 628
-#define SAX_KoCh2Setpoint 629
-#define SAX_KoCh2SetpointStatus 630
-#define SAX_KoCh2HeatCool 631
-#define SAX_KoCh2Output 632
-#define SAX_KoCh2Fault 633
-#define SAX_KoCh2PhaseFault 634
-#define SAX_KoCh2Force 635
-#define SAX_KoCh2Link 636
-#define SAX_KoCh2Hours 637
-#define SAX_KoCh2Cycles 638
-#define SAX_KoCh2CounterReset 639
-#define SAX_KoCh2Maintenance 640
-#define SAX_KoCh2Load 641
-#define SAX_KoCh2Under 642
-#define SAX_KoCh2Over 643
-#define SAX_KoCh3UpDown 644
-#define SAX_KoCh3StopStep 645
-#define SAX_KoCh3Position 646
-#define SAX_KoCh3SlatPosition 647
-#define SAX_KoCh3PositionStatus 648
-#define SAX_KoCh3SlatStatus 649
-#define SAX_KoCh3Moving 650
-#define SAX_KoCh3TopEnd 651
-#define SAX_KoCh3BottomEnd 652
-#define SAX_KoCh3Lock 653
-#define SAX_KoCh3Learn 654
-#define SAX_KoCh3Actual 655
-#define SAX_KoCh3Setpoint 656
-#define SAX_KoCh3SetpointStatus 657
-#define SAX_KoCh3HeatCool 658
-#define SAX_KoCh3Output 659
-#define SAX_KoCh3Fault 660
-#define SAX_KoCh3PhaseFault 661
-#define SAX_KoCh3Force 662
-#define SAX_KoCh3Link 663
-#define SAX_KoCh3Hours 664
-#define SAX_KoCh3Cycles 665
-#define SAX_KoCh3CounterReset 666
-#define SAX_KoCh3Maintenance 667
-#define SAX_KoCh3Load 668
-#define SAX_KoCh3Under 669
-#define SAX_KoCh3Over 670
-#define SAX_KoCh4UpDown 671
-#define SAX_KoCh4StopStep 672
-#define SAX_KoCh4Position 673
-#define SAX_KoCh4SlatPosition 674
-#define SAX_KoCh4PositionStatus 675
-#define SAX_KoCh4SlatStatus 676
-#define SAX_KoCh4Moving 677
-#define SAX_KoCh4TopEnd 678
-#define SAX_KoCh4BottomEnd 679
-#define SAX_KoCh4Lock 680
-#define SAX_KoCh4Learn 681
-#define SAX_KoCh4Actual 682
-#define SAX_KoCh4Setpoint 683
-#define SAX_KoCh4SetpointStatus 684
-#define SAX_KoCh4HeatCool 685
-#define SAX_KoCh4Output 686
-#define SAX_KoCh4Fault 687
-#define SAX_KoCh4PhaseFault 688
-#define SAX_KoCh4Force 689
-#define SAX_KoCh4Link 690
-#define SAX_KoCh4Hours 691
-#define SAX_KoCh4Cycles 692
-#define SAX_KoCh4CounterReset 693
-#define SAX_KoCh4Maintenance 694
-#define SAX_KoCh4Load 695
-#define SAX_KoCh4Under 696
-#define SAX_KoCh4Over 697
-#define SAX_KoCh5UpDown 698
-#define SAX_KoCh5StopStep 699
-#define SAX_KoCh5Position 700
-#define SAX_KoCh5SlatPosition 701
-#define SAX_KoCh5PositionStatus 702
-#define SAX_KoCh5SlatStatus 703
-#define SAX_KoCh5Moving 704
-#define SAX_KoCh5TopEnd 705
-#define SAX_KoCh5BottomEnd 706
-#define SAX_KoCh5Lock 707
-#define SAX_KoCh5Learn 708
-#define SAX_KoCh5Actual 709
-#define SAX_KoCh5Setpoint 710
-#define SAX_KoCh5SetpointStatus 711
-#define SAX_KoCh5HeatCool 712
-#define SAX_KoCh5Output 713
-#define SAX_KoCh5Fault 714
-#define SAX_KoCh5PhaseFault 715
-#define SAX_KoCh5Force 716
-#define SAX_KoCh5Link 717
-#define SAX_KoCh5Hours 718
-#define SAX_KoCh5Cycles 719
-#define SAX_KoCh5CounterReset 720
-#define SAX_KoCh5Maintenance 721
-#define SAX_KoCh5Load 722
-#define SAX_KoCh5Under 723
-#define SAX_KoCh5Over 724
-#define SAX_KoCh6UpDown 725
-#define SAX_KoCh6StopStep 726
-#define SAX_KoCh6Position 727
-#define SAX_KoCh6SlatPosition 728
-#define SAX_KoCh6PositionStatus 729
-#define SAX_KoCh6SlatStatus 730
-#define SAX_KoCh6Moving 731
-#define SAX_KoCh6TopEnd 732
-#define SAX_KoCh6BottomEnd 733
-#define SAX_KoCh6Lock 734
-#define SAX_KoCh6Learn 735
-#define SAX_KoCh6Actual 736
-#define SAX_KoCh6Setpoint 737
-#define SAX_KoCh6SetpointStatus 738
-#define SAX_KoCh6HeatCool 739
-#define SAX_KoCh6Output 740
-#define SAX_KoCh6Fault 741
-#define SAX_KoCh6PhaseFault 742
-#define SAX_KoCh6Force 743
-#define SAX_KoCh6Link 744
-#define SAX_KoCh6Hours 745
-#define SAX_KoCh6Cycles 746
-#define SAX_KoCh6CounterReset 747
-#define SAX_KoCh6Maintenance 748
-#define SAX_KoCh6Load 749
-#define SAX_KoCh6Under 750
-#define SAX_KoCh6Over 751
-#define SAX_KoCh7UpDown 752
-#define SAX_KoCh7StopStep 753
-#define SAX_KoCh7Position 754
-#define SAX_KoCh7SlatPosition 755
-#define SAX_KoCh7PositionStatus 756
-#define SAX_KoCh7SlatStatus 757
-#define SAX_KoCh7Moving 758
-#define SAX_KoCh7TopEnd 759
-#define SAX_KoCh7BottomEnd 760
-#define SAX_KoCh7Lock 761
-#define SAX_KoCh7Learn 762
-#define SAX_KoCh7Actual 763
-#define SAX_KoCh7Setpoint 764
-#define SAX_KoCh7SetpointStatus 765
-#define SAX_KoCh7HeatCool 766
-#define SAX_KoCh7Output 767
-#define SAX_KoCh7Fault 768
-#define SAX_KoCh7PhaseFault 769
-#define SAX_KoCh7Force 770
-#define SAX_KoCh7Link 771
-#define SAX_KoCh7Hours 772
-#define SAX_KoCh7Cycles 773
-#define SAX_KoCh7CounterReset 774
-#define SAX_KoCh7Maintenance 775
-#define SAX_KoCh7Load 776
-#define SAX_KoCh7Under 777
-#define SAX_KoCh7Over 778
-#define SAX_KoCh8UpDown 779
-#define SAX_KoCh8StopStep 780
-#define SAX_KoCh8Position 781
-#define SAX_KoCh8SlatPosition 782
-#define SAX_KoCh8PositionStatus 783
-#define SAX_KoCh8SlatStatus 784
-#define SAX_KoCh8Moving 785
-#define SAX_KoCh8TopEnd 786
-#define SAX_KoCh8BottomEnd 787
-#define SAX_KoCh8Lock 788
-#define SAX_KoCh8Learn 789
-#define SAX_KoCh8Actual 790
-#define SAX_KoCh8Setpoint 791
-#define SAX_KoCh8SetpointStatus 792
-#define SAX_KoCh8HeatCool 793
-#define SAX_KoCh8Output 794
-#define SAX_KoCh8Fault 795
-#define SAX_KoCh8PhaseFault 796
-#define SAX_KoCh8Force 797
-#define SAX_KoCh8Link 798
-#define SAX_KoCh8Hours 799
-#define SAX_KoCh8Cycles 800
-#define SAX_KoCh8CounterReset 801
-#define SAX_KoCh8Maintenance 802
-#define SAX_KoCh8Load 803
-#define SAX_KoCh8Under 804
-#define SAX_KoCh8Over 805
-#define SAX_KoCh9UpDown 806
-#define SAX_KoCh9StopStep 807
-#define SAX_KoCh9Position 808
-#define SAX_KoCh9SlatPosition 809
-#define SAX_KoCh9PositionStatus 810
-#define SAX_KoCh9SlatStatus 811
-#define SAX_KoCh9Moving 812
-#define SAX_KoCh9TopEnd 813
-#define SAX_KoCh9BottomEnd 814
-#define SAX_KoCh9Lock 815
-#define SAX_KoCh9Learn 816
-#define SAX_KoCh9Actual 817
-#define SAX_KoCh9Setpoint 818
-#define SAX_KoCh9SetpointStatus 819
-#define SAX_KoCh9HeatCool 820
-#define SAX_KoCh9Output 821
-#define SAX_KoCh9Fault 822
-#define SAX_KoCh9PhaseFault 823
-#define SAX_KoCh9Force 824
-#define SAX_KoCh9Link 825
-#define SAX_KoCh9Hours 826
-#define SAX_KoCh9Cycles 827
-#define SAX_KoCh9CounterReset 828
-#define SAX_KoCh9Maintenance 829
-#define SAX_KoCh9Load 830
-#define SAX_KoCh9Under 831
-#define SAX_KoCh9Over 832
-#define SAX_KoCh10UpDown 833
-#define SAX_KoCh10StopStep 834
-#define SAX_KoCh10Position 835
-#define SAX_KoCh10SlatPosition 836
-#define SAX_KoCh10PositionStatus 837
-#define SAX_KoCh10SlatStatus 838
-#define SAX_KoCh10Moving 839
-#define SAX_KoCh10TopEnd 840
-#define SAX_KoCh10BottomEnd 841
-#define SAX_KoCh10Lock 842
-#define SAX_KoCh10Learn 843
-#define SAX_KoCh10Actual 844
-#define SAX_KoCh10Setpoint 845
-#define SAX_KoCh10SetpointStatus 846
-#define SAX_KoCh10HeatCool 847
-#define SAX_KoCh10Output 848
-#define SAX_KoCh10Fault 849
-#define SAX_KoCh10PhaseFault 850
-#define SAX_KoCh10Force 851
-#define SAX_KoCh10Link 852
-#define SAX_KoCh10Hours 853
-#define SAX_KoCh10Cycles 854
-#define SAX_KoCh10CounterReset 855
-#define SAX_KoCh10Maintenance 856
-#define SAX_KoCh10Load 857
-#define SAX_KoCh10Under 858
-#define SAX_KoCh10Over 859
-#define SAX_KoCh11UpDown 860
-#define SAX_KoCh11StopStep 861
-#define SAX_KoCh11Position 862
-#define SAX_KoCh11SlatPosition 863
-#define SAX_KoCh11PositionStatus 864
-#define SAX_KoCh11SlatStatus 865
-#define SAX_KoCh11Moving 866
-#define SAX_KoCh11TopEnd 867
-#define SAX_KoCh11BottomEnd 868
-#define SAX_KoCh11Lock 869
-#define SAX_KoCh11Learn 870
-#define SAX_KoCh11Actual 871
-#define SAX_KoCh11Setpoint 872
-#define SAX_KoCh11SetpointStatus 873
-#define SAX_KoCh11HeatCool 874
-#define SAX_KoCh11Output 875
-#define SAX_KoCh11Fault 876
-#define SAX_KoCh11PhaseFault 877
-#define SAX_KoCh11Force 878
-#define SAX_KoCh11Link 879
-#define SAX_KoCh11Hours 880
-#define SAX_KoCh11Cycles 881
-#define SAX_KoCh11CounterReset 882
-#define SAX_KoCh11Maintenance 883
-#define SAX_KoCh11Load 884
-#define SAX_KoCh11Under 885
-#define SAX_KoCh11Over 886
-#define SAX_KoCh12UpDown 887
-#define SAX_KoCh12StopStep 888
-#define SAX_KoCh12Position 889
-#define SAX_KoCh12SlatPosition 890
-#define SAX_KoCh12PositionStatus 891
-#define SAX_KoCh12SlatStatus 892
-#define SAX_KoCh12Moving 893
-#define SAX_KoCh12TopEnd 894
-#define SAX_KoCh12BottomEnd 895
-#define SAX_KoCh12Lock 896
-#define SAX_KoCh12Learn 897
-#define SAX_KoCh12Actual 898
-#define SAX_KoCh12Setpoint 899
-#define SAX_KoCh12SetpointStatus 900
-#define SAX_KoCh12HeatCool 901
-#define SAX_KoCh12Output 902
-#define SAX_KoCh12Fault 903
-#define SAX_KoCh12PhaseFault 904
-#define SAX_KoCh12Force 905
-#define SAX_KoCh12Link 906
-#define SAX_KoCh12Hours 907
-#define SAX_KoCh12Cycles 908
-#define SAX_KoCh12CounterReset 909
-#define SAX_KoCh12Maintenance 910
-#define SAX_KoCh12Load 911
-#define SAX_KoCh12Under 912
-#define SAX_KoCh12Over 913
+#define SAX_KoCh1Restart 617
+#define SAX_KoCh1Restarting 618
+#define SAX_KoCh2UpDown 619
+#define SAX_KoCh2StopStep 620
+#define SAX_KoCh2Position 621
+#define SAX_KoCh2SlatPosition 622
+#define SAX_KoCh2PositionStatus 623
+#define SAX_KoCh2SlatStatus 624
+#define SAX_KoCh2Moving 625
+#define SAX_KoCh2TopEnd 626
+#define SAX_KoCh2BottomEnd 627
+#define SAX_KoCh2Lock 628
+#define SAX_KoCh2Learn 629
+#define SAX_KoCh2Actual 630
+#define SAX_KoCh2Setpoint 631
+#define SAX_KoCh2SetpointStatus 632
+#define SAX_KoCh2HeatCool 633
+#define SAX_KoCh2Output 634
+#define SAX_KoCh2Fault 635
+#define SAX_KoCh2PhaseFault 636
+#define SAX_KoCh2Force 637
+#define SAX_KoCh2Link 638
+#define SAX_KoCh2Hours 639
+#define SAX_KoCh2Cycles 640
+#define SAX_KoCh2CounterReset 641
+#define SAX_KoCh2Maintenance 642
+#define SAX_KoCh2Load 643
+#define SAX_KoCh2Under 644
+#define SAX_KoCh2Over 645
+#define SAX_KoCh2Restart 646
+#define SAX_KoCh2Restarting 647
+#define SAX_KoCh3UpDown 648
+#define SAX_KoCh3StopStep 649
+#define SAX_KoCh3Position 650
+#define SAX_KoCh3SlatPosition 651
+#define SAX_KoCh3PositionStatus 652
+#define SAX_KoCh3SlatStatus 653
+#define SAX_KoCh3Moving 654
+#define SAX_KoCh3TopEnd 655
+#define SAX_KoCh3BottomEnd 656
+#define SAX_KoCh3Lock 657
+#define SAX_KoCh3Learn 658
+#define SAX_KoCh3Actual 659
+#define SAX_KoCh3Setpoint 660
+#define SAX_KoCh3SetpointStatus 661
+#define SAX_KoCh3HeatCool 662
+#define SAX_KoCh3Output 663
+#define SAX_KoCh3Fault 664
+#define SAX_KoCh3PhaseFault 665
+#define SAX_KoCh3Force 666
+#define SAX_KoCh3Link 667
+#define SAX_KoCh3Hours 668
+#define SAX_KoCh3Cycles 669
+#define SAX_KoCh3CounterReset 670
+#define SAX_KoCh3Maintenance 671
+#define SAX_KoCh3Load 672
+#define SAX_KoCh3Under 673
+#define SAX_KoCh3Over 674
+#define SAX_KoCh3Restart 675
+#define SAX_KoCh3Restarting 676
+#define SAX_KoCh4UpDown 677
+#define SAX_KoCh4StopStep 678
+#define SAX_KoCh4Position 679
+#define SAX_KoCh4SlatPosition 680
+#define SAX_KoCh4PositionStatus 681
+#define SAX_KoCh4SlatStatus 682
+#define SAX_KoCh4Moving 683
+#define SAX_KoCh4TopEnd 684
+#define SAX_KoCh4BottomEnd 685
+#define SAX_KoCh4Lock 686
+#define SAX_KoCh4Learn 687
+#define SAX_KoCh4Actual 688
+#define SAX_KoCh4Setpoint 689
+#define SAX_KoCh4SetpointStatus 690
+#define SAX_KoCh4HeatCool 691
+#define SAX_KoCh4Output 692
+#define SAX_KoCh4Fault 693
+#define SAX_KoCh4PhaseFault 694
+#define SAX_KoCh4Force 695
+#define SAX_KoCh4Link 696
+#define SAX_KoCh4Hours 697
+#define SAX_KoCh4Cycles 698
+#define SAX_KoCh4CounterReset 699
+#define SAX_KoCh4Maintenance 700
+#define SAX_KoCh4Load 701
+#define SAX_KoCh4Under 702
+#define SAX_KoCh4Over 703
+#define SAX_KoCh4Restart 704
+#define SAX_KoCh4Restarting 705
+#define SAX_KoCh5UpDown 706
+#define SAX_KoCh5StopStep 707
+#define SAX_KoCh5Position 708
+#define SAX_KoCh5SlatPosition 709
+#define SAX_KoCh5PositionStatus 710
+#define SAX_KoCh5SlatStatus 711
+#define SAX_KoCh5Moving 712
+#define SAX_KoCh5TopEnd 713
+#define SAX_KoCh5BottomEnd 714
+#define SAX_KoCh5Lock 715
+#define SAX_KoCh5Learn 716
+#define SAX_KoCh5Actual 717
+#define SAX_KoCh5Setpoint 718
+#define SAX_KoCh5SetpointStatus 719
+#define SAX_KoCh5HeatCool 720
+#define SAX_KoCh5Output 721
+#define SAX_KoCh5Fault 722
+#define SAX_KoCh5PhaseFault 723
+#define SAX_KoCh5Force 724
+#define SAX_KoCh5Link 725
+#define SAX_KoCh5Hours 726
+#define SAX_KoCh5Cycles 727
+#define SAX_KoCh5CounterReset 728
+#define SAX_KoCh5Maintenance 729
+#define SAX_KoCh5Load 730
+#define SAX_KoCh5Under 731
+#define SAX_KoCh5Over 732
+#define SAX_KoCh5Restart 733
+#define SAX_KoCh5Restarting 734
+#define SAX_KoCh6UpDown 735
+#define SAX_KoCh6StopStep 736
+#define SAX_KoCh6Position 737
+#define SAX_KoCh6SlatPosition 738
+#define SAX_KoCh6PositionStatus 739
+#define SAX_KoCh6SlatStatus 740
+#define SAX_KoCh6Moving 741
+#define SAX_KoCh6TopEnd 742
+#define SAX_KoCh6BottomEnd 743
+#define SAX_KoCh6Lock 744
+#define SAX_KoCh6Learn 745
+#define SAX_KoCh6Actual 746
+#define SAX_KoCh6Setpoint 747
+#define SAX_KoCh6SetpointStatus 748
+#define SAX_KoCh6HeatCool 749
+#define SAX_KoCh6Output 750
+#define SAX_KoCh6Fault 751
+#define SAX_KoCh6PhaseFault 752
+#define SAX_KoCh6Force 753
+#define SAX_KoCh6Link 754
+#define SAX_KoCh6Hours 755
+#define SAX_KoCh6Cycles 756
+#define SAX_KoCh6CounterReset 757
+#define SAX_KoCh6Maintenance 758
+#define SAX_KoCh6Load 759
+#define SAX_KoCh6Under 760
+#define SAX_KoCh6Over 761
+#define SAX_KoCh6Restart 762
+#define SAX_KoCh6Restarting 763
+#define SAX_KoCh7UpDown 764
+#define SAX_KoCh7StopStep 765
+#define SAX_KoCh7Position 766
+#define SAX_KoCh7SlatPosition 767
+#define SAX_KoCh7PositionStatus 768
+#define SAX_KoCh7SlatStatus 769
+#define SAX_KoCh7Moving 770
+#define SAX_KoCh7TopEnd 771
+#define SAX_KoCh7BottomEnd 772
+#define SAX_KoCh7Lock 773
+#define SAX_KoCh7Learn 774
+#define SAX_KoCh7Actual 775
+#define SAX_KoCh7Setpoint 776
+#define SAX_KoCh7SetpointStatus 777
+#define SAX_KoCh7HeatCool 778
+#define SAX_KoCh7Output 779
+#define SAX_KoCh7Fault 780
+#define SAX_KoCh7PhaseFault 781
+#define SAX_KoCh7Force 782
+#define SAX_KoCh7Link 783
+#define SAX_KoCh7Hours 784
+#define SAX_KoCh7Cycles 785
+#define SAX_KoCh7CounterReset 786
+#define SAX_KoCh7Maintenance 787
+#define SAX_KoCh7Load 788
+#define SAX_KoCh7Under 789
+#define SAX_KoCh7Over 790
+#define SAX_KoCh7Restart 791
+#define SAX_KoCh7Restarting 792
+#define SAX_KoCh8UpDown 793
+#define SAX_KoCh8StopStep 794
+#define SAX_KoCh8Position 795
+#define SAX_KoCh8SlatPosition 796
+#define SAX_KoCh8PositionStatus 797
+#define SAX_KoCh8SlatStatus 798
+#define SAX_KoCh8Moving 799
+#define SAX_KoCh8TopEnd 800
+#define SAX_KoCh8BottomEnd 801
+#define SAX_KoCh8Lock 802
+#define SAX_KoCh8Learn 803
+#define SAX_KoCh8Actual 804
+#define SAX_KoCh8Setpoint 805
+#define SAX_KoCh8SetpointStatus 806
+#define SAX_KoCh8HeatCool 807
+#define SAX_KoCh8Output 808
+#define SAX_KoCh8Fault 809
+#define SAX_KoCh8PhaseFault 810
+#define SAX_KoCh8Force 811
+#define SAX_KoCh8Link 812
+#define SAX_KoCh8Hours 813
+#define SAX_KoCh8Cycles 814
+#define SAX_KoCh8CounterReset 815
+#define SAX_KoCh8Maintenance 816
+#define SAX_KoCh8Load 817
+#define SAX_KoCh8Under 818
+#define SAX_KoCh8Over 819
+#define SAX_KoCh8Restart 820
+#define SAX_KoCh8Restarting 821
+#define SAX_KoCh9UpDown 822
+#define SAX_KoCh9StopStep 823
+#define SAX_KoCh9Position 824
+#define SAX_KoCh9SlatPosition 825
+#define SAX_KoCh9PositionStatus 826
+#define SAX_KoCh9SlatStatus 827
+#define SAX_KoCh9Moving 828
+#define SAX_KoCh9TopEnd 829
+#define SAX_KoCh9BottomEnd 830
+#define SAX_KoCh9Lock 831
+#define SAX_KoCh9Learn 832
+#define SAX_KoCh9Actual 833
+#define SAX_KoCh9Setpoint 834
+#define SAX_KoCh9SetpointStatus 835
+#define SAX_KoCh9HeatCool 836
+#define SAX_KoCh9Output 837
+#define SAX_KoCh9Fault 838
+#define SAX_KoCh9PhaseFault 839
+#define SAX_KoCh9Force 840
+#define SAX_KoCh9Link 841
+#define SAX_KoCh9Hours 842
+#define SAX_KoCh9Cycles 843
+#define SAX_KoCh9CounterReset 844
+#define SAX_KoCh9Maintenance 845
+#define SAX_KoCh9Load 846
+#define SAX_KoCh9Under 847
+#define SAX_KoCh9Over 848
+#define SAX_KoCh9Restart 849
+#define SAX_KoCh9Restarting 850
+#define SAX_KoCh10UpDown 851
+#define SAX_KoCh10StopStep 852
+#define SAX_KoCh10Position 853
+#define SAX_KoCh10SlatPosition 854
+#define SAX_KoCh10PositionStatus 855
+#define SAX_KoCh10SlatStatus 856
+#define SAX_KoCh10Moving 857
+#define SAX_KoCh10TopEnd 858
+#define SAX_KoCh10BottomEnd 859
+#define SAX_KoCh10Lock 860
+#define SAX_KoCh10Learn 861
+#define SAX_KoCh10Actual 862
+#define SAX_KoCh10Setpoint 863
+#define SAX_KoCh10SetpointStatus 864
+#define SAX_KoCh10HeatCool 865
+#define SAX_KoCh10Output 866
+#define SAX_KoCh10Fault 867
+#define SAX_KoCh10PhaseFault 868
+#define SAX_KoCh10Force 869
+#define SAX_KoCh10Link 870
+#define SAX_KoCh10Hours 871
+#define SAX_KoCh10Cycles 872
+#define SAX_KoCh10CounterReset 873
+#define SAX_KoCh10Maintenance 874
+#define SAX_KoCh10Load 875
+#define SAX_KoCh10Under 876
+#define SAX_KoCh10Over 877
+#define SAX_KoCh10Restart 878
+#define SAX_KoCh10Restarting 879
+#define SAX_KoCh11UpDown 880
+#define SAX_KoCh11StopStep 881
+#define SAX_KoCh11Position 882
+#define SAX_KoCh11SlatPosition 883
+#define SAX_KoCh11PositionStatus 884
+#define SAX_KoCh11SlatStatus 885
+#define SAX_KoCh11Moving 886
+#define SAX_KoCh11TopEnd 887
+#define SAX_KoCh11BottomEnd 888
+#define SAX_KoCh11Lock 889
+#define SAX_KoCh11Learn 890
+#define SAX_KoCh11Actual 891
+#define SAX_KoCh11Setpoint 892
+#define SAX_KoCh11SetpointStatus 893
+#define SAX_KoCh11HeatCool 894
+#define SAX_KoCh11Output 895
+#define SAX_KoCh11Fault 896
+#define SAX_KoCh11PhaseFault 897
+#define SAX_KoCh11Force 898
+#define SAX_KoCh11Link 899
+#define SAX_KoCh11Hours 900
+#define SAX_KoCh11Cycles 901
+#define SAX_KoCh11CounterReset 902
+#define SAX_KoCh11Maintenance 903
+#define SAX_KoCh11Load 904
+#define SAX_KoCh11Under 905
+#define SAX_KoCh11Over 906
+#define SAX_KoCh11Restart 907
+#define SAX_KoCh11Restarting 908
+#define SAX_KoCh12UpDown 909
+#define SAX_KoCh12StopStep 910
+#define SAX_KoCh12Position 911
+#define SAX_KoCh12SlatPosition 912
+#define SAX_KoCh12PositionStatus 913
+#define SAX_KoCh12SlatStatus 914
+#define SAX_KoCh12Moving 915
+#define SAX_KoCh12TopEnd 916
+#define SAX_KoCh12BottomEnd 917
+#define SAX_KoCh12Lock 918
+#define SAX_KoCh12Learn 919
+#define SAX_KoCh12Actual 920
+#define SAX_KoCh12Setpoint 921
+#define SAX_KoCh12SetpointStatus 922
+#define SAX_KoCh12HeatCool 923
+#define SAX_KoCh12Output 924
+#define SAX_KoCh12Fault 925
+#define SAX_KoCh12PhaseFault 926
+#define SAX_KoCh12Force 927
+#define SAX_KoCh12Link 928
+#define SAX_KoCh12Hours 929
+#define SAX_KoCh12Cycles 930
+#define SAX_KoCh12CounterReset 931
+#define SAX_KoCh12Maintenance 932
+#define SAX_KoCh12Load 933
+#define SAX_KoCh12Under 934
+#define SAX_KoCh12Over 935
+#define SAX_KoCh12Restart 936
+#define SAX_KoCh12Restarting 937
 #define SAX_KoPowerL1 580
 #define SAX_KoPowerL2 581
 #define SAX_KoPowerL3 582
@@ -6657,6 +6837,10 @@
 #define KoSAX_Ch1Under                            (knx.getGroupObject(SAX_KoCh1Under))
 // Überstrom
 #define KoSAX_Ch1Over                             (knx.getGroupObject(SAX_KoCh1Over))
+// Neustart
+#define KoSAX_Ch1Restart                          (knx.getGroupObject(SAX_KoCh1Restart))
+// Neustart läuft
+#define KoSAX_Ch1Restarting                       (knx.getGroupObject(SAX_KoCh1Restarting))
 // Auf/Ab
 #define KoSAX_Ch2UpDown                           (knx.getGroupObject(SAX_KoCh2UpDown))
 // Stopp/Lamelle
@@ -6711,6 +6895,10 @@
 #define KoSAX_Ch2Under                            (knx.getGroupObject(SAX_KoCh2Under))
 // Überstrom
 #define KoSAX_Ch2Over                             (knx.getGroupObject(SAX_KoCh2Over))
+// Neustart
+#define KoSAX_Ch2Restart                          (knx.getGroupObject(SAX_KoCh2Restart))
+// Neustart läuft
+#define KoSAX_Ch2Restarting                       (knx.getGroupObject(SAX_KoCh2Restarting))
 // Auf/Ab
 #define KoSAX_Ch3UpDown                           (knx.getGroupObject(SAX_KoCh3UpDown))
 // Stopp/Lamelle
@@ -6765,6 +6953,10 @@
 #define KoSAX_Ch3Under                            (knx.getGroupObject(SAX_KoCh3Under))
 // Überstrom
 #define KoSAX_Ch3Over                             (knx.getGroupObject(SAX_KoCh3Over))
+// Neustart
+#define KoSAX_Ch3Restart                          (knx.getGroupObject(SAX_KoCh3Restart))
+// Neustart läuft
+#define KoSAX_Ch3Restarting                       (knx.getGroupObject(SAX_KoCh3Restarting))
 // Auf/Ab
 #define KoSAX_Ch4UpDown                           (knx.getGroupObject(SAX_KoCh4UpDown))
 // Stopp/Lamelle
@@ -6819,6 +7011,10 @@
 #define KoSAX_Ch4Under                            (knx.getGroupObject(SAX_KoCh4Under))
 // Überstrom
 #define KoSAX_Ch4Over                             (knx.getGroupObject(SAX_KoCh4Over))
+// Neustart
+#define KoSAX_Ch4Restart                          (knx.getGroupObject(SAX_KoCh4Restart))
+// Neustart läuft
+#define KoSAX_Ch4Restarting                       (knx.getGroupObject(SAX_KoCh4Restarting))
 // Auf/Ab
 #define KoSAX_Ch5UpDown                           (knx.getGroupObject(SAX_KoCh5UpDown))
 // Stopp/Lamelle
@@ -6873,6 +7069,10 @@
 #define KoSAX_Ch5Under                            (knx.getGroupObject(SAX_KoCh5Under))
 // Überstrom
 #define KoSAX_Ch5Over                             (knx.getGroupObject(SAX_KoCh5Over))
+// Neustart
+#define KoSAX_Ch5Restart                          (knx.getGroupObject(SAX_KoCh5Restart))
+// Neustart läuft
+#define KoSAX_Ch5Restarting                       (knx.getGroupObject(SAX_KoCh5Restarting))
 // Auf/Ab
 #define KoSAX_Ch6UpDown                           (knx.getGroupObject(SAX_KoCh6UpDown))
 // Stopp/Lamelle
@@ -6927,6 +7127,10 @@
 #define KoSAX_Ch6Under                            (knx.getGroupObject(SAX_KoCh6Under))
 // Überstrom
 #define KoSAX_Ch6Over                             (knx.getGroupObject(SAX_KoCh6Over))
+// Neustart
+#define KoSAX_Ch6Restart                          (knx.getGroupObject(SAX_KoCh6Restart))
+// Neustart läuft
+#define KoSAX_Ch6Restarting                       (knx.getGroupObject(SAX_KoCh6Restarting))
 // Auf/Ab
 #define KoSAX_Ch7UpDown                           (knx.getGroupObject(SAX_KoCh7UpDown))
 // Stopp/Lamelle
@@ -6981,6 +7185,10 @@
 #define KoSAX_Ch7Under                            (knx.getGroupObject(SAX_KoCh7Under))
 // Überstrom
 #define KoSAX_Ch7Over                             (knx.getGroupObject(SAX_KoCh7Over))
+// Neustart
+#define KoSAX_Ch7Restart                          (knx.getGroupObject(SAX_KoCh7Restart))
+// Neustart läuft
+#define KoSAX_Ch7Restarting                       (knx.getGroupObject(SAX_KoCh7Restarting))
 // Auf/Ab
 #define KoSAX_Ch8UpDown                           (knx.getGroupObject(SAX_KoCh8UpDown))
 // Stopp/Lamelle
@@ -7035,6 +7243,10 @@
 #define KoSAX_Ch8Under                            (knx.getGroupObject(SAX_KoCh8Under))
 // Überstrom
 #define KoSAX_Ch8Over                             (knx.getGroupObject(SAX_KoCh8Over))
+// Neustart
+#define KoSAX_Ch8Restart                          (knx.getGroupObject(SAX_KoCh8Restart))
+// Neustart läuft
+#define KoSAX_Ch8Restarting                       (knx.getGroupObject(SAX_KoCh8Restarting))
 // Auf/Ab
 #define KoSAX_Ch9UpDown                           (knx.getGroupObject(SAX_KoCh9UpDown))
 // Stopp/Lamelle
@@ -7089,6 +7301,10 @@
 #define KoSAX_Ch9Under                            (knx.getGroupObject(SAX_KoCh9Under))
 // Überstrom
 #define KoSAX_Ch9Over                             (knx.getGroupObject(SAX_KoCh9Over))
+// Neustart
+#define KoSAX_Ch9Restart                          (knx.getGroupObject(SAX_KoCh9Restart))
+// Neustart läuft
+#define KoSAX_Ch9Restarting                       (knx.getGroupObject(SAX_KoCh9Restarting))
 // Auf/Ab
 #define KoSAX_Ch10UpDown                          (knx.getGroupObject(SAX_KoCh10UpDown))
 // Stopp/Lamelle
@@ -7143,6 +7359,10 @@
 #define KoSAX_Ch10Under                           (knx.getGroupObject(SAX_KoCh10Under))
 // Überstrom
 #define KoSAX_Ch10Over                            (knx.getGroupObject(SAX_KoCh10Over))
+// Neustart
+#define KoSAX_Ch10Restart                         (knx.getGroupObject(SAX_KoCh10Restart))
+// Neustart läuft
+#define KoSAX_Ch10Restarting                      (knx.getGroupObject(SAX_KoCh10Restarting))
 // Auf/Ab
 #define KoSAX_Ch11UpDown                          (knx.getGroupObject(SAX_KoCh11UpDown))
 // Stopp/Lamelle
@@ -7197,6 +7417,10 @@
 #define KoSAX_Ch11Under                           (knx.getGroupObject(SAX_KoCh11Under))
 // Überstrom
 #define KoSAX_Ch11Over                            (knx.getGroupObject(SAX_KoCh11Over))
+// Neustart
+#define KoSAX_Ch11Restart                         (knx.getGroupObject(SAX_KoCh11Restart))
+// Neustart läuft
+#define KoSAX_Ch11Restarting                      (knx.getGroupObject(SAX_KoCh11Restarting))
 // Auf/Ab
 #define KoSAX_Ch12UpDown                          (knx.getGroupObject(SAX_KoCh12UpDown))
 // Stopp/Lamelle
@@ -7251,6 +7475,10 @@
 #define KoSAX_Ch12Under                           (knx.getGroupObject(SAX_KoCh12Under))
 // Überstrom
 #define KoSAX_Ch12Over                            (knx.getGroupObject(SAX_KoCh12Over))
+// Neustart
+#define KoSAX_Ch12Restart                         (knx.getGroupObject(SAX_KoCh12Restart))
+// Neustart läuft
+#define KoSAX_Ch12Restarting                      (knx.getGroupObject(SAX_KoCh12Restarting))
 // Leistung L1
 #define KoSAX_PowerL1                             (knx.getGroupObject(SAX_KoPowerL1))
 // Leistung L2

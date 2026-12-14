@@ -35,6 +35,11 @@ Die Kanalseite enthält alles, was ein Schaltkanal bei MDT oder Gira kann:
 | Messungen (Unterseite) | Wirkleistung, Strom, Spannung (bei Änderung / zyklisch), Vorsicherung |
 | **Erweitert** (Unterseite, neu) | **Zwangsführung** (DPT 2.001; Ende: Zustand wie vorher, aus, ein oder nachgeführt). **Verknüpfung** (UND, ODER, Exklusiv-ODER, Tor) mit eigenem Objekt. **Betriebsstunden** (DPT 7.007) und **Schaltspiele** (DPT 12.001) mit Rücksetzen und Meldung „Wartung fällig“ nach Stunden oder Schaltspielen. **Laststrom:** Laststatus (Last erkannt ab x mA), Unterstrom (Kanal ein, aber kein Strom, z. B. Lampe defekt), Überstrom mit optionaler Abschaltung; Meldungen verzögert |
 
+**Wiedereinschalten / Neustart** (auf „Erweitert“, z. B. als Reset für Router oder Modem):
+- *Automatisch wieder einschalten*: Jedes Ausschalten (Bus, Fronttaste, Zentral) schaltet den Kanal nach der Auszeit (1–65000 s) wieder ein.
+- *Objekt Neustart* (DPT 1.017): ein Telegramm schaltet aus, wartet die Auszeit und schaltet wieder ein. Ist der Kanal schon aus, schaltet er nach der Auszeit ein.
+- Objekt „Neustart läuft“ (1.001) zeigt die laufende Auszeit. Sperre und Zwangsführung verhindern das Wiedereinschalten; wird der Kanal in der Auszeit von Hand eingeschaltet, endet sie. Eine eingestellte Ein-/Ausschaltverzögerung wirkt zusätzlich. Bei Drehstrom schaltet die ganze Gruppe.
+
 Rangfolge: Die Zwangsführung gilt vor Sperre, Zeitfunktionen und Verknüpfung. Während sie läuft, merkt sich der Kanal das Objekt „Schalten“ für das Ende „nachgeführt“. Die Verknüpfung wirkt auf das Objekt „Schalten“ und auf die Zentralfunktion.
 
 Zähler werden bei Busspannungsausfall gespeichert. Ein Schaltspiel ist jedes Einschalten.

@@ -21,7 +21,7 @@ CH = 12
 BLOCK = 48            # Byte je Kanal
 GLOBAL_OFF = CH * BLOCK
 KO_CH_BASE = 10       # erste KO-Nummer der Kanäle (relativ zu KoSingleOffset)
-KO_CH_SIZE = 27       # KOs je Kanal
+KO_CH_SIZE = 29       # KOs je Kanal
 
 # Funktionswerte (gleich in Firmware: SaxFunction)
 F_SWITCH, F_THERMO, F_THREE, F_SHUTTER, F_BLIND, F_DOWN, F_L2, F_UNUSED, F_L3, F_MEASURE = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
@@ -75,8 +75,11 @@ P = [
     (52, "UnderThreshold", "SAXmA16", 41, 0, 50, "Unterstrom, wenn eingeschaltet und unter"),
     (53, "OverThreshold", "SAXmA16", 43, 0, 10000, "Überstrom über"),
     (54, "AlarmDelay", "SAXDelayS", 45, 0, 5, "Verzögerung der Strommeldungen"),
+    (55, "AutoOn", "OnOffYesNo", 33, 4, 0, "Nach dem Ausschalten automatisch wieder einschalten"),
+    (56, "RestartKo", "OnOffYesNo", 33, 5, 0, "Objekt Neustart (aus, warten, ein)"),
+    (57, "RestartTime", "SAXRestartS", 46, 0, 10, "Auszeit"),
 ]
-SUFFIX = {"SAXHours": "h", "SAXmA16": "mA", "SAXDelayS": "s", "SAXTimeS": "s", "SAXSlatS": "s", "SAXStep": "x 10 ms", "SAXPause": "x 100 ms", "SAXPercent": "%",
+SUFFIX = {"SAXRestartS": "s", "SAXHours": "h", "SAXmA16": "mA", "SAXDelayS": "s", "SAXTimeS": "s", "SAXSlatS": "s", "SAXStep": "x 10 ms", "SAXPause": "x 100 ms", "SAXPercent": "%",
           "SAXmA": "x 10 mA", "SAXTempC": "°C", "SAXHystK": "K", "SAXMinutes": "min", "SAXMinutesPwm": "min", "SAXFrost": "°C"}
 
 # --- KOs je Kanal: (index, name, text, size, dpt, flags R W T U) -------------------------------------------
@@ -113,6 +116,8 @@ K_EXTRA = [
     (24, "Load", "Laststatus", "1 Bit", "DPST-1-2", "R-T-"),
     (25, "Under", "Unterstrom (Last ausgefallen)", "1 Bit", "DPST-1-5", "R-T-"),
     (26, "Over", "Überstrom", "1 Bit", "DPST-1-5", "R-T-"),
+    (27, "Restart", "Neustart", "1 Bit", "DPST-1-17", "-W--"),
+    (28, "Restarting", "Neustart läuft", "1 Bit", "DPST-1-1", "R-T-"),
 ]
 K_GLOBAL = [
     (0, "PowerL1", "Leistung L1", "4 Bytes", "DPST-14-56", "R-T-", "Phasen"),
@@ -198,6 +203,7 @@ ptypes = f"""
 <ParameterType Id="%AID%_PT-SAXCycles" Name="SAXCycles"><TypeNumber SizeInBit="32" Type="unsignedInt" minInclusive="0" maxInclusive="100000000" /></ParameterType>
 <ParameterType Id="%AID%_PT-SAXmA16" Name="SAXmA16"><TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="10" maxInclusive="20000" /></ParameterType>
 <ParameterType Id="%AID%_PT-SAXDelayS" Name="SAXDelayS"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="120" /></ParameterType>
+<ParameterType Id="%AID%_PT-SAXRestartS" Name="SAXRestartS"><TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="1" maxInclusive="65000" /></ParameterType>
 <ParameterType Id="%AID%_PT-SAXFrost" Name="SAXFrost"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="15" /></ParameterType>"""
 
 NL = "\n"
@@ -354,6 +360,11 @@ zusatz = [f'<ParameterBlock Id="%AID%_PB-nnn" Name="Extra" Text="Erweitert" Icon
           headline("Verknüpfung"),
           info("Das Objekt Schalten wird mit dem Objekt Verknüpfung verknüpft, das Ergebnis schaltet den Kanal. Tor: Schaltbefehle wirken nur, solange die Verknüpfung 1 ist."),
           pr(41), f'<choose ParamRefId="{ch(41)}"><when test="!=0">{pr(42)}{ko(19)}</when></choose>',
+          headline("Wiedereinschalten / Neustart"),
+          info("Reset-Funktion, z. B. für Router oder Modem. Automatisch: Jedes Ausschalten (Bus, Fronttaste, Zentral) schaltet den Kanal nach der Auszeit wieder ein. Objekt Neustart: schaltet aus, wartet die Auszeit und schaltet wieder ein. Sperre und Zwangsführung verhindern das Wiedereinschalten."),
+          pr(55), pr(56),
+          f'<choose ParamRefId="{ch(55)}"><when test="1">{pr(57)}{ko(28)}</when><when test="0"><choose ParamRefId="{ch(56)}"><when test="1">{pr(57)}{ko(28)}</when></choose></when></choose>',
+          f'<choose ParamRefId="{ch(56)}"><when test="1">{ko(27)}</when></choose>',
           '</when></choose>',
           headline("Betriebsstunden und Schaltspiele"),
           pr(43), f'<choose ParamRefId="{ch(43)}"><when test="1">{pr(49)}{pr(50)}{ko(20)}{ko(21)}{ko(22)}{ko(23)}</when></choose>',

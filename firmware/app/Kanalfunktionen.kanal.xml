@@ -74,6 +74,12 @@
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Das Objekt Schalten wird mit dem Objekt Verknüpfung verknüpft, das Ergebnis schaltet den Kanal. Tor: Schaltbefehle wirken nur, solange die Verknüpfung 1 ist." UIHint="Information" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%041_R-40%CC%04101" />
 <choose ParamRefId="%AID%_UP-40%CC%041_R-40%CC%04101"><when test="!=0"><ParameterRefRef RefId="%AID%_UP-40%CC%042_R-40%CC%04201" /><ComObjectRefRef RefId="%AID%_O-40%CC%019_R-40%CC%01901" /></when></choose>
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Wiedereinschalten / Neustart" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Reset-Funktion, z. B. für Router oder Modem. Automatisch: Jedes Ausschalten (Bus, Fronttaste, Zentral) schaltet den Kanal nach der Auszeit wieder ein. Objekt Neustart: schaltet aus, wartet die Auszeit und schaltet wieder ein. Sperre und Zwangsführung verhindern das Wiedereinschalten." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%055_R-40%CC%05501" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%056_R-40%CC%05601" />
+<choose ParamRefId="%AID%_UP-40%CC%055_R-40%CC%05501"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%057_R-40%CC%05701" /><ComObjectRefRef RefId="%AID%_O-40%CC%028_R-40%CC%02801" /></when><when test="0"><choose ParamRefId="%AID%_UP-40%CC%056_R-40%CC%05601"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%057_R-40%CC%05701" /><ComObjectRefRef RefId="%AID%_O-40%CC%028_R-40%CC%02801" /></when></choose></when></choose>
+<choose ParamRefId="%AID%_UP-40%CC%056_R-40%CC%05601"><when test="1"><ComObjectRefRef RefId="%AID%_O-40%CC%027_R-40%CC%02701" /></when></choose>
 </when></choose>
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Betriebsstunden und Schaltspiele" UIHint="Headline" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%043_R-40%CC%04301" />

@@ -1,5 +1,5 @@
 diff --git a/src/SwitchActuatorChannel.cpp b/src/SwitchActuatorChannel.cpp
-index cb86fca..73945e7 100644
+index cb86fca..1f62028 100644
 --- a/src/SwitchActuatorChannel.cpp
 +++ b/src/SwitchActuatorChannel.cpp
 @@ -1,6 +1,13 @@
@@ -127,7 +127,7 @@ index cb86fca..73945e7 100644
  }
  
  float SwitchActuatorChannel::getPower()
-@@ -570,9 +620,44 @@ void SwitchActuatorChannel::relaisOff()
+@@ -570,9 +620,49 @@ void SwitchActuatorChannel::relaisOff()
  
  bool SwitchActuatorChannel::isRelayActive()
  {
@@ -142,6 +142,11 @@ index cb86fca..73945e7 100644
 +    _bypassFilter = true;
 +    processSwitchInput(active);
 +    _bypassFilter = false;
++}
++
++bool SwitchActuatorChannel::isLocked()
++{
++    return (bool)KoSWA_ChLockStatus.value(DPT_Switch);
 +}
 +
 +// sofort schalten, ohne Sperre und Zeitfunktionen (Zwangsführung, Überstrom)
@@ -173,7 +178,7 @@ index cb86fca..73945e7 100644
  {
      if (ParamSWA_ChBehaviorPowerLoss > 0)
 diff --git a/src/SwitchActuatorChannel.h b/src/SwitchActuatorChannel.h
-index c36b6c8..b52ae4a 100644
+index c36b6c8..91502c6 100644
 --- a/src/SwitchActuatorChannel.h
 +++ b/src/SwitchActuatorChannel.h
 @@ -10,6 +10,11 @@
@@ -209,13 +214,14 @@ index c36b6c8..b52ae4a 100644
      void dataReceivedBl0942(bl0942::SensorData &data);
      void setChannelSelectorBl0942(bool active);
      void initBl0942();
-@@ -57,11 +69,17 @@ class SwitchActuatorChannel : public OpenKNX::Channel
+@@ -57,11 +69,18 @@ class SwitchActuatorChannel : public OpenKNX::Channel
  
      void doSwitch(bool active, bool syncSwitch = true);
      bool isRelayActive();
 +    void driveRelay(bool on);  // für Kanäle unter fremder Steuerung (swaExternalControl)
 +    void applySwitch(bool active);  // wie Objekt Schalten, ohne swaSwitchFilter
 +    void switchDirect(bool active); // sofort, ohne Sperre und Zeitfunktionen
++    bool isLocked();                // Sperre aktiv
      void savePower();
      bool restorePower();
  

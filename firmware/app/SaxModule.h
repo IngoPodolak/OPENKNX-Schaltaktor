@@ -116,6 +116,9 @@ class SaxModule : public OpenKNX::Module
         uint32_t cyclesTimer = 0;
         int8_t maint = -1, load = -1, under = -1, over = -1;
         uint32_t underSince = 0, overSince = 0;
+        uint32_t restartAt = 0;        // Wiedereinschalten läuft seit (0 = nein)
+        bool restartRequested = false; // Objekt Neustart: Ausschalten abwarten
+        int8_t sentRestarting = -1;
     };
     Extra _ext[CH];
     uint32_t _extTimer = 0;
