@@ -7,7 +7,7 @@ Stand 13.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
 ```
  Kanaleingang (unten, von LS/FI) ─► Hall CC6920 ─► Relais HF163F-L16 (bistabil) ─► Abgang (oben)
         │                              │ Ausgang über 10 µF + 33k/1k
-        └─ Teiler 4×560k + 510 Ω        ▼
+        └─ Teiler 4×560k + 511 Ω        ▼
                └────────────► BL0942 je Kanal (rechnet Urms, Irms, P, Energie, Frequenz)
                                          ▲ SPI ≤ 900 kHz (Takt nur bei MEN), NCS aus dem 595 des Relaispaars; ZX von Kanal 1 fest auf IRQ
  L/N (unten) ─► T1A ► NTC ► Varistor ► HLK-5M12 (12 V) ► AP63203 (3,3 V)        │
