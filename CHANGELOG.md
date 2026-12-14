@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2026-12-14 (gemeinsamer Front-Ordner, aus dem Heizungsaktor-Repository übernommen)
+- Bestückungsdatei der Front (`front_CPL_JLCPCB.csv`): Drehwinkel für JLCPCB umgerechnet (Korrektur je Bauform, Unterseite gespiegelt, `gen/fab.py`); bisher standen die KiCad-Winkel unverändert darin. Gerber-Daten unverändert.
+- Front-Beschreibung: Stiftleiste mit langen Stiften für X1 (Stapelabstand 22 mm) und Einbaulage der NanoBCU ergänzt (Lötbild unverändert `NanoBCU_Soldered` der OpenKNX-KiCad-Bibliothek).
+
 ## 2026-12-14 (gemeinsame Front: Bestückungsliste und Beschreibung)
 Aus dem Dimmer-Repository übernommen, damit `common/controllerfront/` überall gleich bleibt:
 - **Bestückungsliste der Front:** Drehwinkel für JLCPCB ergänzt (`kicad/gen/fab.py`): Bauteile auf der Rückseite gespiegelt, Korrektur für U1, U2, U4, U5, U7, U8 (270°) und U6 (180°). Vorher wären diese ICs verdreht bestückt worden. Die Winkel sind aus den Lötbildern der JLC-Bibliothek abgeleitet und an einer echten Bestellung noch nicht bestätigt: in der JLCPCB-Vorschau prüfen.
