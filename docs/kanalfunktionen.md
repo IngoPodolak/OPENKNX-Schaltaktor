@@ -8,7 +8,7 @@ In der ETS gibt es **einen** Bereich „Schaltaktor“:
 
 | Funktion | belegt | Seite |
 | --- | --- | --- |
-| **Schaltkanal** (Standard) | 1 Kanal | „Kanal n“: Schalten, Ein-/Ausschaltverzögerung, Treppenlicht mit Vorwarnung und Nachtriggern, Sperre, Szenen, Zentral, Öffner/Schließer, Messwerte, Vorsicherung |
+| **Schalten** (Standard) | 1 Kanal | „Kanal n“: Schalten, Ein-/Ausschaltverzögerung, Treppenlicht mit Vorwarnung und Nachtriggern, Sperre, Szenen, Zentral, Öffner/Schließer, Messwerte, Vorsicherung |
 | **Thermostat** | 1 Kanal | „Kanal n: Thermostat“ (Zweipunktregler, schaltet den Kanal selbst) |
 | **Drehstrom** | 3 nebeneinanderliegende Kanäle: gewählter Kanal = L1, die zwei nächsten = L2, L3 | „Kanal n“ wie ein Schaltkanal (alle Zeitfunktionen); L2 und L3 schalten immer mit |
 | **Rollladen** / **Jalousie** | 2 Kanäle: gewählter Kanal fährt auf, der nächste ab | „Kanal n: Behang“ |
@@ -18,6 +18,8 @@ In der ETS gibt es **einen** Bereich „Schaltaktor“:
 Gruppen können an **jedem** Kanal beginnen (Drehstrom bis Kanal 10, Behang bis Kanal 11). Sobald eine Zeile eine Gruppe beginnt, zeigen die folgenden Zeilen „↳ Ab (zu Kanal n)“ bzw. „↳ Drehstrom L2/L3 (zu Kanal n)“ statt einer Auswahl.
 
 **Bezeichnung:** Ein Name je Kanal bzw. je Gruppe: Bei Rollladen, Jalousie und Drehstrom gibt es das Namensfeld nur am ersten Kanal. Der Name steht auch im Seitentitel (z. B. „Kanal 3: Küche“) und in den Objekttexten („Küche: Auf/Ab“).
+
+In der Tabelle zeigt die ETS Werte, die vom Standard abweichen, blau (ETS-Standard). „Schalten“ ist der Standard und bleibt deshalb weiß.
 
 Entfallen sind die Auswahl „Kanalaktivität“ und die festen Dreiergruppen (1–3, 4–6 …) des Schaltkanals. Beides ergibt sich jetzt aus der Tabelle.
 

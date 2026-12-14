@@ -1,5 +1,10 @@
 # Änderungen
 
+## ETS-Applikation 0.8 – 14.12.2026
+- **Behoben:** Die Seite von Schaltkanal und Drehstrom zeigte weiterhin nur die Kanaldefinition. Ursache: Die Abfragen auf „Kanalaktivität“ und Dreiergruppe waren mit einem Wert erfüllt, den der Parametertyp nicht kennt; die ETS verwirft solche Bedingungen. Beide Abfragen sind jetzt entfernt, der Inhalt (Schaltfunktionen, Status, Verhalten, Sperre, Treppenlicht, Szenen, Messungen) steht direkt auf der Seite. Prüfskript: alle eigenen Bedingungen nutzen nur Werte ihres Typs.
+- Funktion „Schaltkanal“ heißt jetzt **„Schalten“**.
+- Firmware unverändert bis auf die Versionsnummer (`release/Schaltaktor12-0.8.uf2`).
+
 ## ETS-Applikation und Firmware 0.7 – 14.12.2026
 - **Wiedereinschalten / Neustart** je Schaltkanal und Drehstrom (Seite „Erweitert“): automatisch nach jedem Ausschalten wieder ein nach einstellbarer Auszeit, oder per Objekt „Neustart“ (aus – warten – ein), dazu Status „Neustart läuft“. Sperre und Zwangsführung verhindern das Wiedereinschalten.
 - 29 statt 27 Objekte je Kanal in den Kanalfunktionen (Nummern ab Kanal 2 verschoben), Objekte bis 937. `release/Schaltaktor12-0.7.uf2`, knxprod-Bausatz neu.

@@ -70,15 +70,26 @@ if MARK not in t:
     swa_block = L[s0:e0 + 1]
 
     # Die Seite darf nicht von Kanalaktivität und Dreiergruppe abhängen (beide nur zugewiesen):
-    # deren Abfragen immer erfüllen, den Hinweis "funktionslos" nie zeigen
-    blk = "\n".join(swa_block)
-    a1 = f'<choose ParamRefId="{ACTIVE}">'
-    i1 = blk.index(a1)
-    blk = blk[:i1] + blk[i1:].replace('<when test="2">', '<when test="3">', 1).replace('<when test="&gt;0">', '<when test="0 1 2 3">', 1).replace('<when test=">0">', '<when test="0 1 2 3">', 1)
-    a2 = '<choose ParamRefId="%AID%_P-%TT%%CC%052_R-%TT%%CC%05201">'
-    i2 = blk.index(a2)
-    blk = blk[:i2] + blk[i2:].replace('<when test="0">', '<when test="0 1">', 1)
-    swa_block = blk.split("\n")
+    # die beiden Abfragen ganz entfernen, ihr Inhalt bleibt stehen
+    def unwrap(choose_line, keep_when):
+        i = [k for k, l in enumerate(swa_block) if l.strip() == choose_line][0]
+        ind = swa_block[i][:len(swa_block[i]) - len(swa_block[i].lstrip())]
+        end = [k for k in range(i + 1, len(swa_block)) if swa_block[k] == ind + "</choose>"][0]
+        body = swa_block[i + 1:end]
+        out, k = [], 0
+        while k < len(body):
+            l = body[k]
+            if l.startswith(ind + "  <when ") and not l.startswith(ind + "   "):
+                w_end = [j for j in range(k + 1, len(body)) if body[j] == ind + "  </when>"][0]
+                if l.strip() == keep_when:
+                    out += body[k + 1:w_end]
+                k = w_end + 1
+            else:
+                out.append(l)
+                k += 1
+        swa_block[i:end + 1] = out
+    unwrap(f'<choose ParamRefId="{ACTIVE}">', '<when test=">0">')
+    unwrap('<choose ParamRefId="%AID%_P-%TT%%CC%052_R-%TT%%CC%05201">', '<when test="0">')
 
     # "Nur messen": Schaltfunktionen, Treppenlicht und Szenen ausblenden, Messungen bleiben
     def find(pred, start=0):

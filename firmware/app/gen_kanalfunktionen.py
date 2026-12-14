@@ -171,7 +171,7 @@ for n, name, typ, off, bit, val, text in G:
 
 def enum(vals):
     return "".join(f'<Enumeration Text="{t}" Value="{v}" Id="%ENID%" />' for v, t in vals)
-FUNC_ALL = [(0, "Schaltkanal"), (1, "Thermostat"), (2, "Drehstrom (mit den 2 nächsten Kanälen)"),
+FUNC_ALL = [(0, "Schalten"), (1, "Thermostat"), (2, "Drehstrom (mit den 2 nächsten Kanälen)"),
             (3, "Rollladen (mit nächstem Kanal)"), (4, "Jalousie (mit nächstem Kanal)"), (5, "Ab-Kanal eines Behangs"),
             (6, "Drehstrom L2"), (7, "nicht benutzt"), (8, "Drehstrom L3"), (9, "Nur messen")]
 SEL = [f for f in FUNC_ALL if f[0] in (0, 1, 2, 3, 4)] + [(SEL_MEASURE, "Nur messen (Relais dauerhaft ein)"), (7, "nicht benutzt")]
@@ -289,7 +289,7 @@ zuordnung = f"""<?xml version="1.0" encoding="utf-8"?>
   <ManufacturerData><Manufacturer><ApplicationPrograms><ApplicationProgram><Dynamic><ChannelIndependentBlock>
               <ParameterBlock Id="%AID%_PB-nnn" Name="SaxAssign" Text="Kanalzuordnung" Icon="format-list-bulleted" ShowInComObjectTree="true">
                 {headline("Funktion je Kanal")}
-                {info("Aus der Funktion ergeben sich die Kanalseiten. Rollladen und Jalousie belegen zwei Kanäle (gewählter Kanal fährt auf, der nächste ab), Drehstrom drei (gewählter Kanal = L1, wird wie ein Schaltkanal eingestellt; die zwei nächsten schalten immer mit). Thermostat: Zweipunktregler, der Kanal schaltet selbst nach Ist- und Sollwert.")}
+                {info("Aus der Funktion ergeben sich die Kanalseiten. Rollladen und Jalousie belegen zwei Kanäle (gewählter Kanal fährt auf, der nächste ab), Drehstrom drei (gewählter Kanal = L1, wird wie Schalten eingestellt; die zwei nächsten schalten immer mit). Thermostat: Zweipunktregler, der Kanal schaltet selbst nach Ist- und Sollwert.")}
                 <ParameterBlock Id="%AID%_PB-nnn" Inline="true" Layout="Grid">
                   <Rows>{rows}</Rows>
                   <Columns>
