@@ -132,11 +132,21 @@ if MARK not in t:
     swa_block.insert(1, ind + f'  <choose ParamRefId="{EFF}"><when test="2"><ParameterSeparator Id="%AID%_PS-nnn" '
                      'Text="Drehstrom: Kanal %Z% (L1) und die zwei nächsten Kanäle (L2, L3) schalten gemeinsam mit den Einstellungen dieser Seite." '
                      'UIHint="Information" /></when></choose>')
+    # zwei Fassungen der Seite: Schaltkanal und Drehstrom, mit eigenen Objekt-Referenzen (01 = Schalt, 02 = Drehstrom),
+    # damit die Objekte "Schalt 3: Büro Schalten" bzw. "Drehstrom 1: Pumpe Wirkleistung L2" heißen
+    TITLE_OLD = 'Text="Kanal %Z%: {{0: ...}}"'
+    schalt_block = [l.replace(TITLE_OLD, 'Text="Kanal %Z% Schalten: {{0:...}}"') for l in swa_block]
+    ds_block = [re.sub(r'(<ComObjectRefRef RefId="%AID%_O-(?:%TT%|40)%CC%\d{3}_R-(?:%TT%|40)%CC%\d{3})01"', r'\g<1>02"',
+                       l.replace(TITLE_OLD, 'Text="Kanal %Z% Drehstrom: {{0:...}}"').replace('<Button Id="%AID%_B-%TT%%CC%01"', '<Button Id="%AID%_B-%TT%%CC%02"')) for l in swa_block]
+    # Messwerte des einzelnen Kanals entfallen bei Drehstrom (dafür L1/L2/L3/gesamt auf der Seite Drehstrom-Messwerte)
+    ds_block = [l for l in ds_block if not re.search(r'<ComObjectRefRef RefId="%AID%_O-%TT%%CC%00[789]_R-', l)]
     on = f'<Assign TargetParamRefRef="{ACTIVE}" Value="1" />'
     off = f'<Assign TargetParamRefRef="{ACTIVE}" Value="0" />'
     new = [ind + MARK,
            ind + f'<choose ParamRefId="{EFF}">',
-           ind + '  <when test="0 2 9">', ind + "    " + on] + swa_block + [
+           ind + '  <when test="0 9">', ind + "    " + on] + schalt_block + [
+           ind + '  </when>',
+           ind + '  <when test="2">', ind + "    " + on] + ds_block + [
            ind + '  </when>',
            ind + '  <when test="1">', ind + "    " + off, thermo, ind + '  </when>',
            ind + '  <when test="3 4 10 11 12 13 14">', ind + "    " + off, behang, ind + '  </when>',
@@ -147,6 +157,18 @@ if MARK not in t:
     endrefs = [i for i, l in enumerate(L) if l.strip() == "</ParameterRefs>"][0]
     L[endrefs:endrefs] = [f'              <ParameterRef Id="%AID%_{k}-%TT%%CC%{n}_R-%TT%%CC%{n}02" RefId="%AID%_{k}-%TT%%CC%{n}" Access="Read" />'
                           for k, n in sorted(ro_refs)]
+    # Objekt-Referenzen des Schaltkanals: Text mit Funktion, Kanal und Name, dazu die Drehstrom-Fassung
+    out = []
+    for l in L:
+        m = re.match(r'(\s*)<ComObjectRef Id="(%AID%_O-%TT%%CC%\d{3})_R-%TT%%CC%(\d{3})01" RefId="([^"]+)" Text="\{\{0:SA %[CZ]%\}\}: ([^"]+)" (TextParameterRefId="[^"]+") />', l)
+        if not m:
+            out.append(l)
+            continue
+        sp, oid, n, ref, txt, tp = m.groups()
+        out.append(f'{sp}<ComObjectRef Id="{oid}_R-%TT%%CC%{n}01" RefId="{ref}" Text="Schalt %Z%: {{{{0:}}}} {txt}" FunctionText="Schalt %Z%" {tp} />')
+        out.append(f'{sp}<ComObjectRef Id="{oid}_R-%TT%%CC%{n}02" RefId="{ref}" Text="Drehstrom %Z%: {{{{0:}}}} {txt}" FunctionText="Drehstrom %Z%" {tp} />')
+    assert sum('Text="Schalt %Z%:' in l for l in out) >= 9
+    L = out
     # Kanäle überall mit Zahlen 1-12 benennen (wie Tabelle, Front und Doku), nicht mit Buchstaben
     templ.write_text("\n".join(L).replace("%Z%", "%C%"), encoding="utf-8")
 print("Kanalfunktionen in OFM-SwitchActuator eingesetzt")

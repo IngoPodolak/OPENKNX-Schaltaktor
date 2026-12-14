@@ -18,7 +18,7 @@ In der ETS gibt es **einen** Bereich „Schaltaktor“:
 
 Gruppen können an **jedem** Kanal beginnen (Drehstrom bis Kanal 10, Antriebe bis Kanal 11). Sobald eine Zeile eine Gruppe beginnt, zeigen die folgenden Zeilen „↳ Ab / Ausfahren / Schließen (zu Kanal n)“ bzw. „↳ Drehstrom L2/L3 (zu Kanal n)“ statt einer Auswahl.
 
-**Bezeichnung:** Ein Name je Kanal bzw. je Gruppe: Bei Rollladen, Jalousie und Drehstrom gibt es das Namensfeld nur am ersten Kanal. Der Name steht auch im Seitentitel zusammen mit der Art (z. B. „Kanal 3 Rollladen: Küche“, ohne Namen „Kanal 3 Rollladen: ...“) und in den Objekttexten („Küche: Auf/Ab“).
+**Bezeichnung:** Ein Name je Kanal bzw. je Gruppe: Bei Rollladen, Jalousie und Drehstrom gibt es das Namensfeld nur am ersten Kanal. Der Name steht auch im Seitentitel zusammen mit der Art (z. B. „Kanal 3 Rollladen: Küche“, ohne Namen „Kanal 3 Rollladen: ...“) und in den Objekttexten mit Art und Kanalnummer („Rollladen 3: Küche Auf/Ab“, „Schalt 5: Büro Wirkleistung“, „Drehstrom 1: Pumpe Strom gesamt“).
 
 In der Tabelle zeigt die ETS Werte, die vom Standard abweichen, blau (ETS-Standard). „nicht benutzt“ ist der Standard und bleibt deshalb weiß.
 

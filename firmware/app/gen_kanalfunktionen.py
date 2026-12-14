@@ -108,7 +108,7 @@ K_BLIND = [
 K_THERMO = [
     (15, "Output", "Status Stellgröße", "1 Bit", "DPST-1-1", "R-T-"),
 ]
-K_PHASE = [(17, "PhaseFault", "Drehstrom: Phasenausfall", "1 Bit", "DPST-1-5", "R-T-")]
+K_PHASE = [(17, "PhaseFault", "Phasenausfall", "1 Bit", "DPST-1-5", "R-T-")]
 K_EXTRA = [
     (18, "Force", "Zwangsführung", "2 Bit", "DPST-2-1", "-W--"),
     (19, "Link", "Verknüpfung", "1 Bit", "DPST-1-1", "-W--"),
@@ -149,7 +149,7 @@ def ko_num(c, k): return KO_CH_BASE + (c - 1) * KO_CH_SIZE + k
 def pid(cc, n, tt="%TT%"): return f"%AID%_UP-{tt}{cc}{n:03d}"
 def rid(cc, n, tt="%TT%"): return f"{pid(cc, n, tt)}_R-{tt}{cc}{n:03d}01"
 def oid(cc, k, tt="%TT%"): return f"%AID%_O-{tt}{cc}{k:03d}"
-def orid(cc, k, tt="%TT%"): return f"{oid(cc, k, tt)}_R-{tt}{cc}{k:03d}01"
+def orid(cc, k, tt="%TT%", v=1): return f"{oid(cc, k, tt)}_R-{tt}{cc}{k:03d}{v:02d}"
 C2 = lambda c: f"{c:02d}"
 def swa_name(c): return f"%AID%_P-20{c:02d}001_R-20{c:02d}00101"   # Kanalname des Schaltaktors (OFM-SwitchActuator, TT 20)
 
@@ -171,8 +171,16 @@ for c in range(1, CH + 1):
     for k, name, text, size, dpt, fl in K_BLIND + K_THERMO + K_PHASE + K_EXTRA:
         if k in used: continue
         used.add(k)
-        kos.append(f'<ComObject Id="{oid(C2(c), k)}" Name="Ch{c}{name}" Text="{text}" Number="{ko_num(c, k)}" FunctionText="SA {c}" ObjectSize="{size}" {flags(fl)} DatapointType="{dpt}" />')
-        korefs.append(f'<ComObjectRef Id="{orid(C2(c), k)}" RefId="{oid(C2(c), k)}" Text="{{{{0:SA {c}}}}}: {text}" TextParameterRefId="{swa_name(c)}" />')
+        kos.append(f'<ComObject Id="{oid(C2(c), k)}" Name="Ch{c}{name}" Text="{text}" Number="{ko_num(c, k)}" FunctionText="Kanal {c}" ObjectSize="{size}" {flags(fl)} DatapointType="{dpt}" />')
+        # je Funktion eine eigene Referenz: "Jalousie 1: Wohnzimmer Auf/Ab" (Art, Nummer des ersten Kanals, Name, Objekt)
+        if k <= 10:
+            variants = [(i + 1, d[1].split(" /")[0]) for i, d in enumerate(DRIVES)]
+        elif k == 15:
+            variants = [(1, "Heizen/Kühlen")]
+        else:
+            variants = [(1, "Schalt"), (2, "Drehstrom")]
+        for v, art in variants:
+            korefs.append(f'<ComObjectRef Id="{orid(C2(c), k, v=v)}" RefId="{oid(C2(c), k)}" Text="{art} {c}: {{{{0:}}}} {text}" FunctionText="{art} {c}" TextParameterRefId="{swa_name(c)}" />')
 for k, name, text, size, dpt, fl, fn in K_GLOBAL:
     kos.append(f'<ComObject Id="{oid("00", k)}" Name="{name}" Text="{text}" Number="{k}" FunctionText="{fn}" ObjectSize="{size}" {flags(fl)} DatapointType="{dpt}" />')
     korefs.append(f'<ComObjectRef Id="{orid("00", k)}" RefId="{oid("00", k)}" />')
@@ -268,7 +276,7 @@ share = f"""<?xml version="1.0" encoding="utf-8"?>
 # ---------------- Seite Kanalzuordnung (im Bereich Schaltaktor, TT fest 40) ----------------
 T = "40"
 def prA(c, n, extra=""): return f'<ParameterRefRef RefId="{rid(C2(c), n, T)}"{extra} />'
-def koA(c, k): return f'<ComObjectRefRef RefId="{orid(C2(c), k, T)}" />'
+def koA(c, k, v=1): return f'<ComObjectRefRef RefId="{orid(C2(c), k, T, v)}" />'
 def assign(c, v): return f'<Assign TargetParamRefRef="{rid(C2(c), 4, T)}" Value="{v}" />'
 def headline(t): return f'<ParameterSeparator Id="%AID%_PS-nnn" Text="{t}" UIHint="Headline" />'
 def info(t): return f'<ParameterSeparator Id="%AID%_PS-nnn" Text="{t}" UIHint="Information" />'
@@ -283,7 +291,7 @@ def own_cells(c, values):
             out.append(prA(c, 3, f' Cell="{r},4"'))
         if v == F_THREE:
             out.append(prA(c, 5, f' Cell="{r},5"'))
-            out.append(f'<choose ParamRefId="{rid(C2(c), 5, T)}"><when test="1">{koA(c, 17)}</when></choose>')
+            out.append(f'<choose ParamRefId="{rid(C2(c), 5, T)}"><when test="1">{koA(c, 17, 2)}</when></choose>')
         out.append('</when>')
     return out + ['</choose>']
 
@@ -347,11 +355,12 @@ zuordnung = f"""<?xml version="1.0" encoding="utf-8"?>
 
 # ---------------- Kanalseiten als Vorlage (%CC%, %Z%) im Template des Schaltaktors ----------------
 def pr(n): return f'<ParameterRefRef RefId="{rid("%CC%", n, T)}" />'
-def ko(k): return f'<ComObjectRefRef RefId="{orid("%CC%", k, T)}" />'
+def ko(k, v=1): return f'<ComObjectRefRef RefId="{orid("%CC%", k, T, v)}" />'
 def ch(n): return rid("%CC%", n, T)
 NAME = '<ParameterRefRef RefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" IndentLevel="1" />'
 TITLE = 'TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101"'
 def blind_page(v, nm, up, down, slat):
+    vi = DRIVE_VALS.index(v) + 1
     return [f'<ParameterBlock Id="%AID%_PB-nnn" Name="Blind{v}" Text="Kanal %Z% {nm}: {{{{0:...}}}}" {TITLE} Icon="swap-vertical" ShowInComObjectTree="true">',
          headline("Kanaldefinition"), NAME,
          info(f"{nm}: Kanal %Z% = {up}, der nächste Kanal = {down}. Nie beide Relais zugleich, Umschaltpause bei Richtungswechsel. Am Bus gilt wie bei allen Antrieben: Auf/0 % = {up}, Ab/100 % = {down}."),
@@ -368,8 +377,8 @@ def blind_page(v, nm, up, down, slat):
          pr(59),
          headline("Sicherheit"), pr(15), pr(11), pr(12), pr(13),
          f'<choose ParamRefId="{ch(11)}"><when test="1">{pr(14)}</when><when test="0"><choose ParamRefId="{ch(12)}"><when test="1">{pr(14)}</when><when test="0"><choose ParamRefId="{ch(13)}"><when test="1">{pr(14)}</when></choose></when></choose></when></choose>',
-         pr(16)] + [ko(k) for k in (0, 1, 2, 4, 6, 7, 8, 9)] + ([ko(3), ko(5)] if slat else []) + [
-         f'<choose ParamRefId="{ch(10)}"><when test="1">{ko(10)}</when></choose>',
+         pr(16)] + [ko(k, vi) for k in (0, 1, 2, 4, 6, 7, 8, 9)] + ([ko(3, vi), ko(5, vi)] if slat else []) + [
+         f'<choose ParamRefId="{ch(10)}"><when test="1">{ko(10, vi)}</when></choose>',
          '</ParameterBlock>']
 blind = [f'<choose ParamRefId="{ch(4)}">']
 for d in DRIVES:

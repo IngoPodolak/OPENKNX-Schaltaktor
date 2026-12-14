@@ -1,5 +1,11 @@
 # Änderungen
 
+## ETS-Applikation und Firmware 0.14 – 14.12.2026
+- **Objektnamen nach Funktion:** Jedes Objekt nennt Art, Nummer des (ersten) Kanals, Namen und Bedeutung, z. B. „Jalousie 1: Wohnzimmer Auf/Ab“, „Rollladen 2: Küche Position Höhe“, „Schalt 3: Büro Wirkleistung“, „Drehstrom 1: Pumpe Wirkleistung L2“, „Heizen/Kühlen 5: Bad Status Stellgröße“. Spalte „Funktion“ ebenso („Jalousie 1“). Kein „SA n“ mehr.
+- Seiten „Kanal n Schalten: Name“ bzw. „Kanal n Drehstrom: Name“. Bei Drehstrom entfallen die Einzel-Messobjekte des ersten Kanals (dafür L1/L2/L3/gesamt).
+- Objekte des Beschattungscontrollers heißen „Beschattung n“ statt „Jalousie n“ (nicht mit Aktorkanälen verwechselbar).
+- Objektnummern unverändert. `release/Schaltaktor12-0.14.uf2`, knxprod-Bausatz neu. Nicht am Gerät erprobt.
+
 ## ETS-Applikation und Firmware 0.13 – 14.12.2026
 - Antriebe, Abschnitt **Richtung**: „Relais tauschen“ (Motor andersherum angeschlossen, statt umzuklemmen; gilt auch für die Endlagenerkennung über den Strom) und „Objekt Auf/Ab umkehren“ (0 = Ab, 1 = Auf; Positionen, Status und Beschattungscontroller unverändert).
 - `release/Schaltaktor12-0.13.uf2`, knxprod-Bausatz neu. Nicht am Gerät erprobt.

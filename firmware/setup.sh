@@ -33,6 +33,8 @@ for m in OFM-ClimateControl:0b1b82a OFM-ShutterControllerModule:e3f37c0; do
   ln -sfn "../../$name" "OAM-SwitchActuator/lib/$name"
   echo "ok  $name @ $rev"
 done
+# Objekte des Beschattungscontrollers "Beschattung n" statt "Jalousie n" (sonst verwechselbar mit Aktorkanälen)
+sed -i 's/Jalousie %C%/Beschattung %C%/g' OFM-ShutterControllerModule/src/ShutterControllerModule.*.xml
 cp "$HERE"/hw/Sa12*.h "$HERE"/hw/Sa12*.cpp OAM-SwitchActuator/src/
 cp "$HERE"/app/Schaltaktor12*.xml "$HERE"/app/Kanalfunktionen.share.xml "$HERE"/app/SaxModule.h "$HERE"/app/SaxModule.cpp OAM-SwitchActuator/src/
 cp "$HERE/app/knxprod.h" OAM-SwitchActuator/include/knxprod.h

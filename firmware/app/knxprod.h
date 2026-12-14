@@ -20,7 +20,7 @@
 #define MAIN_FirmwareName "Schaltaktor REG 12CH (OpenKNX)"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 83
-#define MAIN_ApplicationVersion 13
+#define MAIN_ApplicationVersion 14
 #define MAIN_ApplicationEncoding iso-8859-15
 #define MAIN_ParameterSize 15677
 #define MAIN_MaxKoNumber 1703
@@ -6569,7 +6569,7 @@
 #define KoSAX_Ch1Learn                            (knx.getGroupObject(SAX_KoCh1Learn))
 // Status Stellgröße
 #define KoSAX_Ch1Output                           (knx.getGroupObject(SAX_KoCh1Output))
-// Drehstrom: Phasenausfall
+// Phasenausfall
 #define KoSAX_Ch1PhaseFault                       (knx.getGroupObject(SAX_KoCh1PhaseFault))
 // Zwangsführung
 #define KoSAX_Ch1Force                            (knx.getGroupObject(SAX_KoCh1Force))
@@ -6633,7 +6633,7 @@
 #define KoSAX_Ch2Learn                            (knx.getGroupObject(SAX_KoCh2Learn))
 // Status Stellgröße
 #define KoSAX_Ch2Output                           (knx.getGroupObject(SAX_KoCh2Output))
-// Drehstrom: Phasenausfall
+// Phasenausfall
 #define KoSAX_Ch2PhaseFault                       (knx.getGroupObject(SAX_KoCh2PhaseFault))
 // Zwangsführung
 #define KoSAX_Ch2Force                            (knx.getGroupObject(SAX_KoCh2Force))
@@ -6697,7 +6697,7 @@
 #define KoSAX_Ch3Learn                            (knx.getGroupObject(SAX_KoCh3Learn))
 // Status Stellgröße
 #define KoSAX_Ch3Output                           (knx.getGroupObject(SAX_KoCh3Output))
-// Drehstrom: Phasenausfall
+// Phasenausfall
 #define KoSAX_Ch3PhaseFault                       (knx.getGroupObject(SAX_KoCh3PhaseFault))
 // Zwangsführung
 #define KoSAX_Ch3Force                            (knx.getGroupObject(SAX_KoCh3Force))
@@ -6761,7 +6761,7 @@
 #define KoSAX_Ch4Learn                            (knx.getGroupObject(SAX_KoCh4Learn))
 // Status Stellgröße
 #define KoSAX_Ch4Output                           (knx.getGroupObject(SAX_KoCh4Output))
-// Drehstrom: Phasenausfall
+// Phasenausfall
 #define KoSAX_Ch4PhaseFault                       (knx.getGroupObject(SAX_KoCh4PhaseFault))
 // Zwangsführung
 #define KoSAX_Ch4Force                            (knx.getGroupObject(SAX_KoCh4Force))
@@ -6825,7 +6825,7 @@
 #define KoSAX_Ch5Learn                            (knx.getGroupObject(SAX_KoCh5Learn))
 // Status Stellgröße
 #define KoSAX_Ch5Output                           (knx.getGroupObject(SAX_KoCh5Output))
-// Drehstrom: Phasenausfall
+// Phasenausfall
 #define KoSAX_Ch5PhaseFault                       (knx.getGroupObject(SAX_KoCh5PhaseFault))
 // Zwangsführung
 #define KoSAX_Ch5Force                            (knx.getGroupObject(SAX_KoCh5Force))
@@ -6889,7 +6889,7 @@
 #define KoSAX_Ch6Learn                            (knx.getGroupObject(SAX_KoCh6Learn))
 // Status Stellgröße
 #define KoSAX_Ch6Output                           (knx.getGroupObject(SAX_KoCh6Output))
-// Drehstrom: Phasenausfall
+// Phasenausfall
 #define KoSAX_Ch6PhaseFault                       (knx.getGroupObject(SAX_KoCh6PhaseFault))
 // Zwangsführung
 #define KoSAX_Ch6Force                            (knx.getGroupObject(SAX_KoCh6Force))
@@ -6953,7 +6953,7 @@
 #define KoSAX_Ch7Learn                            (knx.getGroupObject(SAX_KoCh7Learn))
 // Status Stellgröße
 #define KoSAX_Ch7Output                           (knx.getGroupObject(SAX_KoCh7Output))
-// Drehstrom: Phasenausfall
+// Phasenausfall
 #define KoSAX_Ch7PhaseFault                       (knx.getGroupObject(SAX_KoCh7PhaseFault))
 // Zwangsführung
 #define KoSAX_Ch7Force                            (knx.getGroupObject(SAX_KoCh7Force))
@@ -7017,7 +7017,7 @@
 #define KoSAX_Ch8Learn                            (knx.getGroupObject(SAX_KoCh8Learn))
 // Status Stellgröße
 #define KoSAX_Ch8Output                           (knx.getGroupObject(SAX_KoCh8Output))
-// Drehstrom: Phasenausfall
+// Phasenausfall
 #define KoSAX_Ch8PhaseFault                       (knx.getGroupObject(SAX_KoCh8PhaseFault))
 // Zwangsführung
 #define KoSAX_Ch8Force                            (knx.getGroupObject(SAX_KoCh8Force))
@@ -7081,7 +7081,7 @@
 #define KoSAX_Ch9Learn                            (knx.getGroupObject(SAX_KoCh9Learn))
 // Status Stellgröße
 #define KoSAX_Ch9Output                           (knx.getGroupObject(SAX_KoCh9Output))
-// Drehstrom: Phasenausfall
+// Phasenausfall
 #define KoSAX_Ch9PhaseFault                       (knx.getGroupObject(SAX_KoCh9PhaseFault))
 // Zwangsführung
 #define KoSAX_Ch9Force                            (knx.getGroupObject(SAX_KoCh9Force))
@@ -7145,7 +7145,7 @@
 #define KoSAX_Ch10Learn                           (knx.getGroupObject(SAX_KoCh10Learn))
 // Status Stellgröße
 #define KoSAX_Ch10Output                          (knx.getGroupObject(SAX_KoCh10Output))
-// Drehstrom: Phasenausfall
+// Phasenausfall
 #define KoSAX_Ch10PhaseFault                      (knx.getGroupObject(SAX_KoCh10PhaseFault))
 // Zwangsführung
 #define KoSAX_Ch10Force                           (knx.getGroupObject(SAX_KoCh10Force))
@@ -7209,7 +7209,7 @@
 #define KoSAX_Ch11Learn                           (knx.getGroupObject(SAX_KoCh11Learn))
 // Status Stellgröße
 #define KoSAX_Ch11Output                          (knx.getGroupObject(SAX_KoCh11Output))
-// Drehstrom: Phasenausfall
+// Phasenausfall
 #define KoSAX_Ch11PhaseFault                      (knx.getGroupObject(SAX_KoCh11PhaseFault))
 // Zwangsführung
 #define KoSAX_Ch11Force                           (knx.getGroupObject(SAX_KoCh11Force))
@@ -7273,7 +7273,7 @@
 #define KoSAX_Ch12Learn                           (knx.getGroupObject(SAX_KoCh12Learn))
 // Status Stellgröße
 #define KoSAX_Ch12Output                          (knx.getGroupObject(SAX_KoCh12Output))
-// Drehstrom: Phasenausfall
+// Phasenausfall
 #define KoSAX_Ch12PhaseFault                      (knx.getGroupObject(SAX_KoCh12PhaseFault))
 // Zwangsführung
 #define KoSAX_Ch12Force                           (knx.getGroupObject(SAX_KoCh12Force))
