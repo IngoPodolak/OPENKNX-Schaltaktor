@@ -18,7 +18,7 @@
 #define MAIN_FirmwareName "Schaltaktor REG 12CH (OpenKNX)"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 83
-#define MAIN_ApplicationVersion 4
+#define MAIN_ApplicationVersion 5
 #define MAIN_ApplicationEncoding iso-8859-15
 #define MAIN_ParameterSize 14035
 #define MAIN_MaxKoNumber 805

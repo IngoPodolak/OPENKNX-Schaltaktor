@@ -1,5 +1,8 @@
 # Änderungen
 
+## ETS-Applikation und Firmware 0.5 – 14.12.2026
+- Kanalzuordnung: **nur ein Name je Gruppe** – bei Rollladen, Jalousie und Drehstrom hat nur der erste Kanal ein Namensfeld, die mitbelegten Kanäle keins. Firmware unverändert bis auf die Versionsnummer (`release/Schaltaktor12-0.5.uf2`). Version 0.5 ersetzt 0.4 bis 0.1.
+
 ## Firmware und ETS-Applikation 0.4 – 14.12.2026 (ein Bereich „Schaltaktor“)
 - Schaltaktor und Kanalfunktionen sind **ein Bereich**: Allgemein → Kanalzuordnung → je Kanal die Seite, die sich aus der Funktion ergibt (Schaltkanal, Thermostat, Behang). Gruppenmitglieder und unbenutzte Kanäle haben keine Seite. „Kanalaktivität“ und die festen Dreiergruppen des Schaltkanals entfallen.
 - **Drehstrom** wie Rollladen: Funktion „Drehstrom“ am ersten Kanal, die zwei nächsten Kanäle gehören dazu (L2, L3). Ersetzt den Drehstrom-Folgekanal mit wählbarem Leitkanal. Rollladen/Jalousie und Drehstrom können an jedem Kanal beginnen.

@@ -1,4 +1,4 @@
-# Kanalfunktionen (ab Applikation 0.3, Aufbau seit 0.4)
+# Kanalfunktionen (ab Applikation 0.3, Aufbau seit 0.4/0.5)
 
 In der ETS gibt es **einen** Bereich „Schaltaktor“:
 
@@ -16,7 +16,7 @@ In der ETS gibt es **einen** Bereich „Schaltaktor“:
 
 Gruppen können an **jedem** Kanal beginnen (Drehstrom bis Kanal 10, Behang bis Kanal 11). Sobald eine Zeile eine Gruppe beginnt, zeigen die folgenden Zeilen „↳ Ab (zu Kanal n)“ bzw. „↳ Drehstrom L2/L3 (zu Kanal n)“ statt einer Auswahl.
 
-**Bezeichnung:** Der Kanalname aus der Tabelle steht auch im Seitentitel (z. B. „Kanal 3: Küche“) und in den Objekttexten („Küche: Auf/Ab“).
+**Bezeichnung:** Ein Name je Kanal bzw. je Gruppe: Bei Rollladen, Jalousie und Drehstrom gibt es das Namensfeld nur am ersten Kanal. Der Name steht auch im Seitentitel (z. B. „Kanal 3: Küche“) und in den Objekttexten („Küche: Auf/Ab“).
 
 Entfallen sind die Auswahl „Kanalaktivität“ und die festen Dreiergruppen (1–3, 4–6 …) des Schaltkanals. Beides ergibt sich jetzt aus der Tabelle.
 

@@ -210,7 +210,8 @@ def info(t): return f'<ParameterSeparator Id="%AID%_PS-nnn" Text="{t}" UIHint="I
 
 def own_cells(c, values):
     r = c + 1
-    out = [prA(c, 1, f' Cell="{r},3"'), f'<choose ParamRefId="{rid(C2(c), 1, T)}">']
+    # Bezeichnung nur bei Kanälen mit eigener Auswahl (bei einer Gruppe nur am ersten Kanal)
+    out = [f'<ParameterRefRef RefId="{swa_name(c)}" Cell="{r},2" />', prA(c, 1, f' Cell="{r},3"'), f'<choose ParamRefId="{rid(C2(c), 1, T)}">']
     for v in values:
         out += [f'<when test="{v}">', assign(c, v)]
         if v != F_UNUSED:
@@ -225,7 +226,6 @@ grid = []
 for c in range(1, CH + 1):
     r = c + 1
     grid.append(f'<ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal {c}" Cell="{r},1" />')
-    grid.append(f'<ParameterRefRef RefId="{swa_name(c)}" Cell="{r},2" />')
     own = [F_SWITCH, F_THERMO] + ([F_THREE] if c <= CH - 2 else []) + ([F_SHUTTER, F_BLIND] if c <= CH - 1 else []) + [F_UNUSED]
     if c == 1:
         grid += own_cells(c, own)
@@ -234,7 +234,8 @@ for c in range(1, CH + 1):
         return [f'<ParameterSeparator Id="%AID%_PS-nnn" Text="{text}" Cell="{r},3" />', assign(c, v), prA(c, 3, f' Cell="{r},4"'), '</when>']
     grid.append(f'<choose ParamRefId="{rid(C2(c - 1), 4, T)}">')
     grid.append(f'<when test="{F_THREE}">'); grid += member(f"↳ Drehstrom L2 (zu Kanal {c - 1})", F_L2)
-    grid.append(f'<when test="{F_L2}">'); grid += member(f"↳ Drehstrom L3 (zu Kanal {c - 2})", F_L3)
+    if c >= 3:
+        grid.append(f'<when test="{F_L2}">'); grid += member(f"↳ Drehstrom L3 (zu Kanal {c - 2})", F_L3)
     grid.append(f'<when test="{F_SHUTTER} {F_BLIND}">'); grid += member(f"↳ Ab (zu Kanal {c - 1})", F_DOWN)
     grid.append(f'<when test="{F_SWITCH} {F_THERMO} {F_DOWN} {F_UNUSED} {F_L3}">')
     grid += own_cells(c, own)
