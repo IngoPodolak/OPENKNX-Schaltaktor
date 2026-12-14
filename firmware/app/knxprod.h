@@ -18,10 +18,10 @@
 #define MAIN_FirmwareName "Schaltaktor REG 12CH (OpenKNX)"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 83
-#define MAIN_ApplicationVersion 8
+#define MAIN_ApplicationVersion 9
 #define MAIN_ApplicationEncoding iso-8859-15
-#define MAIN_ParameterSize 14227
-#define MAIN_MaxKoNumber 937
+#define MAIN_ParameterSize 14419
+#define MAIN_MaxKoNumber 985
 #define MAIN_OrderNumber "OpenKnxSchaltaktor12"
 #define BASE_ModuleVersion 24
 #define UCT_ModuleVersion 5
@@ -4234,1088 +4234,1676 @@
 #define     SAX_Ch1RestartKoMask 0x04
 #define     SAX_Ch1RestartKoShift 2
 #define SAX_Ch1RestartTime                      13696      // uint16_t
-#define SAX_Ch2FunctionSel                      13698      // 3 Bits, Bit 7-5
+#define SAX_Ch1MeasureOnly                      13683      // 1 Bit, Bit 1
+#define     SAX_Ch1MeasureOnlyMask 0x02
+#define     SAX_Ch1MeasureOnlyShift 1
+#define SAX_Ch1WinOn                            13705      // 1 Bit, Bit 2
+#define     SAX_Ch1WinOnMask 0x04
+#define     SAX_Ch1WinOnShift 2
+#define SAX_Ch1WinTiltOn                        13705      // 1 Bit, Bit 1
+#define     SAX_Ch1WinTiltOnMask 0x02
+#define     SAX_Ch1WinTiltOnShift 1
+#define SAX_Ch1WinOpenInvert                    13705      // 1 Bit, Bit 7
+#define     SAX_Ch1WinOpenInvertMask 0x80
+#define     SAX_Ch1WinOpenInvertShift 7
+#define SAX_Ch1WinTiltInvert                    13705      // 1 Bit, Bit 6
+#define     SAX_Ch1WinTiltInvertMask 0x40
+#define     SAX_Ch1WinTiltInvertShift 6
+#define SAX_Ch1WinOpenPosCtl                    13698      // 2 Bits, Bit 7-6
+#define     SAX_Ch1WinOpenPosCtlMask 0xC0
+#define     SAX_Ch1WinOpenPosCtlShift 6
+#define SAX_Ch1WinOpenSlatCtl                   13698      // 2 Bits, Bit 5-4
+#define     SAX_Ch1WinOpenSlatCtlMask 0x30
+#define     SAX_Ch1WinOpenSlatCtlShift 4
+#define SAX_Ch1WinTiltPosCtl                    13698      // 2 Bits, Bit 3-2
+#define     SAX_Ch1WinTiltPosCtlMask 0x0C
+#define     SAX_Ch1WinTiltPosCtlShift 2
+#define SAX_Ch1WinTiltSlatCtl                   13698      // 2 Bits, Bit 1-0
+#define     SAX_Ch1WinTiltSlatCtlMask 0x03
+#define     SAX_Ch1WinTiltSlatCtlShift 0
+#define SAX_Ch1WinOpenPos                       13699      // uint8_t
+#define SAX_Ch1WinOpenSlat                      13700      // uint8_t
+#define SAX_Ch1WinTiltPos                       13701      // uint8_t
+#define SAX_Ch1WinTiltSlat                      13702      // uint8_t
+#define SAX_Ch1WinLockOutOn                     13705      // 1 Bit, Bit 3
+#define     SAX_Ch1WinLockOutOnMask 0x08
+#define     SAX_Ch1WinLockOutOnShift 3
+#define SAX_Ch1WinLockOut                       13703      // uint8_t
+#define SAX_Ch1WinWait                          13704      // uint8_t
+#define SAX_Ch1WinAfter                         13705      // 2 Bits, Bit 5-4
+#define     SAX_Ch1WinAfterMask 0x30
+#define     SAX_Ch1WinAfterShift 4
+#define SAX_Ch1TWinOn                           13706      // 1 Bit, Bit 7
+#define     SAX_Ch1TWinOnMask 0x80
+#define     SAX_Ch1TWinOnShift 7
+#define SAX_Ch1TWinInvert                       13706      // 1 Bit, Bit 6
+#define     SAX_Ch1TWinInvertMask 0x40
+#define     SAX_Ch1TWinInvertShift 6
+#define SAX_Ch1TWinAction                       13706      // 2 Bits, Bit 5-4
+#define     SAX_Ch1TWinActionMask 0x30
+#define     SAX_Ch1TWinActionShift 4
+#define SAX_Ch1TWinDelay                        13707      // uint8_t
+#define SAX_Ch2FunctionSel                      13714      // 3 Bits, Bit 7-5
 #define     SAX_Ch2FunctionSelMask 0xE0
 #define     SAX_Ch2FunctionSelShift 5
-#define SAX_Ch2Phase                            13698      // 2 Bits, Bit 1-0
+#define SAX_Ch2Phase                            13714      // 2 Bits, Bit 1-0
 #define     SAX_Ch2PhaseMask 0x03
 #define     SAX_Ch2PhaseShift 0
-#define SAX_Ch2Function                         13699      // 4 Bits, Bit 7-4
+#define SAX_Ch2Function                         13715      // 4 Bits, Bit 7-4
 #define     SAX_Ch2FunctionMask 0xF0
 #define     SAX_Ch2FunctionShift 4
-#define SAX_Ch2PhaseMonitor                     13699      // 1 Bit, Bit 3
+#define SAX_Ch2PhaseMonitor                     13715      // 1 Bit, Bit 3
 #define     SAX_Ch2PhaseMonitorMask 0x08
 #define     SAX_Ch2PhaseMonitorShift 3
-#define SAX_Ch2RuntimeMode                      13700      // 1 Bit, Bit 7
+#define SAX_Ch2RuntimeMode                      13716      // 1 Bit, Bit 7
 #define     SAX_Ch2RuntimeModeMask 0x80
 #define     SAX_Ch2RuntimeModeShift 7
-#define SAX_Ch2AlarmWind                        13700      // 1 Bit, Bit 6
+#define SAX_Ch2AlarmWind                        13716      // 1 Bit, Bit 6
 #define     SAX_Ch2AlarmWindMask 0x40
 #define     SAX_Ch2AlarmWindShift 6
-#define SAX_Ch2AlarmRain                        13700      // 1 Bit, Bit 5
+#define SAX_Ch2AlarmRain                        13716      // 1 Bit, Bit 5
 #define     SAX_Ch2AlarmRainMask 0x20
 #define     SAX_Ch2AlarmRainShift 5
-#define SAX_Ch2AlarmFrost                       13700      // 1 Bit, Bit 4
+#define SAX_Ch2AlarmFrost                       13716      // 1 Bit, Bit 4
 #define     SAX_Ch2AlarmFrostMask 0x10
 #define     SAX_Ch2AlarmFrostShift 4
-#define SAX_Ch2AlarmAction                      13700      // 2 Bits, Bit 3-2
+#define SAX_Ch2AlarmAction                      13716      // 2 Bits, Bit 3-2
 #define     SAX_Ch2AlarmActionMask 0x0C
 #define     SAX_Ch2AlarmActionShift 2
-#define SAX_Ch2LockAction                       13700      // 2 Bits, Bit 1-0
+#define SAX_Ch2LockAction                       13716      // 2 Bits, Bit 1-0
 #define     SAX_Ch2LockActionMask 0x03
 #define     SAX_Ch2LockActionShift 0
-#define SAX_Ch2BusReturnAction                  13701      // 2 Bits, Bit 7-6
+#define SAX_Ch2BusReturnAction                  13717      // 2 Bits, Bit 7-6
 #define     SAX_Ch2BusReturnActionMask 0xC0
 #define     SAX_Ch2BusReturnActionShift 6
-#define SAX_Ch2TimeUp                           13702      // float (4 Byte)
-#define SAX_Ch2TimeDown                         13706      // float (4 Byte)
-#define SAX_Ch2SlatTime                         13710      // float (4 Byte)
-#define SAX_Ch2SlatStep                         13714      // uint8_t
-#define SAX_Ch2PauseReverse                     13715      // uint8_t
-#define SAX_Ch2EndExtra                         13716      // uint8_t
-#define SAX_Ch2CurrentThreshold                 13717      // uint8_t
-#define SAX_Ch2TMode                            13701      // 1 Bit, Bit 5
+#define SAX_Ch2TimeUp                           13718      // float (4 Byte)
+#define SAX_Ch2TimeDown                         13722      // float (4 Byte)
+#define SAX_Ch2SlatTime                         13726      // float (4 Byte)
+#define SAX_Ch2SlatStep                         13730      // uint8_t
+#define SAX_Ch2PauseReverse                     13731      // uint8_t
+#define SAX_Ch2EndExtra                         13732      // uint8_t
+#define SAX_Ch2CurrentThreshold                 13733      // uint8_t
+#define SAX_Ch2TMode                            13717      // 1 Bit, Bit 5
 #define     SAX_Ch2TModeMask 0x20
 #define     SAX_Ch2TModeShift 5
-#define SAX_Ch2TModeByKo                        13701      // 1 Bit, Bit 4
+#define SAX_Ch2TModeByKo                        13717      // 1 Bit, Bit 4
 #define     SAX_Ch2TModeByKoMask 0x10
 #define     SAX_Ch2TModeByKoShift 4
-#define SAX_Ch2TEmergency                       13701      // 2 Bits, Bit 3-2
+#define SAX_Ch2TEmergency                       13717      // 2 Bits, Bit 3-2
 #define     SAX_Ch2TEmergencyMask 0x0C
 #define     SAX_Ch2TEmergencyShift 2
-#define SAX_Ch2TContact                         13701      // 1 Bit, Bit 1
+#define SAX_Ch2TContact                         13717      // 1 Bit, Bit 1
 #define     SAX_Ch2TContactMask 0x02
 #define     SAX_Ch2TContactShift 1
-#define SAX_Ch2TSetpoint                        13718      // float (4 Byte)
-#define SAX_Ch2THysteresis                      13722      // float (4 Byte)
-#define SAX_Ch2TMonitor                         13726      // uint8_t
-#define SAX_Ch2TEmergencyPwm                    13727      // uint8_t
-#define SAX_Ch2TPwmCycle                        13728      // uint8_t
-#define SAX_Ch2TFrost                           13729      // uint8_t
-#define SAX_Ch2ForceEnd                         13730      // 2 Bits, Bit 7-6
+#define SAX_Ch2TSetpoint                        13734      // float (4 Byte)
+#define SAX_Ch2THysteresis                      13738      // float (4 Byte)
+#define SAX_Ch2TMonitor                         13742      // uint8_t
+#define SAX_Ch2TEmergencyPwm                    13743      // uint8_t
+#define SAX_Ch2TPwmCycle                        13744      // uint8_t
+#define SAX_Ch2TFrost                           13745      // uint8_t
+#define SAX_Ch2ForceEnd                         13746      // 2 Bits, Bit 7-6
 #define     SAX_Ch2ForceEndMask 0xC0
 #define     SAX_Ch2ForceEndShift 6
-#define SAX_Ch2LinkMode                         13730      // 3 Bits, Bit 5-3
+#define SAX_Ch2LinkMode                         13746      // 3 Bits, Bit 5-3
 #define     SAX_Ch2LinkModeMask 0x38
 #define     SAX_Ch2LinkModeShift 3
-#define SAX_Ch2LinkInit                         13730      // 1 Bit, Bit 2
+#define SAX_Ch2LinkInit                         13746      // 1 Bit, Bit 2
 #define     SAX_Ch2LinkInitMask 0x04
 #define     SAX_Ch2LinkInitShift 2
-#define SAX_Ch2CountersOn                       13730      // 1 Bit, Bit 1
+#define SAX_Ch2CountersOn                       13746      // 1 Bit, Bit 1
 #define     SAX_Ch2CountersOnMask 0x02
 #define     SAX_Ch2CountersOnShift 1
-#define SAX_Ch2LoadOn                           13730      // 1 Bit, Bit 0
+#define SAX_Ch2LoadOn                           13746      // 1 Bit, Bit 0
 #define     SAX_Ch2LoadOnMask 0x01
 #define     SAX_Ch2LoadOnShift 0
-#define SAX_Ch2ForceActive                      13731      // 1 Bit, Bit 7
+#define SAX_Ch2ForceActive                      13747      // 1 Bit, Bit 7
 #define     SAX_Ch2ForceActiveMask 0x80
 #define     SAX_Ch2ForceActiveShift 7
-#define SAX_Ch2UnderAlarm                       13731      // 1 Bit, Bit 6
+#define SAX_Ch2UnderAlarm                       13747      // 1 Bit, Bit 6
 #define     SAX_Ch2UnderAlarmMask 0x40
 #define     SAX_Ch2UnderAlarmShift 6
-#define SAX_Ch2OverAlarm                        13731      // 1 Bit, Bit 5
+#define SAX_Ch2OverAlarm                        13747      // 1 Bit, Bit 5
 #define     SAX_Ch2OverAlarmMask 0x20
 #define     SAX_Ch2OverAlarmShift 5
-#define SAX_Ch2OverOff                          13731      // 1 Bit, Bit 4
+#define SAX_Ch2OverOff                          13747      // 1 Bit, Bit 4
 #define     SAX_Ch2OverOffMask 0x10
 #define     SAX_Ch2OverOffShift 4
-#define SAX_Ch2HoursLimit                       13732      // uint16_t
-#define SAX_Ch2CyclesLimit                      13734      // uint32_t
-#define SAX_Ch2LoadThreshold                    13738      // uint8_t
-#define SAX_Ch2UnderThreshold                   13739      // uint16_t
-#define SAX_Ch2OverThreshold                    13741      // uint16_t
-#define SAX_Ch2AlarmDelay                       13743      // uint8_t
-#define SAX_Ch2AutoOn                           13731      // 1 Bit, Bit 3
+#define SAX_Ch2HoursLimit                       13748      // uint16_t
+#define SAX_Ch2CyclesLimit                      13750      // uint32_t
+#define SAX_Ch2LoadThreshold                    13754      // uint8_t
+#define SAX_Ch2UnderThreshold                   13755      // uint16_t
+#define SAX_Ch2OverThreshold                    13757      // uint16_t
+#define SAX_Ch2AlarmDelay                       13759      // uint8_t
+#define SAX_Ch2AutoOn                           13747      // 1 Bit, Bit 3
 #define     SAX_Ch2AutoOnMask 0x08
 #define     SAX_Ch2AutoOnShift 3
-#define SAX_Ch2RestartKo                        13731      // 1 Bit, Bit 2
+#define SAX_Ch2RestartKo                        13747      // 1 Bit, Bit 2
 #define     SAX_Ch2RestartKoMask 0x04
 #define     SAX_Ch2RestartKoShift 2
-#define SAX_Ch2RestartTime                      13744      // uint16_t
-#define SAX_Ch3FunctionSel                      13746      // 3 Bits, Bit 7-5
+#define SAX_Ch2RestartTime                      13760      // uint16_t
+#define SAX_Ch2MeasureOnly                      13747      // 1 Bit, Bit 1
+#define     SAX_Ch2MeasureOnlyMask 0x02
+#define     SAX_Ch2MeasureOnlyShift 1
+#define SAX_Ch2WinOn                            13769      // 1 Bit, Bit 2
+#define     SAX_Ch2WinOnMask 0x04
+#define     SAX_Ch2WinOnShift 2
+#define SAX_Ch2WinTiltOn                        13769      // 1 Bit, Bit 1
+#define     SAX_Ch2WinTiltOnMask 0x02
+#define     SAX_Ch2WinTiltOnShift 1
+#define SAX_Ch2WinOpenInvert                    13769      // 1 Bit, Bit 7
+#define     SAX_Ch2WinOpenInvertMask 0x80
+#define     SAX_Ch2WinOpenInvertShift 7
+#define SAX_Ch2WinTiltInvert                    13769      // 1 Bit, Bit 6
+#define     SAX_Ch2WinTiltInvertMask 0x40
+#define     SAX_Ch2WinTiltInvertShift 6
+#define SAX_Ch2WinOpenPosCtl                    13762      // 2 Bits, Bit 7-6
+#define     SAX_Ch2WinOpenPosCtlMask 0xC0
+#define     SAX_Ch2WinOpenPosCtlShift 6
+#define SAX_Ch2WinOpenSlatCtl                   13762      // 2 Bits, Bit 5-4
+#define     SAX_Ch2WinOpenSlatCtlMask 0x30
+#define     SAX_Ch2WinOpenSlatCtlShift 4
+#define SAX_Ch2WinTiltPosCtl                    13762      // 2 Bits, Bit 3-2
+#define     SAX_Ch2WinTiltPosCtlMask 0x0C
+#define     SAX_Ch2WinTiltPosCtlShift 2
+#define SAX_Ch2WinTiltSlatCtl                   13762      // 2 Bits, Bit 1-0
+#define     SAX_Ch2WinTiltSlatCtlMask 0x03
+#define     SAX_Ch2WinTiltSlatCtlShift 0
+#define SAX_Ch2WinOpenPos                       13763      // uint8_t
+#define SAX_Ch2WinOpenSlat                      13764      // uint8_t
+#define SAX_Ch2WinTiltPos                       13765      // uint8_t
+#define SAX_Ch2WinTiltSlat                      13766      // uint8_t
+#define SAX_Ch2WinLockOutOn                     13769      // 1 Bit, Bit 3
+#define     SAX_Ch2WinLockOutOnMask 0x08
+#define     SAX_Ch2WinLockOutOnShift 3
+#define SAX_Ch2WinLockOut                       13767      // uint8_t
+#define SAX_Ch2WinWait                          13768      // uint8_t
+#define SAX_Ch2WinAfter                         13769      // 2 Bits, Bit 5-4
+#define     SAX_Ch2WinAfterMask 0x30
+#define     SAX_Ch2WinAfterShift 4
+#define SAX_Ch2TWinOn                           13770      // 1 Bit, Bit 7
+#define     SAX_Ch2TWinOnMask 0x80
+#define     SAX_Ch2TWinOnShift 7
+#define SAX_Ch2TWinInvert                       13770      // 1 Bit, Bit 6
+#define     SAX_Ch2TWinInvertMask 0x40
+#define     SAX_Ch2TWinInvertShift 6
+#define SAX_Ch2TWinAction                       13770      // 2 Bits, Bit 5-4
+#define     SAX_Ch2TWinActionMask 0x30
+#define     SAX_Ch2TWinActionShift 4
+#define SAX_Ch2TWinDelay                        13771      // uint8_t
+#define SAX_Ch3FunctionSel                      13778      // 3 Bits, Bit 7-5
 #define     SAX_Ch3FunctionSelMask 0xE0
 #define     SAX_Ch3FunctionSelShift 5
-#define SAX_Ch3Phase                            13746      // 2 Bits, Bit 1-0
+#define SAX_Ch3Phase                            13778      // 2 Bits, Bit 1-0
 #define     SAX_Ch3PhaseMask 0x03
 #define     SAX_Ch3PhaseShift 0
-#define SAX_Ch3Function                         13747      // 4 Bits, Bit 7-4
+#define SAX_Ch3Function                         13779      // 4 Bits, Bit 7-4
 #define     SAX_Ch3FunctionMask 0xF0
 #define     SAX_Ch3FunctionShift 4
-#define SAX_Ch3PhaseMonitor                     13747      // 1 Bit, Bit 3
+#define SAX_Ch3PhaseMonitor                     13779      // 1 Bit, Bit 3
 #define     SAX_Ch3PhaseMonitorMask 0x08
 #define     SAX_Ch3PhaseMonitorShift 3
-#define SAX_Ch3RuntimeMode                      13748      // 1 Bit, Bit 7
+#define SAX_Ch3RuntimeMode                      13780      // 1 Bit, Bit 7
 #define     SAX_Ch3RuntimeModeMask 0x80
 #define     SAX_Ch3RuntimeModeShift 7
-#define SAX_Ch3AlarmWind                        13748      // 1 Bit, Bit 6
+#define SAX_Ch3AlarmWind                        13780      // 1 Bit, Bit 6
 #define     SAX_Ch3AlarmWindMask 0x40
 #define     SAX_Ch3AlarmWindShift 6
-#define SAX_Ch3AlarmRain                        13748      // 1 Bit, Bit 5
+#define SAX_Ch3AlarmRain                        13780      // 1 Bit, Bit 5
 #define     SAX_Ch3AlarmRainMask 0x20
 #define     SAX_Ch3AlarmRainShift 5
-#define SAX_Ch3AlarmFrost                       13748      // 1 Bit, Bit 4
+#define SAX_Ch3AlarmFrost                       13780      // 1 Bit, Bit 4
 #define     SAX_Ch3AlarmFrostMask 0x10
 #define     SAX_Ch3AlarmFrostShift 4
-#define SAX_Ch3AlarmAction                      13748      // 2 Bits, Bit 3-2
+#define SAX_Ch3AlarmAction                      13780      // 2 Bits, Bit 3-2
 #define     SAX_Ch3AlarmActionMask 0x0C
 #define     SAX_Ch3AlarmActionShift 2
-#define SAX_Ch3LockAction                       13748      // 2 Bits, Bit 1-0
+#define SAX_Ch3LockAction                       13780      // 2 Bits, Bit 1-0
 #define     SAX_Ch3LockActionMask 0x03
 #define     SAX_Ch3LockActionShift 0
-#define SAX_Ch3BusReturnAction                  13749      // 2 Bits, Bit 7-6
+#define SAX_Ch3BusReturnAction                  13781      // 2 Bits, Bit 7-6
 #define     SAX_Ch3BusReturnActionMask 0xC0
 #define     SAX_Ch3BusReturnActionShift 6
-#define SAX_Ch3TimeUp                           13750      // float (4 Byte)
-#define SAX_Ch3TimeDown                         13754      // float (4 Byte)
-#define SAX_Ch3SlatTime                         13758      // float (4 Byte)
-#define SAX_Ch3SlatStep                         13762      // uint8_t
-#define SAX_Ch3PauseReverse                     13763      // uint8_t
-#define SAX_Ch3EndExtra                         13764      // uint8_t
-#define SAX_Ch3CurrentThreshold                 13765      // uint8_t
-#define SAX_Ch3TMode                            13749      // 1 Bit, Bit 5
+#define SAX_Ch3TimeUp                           13782      // float (4 Byte)
+#define SAX_Ch3TimeDown                         13786      // float (4 Byte)
+#define SAX_Ch3SlatTime                         13790      // float (4 Byte)
+#define SAX_Ch3SlatStep                         13794      // uint8_t
+#define SAX_Ch3PauseReverse                     13795      // uint8_t
+#define SAX_Ch3EndExtra                         13796      // uint8_t
+#define SAX_Ch3CurrentThreshold                 13797      // uint8_t
+#define SAX_Ch3TMode                            13781      // 1 Bit, Bit 5
 #define     SAX_Ch3TModeMask 0x20
 #define     SAX_Ch3TModeShift 5
-#define SAX_Ch3TModeByKo                        13749      // 1 Bit, Bit 4
+#define SAX_Ch3TModeByKo                        13781      // 1 Bit, Bit 4
 #define     SAX_Ch3TModeByKoMask 0x10
 #define     SAX_Ch3TModeByKoShift 4
-#define SAX_Ch3TEmergency                       13749      // 2 Bits, Bit 3-2
+#define SAX_Ch3TEmergency                       13781      // 2 Bits, Bit 3-2
 #define     SAX_Ch3TEmergencyMask 0x0C
 #define     SAX_Ch3TEmergencyShift 2
-#define SAX_Ch3TContact                         13749      // 1 Bit, Bit 1
+#define SAX_Ch3TContact                         13781      // 1 Bit, Bit 1
 #define     SAX_Ch3TContactMask 0x02
 #define     SAX_Ch3TContactShift 1
-#define SAX_Ch3TSetpoint                        13766      // float (4 Byte)
-#define SAX_Ch3THysteresis                      13770      // float (4 Byte)
-#define SAX_Ch3TMonitor                         13774      // uint8_t
-#define SAX_Ch3TEmergencyPwm                    13775      // uint8_t
-#define SAX_Ch3TPwmCycle                        13776      // uint8_t
-#define SAX_Ch3TFrost                           13777      // uint8_t
-#define SAX_Ch3ForceEnd                         13778      // 2 Bits, Bit 7-6
+#define SAX_Ch3TSetpoint                        13798      // float (4 Byte)
+#define SAX_Ch3THysteresis                      13802      // float (4 Byte)
+#define SAX_Ch3TMonitor                         13806      // uint8_t
+#define SAX_Ch3TEmergencyPwm                    13807      // uint8_t
+#define SAX_Ch3TPwmCycle                        13808      // uint8_t
+#define SAX_Ch3TFrost                           13809      // uint8_t
+#define SAX_Ch3ForceEnd                         13810      // 2 Bits, Bit 7-6
 #define     SAX_Ch3ForceEndMask 0xC0
 #define     SAX_Ch3ForceEndShift 6
-#define SAX_Ch3LinkMode                         13778      // 3 Bits, Bit 5-3
+#define SAX_Ch3LinkMode                         13810      // 3 Bits, Bit 5-3
 #define     SAX_Ch3LinkModeMask 0x38
 #define     SAX_Ch3LinkModeShift 3
-#define SAX_Ch3LinkInit                         13778      // 1 Bit, Bit 2
+#define SAX_Ch3LinkInit                         13810      // 1 Bit, Bit 2
 #define     SAX_Ch3LinkInitMask 0x04
 #define     SAX_Ch3LinkInitShift 2
-#define SAX_Ch3CountersOn                       13778      // 1 Bit, Bit 1
+#define SAX_Ch3CountersOn                       13810      // 1 Bit, Bit 1
 #define     SAX_Ch3CountersOnMask 0x02
 #define     SAX_Ch3CountersOnShift 1
-#define SAX_Ch3LoadOn                           13778      // 1 Bit, Bit 0
+#define SAX_Ch3LoadOn                           13810      // 1 Bit, Bit 0
 #define     SAX_Ch3LoadOnMask 0x01
 #define     SAX_Ch3LoadOnShift 0
-#define SAX_Ch3ForceActive                      13779      // 1 Bit, Bit 7
+#define SAX_Ch3ForceActive                      13811      // 1 Bit, Bit 7
 #define     SAX_Ch3ForceActiveMask 0x80
 #define     SAX_Ch3ForceActiveShift 7
-#define SAX_Ch3UnderAlarm                       13779      // 1 Bit, Bit 6
+#define SAX_Ch3UnderAlarm                       13811      // 1 Bit, Bit 6
 #define     SAX_Ch3UnderAlarmMask 0x40
 #define     SAX_Ch3UnderAlarmShift 6
-#define SAX_Ch3OverAlarm                        13779      // 1 Bit, Bit 5
+#define SAX_Ch3OverAlarm                        13811      // 1 Bit, Bit 5
 #define     SAX_Ch3OverAlarmMask 0x20
 #define     SAX_Ch3OverAlarmShift 5
-#define SAX_Ch3OverOff                          13779      // 1 Bit, Bit 4
+#define SAX_Ch3OverOff                          13811      // 1 Bit, Bit 4
 #define     SAX_Ch3OverOffMask 0x10
 #define     SAX_Ch3OverOffShift 4
-#define SAX_Ch3HoursLimit                       13780      // uint16_t
-#define SAX_Ch3CyclesLimit                      13782      // uint32_t
-#define SAX_Ch3LoadThreshold                    13786      // uint8_t
-#define SAX_Ch3UnderThreshold                   13787      // uint16_t
-#define SAX_Ch3OverThreshold                    13789      // uint16_t
-#define SAX_Ch3AlarmDelay                       13791      // uint8_t
-#define SAX_Ch3AutoOn                           13779      // 1 Bit, Bit 3
+#define SAX_Ch3HoursLimit                       13812      // uint16_t
+#define SAX_Ch3CyclesLimit                      13814      // uint32_t
+#define SAX_Ch3LoadThreshold                    13818      // uint8_t
+#define SAX_Ch3UnderThreshold                   13819      // uint16_t
+#define SAX_Ch3OverThreshold                    13821      // uint16_t
+#define SAX_Ch3AlarmDelay                       13823      // uint8_t
+#define SAX_Ch3AutoOn                           13811      // 1 Bit, Bit 3
 #define     SAX_Ch3AutoOnMask 0x08
 #define     SAX_Ch3AutoOnShift 3
-#define SAX_Ch3RestartKo                        13779      // 1 Bit, Bit 2
+#define SAX_Ch3RestartKo                        13811      // 1 Bit, Bit 2
 #define     SAX_Ch3RestartKoMask 0x04
 #define     SAX_Ch3RestartKoShift 2
-#define SAX_Ch3RestartTime                      13792      // uint16_t
-#define SAX_Ch4FunctionSel                      13794      // 3 Bits, Bit 7-5
+#define SAX_Ch3RestartTime                      13824      // uint16_t
+#define SAX_Ch3MeasureOnly                      13811      // 1 Bit, Bit 1
+#define     SAX_Ch3MeasureOnlyMask 0x02
+#define     SAX_Ch3MeasureOnlyShift 1
+#define SAX_Ch3WinOn                            13833      // 1 Bit, Bit 2
+#define     SAX_Ch3WinOnMask 0x04
+#define     SAX_Ch3WinOnShift 2
+#define SAX_Ch3WinTiltOn                        13833      // 1 Bit, Bit 1
+#define     SAX_Ch3WinTiltOnMask 0x02
+#define     SAX_Ch3WinTiltOnShift 1
+#define SAX_Ch3WinOpenInvert                    13833      // 1 Bit, Bit 7
+#define     SAX_Ch3WinOpenInvertMask 0x80
+#define     SAX_Ch3WinOpenInvertShift 7
+#define SAX_Ch3WinTiltInvert                    13833      // 1 Bit, Bit 6
+#define     SAX_Ch3WinTiltInvertMask 0x40
+#define     SAX_Ch3WinTiltInvertShift 6
+#define SAX_Ch3WinOpenPosCtl                    13826      // 2 Bits, Bit 7-6
+#define     SAX_Ch3WinOpenPosCtlMask 0xC0
+#define     SAX_Ch3WinOpenPosCtlShift 6
+#define SAX_Ch3WinOpenSlatCtl                   13826      // 2 Bits, Bit 5-4
+#define     SAX_Ch3WinOpenSlatCtlMask 0x30
+#define     SAX_Ch3WinOpenSlatCtlShift 4
+#define SAX_Ch3WinTiltPosCtl                    13826      // 2 Bits, Bit 3-2
+#define     SAX_Ch3WinTiltPosCtlMask 0x0C
+#define     SAX_Ch3WinTiltPosCtlShift 2
+#define SAX_Ch3WinTiltSlatCtl                   13826      // 2 Bits, Bit 1-0
+#define     SAX_Ch3WinTiltSlatCtlMask 0x03
+#define     SAX_Ch3WinTiltSlatCtlShift 0
+#define SAX_Ch3WinOpenPos                       13827      // uint8_t
+#define SAX_Ch3WinOpenSlat                      13828      // uint8_t
+#define SAX_Ch3WinTiltPos                       13829      // uint8_t
+#define SAX_Ch3WinTiltSlat                      13830      // uint8_t
+#define SAX_Ch3WinLockOutOn                     13833      // 1 Bit, Bit 3
+#define     SAX_Ch3WinLockOutOnMask 0x08
+#define     SAX_Ch3WinLockOutOnShift 3
+#define SAX_Ch3WinLockOut                       13831      // uint8_t
+#define SAX_Ch3WinWait                          13832      // uint8_t
+#define SAX_Ch3WinAfter                         13833      // 2 Bits, Bit 5-4
+#define     SAX_Ch3WinAfterMask 0x30
+#define     SAX_Ch3WinAfterShift 4
+#define SAX_Ch3TWinOn                           13834      // 1 Bit, Bit 7
+#define     SAX_Ch3TWinOnMask 0x80
+#define     SAX_Ch3TWinOnShift 7
+#define SAX_Ch3TWinInvert                       13834      // 1 Bit, Bit 6
+#define     SAX_Ch3TWinInvertMask 0x40
+#define     SAX_Ch3TWinInvertShift 6
+#define SAX_Ch3TWinAction                       13834      // 2 Bits, Bit 5-4
+#define     SAX_Ch3TWinActionMask 0x30
+#define     SAX_Ch3TWinActionShift 4
+#define SAX_Ch3TWinDelay                        13835      // uint8_t
+#define SAX_Ch4FunctionSel                      13842      // 3 Bits, Bit 7-5
 #define     SAX_Ch4FunctionSelMask 0xE0
 #define     SAX_Ch4FunctionSelShift 5
-#define SAX_Ch4Phase                            13794      // 2 Bits, Bit 1-0
+#define SAX_Ch4Phase                            13842      // 2 Bits, Bit 1-0
 #define     SAX_Ch4PhaseMask 0x03
 #define     SAX_Ch4PhaseShift 0
-#define SAX_Ch4Function                         13795      // 4 Bits, Bit 7-4
+#define SAX_Ch4Function                         13843      // 4 Bits, Bit 7-4
 #define     SAX_Ch4FunctionMask 0xF0
 #define     SAX_Ch4FunctionShift 4
-#define SAX_Ch4PhaseMonitor                     13795      // 1 Bit, Bit 3
+#define SAX_Ch4PhaseMonitor                     13843      // 1 Bit, Bit 3
 #define     SAX_Ch4PhaseMonitorMask 0x08
 #define     SAX_Ch4PhaseMonitorShift 3
-#define SAX_Ch4RuntimeMode                      13796      // 1 Bit, Bit 7
+#define SAX_Ch4RuntimeMode                      13844      // 1 Bit, Bit 7
 #define     SAX_Ch4RuntimeModeMask 0x80
 #define     SAX_Ch4RuntimeModeShift 7
-#define SAX_Ch4AlarmWind                        13796      // 1 Bit, Bit 6
+#define SAX_Ch4AlarmWind                        13844      // 1 Bit, Bit 6
 #define     SAX_Ch4AlarmWindMask 0x40
 #define     SAX_Ch4AlarmWindShift 6
-#define SAX_Ch4AlarmRain                        13796      // 1 Bit, Bit 5
+#define SAX_Ch4AlarmRain                        13844      // 1 Bit, Bit 5
 #define     SAX_Ch4AlarmRainMask 0x20
 #define     SAX_Ch4AlarmRainShift 5
-#define SAX_Ch4AlarmFrost                       13796      // 1 Bit, Bit 4
+#define SAX_Ch4AlarmFrost                       13844      // 1 Bit, Bit 4
 #define     SAX_Ch4AlarmFrostMask 0x10
 #define     SAX_Ch4AlarmFrostShift 4
-#define SAX_Ch4AlarmAction                      13796      // 2 Bits, Bit 3-2
+#define SAX_Ch4AlarmAction                      13844      // 2 Bits, Bit 3-2
 #define     SAX_Ch4AlarmActionMask 0x0C
 #define     SAX_Ch4AlarmActionShift 2
-#define SAX_Ch4LockAction                       13796      // 2 Bits, Bit 1-0
+#define SAX_Ch4LockAction                       13844      // 2 Bits, Bit 1-0
 #define     SAX_Ch4LockActionMask 0x03
 #define     SAX_Ch4LockActionShift 0
-#define SAX_Ch4BusReturnAction                  13797      // 2 Bits, Bit 7-6
+#define SAX_Ch4BusReturnAction                  13845      // 2 Bits, Bit 7-6
 #define     SAX_Ch4BusReturnActionMask 0xC0
 #define     SAX_Ch4BusReturnActionShift 6
-#define SAX_Ch4TimeUp                           13798      // float (4 Byte)
-#define SAX_Ch4TimeDown                         13802      // float (4 Byte)
-#define SAX_Ch4SlatTime                         13806      // float (4 Byte)
-#define SAX_Ch4SlatStep                         13810      // uint8_t
-#define SAX_Ch4PauseReverse                     13811      // uint8_t
-#define SAX_Ch4EndExtra                         13812      // uint8_t
-#define SAX_Ch4CurrentThreshold                 13813      // uint8_t
-#define SAX_Ch4TMode                            13797      // 1 Bit, Bit 5
+#define SAX_Ch4TimeUp                           13846      // float (4 Byte)
+#define SAX_Ch4TimeDown                         13850      // float (4 Byte)
+#define SAX_Ch4SlatTime                         13854      // float (4 Byte)
+#define SAX_Ch4SlatStep                         13858      // uint8_t
+#define SAX_Ch4PauseReverse                     13859      // uint8_t
+#define SAX_Ch4EndExtra                         13860      // uint8_t
+#define SAX_Ch4CurrentThreshold                 13861      // uint8_t
+#define SAX_Ch4TMode                            13845      // 1 Bit, Bit 5
 #define     SAX_Ch4TModeMask 0x20
 #define     SAX_Ch4TModeShift 5
-#define SAX_Ch4TModeByKo                        13797      // 1 Bit, Bit 4
+#define SAX_Ch4TModeByKo                        13845      // 1 Bit, Bit 4
 #define     SAX_Ch4TModeByKoMask 0x10
 #define     SAX_Ch4TModeByKoShift 4
-#define SAX_Ch4TEmergency                       13797      // 2 Bits, Bit 3-2
+#define SAX_Ch4TEmergency                       13845      // 2 Bits, Bit 3-2
 #define     SAX_Ch4TEmergencyMask 0x0C
 #define     SAX_Ch4TEmergencyShift 2
-#define SAX_Ch4TContact                         13797      // 1 Bit, Bit 1
+#define SAX_Ch4TContact                         13845      // 1 Bit, Bit 1
 #define     SAX_Ch4TContactMask 0x02
 #define     SAX_Ch4TContactShift 1
-#define SAX_Ch4TSetpoint                        13814      // float (4 Byte)
-#define SAX_Ch4THysteresis                      13818      // float (4 Byte)
-#define SAX_Ch4TMonitor                         13822      // uint8_t
-#define SAX_Ch4TEmergencyPwm                    13823      // uint8_t
-#define SAX_Ch4TPwmCycle                        13824      // uint8_t
-#define SAX_Ch4TFrost                           13825      // uint8_t
-#define SAX_Ch4ForceEnd                         13826      // 2 Bits, Bit 7-6
+#define SAX_Ch4TSetpoint                        13862      // float (4 Byte)
+#define SAX_Ch4THysteresis                      13866      // float (4 Byte)
+#define SAX_Ch4TMonitor                         13870      // uint8_t
+#define SAX_Ch4TEmergencyPwm                    13871      // uint8_t
+#define SAX_Ch4TPwmCycle                        13872      // uint8_t
+#define SAX_Ch4TFrost                           13873      // uint8_t
+#define SAX_Ch4ForceEnd                         13874      // 2 Bits, Bit 7-6
 #define     SAX_Ch4ForceEndMask 0xC0
 #define     SAX_Ch4ForceEndShift 6
-#define SAX_Ch4LinkMode                         13826      // 3 Bits, Bit 5-3
+#define SAX_Ch4LinkMode                         13874      // 3 Bits, Bit 5-3
 #define     SAX_Ch4LinkModeMask 0x38
 #define     SAX_Ch4LinkModeShift 3
-#define SAX_Ch4LinkInit                         13826      // 1 Bit, Bit 2
+#define SAX_Ch4LinkInit                         13874      // 1 Bit, Bit 2
 #define     SAX_Ch4LinkInitMask 0x04
 #define     SAX_Ch4LinkInitShift 2
-#define SAX_Ch4CountersOn                       13826      // 1 Bit, Bit 1
+#define SAX_Ch4CountersOn                       13874      // 1 Bit, Bit 1
 #define     SAX_Ch4CountersOnMask 0x02
 #define     SAX_Ch4CountersOnShift 1
-#define SAX_Ch4LoadOn                           13826      // 1 Bit, Bit 0
+#define SAX_Ch4LoadOn                           13874      // 1 Bit, Bit 0
 #define     SAX_Ch4LoadOnMask 0x01
 #define     SAX_Ch4LoadOnShift 0
-#define SAX_Ch4ForceActive                      13827      // 1 Bit, Bit 7
+#define SAX_Ch4ForceActive                      13875      // 1 Bit, Bit 7
 #define     SAX_Ch4ForceActiveMask 0x80
 #define     SAX_Ch4ForceActiveShift 7
-#define SAX_Ch4UnderAlarm                       13827      // 1 Bit, Bit 6
+#define SAX_Ch4UnderAlarm                       13875      // 1 Bit, Bit 6
 #define     SAX_Ch4UnderAlarmMask 0x40
 #define     SAX_Ch4UnderAlarmShift 6
-#define SAX_Ch4OverAlarm                        13827      // 1 Bit, Bit 5
+#define SAX_Ch4OverAlarm                        13875      // 1 Bit, Bit 5
 #define     SAX_Ch4OverAlarmMask 0x20
 #define     SAX_Ch4OverAlarmShift 5
-#define SAX_Ch4OverOff                          13827      // 1 Bit, Bit 4
+#define SAX_Ch4OverOff                          13875      // 1 Bit, Bit 4
 #define     SAX_Ch4OverOffMask 0x10
 #define     SAX_Ch4OverOffShift 4
-#define SAX_Ch4HoursLimit                       13828      // uint16_t
-#define SAX_Ch4CyclesLimit                      13830      // uint32_t
-#define SAX_Ch4LoadThreshold                    13834      // uint8_t
-#define SAX_Ch4UnderThreshold                   13835      // uint16_t
-#define SAX_Ch4OverThreshold                    13837      // uint16_t
-#define SAX_Ch4AlarmDelay                       13839      // uint8_t
-#define SAX_Ch4AutoOn                           13827      // 1 Bit, Bit 3
+#define SAX_Ch4HoursLimit                       13876      // uint16_t
+#define SAX_Ch4CyclesLimit                      13878      // uint32_t
+#define SAX_Ch4LoadThreshold                    13882      // uint8_t
+#define SAX_Ch4UnderThreshold                   13883      // uint16_t
+#define SAX_Ch4OverThreshold                    13885      // uint16_t
+#define SAX_Ch4AlarmDelay                       13887      // uint8_t
+#define SAX_Ch4AutoOn                           13875      // 1 Bit, Bit 3
 #define     SAX_Ch4AutoOnMask 0x08
 #define     SAX_Ch4AutoOnShift 3
-#define SAX_Ch4RestartKo                        13827      // 1 Bit, Bit 2
+#define SAX_Ch4RestartKo                        13875      // 1 Bit, Bit 2
 #define     SAX_Ch4RestartKoMask 0x04
 #define     SAX_Ch4RestartKoShift 2
-#define SAX_Ch4RestartTime                      13840      // uint16_t
-#define SAX_Ch5FunctionSel                      13842      // 3 Bits, Bit 7-5
+#define SAX_Ch4RestartTime                      13888      // uint16_t
+#define SAX_Ch4MeasureOnly                      13875      // 1 Bit, Bit 1
+#define     SAX_Ch4MeasureOnlyMask 0x02
+#define     SAX_Ch4MeasureOnlyShift 1
+#define SAX_Ch4WinOn                            13897      // 1 Bit, Bit 2
+#define     SAX_Ch4WinOnMask 0x04
+#define     SAX_Ch4WinOnShift 2
+#define SAX_Ch4WinTiltOn                        13897      // 1 Bit, Bit 1
+#define     SAX_Ch4WinTiltOnMask 0x02
+#define     SAX_Ch4WinTiltOnShift 1
+#define SAX_Ch4WinOpenInvert                    13897      // 1 Bit, Bit 7
+#define     SAX_Ch4WinOpenInvertMask 0x80
+#define     SAX_Ch4WinOpenInvertShift 7
+#define SAX_Ch4WinTiltInvert                    13897      // 1 Bit, Bit 6
+#define     SAX_Ch4WinTiltInvertMask 0x40
+#define     SAX_Ch4WinTiltInvertShift 6
+#define SAX_Ch4WinOpenPosCtl                    13890      // 2 Bits, Bit 7-6
+#define     SAX_Ch4WinOpenPosCtlMask 0xC0
+#define     SAX_Ch4WinOpenPosCtlShift 6
+#define SAX_Ch4WinOpenSlatCtl                   13890      // 2 Bits, Bit 5-4
+#define     SAX_Ch4WinOpenSlatCtlMask 0x30
+#define     SAX_Ch4WinOpenSlatCtlShift 4
+#define SAX_Ch4WinTiltPosCtl                    13890      // 2 Bits, Bit 3-2
+#define     SAX_Ch4WinTiltPosCtlMask 0x0C
+#define     SAX_Ch4WinTiltPosCtlShift 2
+#define SAX_Ch4WinTiltSlatCtl                   13890      // 2 Bits, Bit 1-0
+#define     SAX_Ch4WinTiltSlatCtlMask 0x03
+#define     SAX_Ch4WinTiltSlatCtlShift 0
+#define SAX_Ch4WinOpenPos                       13891      // uint8_t
+#define SAX_Ch4WinOpenSlat                      13892      // uint8_t
+#define SAX_Ch4WinTiltPos                       13893      // uint8_t
+#define SAX_Ch4WinTiltSlat                      13894      // uint8_t
+#define SAX_Ch4WinLockOutOn                     13897      // 1 Bit, Bit 3
+#define     SAX_Ch4WinLockOutOnMask 0x08
+#define     SAX_Ch4WinLockOutOnShift 3
+#define SAX_Ch4WinLockOut                       13895      // uint8_t
+#define SAX_Ch4WinWait                          13896      // uint8_t
+#define SAX_Ch4WinAfter                         13897      // 2 Bits, Bit 5-4
+#define     SAX_Ch4WinAfterMask 0x30
+#define     SAX_Ch4WinAfterShift 4
+#define SAX_Ch4TWinOn                           13898      // 1 Bit, Bit 7
+#define     SAX_Ch4TWinOnMask 0x80
+#define     SAX_Ch4TWinOnShift 7
+#define SAX_Ch4TWinInvert                       13898      // 1 Bit, Bit 6
+#define     SAX_Ch4TWinInvertMask 0x40
+#define     SAX_Ch4TWinInvertShift 6
+#define SAX_Ch4TWinAction                       13898      // 2 Bits, Bit 5-4
+#define     SAX_Ch4TWinActionMask 0x30
+#define     SAX_Ch4TWinActionShift 4
+#define SAX_Ch4TWinDelay                        13899      // uint8_t
+#define SAX_Ch5FunctionSel                      13906      // 3 Bits, Bit 7-5
 #define     SAX_Ch5FunctionSelMask 0xE0
 #define     SAX_Ch5FunctionSelShift 5
-#define SAX_Ch5Phase                            13842      // 2 Bits, Bit 1-0
+#define SAX_Ch5Phase                            13906      // 2 Bits, Bit 1-0
 #define     SAX_Ch5PhaseMask 0x03
 #define     SAX_Ch5PhaseShift 0
-#define SAX_Ch5Function                         13843      // 4 Bits, Bit 7-4
+#define SAX_Ch5Function                         13907      // 4 Bits, Bit 7-4
 #define     SAX_Ch5FunctionMask 0xF0
 #define     SAX_Ch5FunctionShift 4
-#define SAX_Ch5PhaseMonitor                     13843      // 1 Bit, Bit 3
+#define SAX_Ch5PhaseMonitor                     13907      // 1 Bit, Bit 3
 #define     SAX_Ch5PhaseMonitorMask 0x08
 #define     SAX_Ch5PhaseMonitorShift 3
-#define SAX_Ch5RuntimeMode                      13844      // 1 Bit, Bit 7
+#define SAX_Ch5RuntimeMode                      13908      // 1 Bit, Bit 7
 #define     SAX_Ch5RuntimeModeMask 0x80
 #define     SAX_Ch5RuntimeModeShift 7
-#define SAX_Ch5AlarmWind                        13844      // 1 Bit, Bit 6
+#define SAX_Ch5AlarmWind                        13908      // 1 Bit, Bit 6
 #define     SAX_Ch5AlarmWindMask 0x40
 #define     SAX_Ch5AlarmWindShift 6
-#define SAX_Ch5AlarmRain                        13844      // 1 Bit, Bit 5
+#define SAX_Ch5AlarmRain                        13908      // 1 Bit, Bit 5
 #define     SAX_Ch5AlarmRainMask 0x20
 #define     SAX_Ch5AlarmRainShift 5
-#define SAX_Ch5AlarmFrost                       13844      // 1 Bit, Bit 4
+#define SAX_Ch5AlarmFrost                       13908      // 1 Bit, Bit 4
 #define     SAX_Ch5AlarmFrostMask 0x10
 #define     SAX_Ch5AlarmFrostShift 4
-#define SAX_Ch5AlarmAction                      13844      // 2 Bits, Bit 3-2
+#define SAX_Ch5AlarmAction                      13908      // 2 Bits, Bit 3-2
 #define     SAX_Ch5AlarmActionMask 0x0C
 #define     SAX_Ch5AlarmActionShift 2
-#define SAX_Ch5LockAction                       13844      // 2 Bits, Bit 1-0
+#define SAX_Ch5LockAction                       13908      // 2 Bits, Bit 1-0
 #define     SAX_Ch5LockActionMask 0x03
 #define     SAX_Ch5LockActionShift 0
-#define SAX_Ch5BusReturnAction                  13845      // 2 Bits, Bit 7-6
+#define SAX_Ch5BusReturnAction                  13909      // 2 Bits, Bit 7-6
 #define     SAX_Ch5BusReturnActionMask 0xC0
 #define     SAX_Ch5BusReturnActionShift 6
-#define SAX_Ch5TimeUp                           13846      // float (4 Byte)
-#define SAX_Ch5TimeDown                         13850      // float (4 Byte)
-#define SAX_Ch5SlatTime                         13854      // float (4 Byte)
-#define SAX_Ch5SlatStep                         13858      // uint8_t
-#define SAX_Ch5PauseReverse                     13859      // uint8_t
-#define SAX_Ch5EndExtra                         13860      // uint8_t
-#define SAX_Ch5CurrentThreshold                 13861      // uint8_t
-#define SAX_Ch5TMode                            13845      // 1 Bit, Bit 5
+#define SAX_Ch5TimeUp                           13910      // float (4 Byte)
+#define SAX_Ch5TimeDown                         13914      // float (4 Byte)
+#define SAX_Ch5SlatTime                         13918      // float (4 Byte)
+#define SAX_Ch5SlatStep                         13922      // uint8_t
+#define SAX_Ch5PauseReverse                     13923      // uint8_t
+#define SAX_Ch5EndExtra                         13924      // uint8_t
+#define SAX_Ch5CurrentThreshold                 13925      // uint8_t
+#define SAX_Ch5TMode                            13909      // 1 Bit, Bit 5
 #define     SAX_Ch5TModeMask 0x20
 #define     SAX_Ch5TModeShift 5
-#define SAX_Ch5TModeByKo                        13845      // 1 Bit, Bit 4
+#define SAX_Ch5TModeByKo                        13909      // 1 Bit, Bit 4
 #define     SAX_Ch5TModeByKoMask 0x10
 #define     SAX_Ch5TModeByKoShift 4
-#define SAX_Ch5TEmergency                       13845      // 2 Bits, Bit 3-2
+#define SAX_Ch5TEmergency                       13909      // 2 Bits, Bit 3-2
 #define     SAX_Ch5TEmergencyMask 0x0C
 #define     SAX_Ch5TEmergencyShift 2
-#define SAX_Ch5TContact                         13845      // 1 Bit, Bit 1
+#define SAX_Ch5TContact                         13909      // 1 Bit, Bit 1
 #define     SAX_Ch5TContactMask 0x02
 #define     SAX_Ch5TContactShift 1
-#define SAX_Ch5TSetpoint                        13862      // float (4 Byte)
-#define SAX_Ch5THysteresis                      13866      // float (4 Byte)
-#define SAX_Ch5TMonitor                         13870      // uint8_t
-#define SAX_Ch5TEmergencyPwm                    13871      // uint8_t
-#define SAX_Ch5TPwmCycle                        13872      // uint8_t
-#define SAX_Ch5TFrost                           13873      // uint8_t
-#define SAX_Ch5ForceEnd                         13874      // 2 Bits, Bit 7-6
+#define SAX_Ch5TSetpoint                        13926      // float (4 Byte)
+#define SAX_Ch5THysteresis                      13930      // float (4 Byte)
+#define SAX_Ch5TMonitor                         13934      // uint8_t
+#define SAX_Ch5TEmergencyPwm                    13935      // uint8_t
+#define SAX_Ch5TPwmCycle                        13936      // uint8_t
+#define SAX_Ch5TFrost                           13937      // uint8_t
+#define SAX_Ch5ForceEnd                         13938      // 2 Bits, Bit 7-6
 #define     SAX_Ch5ForceEndMask 0xC0
 #define     SAX_Ch5ForceEndShift 6
-#define SAX_Ch5LinkMode                         13874      // 3 Bits, Bit 5-3
+#define SAX_Ch5LinkMode                         13938      // 3 Bits, Bit 5-3
 #define     SAX_Ch5LinkModeMask 0x38
 #define     SAX_Ch5LinkModeShift 3
-#define SAX_Ch5LinkInit                         13874      // 1 Bit, Bit 2
+#define SAX_Ch5LinkInit                         13938      // 1 Bit, Bit 2
 #define     SAX_Ch5LinkInitMask 0x04
 #define     SAX_Ch5LinkInitShift 2
-#define SAX_Ch5CountersOn                       13874      // 1 Bit, Bit 1
+#define SAX_Ch5CountersOn                       13938      // 1 Bit, Bit 1
 #define     SAX_Ch5CountersOnMask 0x02
 #define     SAX_Ch5CountersOnShift 1
-#define SAX_Ch5LoadOn                           13874      // 1 Bit, Bit 0
+#define SAX_Ch5LoadOn                           13938      // 1 Bit, Bit 0
 #define     SAX_Ch5LoadOnMask 0x01
 #define     SAX_Ch5LoadOnShift 0
-#define SAX_Ch5ForceActive                      13875      // 1 Bit, Bit 7
+#define SAX_Ch5ForceActive                      13939      // 1 Bit, Bit 7
 #define     SAX_Ch5ForceActiveMask 0x80
 #define     SAX_Ch5ForceActiveShift 7
-#define SAX_Ch5UnderAlarm                       13875      // 1 Bit, Bit 6
+#define SAX_Ch5UnderAlarm                       13939      // 1 Bit, Bit 6
 #define     SAX_Ch5UnderAlarmMask 0x40
 #define     SAX_Ch5UnderAlarmShift 6
-#define SAX_Ch5OverAlarm                        13875      // 1 Bit, Bit 5
+#define SAX_Ch5OverAlarm                        13939      // 1 Bit, Bit 5
 #define     SAX_Ch5OverAlarmMask 0x20
 #define     SAX_Ch5OverAlarmShift 5
-#define SAX_Ch5OverOff                          13875      // 1 Bit, Bit 4
+#define SAX_Ch5OverOff                          13939      // 1 Bit, Bit 4
 #define     SAX_Ch5OverOffMask 0x10
 #define     SAX_Ch5OverOffShift 4
-#define SAX_Ch5HoursLimit                       13876      // uint16_t
-#define SAX_Ch5CyclesLimit                      13878      // uint32_t
-#define SAX_Ch5LoadThreshold                    13882      // uint8_t
-#define SAX_Ch5UnderThreshold                   13883      // uint16_t
-#define SAX_Ch5OverThreshold                    13885      // uint16_t
-#define SAX_Ch5AlarmDelay                       13887      // uint8_t
-#define SAX_Ch5AutoOn                           13875      // 1 Bit, Bit 3
+#define SAX_Ch5HoursLimit                       13940      // uint16_t
+#define SAX_Ch5CyclesLimit                      13942      // uint32_t
+#define SAX_Ch5LoadThreshold                    13946      // uint8_t
+#define SAX_Ch5UnderThreshold                   13947      // uint16_t
+#define SAX_Ch5OverThreshold                    13949      // uint16_t
+#define SAX_Ch5AlarmDelay                       13951      // uint8_t
+#define SAX_Ch5AutoOn                           13939      // 1 Bit, Bit 3
 #define     SAX_Ch5AutoOnMask 0x08
 #define     SAX_Ch5AutoOnShift 3
-#define SAX_Ch5RestartKo                        13875      // 1 Bit, Bit 2
+#define SAX_Ch5RestartKo                        13939      // 1 Bit, Bit 2
 #define     SAX_Ch5RestartKoMask 0x04
 #define     SAX_Ch5RestartKoShift 2
-#define SAX_Ch5RestartTime                      13888      // uint16_t
-#define SAX_Ch6FunctionSel                      13890      // 3 Bits, Bit 7-5
+#define SAX_Ch5RestartTime                      13952      // uint16_t
+#define SAX_Ch5MeasureOnly                      13939      // 1 Bit, Bit 1
+#define     SAX_Ch5MeasureOnlyMask 0x02
+#define     SAX_Ch5MeasureOnlyShift 1
+#define SAX_Ch5WinOn                            13961      // 1 Bit, Bit 2
+#define     SAX_Ch5WinOnMask 0x04
+#define     SAX_Ch5WinOnShift 2
+#define SAX_Ch5WinTiltOn                        13961      // 1 Bit, Bit 1
+#define     SAX_Ch5WinTiltOnMask 0x02
+#define     SAX_Ch5WinTiltOnShift 1
+#define SAX_Ch5WinOpenInvert                    13961      // 1 Bit, Bit 7
+#define     SAX_Ch5WinOpenInvertMask 0x80
+#define     SAX_Ch5WinOpenInvertShift 7
+#define SAX_Ch5WinTiltInvert                    13961      // 1 Bit, Bit 6
+#define     SAX_Ch5WinTiltInvertMask 0x40
+#define     SAX_Ch5WinTiltInvertShift 6
+#define SAX_Ch5WinOpenPosCtl                    13954      // 2 Bits, Bit 7-6
+#define     SAX_Ch5WinOpenPosCtlMask 0xC0
+#define     SAX_Ch5WinOpenPosCtlShift 6
+#define SAX_Ch5WinOpenSlatCtl                   13954      // 2 Bits, Bit 5-4
+#define     SAX_Ch5WinOpenSlatCtlMask 0x30
+#define     SAX_Ch5WinOpenSlatCtlShift 4
+#define SAX_Ch5WinTiltPosCtl                    13954      // 2 Bits, Bit 3-2
+#define     SAX_Ch5WinTiltPosCtlMask 0x0C
+#define     SAX_Ch5WinTiltPosCtlShift 2
+#define SAX_Ch5WinTiltSlatCtl                   13954      // 2 Bits, Bit 1-0
+#define     SAX_Ch5WinTiltSlatCtlMask 0x03
+#define     SAX_Ch5WinTiltSlatCtlShift 0
+#define SAX_Ch5WinOpenPos                       13955      // uint8_t
+#define SAX_Ch5WinOpenSlat                      13956      // uint8_t
+#define SAX_Ch5WinTiltPos                       13957      // uint8_t
+#define SAX_Ch5WinTiltSlat                      13958      // uint8_t
+#define SAX_Ch5WinLockOutOn                     13961      // 1 Bit, Bit 3
+#define     SAX_Ch5WinLockOutOnMask 0x08
+#define     SAX_Ch5WinLockOutOnShift 3
+#define SAX_Ch5WinLockOut                       13959      // uint8_t
+#define SAX_Ch5WinWait                          13960      // uint8_t
+#define SAX_Ch5WinAfter                         13961      // 2 Bits, Bit 5-4
+#define     SAX_Ch5WinAfterMask 0x30
+#define     SAX_Ch5WinAfterShift 4
+#define SAX_Ch5TWinOn                           13962      // 1 Bit, Bit 7
+#define     SAX_Ch5TWinOnMask 0x80
+#define     SAX_Ch5TWinOnShift 7
+#define SAX_Ch5TWinInvert                       13962      // 1 Bit, Bit 6
+#define     SAX_Ch5TWinInvertMask 0x40
+#define     SAX_Ch5TWinInvertShift 6
+#define SAX_Ch5TWinAction                       13962      // 2 Bits, Bit 5-4
+#define     SAX_Ch5TWinActionMask 0x30
+#define     SAX_Ch5TWinActionShift 4
+#define SAX_Ch5TWinDelay                        13963      // uint8_t
+#define SAX_Ch6FunctionSel                      13970      // 3 Bits, Bit 7-5
 #define     SAX_Ch6FunctionSelMask 0xE0
 #define     SAX_Ch6FunctionSelShift 5
-#define SAX_Ch6Phase                            13890      // 2 Bits, Bit 1-0
+#define SAX_Ch6Phase                            13970      // 2 Bits, Bit 1-0
 #define     SAX_Ch6PhaseMask 0x03
 #define     SAX_Ch6PhaseShift 0
-#define SAX_Ch6Function                         13891      // 4 Bits, Bit 7-4
+#define SAX_Ch6Function                         13971      // 4 Bits, Bit 7-4
 #define     SAX_Ch6FunctionMask 0xF0
 #define     SAX_Ch6FunctionShift 4
-#define SAX_Ch6PhaseMonitor                     13891      // 1 Bit, Bit 3
+#define SAX_Ch6PhaseMonitor                     13971      // 1 Bit, Bit 3
 #define     SAX_Ch6PhaseMonitorMask 0x08
 #define     SAX_Ch6PhaseMonitorShift 3
-#define SAX_Ch6RuntimeMode                      13892      // 1 Bit, Bit 7
+#define SAX_Ch6RuntimeMode                      13972      // 1 Bit, Bit 7
 #define     SAX_Ch6RuntimeModeMask 0x80
 #define     SAX_Ch6RuntimeModeShift 7
-#define SAX_Ch6AlarmWind                        13892      // 1 Bit, Bit 6
+#define SAX_Ch6AlarmWind                        13972      // 1 Bit, Bit 6
 #define     SAX_Ch6AlarmWindMask 0x40
 #define     SAX_Ch6AlarmWindShift 6
-#define SAX_Ch6AlarmRain                        13892      // 1 Bit, Bit 5
+#define SAX_Ch6AlarmRain                        13972      // 1 Bit, Bit 5
 #define     SAX_Ch6AlarmRainMask 0x20
 #define     SAX_Ch6AlarmRainShift 5
-#define SAX_Ch6AlarmFrost                       13892      // 1 Bit, Bit 4
+#define SAX_Ch6AlarmFrost                       13972      // 1 Bit, Bit 4
 #define     SAX_Ch6AlarmFrostMask 0x10
 #define     SAX_Ch6AlarmFrostShift 4
-#define SAX_Ch6AlarmAction                      13892      // 2 Bits, Bit 3-2
+#define SAX_Ch6AlarmAction                      13972      // 2 Bits, Bit 3-2
 #define     SAX_Ch6AlarmActionMask 0x0C
 #define     SAX_Ch6AlarmActionShift 2
-#define SAX_Ch6LockAction                       13892      // 2 Bits, Bit 1-0
+#define SAX_Ch6LockAction                       13972      // 2 Bits, Bit 1-0
 #define     SAX_Ch6LockActionMask 0x03
 #define     SAX_Ch6LockActionShift 0
-#define SAX_Ch6BusReturnAction                  13893      // 2 Bits, Bit 7-6
+#define SAX_Ch6BusReturnAction                  13973      // 2 Bits, Bit 7-6
 #define     SAX_Ch6BusReturnActionMask 0xC0
 #define     SAX_Ch6BusReturnActionShift 6
-#define SAX_Ch6TimeUp                           13894      // float (4 Byte)
-#define SAX_Ch6TimeDown                         13898      // float (4 Byte)
-#define SAX_Ch6SlatTime                         13902      // float (4 Byte)
-#define SAX_Ch6SlatStep                         13906      // uint8_t
-#define SAX_Ch6PauseReverse                     13907      // uint8_t
-#define SAX_Ch6EndExtra                         13908      // uint8_t
-#define SAX_Ch6CurrentThreshold                 13909      // uint8_t
-#define SAX_Ch6TMode                            13893      // 1 Bit, Bit 5
+#define SAX_Ch6TimeUp                           13974      // float (4 Byte)
+#define SAX_Ch6TimeDown                         13978      // float (4 Byte)
+#define SAX_Ch6SlatTime                         13982      // float (4 Byte)
+#define SAX_Ch6SlatStep                         13986      // uint8_t
+#define SAX_Ch6PauseReverse                     13987      // uint8_t
+#define SAX_Ch6EndExtra                         13988      // uint8_t
+#define SAX_Ch6CurrentThreshold                 13989      // uint8_t
+#define SAX_Ch6TMode                            13973      // 1 Bit, Bit 5
 #define     SAX_Ch6TModeMask 0x20
 #define     SAX_Ch6TModeShift 5
-#define SAX_Ch6TModeByKo                        13893      // 1 Bit, Bit 4
+#define SAX_Ch6TModeByKo                        13973      // 1 Bit, Bit 4
 #define     SAX_Ch6TModeByKoMask 0x10
 #define     SAX_Ch6TModeByKoShift 4
-#define SAX_Ch6TEmergency                       13893      // 2 Bits, Bit 3-2
+#define SAX_Ch6TEmergency                       13973      // 2 Bits, Bit 3-2
 #define     SAX_Ch6TEmergencyMask 0x0C
 #define     SAX_Ch6TEmergencyShift 2
-#define SAX_Ch6TContact                         13893      // 1 Bit, Bit 1
+#define SAX_Ch6TContact                         13973      // 1 Bit, Bit 1
 #define     SAX_Ch6TContactMask 0x02
 #define     SAX_Ch6TContactShift 1
-#define SAX_Ch6TSetpoint                        13910      // float (4 Byte)
-#define SAX_Ch6THysteresis                      13914      // float (4 Byte)
-#define SAX_Ch6TMonitor                         13918      // uint8_t
-#define SAX_Ch6TEmergencyPwm                    13919      // uint8_t
-#define SAX_Ch6TPwmCycle                        13920      // uint8_t
-#define SAX_Ch6TFrost                           13921      // uint8_t
-#define SAX_Ch6ForceEnd                         13922      // 2 Bits, Bit 7-6
+#define SAX_Ch6TSetpoint                        13990      // float (4 Byte)
+#define SAX_Ch6THysteresis                      13994      // float (4 Byte)
+#define SAX_Ch6TMonitor                         13998      // uint8_t
+#define SAX_Ch6TEmergencyPwm                    13999      // uint8_t
+#define SAX_Ch6TPwmCycle                        14000      // uint8_t
+#define SAX_Ch6TFrost                           14001      // uint8_t
+#define SAX_Ch6ForceEnd                         14002      // 2 Bits, Bit 7-6
 #define     SAX_Ch6ForceEndMask 0xC0
 #define     SAX_Ch6ForceEndShift 6
-#define SAX_Ch6LinkMode                         13922      // 3 Bits, Bit 5-3
+#define SAX_Ch6LinkMode                         14002      // 3 Bits, Bit 5-3
 #define     SAX_Ch6LinkModeMask 0x38
 #define     SAX_Ch6LinkModeShift 3
-#define SAX_Ch6LinkInit                         13922      // 1 Bit, Bit 2
+#define SAX_Ch6LinkInit                         14002      // 1 Bit, Bit 2
 #define     SAX_Ch6LinkInitMask 0x04
 #define     SAX_Ch6LinkInitShift 2
-#define SAX_Ch6CountersOn                       13922      // 1 Bit, Bit 1
+#define SAX_Ch6CountersOn                       14002      // 1 Bit, Bit 1
 #define     SAX_Ch6CountersOnMask 0x02
 #define     SAX_Ch6CountersOnShift 1
-#define SAX_Ch6LoadOn                           13922      // 1 Bit, Bit 0
+#define SAX_Ch6LoadOn                           14002      // 1 Bit, Bit 0
 #define     SAX_Ch6LoadOnMask 0x01
 #define     SAX_Ch6LoadOnShift 0
-#define SAX_Ch6ForceActive                      13923      // 1 Bit, Bit 7
+#define SAX_Ch6ForceActive                      14003      // 1 Bit, Bit 7
 #define     SAX_Ch6ForceActiveMask 0x80
 #define     SAX_Ch6ForceActiveShift 7
-#define SAX_Ch6UnderAlarm                       13923      // 1 Bit, Bit 6
+#define SAX_Ch6UnderAlarm                       14003      // 1 Bit, Bit 6
 #define     SAX_Ch6UnderAlarmMask 0x40
 #define     SAX_Ch6UnderAlarmShift 6
-#define SAX_Ch6OverAlarm                        13923      // 1 Bit, Bit 5
+#define SAX_Ch6OverAlarm                        14003      // 1 Bit, Bit 5
 #define     SAX_Ch6OverAlarmMask 0x20
 #define     SAX_Ch6OverAlarmShift 5
-#define SAX_Ch6OverOff                          13923      // 1 Bit, Bit 4
+#define SAX_Ch6OverOff                          14003      // 1 Bit, Bit 4
 #define     SAX_Ch6OverOffMask 0x10
 #define     SAX_Ch6OverOffShift 4
-#define SAX_Ch6HoursLimit                       13924      // uint16_t
-#define SAX_Ch6CyclesLimit                      13926      // uint32_t
-#define SAX_Ch6LoadThreshold                    13930      // uint8_t
-#define SAX_Ch6UnderThreshold                   13931      // uint16_t
-#define SAX_Ch6OverThreshold                    13933      // uint16_t
-#define SAX_Ch6AlarmDelay                       13935      // uint8_t
-#define SAX_Ch6AutoOn                           13923      // 1 Bit, Bit 3
+#define SAX_Ch6HoursLimit                       14004      // uint16_t
+#define SAX_Ch6CyclesLimit                      14006      // uint32_t
+#define SAX_Ch6LoadThreshold                    14010      // uint8_t
+#define SAX_Ch6UnderThreshold                   14011      // uint16_t
+#define SAX_Ch6OverThreshold                    14013      // uint16_t
+#define SAX_Ch6AlarmDelay                       14015      // uint8_t
+#define SAX_Ch6AutoOn                           14003      // 1 Bit, Bit 3
 #define     SAX_Ch6AutoOnMask 0x08
 #define     SAX_Ch6AutoOnShift 3
-#define SAX_Ch6RestartKo                        13923      // 1 Bit, Bit 2
+#define SAX_Ch6RestartKo                        14003      // 1 Bit, Bit 2
 #define     SAX_Ch6RestartKoMask 0x04
 #define     SAX_Ch6RestartKoShift 2
-#define SAX_Ch6RestartTime                      13936      // uint16_t
-#define SAX_Ch7FunctionSel                      13938      // 3 Bits, Bit 7-5
+#define SAX_Ch6RestartTime                      14016      // uint16_t
+#define SAX_Ch6MeasureOnly                      14003      // 1 Bit, Bit 1
+#define     SAX_Ch6MeasureOnlyMask 0x02
+#define     SAX_Ch6MeasureOnlyShift 1
+#define SAX_Ch6WinOn                            14025      // 1 Bit, Bit 2
+#define     SAX_Ch6WinOnMask 0x04
+#define     SAX_Ch6WinOnShift 2
+#define SAX_Ch6WinTiltOn                        14025      // 1 Bit, Bit 1
+#define     SAX_Ch6WinTiltOnMask 0x02
+#define     SAX_Ch6WinTiltOnShift 1
+#define SAX_Ch6WinOpenInvert                    14025      // 1 Bit, Bit 7
+#define     SAX_Ch6WinOpenInvertMask 0x80
+#define     SAX_Ch6WinOpenInvertShift 7
+#define SAX_Ch6WinTiltInvert                    14025      // 1 Bit, Bit 6
+#define     SAX_Ch6WinTiltInvertMask 0x40
+#define     SAX_Ch6WinTiltInvertShift 6
+#define SAX_Ch6WinOpenPosCtl                    14018      // 2 Bits, Bit 7-6
+#define     SAX_Ch6WinOpenPosCtlMask 0xC0
+#define     SAX_Ch6WinOpenPosCtlShift 6
+#define SAX_Ch6WinOpenSlatCtl                   14018      // 2 Bits, Bit 5-4
+#define     SAX_Ch6WinOpenSlatCtlMask 0x30
+#define     SAX_Ch6WinOpenSlatCtlShift 4
+#define SAX_Ch6WinTiltPosCtl                    14018      // 2 Bits, Bit 3-2
+#define     SAX_Ch6WinTiltPosCtlMask 0x0C
+#define     SAX_Ch6WinTiltPosCtlShift 2
+#define SAX_Ch6WinTiltSlatCtl                   14018      // 2 Bits, Bit 1-0
+#define     SAX_Ch6WinTiltSlatCtlMask 0x03
+#define     SAX_Ch6WinTiltSlatCtlShift 0
+#define SAX_Ch6WinOpenPos                       14019      // uint8_t
+#define SAX_Ch6WinOpenSlat                      14020      // uint8_t
+#define SAX_Ch6WinTiltPos                       14021      // uint8_t
+#define SAX_Ch6WinTiltSlat                      14022      // uint8_t
+#define SAX_Ch6WinLockOutOn                     14025      // 1 Bit, Bit 3
+#define     SAX_Ch6WinLockOutOnMask 0x08
+#define     SAX_Ch6WinLockOutOnShift 3
+#define SAX_Ch6WinLockOut                       14023      // uint8_t
+#define SAX_Ch6WinWait                          14024      // uint8_t
+#define SAX_Ch6WinAfter                         14025      // 2 Bits, Bit 5-4
+#define     SAX_Ch6WinAfterMask 0x30
+#define     SAX_Ch6WinAfterShift 4
+#define SAX_Ch6TWinOn                           14026      // 1 Bit, Bit 7
+#define     SAX_Ch6TWinOnMask 0x80
+#define     SAX_Ch6TWinOnShift 7
+#define SAX_Ch6TWinInvert                       14026      // 1 Bit, Bit 6
+#define     SAX_Ch6TWinInvertMask 0x40
+#define     SAX_Ch6TWinInvertShift 6
+#define SAX_Ch6TWinAction                       14026      // 2 Bits, Bit 5-4
+#define     SAX_Ch6TWinActionMask 0x30
+#define     SAX_Ch6TWinActionShift 4
+#define SAX_Ch6TWinDelay                        14027      // uint8_t
+#define SAX_Ch7FunctionSel                      14034      // 3 Bits, Bit 7-5
 #define     SAX_Ch7FunctionSelMask 0xE0
 #define     SAX_Ch7FunctionSelShift 5
-#define SAX_Ch7Phase                            13938      // 2 Bits, Bit 1-0
+#define SAX_Ch7Phase                            14034      // 2 Bits, Bit 1-0
 #define     SAX_Ch7PhaseMask 0x03
 #define     SAX_Ch7PhaseShift 0
-#define SAX_Ch7Function                         13939      // 4 Bits, Bit 7-4
+#define SAX_Ch7Function                         14035      // 4 Bits, Bit 7-4
 #define     SAX_Ch7FunctionMask 0xF0
 #define     SAX_Ch7FunctionShift 4
-#define SAX_Ch7PhaseMonitor                     13939      // 1 Bit, Bit 3
+#define SAX_Ch7PhaseMonitor                     14035      // 1 Bit, Bit 3
 #define     SAX_Ch7PhaseMonitorMask 0x08
 #define     SAX_Ch7PhaseMonitorShift 3
-#define SAX_Ch7RuntimeMode                      13940      // 1 Bit, Bit 7
+#define SAX_Ch7RuntimeMode                      14036      // 1 Bit, Bit 7
 #define     SAX_Ch7RuntimeModeMask 0x80
 #define     SAX_Ch7RuntimeModeShift 7
-#define SAX_Ch7AlarmWind                        13940      // 1 Bit, Bit 6
+#define SAX_Ch7AlarmWind                        14036      // 1 Bit, Bit 6
 #define     SAX_Ch7AlarmWindMask 0x40
 #define     SAX_Ch7AlarmWindShift 6
-#define SAX_Ch7AlarmRain                        13940      // 1 Bit, Bit 5
+#define SAX_Ch7AlarmRain                        14036      // 1 Bit, Bit 5
 #define     SAX_Ch7AlarmRainMask 0x20
 #define     SAX_Ch7AlarmRainShift 5
-#define SAX_Ch7AlarmFrost                       13940      // 1 Bit, Bit 4
+#define SAX_Ch7AlarmFrost                       14036      // 1 Bit, Bit 4
 #define     SAX_Ch7AlarmFrostMask 0x10
 #define     SAX_Ch7AlarmFrostShift 4
-#define SAX_Ch7AlarmAction                      13940      // 2 Bits, Bit 3-2
+#define SAX_Ch7AlarmAction                      14036      // 2 Bits, Bit 3-2
 #define     SAX_Ch7AlarmActionMask 0x0C
 #define     SAX_Ch7AlarmActionShift 2
-#define SAX_Ch7LockAction                       13940      // 2 Bits, Bit 1-0
+#define SAX_Ch7LockAction                       14036      // 2 Bits, Bit 1-0
 #define     SAX_Ch7LockActionMask 0x03
 #define     SAX_Ch7LockActionShift 0
-#define SAX_Ch7BusReturnAction                  13941      // 2 Bits, Bit 7-6
+#define SAX_Ch7BusReturnAction                  14037      // 2 Bits, Bit 7-6
 #define     SAX_Ch7BusReturnActionMask 0xC0
 #define     SAX_Ch7BusReturnActionShift 6
-#define SAX_Ch7TimeUp                           13942      // float (4 Byte)
-#define SAX_Ch7TimeDown                         13946      // float (4 Byte)
-#define SAX_Ch7SlatTime                         13950      // float (4 Byte)
-#define SAX_Ch7SlatStep                         13954      // uint8_t
-#define SAX_Ch7PauseReverse                     13955      // uint8_t
-#define SAX_Ch7EndExtra                         13956      // uint8_t
-#define SAX_Ch7CurrentThreshold                 13957      // uint8_t
-#define SAX_Ch7TMode                            13941      // 1 Bit, Bit 5
+#define SAX_Ch7TimeUp                           14038      // float (4 Byte)
+#define SAX_Ch7TimeDown                         14042      // float (4 Byte)
+#define SAX_Ch7SlatTime                         14046      // float (4 Byte)
+#define SAX_Ch7SlatStep                         14050      // uint8_t
+#define SAX_Ch7PauseReverse                     14051      // uint8_t
+#define SAX_Ch7EndExtra                         14052      // uint8_t
+#define SAX_Ch7CurrentThreshold                 14053      // uint8_t
+#define SAX_Ch7TMode                            14037      // 1 Bit, Bit 5
 #define     SAX_Ch7TModeMask 0x20
 #define     SAX_Ch7TModeShift 5
-#define SAX_Ch7TModeByKo                        13941      // 1 Bit, Bit 4
+#define SAX_Ch7TModeByKo                        14037      // 1 Bit, Bit 4
 #define     SAX_Ch7TModeByKoMask 0x10
 #define     SAX_Ch7TModeByKoShift 4
-#define SAX_Ch7TEmergency                       13941      // 2 Bits, Bit 3-2
+#define SAX_Ch7TEmergency                       14037      // 2 Bits, Bit 3-2
 #define     SAX_Ch7TEmergencyMask 0x0C
 #define     SAX_Ch7TEmergencyShift 2
-#define SAX_Ch7TContact                         13941      // 1 Bit, Bit 1
+#define SAX_Ch7TContact                         14037      // 1 Bit, Bit 1
 #define     SAX_Ch7TContactMask 0x02
 #define     SAX_Ch7TContactShift 1
-#define SAX_Ch7TSetpoint                        13958      // float (4 Byte)
-#define SAX_Ch7THysteresis                      13962      // float (4 Byte)
-#define SAX_Ch7TMonitor                         13966      // uint8_t
-#define SAX_Ch7TEmergencyPwm                    13967      // uint8_t
-#define SAX_Ch7TPwmCycle                        13968      // uint8_t
-#define SAX_Ch7TFrost                           13969      // uint8_t
-#define SAX_Ch7ForceEnd                         13970      // 2 Bits, Bit 7-6
+#define SAX_Ch7TSetpoint                        14054      // float (4 Byte)
+#define SAX_Ch7THysteresis                      14058      // float (4 Byte)
+#define SAX_Ch7TMonitor                         14062      // uint8_t
+#define SAX_Ch7TEmergencyPwm                    14063      // uint8_t
+#define SAX_Ch7TPwmCycle                        14064      // uint8_t
+#define SAX_Ch7TFrost                           14065      // uint8_t
+#define SAX_Ch7ForceEnd                         14066      // 2 Bits, Bit 7-6
 #define     SAX_Ch7ForceEndMask 0xC0
 #define     SAX_Ch7ForceEndShift 6
-#define SAX_Ch7LinkMode                         13970      // 3 Bits, Bit 5-3
+#define SAX_Ch7LinkMode                         14066      // 3 Bits, Bit 5-3
 #define     SAX_Ch7LinkModeMask 0x38
 #define     SAX_Ch7LinkModeShift 3
-#define SAX_Ch7LinkInit                         13970      // 1 Bit, Bit 2
+#define SAX_Ch7LinkInit                         14066      // 1 Bit, Bit 2
 #define     SAX_Ch7LinkInitMask 0x04
 #define     SAX_Ch7LinkInitShift 2
-#define SAX_Ch7CountersOn                       13970      // 1 Bit, Bit 1
+#define SAX_Ch7CountersOn                       14066      // 1 Bit, Bit 1
 #define     SAX_Ch7CountersOnMask 0x02
 #define     SAX_Ch7CountersOnShift 1
-#define SAX_Ch7LoadOn                           13970      // 1 Bit, Bit 0
+#define SAX_Ch7LoadOn                           14066      // 1 Bit, Bit 0
 #define     SAX_Ch7LoadOnMask 0x01
 #define     SAX_Ch7LoadOnShift 0
-#define SAX_Ch7ForceActive                      13971      // 1 Bit, Bit 7
+#define SAX_Ch7ForceActive                      14067      // 1 Bit, Bit 7
 #define     SAX_Ch7ForceActiveMask 0x80
 #define     SAX_Ch7ForceActiveShift 7
-#define SAX_Ch7UnderAlarm                       13971      // 1 Bit, Bit 6
+#define SAX_Ch7UnderAlarm                       14067      // 1 Bit, Bit 6
 #define     SAX_Ch7UnderAlarmMask 0x40
 #define     SAX_Ch7UnderAlarmShift 6
-#define SAX_Ch7OverAlarm                        13971      // 1 Bit, Bit 5
+#define SAX_Ch7OverAlarm                        14067      // 1 Bit, Bit 5
 #define     SAX_Ch7OverAlarmMask 0x20
 #define     SAX_Ch7OverAlarmShift 5
-#define SAX_Ch7OverOff                          13971      // 1 Bit, Bit 4
+#define SAX_Ch7OverOff                          14067      // 1 Bit, Bit 4
 #define     SAX_Ch7OverOffMask 0x10
 #define     SAX_Ch7OverOffShift 4
-#define SAX_Ch7HoursLimit                       13972      // uint16_t
-#define SAX_Ch7CyclesLimit                      13974      // uint32_t
-#define SAX_Ch7LoadThreshold                    13978      // uint8_t
-#define SAX_Ch7UnderThreshold                   13979      // uint16_t
-#define SAX_Ch7OverThreshold                    13981      // uint16_t
-#define SAX_Ch7AlarmDelay                       13983      // uint8_t
-#define SAX_Ch7AutoOn                           13971      // 1 Bit, Bit 3
+#define SAX_Ch7HoursLimit                       14068      // uint16_t
+#define SAX_Ch7CyclesLimit                      14070      // uint32_t
+#define SAX_Ch7LoadThreshold                    14074      // uint8_t
+#define SAX_Ch7UnderThreshold                   14075      // uint16_t
+#define SAX_Ch7OverThreshold                    14077      // uint16_t
+#define SAX_Ch7AlarmDelay                       14079      // uint8_t
+#define SAX_Ch7AutoOn                           14067      // 1 Bit, Bit 3
 #define     SAX_Ch7AutoOnMask 0x08
 #define     SAX_Ch7AutoOnShift 3
-#define SAX_Ch7RestartKo                        13971      // 1 Bit, Bit 2
+#define SAX_Ch7RestartKo                        14067      // 1 Bit, Bit 2
 #define     SAX_Ch7RestartKoMask 0x04
 #define     SAX_Ch7RestartKoShift 2
-#define SAX_Ch7RestartTime                      13984      // uint16_t
-#define SAX_Ch8FunctionSel                      13986      // 3 Bits, Bit 7-5
+#define SAX_Ch7RestartTime                      14080      // uint16_t
+#define SAX_Ch7MeasureOnly                      14067      // 1 Bit, Bit 1
+#define     SAX_Ch7MeasureOnlyMask 0x02
+#define     SAX_Ch7MeasureOnlyShift 1
+#define SAX_Ch7WinOn                            14089      // 1 Bit, Bit 2
+#define     SAX_Ch7WinOnMask 0x04
+#define     SAX_Ch7WinOnShift 2
+#define SAX_Ch7WinTiltOn                        14089      // 1 Bit, Bit 1
+#define     SAX_Ch7WinTiltOnMask 0x02
+#define     SAX_Ch7WinTiltOnShift 1
+#define SAX_Ch7WinOpenInvert                    14089      // 1 Bit, Bit 7
+#define     SAX_Ch7WinOpenInvertMask 0x80
+#define     SAX_Ch7WinOpenInvertShift 7
+#define SAX_Ch7WinTiltInvert                    14089      // 1 Bit, Bit 6
+#define     SAX_Ch7WinTiltInvertMask 0x40
+#define     SAX_Ch7WinTiltInvertShift 6
+#define SAX_Ch7WinOpenPosCtl                    14082      // 2 Bits, Bit 7-6
+#define     SAX_Ch7WinOpenPosCtlMask 0xC0
+#define     SAX_Ch7WinOpenPosCtlShift 6
+#define SAX_Ch7WinOpenSlatCtl                   14082      // 2 Bits, Bit 5-4
+#define     SAX_Ch7WinOpenSlatCtlMask 0x30
+#define     SAX_Ch7WinOpenSlatCtlShift 4
+#define SAX_Ch7WinTiltPosCtl                    14082      // 2 Bits, Bit 3-2
+#define     SAX_Ch7WinTiltPosCtlMask 0x0C
+#define     SAX_Ch7WinTiltPosCtlShift 2
+#define SAX_Ch7WinTiltSlatCtl                   14082      // 2 Bits, Bit 1-0
+#define     SAX_Ch7WinTiltSlatCtlMask 0x03
+#define     SAX_Ch7WinTiltSlatCtlShift 0
+#define SAX_Ch7WinOpenPos                       14083      // uint8_t
+#define SAX_Ch7WinOpenSlat                      14084      // uint8_t
+#define SAX_Ch7WinTiltPos                       14085      // uint8_t
+#define SAX_Ch7WinTiltSlat                      14086      // uint8_t
+#define SAX_Ch7WinLockOutOn                     14089      // 1 Bit, Bit 3
+#define     SAX_Ch7WinLockOutOnMask 0x08
+#define     SAX_Ch7WinLockOutOnShift 3
+#define SAX_Ch7WinLockOut                       14087      // uint8_t
+#define SAX_Ch7WinWait                          14088      // uint8_t
+#define SAX_Ch7WinAfter                         14089      // 2 Bits, Bit 5-4
+#define     SAX_Ch7WinAfterMask 0x30
+#define     SAX_Ch7WinAfterShift 4
+#define SAX_Ch7TWinOn                           14090      // 1 Bit, Bit 7
+#define     SAX_Ch7TWinOnMask 0x80
+#define     SAX_Ch7TWinOnShift 7
+#define SAX_Ch7TWinInvert                       14090      // 1 Bit, Bit 6
+#define     SAX_Ch7TWinInvertMask 0x40
+#define     SAX_Ch7TWinInvertShift 6
+#define SAX_Ch7TWinAction                       14090      // 2 Bits, Bit 5-4
+#define     SAX_Ch7TWinActionMask 0x30
+#define     SAX_Ch7TWinActionShift 4
+#define SAX_Ch7TWinDelay                        14091      // uint8_t
+#define SAX_Ch8FunctionSel                      14098      // 3 Bits, Bit 7-5
 #define     SAX_Ch8FunctionSelMask 0xE0
 #define     SAX_Ch8FunctionSelShift 5
-#define SAX_Ch8Phase                            13986      // 2 Bits, Bit 1-0
+#define SAX_Ch8Phase                            14098      // 2 Bits, Bit 1-0
 #define     SAX_Ch8PhaseMask 0x03
 #define     SAX_Ch8PhaseShift 0
-#define SAX_Ch8Function                         13987      // 4 Bits, Bit 7-4
+#define SAX_Ch8Function                         14099      // 4 Bits, Bit 7-4
 #define     SAX_Ch8FunctionMask 0xF0
 #define     SAX_Ch8FunctionShift 4
-#define SAX_Ch8PhaseMonitor                     13987      // 1 Bit, Bit 3
+#define SAX_Ch8PhaseMonitor                     14099      // 1 Bit, Bit 3
 #define     SAX_Ch8PhaseMonitorMask 0x08
 #define     SAX_Ch8PhaseMonitorShift 3
-#define SAX_Ch8RuntimeMode                      13988      // 1 Bit, Bit 7
+#define SAX_Ch8RuntimeMode                      14100      // 1 Bit, Bit 7
 #define     SAX_Ch8RuntimeModeMask 0x80
 #define     SAX_Ch8RuntimeModeShift 7
-#define SAX_Ch8AlarmWind                        13988      // 1 Bit, Bit 6
+#define SAX_Ch8AlarmWind                        14100      // 1 Bit, Bit 6
 #define     SAX_Ch8AlarmWindMask 0x40
 #define     SAX_Ch8AlarmWindShift 6
-#define SAX_Ch8AlarmRain                        13988      // 1 Bit, Bit 5
+#define SAX_Ch8AlarmRain                        14100      // 1 Bit, Bit 5
 #define     SAX_Ch8AlarmRainMask 0x20
 #define     SAX_Ch8AlarmRainShift 5
-#define SAX_Ch8AlarmFrost                       13988      // 1 Bit, Bit 4
+#define SAX_Ch8AlarmFrost                       14100      // 1 Bit, Bit 4
 #define     SAX_Ch8AlarmFrostMask 0x10
 #define     SAX_Ch8AlarmFrostShift 4
-#define SAX_Ch8AlarmAction                      13988      // 2 Bits, Bit 3-2
+#define SAX_Ch8AlarmAction                      14100      // 2 Bits, Bit 3-2
 #define     SAX_Ch8AlarmActionMask 0x0C
 #define     SAX_Ch8AlarmActionShift 2
-#define SAX_Ch8LockAction                       13988      // 2 Bits, Bit 1-0
+#define SAX_Ch8LockAction                       14100      // 2 Bits, Bit 1-0
 #define     SAX_Ch8LockActionMask 0x03
 #define     SAX_Ch8LockActionShift 0
-#define SAX_Ch8BusReturnAction                  13989      // 2 Bits, Bit 7-6
+#define SAX_Ch8BusReturnAction                  14101      // 2 Bits, Bit 7-6
 #define     SAX_Ch8BusReturnActionMask 0xC0
 #define     SAX_Ch8BusReturnActionShift 6
-#define SAX_Ch8TimeUp                           13990      // float (4 Byte)
-#define SAX_Ch8TimeDown                         13994      // float (4 Byte)
-#define SAX_Ch8SlatTime                         13998      // float (4 Byte)
-#define SAX_Ch8SlatStep                         14002      // uint8_t
-#define SAX_Ch8PauseReverse                     14003      // uint8_t
-#define SAX_Ch8EndExtra                         14004      // uint8_t
-#define SAX_Ch8CurrentThreshold                 14005      // uint8_t
-#define SAX_Ch8TMode                            13989      // 1 Bit, Bit 5
+#define SAX_Ch8TimeUp                           14102      // float (4 Byte)
+#define SAX_Ch8TimeDown                         14106      // float (4 Byte)
+#define SAX_Ch8SlatTime                         14110      // float (4 Byte)
+#define SAX_Ch8SlatStep                         14114      // uint8_t
+#define SAX_Ch8PauseReverse                     14115      // uint8_t
+#define SAX_Ch8EndExtra                         14116      // uint8_t
+#define SAX_Ch8CurrentThreshold                 14117      // uint8_t
+#define SAX_Ch8TMode                            14101      // 1 Bit, Bit 5
 #define     SAX_Ch8TModeMask 0x20
 #define     SAX_Ch8TModeShift 5
-#define SAX_Ch8TModeByKo                        13989      // 1 Bit, Bit 4
+#define SAX_Ch8TModeByKo                        14101      // 1 Bit, Bit 4
 #define     SAX_Ch8TModeByKoMask 0x10
 #define     SAX_Ch8TModeByKoShift 4
-#define SAX_Ch8TEmergency                       13989      // 2 Bits, Bit 3-2
+#define SAX_Ch8TEmergency                       14101      // 2 Bits, Bit 3-2
 #define     SAX_Ch8TEmergencyMask 0x0C
 #define     SAX_Ch8TEmergencyShift 2
-#define SAX_Ch8TContact                         13989      // 1 Bit, Bit 1
+#define SAX_Ch8TContact                         14101      // 1 Bit, Bit 1
 #define     SAX_Ch8TContactMask 0x02
 #define     SAX_Ch8TContactShift 1
-#define SAX_Ch8TSetpoint                        14006      // float (4 Byte)
-#define SAX_Ch8THysteresis                      14010      // float (4 Byte)
-#define SAX_Ch8TMonitor                         14014      // uint8_t
-#define SAX_Ch8TEmergencyPwm                    14015      // uint8_t
-#define SAX_Ch8TPwmCycle                        14016      // uint8_t
-#define SAX_Ch8TFrost                           14017      // uint8_t
-#define SAX_Ch8ForceEnd                         14018      // 2 Bits, Bit 7-6
+#define SAX_Ch8TSetpoint                        14118      // float (4 Byte)
+#define SAX_Ch8THysteresis                      14122      // float (4 Byte)
+#define SAX_Ch8TMonitor                         14126      // uint8_t
+#define SAX_Ch8TEmergencyPwm                    14127      // uint8_t
+#define SAX_Ch8TPwmCycle                        14128      // uint8_t
+#define SAX_Ch8TFrost                           14129      // uint8_t
+#define SAX_Ch8ForceEnd                         14130      // 2 Bits, Bit 7-6
 #define     SAX_Ch8ForceEndMask 0xC0
 #define     SAX_Ch8ForceEndShift 6
-#define SAX_Ch8LinkMode                         14018      // 3 Bits, Bit 5-3
+#define SAX_Ch8LinkMode                         14130      // 3 Bits, Bit 5-3
 #define     SAX_Ch8LinkModeMask 0x38
 #define     SAX_Ch8LinkModeShift 3
-#define SAX_Ch8LinkInit                         14018      // 1 Bit, Bit 2
+#define SAX_Ch8LinkInit                         14130      // 1 Bit, Bit 2
 #define     SAX_Ch8LinkInitMask 0x04
 #define     SAX_Ch8LinkInitShift 2
-#define SAX_Ch8CountersOn                       14018      // 1 Bit, Bit 1
+#define SAX_Ch8CountersOn                       14130      // 1 Bit, Bit 1
 #define     SAX_Ch8CountersOnMask 0x02
 #define     SAX_Ch8CountersOnShift 1
-#define SAX_Ch8LoadOn                           14018      // 1 Bit, Bit 0
+#define SAX_Ch8LoadOn                           14130      // 1 Bit, Bit 0
 #define     SAX_Ch8LoadOnMask 0x01
 #define     SAX_Ch8LoadOnShift 0
-#define SAX_Ch8ForceActive                      14019      // 1 Bit, Bit 7
+#define SAX_Ch8ForceActive                      14131      // 1 Bit, Bit 7
 #define     SAX_Ch8ForceActiveMask 0x80
 #define     SAX_Ch8ForceActiveShift 7
-#define SAX_Ch8UnderAlarm                       14019      // 1 Bit, Bit 6
+#define SAX_Ch8UnderAlarm                       14131      // 1 Bit, Bit 6
 #define     SAX_Ch8UnderAlarmMask 0x40
 #define     SAX_Ch8UnderAlarmShift 6
-#define SAX_Ch8OverAlarm                        14019      // 1 Bit, Bit 5
+#define SAX_Ch8OverAlarm                        14131      // 1 Bit, Bit 5
 #define     SAX_Ch8OverAlarmMask 0x20
 #define     SAX_Ch8OverAlarmShift 5
-#define SAX_Ch8OverOff                          14019      // 1 Bit, Bit 4
+#define SAX_Ch8OverOff                          14131      // 1 Bit, Bit 4
 #define     SAX_Ch8OverOffMask 0x10
 #define     SAX_Ch8OverOffShift 4
-#define SAX_Ch8HoursLimit                       14020      // uint16_t
-#define SAX_Ch8CyclesLimit                      14022      // uint32_t
-#define SAX_Ch8LoadThreshold                    14026      // uint8_t
-#define SAX_Ch8UnderThreshold                   14027      // uint16_t
-#define SAX_Ch8OverThreshold                    14029      // uint16_t
-#define SAX_Ch8AlarmDelay                       14031      // uint8_t
-#define SAX_Ch8AutoOn                           14019      // 1 Bit, Bit 3
+#define SAX_Ch8HoursLimit                       14132      // uint16_t
+#define SAX_Ch8CyclesLimit                      14134      // uint32_t
+#define SAX_Ch8LoadThreshold                    14138      // uint8_t
+#define SAX_Ch8UnderThreshold                   14139      // uint16_t
+#define SAX_Ch8OverThreshold                    14141      // uint16_t
+#define SAX_Ch8AlarmDelay                       14143      // uint8_t
+#define SAX_Ch8AutoOn                           14131      // 1 Bit, Bit 3
 #define     SAX_Ch8AutoOnMask 0x08
 #define     SAX_Ch8AutoOnShift 3
-#define SAX_Ch8RestartKo                        14019      // 1 Bit, Bit 2
+#define SAX_Ch8RestartKo                        14131      // 1 Bit, Bit 2
 #define     SAX_Ch8RestartKoMask 0x04
 #define     SAX_Ch8RestartKoShift 2
-#define SAX_Ch8RestartTime                      14032      // uint16_t
-#define SAX_Ch9FunctionSel                      14034      // 3 Bits, Bit 7-5
+#define SAX_Ch8RestartTime                      14144      // uint16_t
+#define SAX_Ch8MeasureOnly                      14131      // 1 Bit, Bit 1
+#define     SAX_Ch8MeasureOnlyMask 0x02
+#define     SAX_Ch8MeasureOnlyShift 1
+#define SAX_Ch8WinOn                            14153      // 1 Bit, Bit 2
+#define     SAX_Ch8WinOnMask 0x04
+#define     SAX_Ch8WinOnShift 2
+#define SAX_Ch8WinTiltOn                        14153      // 1 Bit, Bit 1
+#define     SAX_Ch8WinTiltOnMask 0x02
+#define     SAX_Ch8WinTiltOnShift 1
+#define SAX_Ch8WinOpenInvert                    14153      // 1 Bit, Bit 7
+#define     SAX_Ch8WinOpenInvertMask 0x80
+#define     SAX_Ch8WinOpenInvertShift 7
+#define SAX_Ch8WinTiltInvert                    14153      // 1 Bit, Bit 6
+#define     SAX_Ch8WinTiltInvertMask 0x40
+#define     SAX_Ch8WinTiltInvertShift 6
+#define SAX_Ch8WinOpenPosCtl                    14146      // 2 Bits, Bit 7-6
+#define     SAX_Ch8WinOpenPosCtlMask 0xC0
+#define     SAX_Ch8WinOpenPosCtlShift 6
+#define SAX_Ch8WinOpenSlatCtl                   14146      // 2 Bits, Bit 5-4
+#define     SAX_Ch8WinOpenSlatCtlMask 0x30
+#define     SAX_Ch8WinOpenSlatCtlShift 4
+#define SAX_Ch8WinTiltPosCtl                    14146      // 2 Bits, Bit 3-2
+#define     SAX_Ch8WinTiltPosCtlMask 0x0C
+#define     SAX_Ch8WinTiltPosCtlShift 2
+#define SAX_Ch8WinTiltSlatCtl                   14146      // 2 Bits, Bit 1-0
+#define     SAX_Ch8WinTiltSlatCtlMask 0x03
+#define     SAX_Ch8WinTiltSlatCtlShift 0
+#define SAX_Ch8WinOpenPos                       14147      // uint8_t
+#define SAX_Ch8WinOpenSlat                      14148      // uint8_t
+#define SAX_Ch8WinTiltPos                       14149      // uint8_t
+#define SAX_Ch8WinTiltSlat                      14150      // uint8_t
+#define SAX_Ch8WinLockOutOn                     14153      // 1 Bit, Bit 3
+#define     SAX_Ch8WinLockOutOnMask 0x08
+#define     SAX_Ch8WinLockOutOnShift 3
+#define SAX_Ch8WinLockOut                       14151      // uint8_t
+#define SAX_Ch8WinWait                          14152      // uint8_t
+#define SAX_Ch8WinAfter                         14153      // 2 Bits, Bit 5-4
+#define     SAX_Ch8WinAfterMask 0x30
+#define     SAX_Ch8WinAfterShift 4
+#define SAX_Ch8TWinOn                           14154      // 1 Bit, Bit 7
+#define     SAX_Ch8TWinOnMask 0x80
+#define     SAX_Ch8TWinOnShift 7
+#define SAX_Ch8TWinInvert                       14154      // 1 Bit, Bit 6
+#define     SAX_Ch8TWinInvertMask 0x40
+#define     SAX_Ch8TWinInvertShift 6
+#define SAX_Ch8TWinAction                       14154      // 2 Bits, Bit 5-4
+#define     SAX_Ch8TWinActionMask 0x30
+#define     SAX_Ch8TWinActionShift 4
+#define SAX_Ch8TWinDelay                        14155      // uint8_t
+#define SAX_Ch9FunctionSel                      14162      // 3 Bits, Bit 7-5
 #define     SAX_Ch9FunctionSelMask 0xE0
 #define     SAX_Ch9FunctionSelShift 5
-#define SAX_Ch9Phase                            14034      // 2 Bits, Bit 1-0
+#define SAX_Ch9Phase                            14162      // 2 Bits, Bit 1-0
 #define     SAX_Ch9PhaseMask 0x03
 #define     SAX_Ch9PhaseShift 0
-#define SAX_Ch9Function                         14035      // 4 Bits, Bit 7-4
+#define SAX_Ch9Function                         14163      // 4 Bits, Bit 7-4
 #define     SAX_Ch9FunctionMask 0xF0
 #define     SAX_Ch9FunctionShift 4
-#define SAX_Ch9PhaseMonitor                     14035      // 1 Bit, Bit 3
+#define SAX_Ch9PhaseMonitor                     14163      // 1 Bit, Bit 3
 #define     SAX_Ch9PhaseMonitorMask 0x08
 #define     SAX_Ch9PhaseMonitorShift 3
-#define SAX_Ch9RuntimeMode                      14036      // 1 Bit, Bit 7
+#define SAX_Ch9RuntimeMode                      14164      // 1 Bit, Bit 7
 #define     SAX_Ch9RuntimeModeMask 0x80
 #define     SAX_Ch9RuntimeModeShift 7
-#define SAX_Ch9AlarmWind                        14036      // 1 Bit, Bit 6
+#define SAX_Ch9AlarmWind                        14164      // 1 Bit, Bit 6
 #define     SAX_Ch9AlarmWindMask 0x40
 #define     SAX_Ch9AlarmWindShift 6
-#define SAX_Ch9AlarmRain                        14036      // 1 Bit, Bit 5
+#define SAX_Ch9AlarmRain                        14164      // 1 Bit, Bit 5
 #define     SAX_Ch9AlarmRainMask 0x20
 #define     SAX_Ch9AlarmRainShift 5
-#define SAX_Ch9AlarmFrost                       14036      // 1 Bit, Bit 4
+#define SAX_Ch9AlarmFrost                       14164      // 1 Bit, Bit 4
 #define     SAX_Ch9AlarmFrostMask 0x10
 #define     SAX_Ch9AlarmFrostShift 4
-#define SAX_Ch9AlarmAction                      14036      // 2 Bits, Bit 3-2
+#define SAX_Ch9AlarmAction                      14164      // 2 Bits, Bit 3-2
 #define     SAX_Ch9AlarmActionMask 0x0C
 #define     SAX_Ch9AlarmActionShift 2
-#define SAX_Ch9LockAction                       14036      // 2 Bits, Bit 1-0
+#define SAX_Ch9LockAction                       14164      // 2 Bits, Bit 1-0
 #define     SAX_Ch9LockActionMask 0x03
 #define     SAX_Ch9LockActionShift 0
-#define SAX_Ch9BusReturnAction                  14037      // 2 Bits, Bit 7-6
+#define SAX_Ch9BusReturnAction                  14165      // 2 Bits, Bit 7-6
 #define     SAX_Ch9BusReturnActionMask 0xC0
 #define     SAX_Ch9BusReturnActionShift 6
-#define SAX_Ch9TimeUp                           14038      // float (4 Byte)
-#define SAX_Ch9TimeDown                         14042      // float (4 Byte)
-#define SAX_Ch9SlatTime                         14046      // float (4 Byte)
-#define SAX_Ch9SlatStep                         14050      // uint8_t
-#define SAX_Ch9PauseReverse                     14051      // uint8_t
-#define SAX_Ch9EndExtra                         14052      // uint8_t
-#define SAX_Ch9CurrentThreshold                 14053      // uint8_t
-#define SAX_Ch9TMode                            14037      // 1 Bit, Bit 5
+#define SAX_Ch9TimeUp                           14166      // float (4 Byte)
+#define SAX_Ch9TimeDown                         14170      // float (4 Byte)
+#define SAX_Ch9SlatTime                         14174      // float (4 Byte)
+#define SAX_Ch9SlatStep                         14178      // uint8_t
+#define SAX_Ch9PauseReverse                     14179      // uint8_t
+#define SAX_Ch9EndExtra                         14180      // uint8_t
+#define SAX_Ch9CurrentThreshold                 14181      // uint8_t
+#define SAX_Ch9TMode                            14165      // 1 Bit, Bit 5
 #define     SAX_Ch9TModeMask 0x20
 #define     SAX_Ch9TModeShift 5
-#define SAX_Ch9TModeByKo                        14037      // 1 Bit, Bit 4
+#define SAX_Ch9TModeByKo                        14165      // 1 Bit, Bit 4
 #define     SAX_Ch9TModeByKoMask 0x10
 #define     SAX_Ch9TModeByKoShift 4
-#define SAX_Ch9TEmergency                       14037      // 2 Bits, Bit 3-2
+#define SAX_Ch9TEmergency                       14165      // 2 Bits, Bit 3-2
 #define     SAX_Ch9TEmergencyMask 0x0C
 #define     SAX_Ch9TEmergencyShift 2
-#define SAX_Ch9TContact                         14037      // 1 Bit, Bit 1
+#define SAX_Ch9TContact                         14165      // 1 Bit, Bit 1
 #define     SAX_Ch9TContactMask 0x02
 #define     SAX_Ch9TContactShift 1
-#define SAX_Ch9TSetpoint                        14054      // float (4 Byte)
-#define SAX_Ch9THysteresis                      14058      // float (4 Byte)
-#define SAX_Ch9TMonitor                         14062      // uint8_t
-#define SAX_Ch9TEmergencyPwm                    14063      // uint8_t
-#define SAX_Ch9TPwmCycle                        14064      // uint8_t
-#define SAX_Ch9TFrost                           14065      // uint8_t
-#define SAX_Ch9ForceEnd                         14066      // 2 Bits, Bit 7-6
+#define SAX_Ch9TSetpoint                        14182      // float (4 Byte)
+#define SAX_Ch9THysteresis                      14186      // float (4 Byte)
+#define SAX_Ch9TMonitor                         14190      // uint8_t
+#define SAX_Ch9TEmergencyPwm                    14191      // uint8_t
+#define SAX_Ch9TPwmCycle                        14192      // uint8_t
+#define SAX_Ch9TFrost                           14193      // uint8_t
+#define SAX_Ch9ForceEnd                         14194      // 2 Bits, Bit 7-6
 #define     SAX_Ch9ForceEndMask 0xC0
 #define     SAX_Ch9ForceEndShift 6
-#define SAX_Ch9LinkMode                         14066      // 3 Bits, Bit 5-3
+#define SAX_Ch9LinkMode                         14194      // 3 Bits, Bit 5-3
 #define     SAX_Ch9LinkModeMask 0x38
 #define     SAX_Ch9LinkModeShift 3
-#define SAX_Ch9LinkInit                         14066      // 1 Bit, Bit 2
+#define SAX_Ch9LinkInit                         14194      // 1 Bit, Bit 2
 #define     SAX_Ch9LinkInitMask 0x04
 #define     SAX_Ch9LinkInitShift 2
-#define SAX_Ch9CountersOn                       14066      // 1 Bit, Bit 1
+#define SAX_Ch9CountersOn                       14194      // 1 Bit, Bit 1
 #define     SAX_Ch9CountersOnMask 0x02
 #define     SAX_Ch9CountersOnShift 1
-#define SAX_Ch9LoadOn                           14066      // 1 Bit, Bit 0
+#define SAX_Ch9LoadOn                           14194      // 1 Bit, Bit 0
 #define     SAX_Ch9LoadOnMask 0x01
 #define     SAX_Ch9LoadOnShift 0
-#define SAX_Ch9ForceActive                      14067      // 1 Bit, Bit 7
+#define SAX_Ch9ForceActive                      14195      // 1 Bit, Bit 7
 #define     SAX_Ch9ForceActiveMask 0x80
 #define     SAX_Ch9ForceActiveShift 7
-#define SAX_Ch9UnderAlarm                       14067      // 1 Bit, Bit 6
+#define SAX_Ch9UnderAlarm                       14195      // 1 Bit, Bit 6
 #define     SAX_Ch9UnderAlarmMask 0x40
 #define     SAX_Ch9UnderAlarmShift 6
-#define SAX_Ch9OverAlarm                        14067      // 1 Bit, Bit 5
+#define SAX_Ch9OverAlarm                        14195      // 1 Bit, Bit 5
 #define     SAX_Ch9OverAlarmMask 0x20
 #define     SAX_Ch9OverAlarmShift 5
-#define SAX_Ch9OverOff                          14067      // 1 Bit, Bit 4
+#define SAX_Ch9OverOff                          14195      // 1 Bit, Bit 4
 #define     SAX_Ch9OverOffMask 0x10
 #define     SAX_Ch9OverOffShift 4
-#define SAX_Ch9HoursLimit                       14068      // uint16_t
-#define SAX_Ch9CyclesLimit                      14070      // uint32_t
-#define SAX_Ch9LoadThreshold                    14074      // uint8_t
-#define SAX_Ch9UnderThreshold                   14075      // uint16_t
-#define SAX_Ch9OverThreshold                    14077      // uint16_t
-#define SAX_Ch9AlarmDelay                       14079      // uint8_t
-#define SAX_Ch9AutoOn                           14067      // 1 Bit, Bit 3
+#define SAX_Ch9HoursLimit                       14196      // uint16_t
+#define SAX_Ch9CyclesLimit                      14198      // uint32_t
+#define SAX_Ch9LoadThreshold                    14202      // uint8_t
+#define SAX_Ch9UnderThreshold                   14203      // uint16_t
+#define SAX_Ch9OverThreshold                    14205      // uint16_t
+#define SAX_Ch9AlarmDelay                       14207      // uint8_t
+#define SAX_Ch9AutoOn                           14195      // 1 Bit, Bit 3
 #define     SAX_Ch9AutoOnMask 0x08
 #define     SAX_Ch9AutoOnShift 3
-#define SAX_Ch9RestartKo                        14067      // 1 Bit, Bit 2
+#define SAX_Ch9RestartKo                        14195      // 1 Bit, Bit 2
 #define     SAX_Ch9RestartKoMask 0x04
 #define     SAX_Ch9RestartKoShift 2
-#define SAX_Ch9RestartTime                      14080      // uint16_t
-#define SAX_Ch10FunctionSel                     14082      // 3 Bits, Bit 7-5
+#define SAX_Ch9RestartTime                      14208      // uint16_t
+#define SAX_Ch9MeasureOnly                      14195      // 1 Bit, Bit 1
+#define     SAX_Ch9MeasureOnlyMask 0x02
+#define     SAX_Ch9MeasureOnlyShift 1
+#define SAX_Ch9WinOn                            14217      // 1 Bit, Bit 2
+#define     SAX_Ch9WinOnMask 0x04
+#define     SAX_Ch9WinOnShift 2
+#define SAX_Ch9WinTiltOn                        14217      // 1 Bit, Bit 1
+#define     SAX_Ch9WinTiltOnMask 0x02
+#define     SAX_Ch9WinTiltOnShift 1
+#define SAX_Ch9WinOpenInvert                    14217      // 1 Bit, Bit 7
+#define     SAX_Ch9WinOpenInvertMask 0x80
+#define     SAX_Ch9WinOpenInvertShift 7
+#define SAX_Ch9WinTiltInvert                    14217      // 1 Bit, Bit 6
+#define     SAX_Ch9WinTiltInvertMask 0x40
+#define     SAX_Ch9WinTiltInvertShift 6
+#define SAX_Ch9WinOpenPosCtl                    14210      // 2 Bits, Bit 7-6
+#define     SAX_Ch9WinOpenPosCtlMask 0xC0
+#define     SAX_Ch9WinOpenPosCtlShift 6
+#define SAX_Ch9WinOpenSlatCtl                   14210      // 2 Bits, Bit 5-4
+#define     SAX_Ch9WinOpenSlatCtlMask 0x30
+#define     SAX_Ch9WinOpenSlatCtlShift 4
+#define SAX_Ch9WinTiltPosCtl                    14210      // 2 Bits, Bit 3-2
+#define     SAX_Ch9WinTiltPosCtlMask 0x0C
+#define     SAX_Ch9WinTiltPosCtlShift 2
+#define SAX_Ch9WinTiltSlatCtl                   14210      // 2 Bits, Bit 1-0
+#define     SAX_Ch9WinTiltSlatCtlMask 0x03
+#define     SAX_Ch9WinTiltSlatCtlShift 0
+#define SAX_Ch9WinOpenPos                       14211      // uint8_t
+#define SAX_Ch9WinOpenSlat                      14212      // uint8_t
+#define SAX_Ch9WinTiltPos                       14213      // uint8_t
+#define SAX_Ch9WinTiltSlat                      14214      // uint8_t
+#define SAX_Ch9WinLockOutOn                     14217      // 1 Bit, Bit 3
+#define     SAX_Ch9WinLockOutOnMask 0x08
+#define     SAX_Ch9WinLockOutOnShift 3
+#define SAX_Ch9WinLockOut                       14215      // uint8_t
+#define SAX_Ch9WinWait                          14216      // uint8_t
+#define SAX_Ch9WinAfter                         14217      // 2 Bits, Bit 5-4
+#define     SAX_Ch9WinAfterMask 0x30
+#define     SAX_Ch9WinAfterShift 4
+#define SAX_Ch9TWinOn                           14218      // 1 Bit, Bit 7
+#define     SAX_Ch9TWinOnMask 0x80
+#define     SAX_Ch9TWinOnShift 7
+#define SAX_Ch9TWinInvert                       14218      // 1 Bit, Bit 6
+#define     SAX_Ch9TWinInvertMask 0x40
+#define     SAX_Ch9TWinInvertShift 6
+#define SAX_Ch9TWinAction                       14218      // 2 Bits, Bit 5-4
+#define     SAX_Ch9TWinActionMask 0x30
+#define     SAX_Ch9TWinActionShift 4
+#define SAX_Ch9TWinDelay                        14219      // uint8_t
+#define SAX_Ch10FunctionSel                     14226      // 3 Bits, Bit 7-5
 #define     SAX_Ch10FunctionSelMask 0xE0
 #define     SAX_Ch10FunctionSelShift 5
-#define SAX_Ch10Phase                           14082      // 2 Bits, Bit 1-0
+#define SAX_Ch10Phase                           14226      // 2 Bits, Bit 1-0
 #define     SAX_Ch10PhaseMask 0x03
 #define     SAX_Ch10PhaseShift 0
-#define SAX_Ch10Function                        14083      // 4 Bits, Bit 7-4
+#define SAX_Ch10Function                        14227      // 4 Bits, Bit 7-4
 #define     SAX_Ch10FunctionMask 0xF0
 #define     SAX_Ch10FunctionShift 4
-#define SAX_Ch10PhaseMonitor                    14083      // 1 Bit, Bit 3
+#define SAX_Ch10PhaseMonitor                    14227      // 1 Bit, Bit 3
 #define     SAX_Ch10PhaseMonitorMask 0x08
 #define     SAX_Ch10PhaseMonitorShift 3
-#define SAX_Ch10RuntimeMode                     14084      // 1 Bit, Bit 7
+#define SAX_Ch10RuntimeMode                     14228      // 1 Bit, Bit 7
 #define     SAX_Ch10RuntimeModeMask 0x80
 #define     SAX_Ch10RuntimeModeShift 7
-#define SAX_Ch10AlarmWind                       14084      // 1 Bit, Bit 6
+#define SAX_Ch10AlarmWind                       14228      // 1 Bit, Bit 6
 #define     SAX_Ch10AlarmWindMask 0x40
 #define     SAX_Ch10AlarmWindShift 6
-#define SAX_Ch10AlarmRain                       14084      // 1 Bit, Bit 5
+#define SAX_Ch10AlarmRain                       14228      // 1 Bit, Bit 5
 #define     SAX_Ch10AlarmRainMask 0x20
 #define     SAX_Ch10AlarmRainShift 5
-#define SAX_Ch10AlarmFrost                      14084      // 1 Bit, Bit 4
+#define SAX_Ch10AlarmFrost                      14228      // 1 Bit, Bit 4
 #define     SAX_Ch10AlarmFrostMask 0x10
 #define     SAX_Ch10AlarmFrostShift 4
-#define SAX_Ch10AlarmAction                     14084      // 2 Bits, Bit 3-2
+#define SAX_Ch10AlarmAction                     14228      // 2 Bits, Bit 3-2
 #define     SAX_Ch10AlarmActionMask 0x0C
 #define     SAX_Ch10AlarmActionShift 2
-#define SAX_Ch10LockAction                      14084      // 2 Bits, Bit 1-0
+#define SAX_Ch10LockAction                      14228      // 2 Bits, Bit 1-0
 #define     SAX_Ch10LockActionMask 0x03
 #define     SAX_Ch10LockActionShift 0
-#define SAX_Ch10BusReturnAction                 14085      // 2 Bits, Bit 7-6
+#define SAX_Ch10BusReturnAction                 14229      // 2 Bits, Bit 7-6
 #define     SAX_Ch10BusReturnActionMask 0xC0
 #define     SAX_Ch10BusReturnActionShift 6
-#define SAX_Ch10TimeUp                          14086      // float (4 Byte)
-#define SAX_Ch10TimeDown                        14090      // float (4 Byte)
-#define SAX_Ch10SlatTime                        14094      // float (4 Byte)
-#define SAX_Ch10SlatStep                        14098      // uint8_t
-#define SAX_Ch10PauseReverse                    14099      // uint8_t
-#define SAX_Ch10EndExtra                        14100      // uint8_t
-#define SAX_Ch10CurrentThreshold                14101      // uint8_t
-#define SAX_Ch10TMode                           14085      // 1 Bit, Bit 5
+#define SAX_Ch10TimeUp                          14230      // float (4 Byte)
+#define SAX_Ch10TimeDown                        14234      // float (4 Byte)
+#define SAX_Ch10SlatTime                        14238      // float (4 Byte)
+#define SAX_Ch10SlatStep                        14242      // uint8_t
+#define SAX_Ch10PauseReverse                    14243      // uint8_t
+#define SAX_Ch10EndExtra                        14244      // uint8_t
+#define SAX_Ch10CurrentThreshold                14245      // uint8_t
+#define SAX_Ch10TMode                           14229      // 1 Bit, Bit 5
 #define     SAX_Ch10TModeMask 0x20
 #define     SAX_Ch10TModeShift 5
-#define SAX_Ch10TModeByKo                       14085      // 1 Bit, Bit 4
+#define SAX_Ch10TModeByKo                       14229      // 1 Bit, Bit 4
 #define     SAX_Ch10TModeByKoMask 0x10
 #define     SAX_Ch10TModeByKoShift 4
-#define SAX_Ch10TEmergency                      14085      // 2 Bits, Bit 3-2
+#define SAX_Ch10TEmergency                      14229      // 2 Bits, Bit 3-2
 #define     SAX_Ch10TEmergencyMask 0x0C
 #define     SAX_Ch10TEmergencyShift 2
-#define SAX_Ch10TContact                        14085      // 1 Bit, Bit 1
+#define SAX_Ch10TContact                        14229      // 1 Bit, Bit 1
 #define     SAX_Ch10TContactMask 0x02
 #define     SAX_Ch10TContactShift 1
-#define SAX_Ch10TSetpoint                       14102      // float (4 Byte)
-#define SAX_Ch10THysteresis                     14106      // float (4 Byte)
-#define SAX_Ch10TMonitor                        14110      // uint8_t
-#define SAX_Ch10TEmergencyPwm                   14111      // uint8_t
-#define SAX_Ch10TPwmCycle                       14112      // uint8_t
-#define SAX_Ch10TFrost                          14113      // uint8_t
-#define SAX_Ch10ForceEnd                        14114      // 2 Bits, Bit 7-6
+#define SAX_Ch10TSetpoint                       14246      // float (4 Byte)
+#define SAX_Ch10THysteresis                     14250      // float (4 Byte)
+#define SAX_Ch10TMonitor                        14254      // uint8_t
+#define SAX_Ch10TEmergencyPwm                   14255      // uint8_t
+#define SAX_Ch10TPwmCycle                       14256      // uint8_t
+#define SAX_Ch10TFrost                          14257      // uint8_t
+#define SAX_Ch10ForceEnd                        14258      // 2 Bits, Bit 7-6
 #define     SAX_Ch10ForceEndMask 0xC0
 #define     SAX_Ch10ForceEndShift 6
-#define SAX_Ch10LinkMode                        14114      // 3 Bits, Bit 5-3
+#define SAX_Ch10LinkMode                        14258      // 3 Bits, Bit 5-3
 #define     SAX_Ch10LinkModeMask 0x38
 #define     SAX_Ch10LinkModeShift 3
-#define SAX_Ch10LinkInit                        14114      // 1 Bit, Bit 2
+#define SAX_Ch10LinkInit                        14258      // 1 Bit, Bit 2
 #define     SAX_Ch10LinkInitMask 0x04
 #define     SAX_Ch10LinkInitShift 2
-#define SAX_Ch10CountersOn                      14114      // 1 Bit, Bit 1
+#define SAX_Ch10CountersOn                      14258      // 1 Bit, Bit 1
 #define     SAX_Ch10CountersOnMask 0x02
 #define     SAX_Ch10CountersOnShift 1
-#define SAX_Ch10LoadOn                          14114      // 1 Bit, Bit 0
+#define SAX_Ch10LoadOn                          14258      // 1 Bit, Bit 0
 #define     SAX_Ch10LoadOnMask 0x01
 #define     SAX_Ch10LoadOnShift 0
-#define SAX_Ch10ForceActive                     14115      // 1 Bit, Bit 7
+#define SAX_Ch10ForceActive                     14259      // 1 Bit, Bit 7
 #define     SAX_Ch10ForceActiveMask 0x80
 #define     SAX_Ch10ForceActiveShift 7
-#define SAX_Ch10UnderAlarm                      14115      // 1 Bit, Bit 6
+#define SAX_Ch10UnderAlarm                      14259      // 1 Bit, Bit 6
 #define     SAX_Ch10UnderAlarmMask 0x40
 #define     SAX_Ch10UnderAlarmShift 6
-#define SAX_Ch10OverAlarm                       14115      // 1 Bit, Bit 5
+#define SAX_Ch10OverAlarm                       14259      // 1 Bit, Bit 5
 #define     SAX_Ch10OverAlarmMask 0x20
 #define     SAX_Ch10OverAlarmShift 5
-#define SAX_Ch10OverOff                         14115      // 1 Bit, Bit 4
+#define SAX_Ch10OverOff                         14259      // 1 Bit, Bit 4
 #define     SAX_Ch10OverOffMask 0x10
 #define     SAX_Ch10OverOffShift 4
-#define SAX_Ch10HoursLimit                      14116      // uint16_t
-#define SAX_Ch10CyclesLimit                     14118      // uint32_t
-#define SAX_Ch10LoadThreshold                   14122      // uint8_t
-#define SAX_Ch10UnderThreshold                  14123      // uint16_t
-#define SAX_Ch10OverThreshold                   14125      // uint16_t
-#define SAX_Ch10AlarmDelay                      14127      // uint8_t
-#define SAX_Ch10AutoOn                          14115      // 1 Bit, Bit 3
+#define SAX_Ch10HoursLimit                      14260      // uint16_t
+#define SAX_Ch10CyclesLimit                     14262      // uint32_t
+#define SAX_Ch10LoadThreshold                   14266      // uint8_t
+#define SAX_Ch10UnderThreshold                  14267      // uint16_t
+#define SAX_Ch10OverThreshold                   14269      // uint16_t
+#define SAX_Ch10AlarmDelay                      14271      // uint8_t
+#define SAX_Ch10AutoOn                          14259      // 1 Bit, Bit 3
 #define     SAX_Ch10AutoOnMask 0x08
 #define     SAX_Ch10AutoOnShift 3
-#define SAX_Ch10RestartKo                       14115      // 1 Bit, Bit 2
+#define SAX_Ch10RestartKo                       14259      // 1 Bit, Bit 2
 #define     SAX_Ch10RestartKoMask 0x04
 #define     SAX_Ch10RestartKoShift 2
-#define SAX_Ch10RestartTime                     14128      // uint16_t
-#define SAX_Ch11FunctionSel                     14130      // 3 Bits, Bit 7-5
+#define SAX_Ch10RestartTime                     14272      // uint16_t
+#define SAX_Ch10MeasureOnly                     14259      // 1 Bit, Bit 1
+#define     SAX_Ch10MeasureOnlyMask 0x02
+#define     SAX_Ch10MeasureOnlyShift 1
+#define SAX_Ch10WinOn                           14281      // 1 Bit, Bit 2
+#define     SAX_Ch10WinOnMask 0x04
+#define     SAX_Ch10WinOnShift 2
+#define SAX_Ch10WinTiltOn                       14281      // 1 Bit, Bit 1
+#define     SAX_Ch10WinTiltOnMask 0x02
+#define     SAX_Ch10WinTiltOnShift 1
+#define SAX_Ch10WinOpenInvert                   14281      // 1 Bit, Bit 7
+#define     SAX_Ch10WinOpenInvertMask 0x80
+#define     SAX_Ch10WinOpenInvertShift 7
+#define SAX_Ch10WinTiltInvert                   14281      // 1 Bit, Bit 6
+#define     SAX_Ch10WinTiltInvertMask 0x40
+#define     SAX_Ch10WinTiltInvertShift 6
+#define SAX_Ch10WinOpenPosCtl                   14274      // 2 Bits, Bit 7-6
+#define     SAX_Ch10WinOpenPosCtlMask 0xC0
+#define     SAX_Ch10WinOpenPosCtlShift 6
+#define SAX_Ch10WinOpenSlatCtl                  14274      // 2 Bits, Bit 5-4
+#define     SAX_Ch10WinOpenSlatCtlMask 0x30
+#define     SAX_Ch10WinOpenSlatCtlShift 4
+#define SAX_Ch10WinTiltPosCtl                   14274      // 2 Bits, Bit 3-2
+#define     SAX_Ch10WinTiltPosCtlMask 0x0C
+#define     SAX_Ch10WinTiltPosCtlShift 2
+#define SAX_Ch10WinTiltSlatCtl                  14274      // 2 Bits, Bit 1-0
+#define     SAX_Ch10WinTiltSlatCtlMask 0x03
+#define     SAX_Ch10WinTiltSlatCtlShift 0
+#define SAX_Ch10WinOpenPos                      14275      // uint8_t
+#define SAX_Ch10WinOpenSlat                     14276      // uint8_t
+#define SAX_Ch10WinTiltPos                      14277      // uint8_t
+#define SAX_Ch10WinTiltSlat                     14278      // uint8_t
+#define SAX_Ch10WinLockOutOn                    14281      // 1 Bit, Bit 3
+#define     SAX_Ch10WinLockOutOnMask 0x08
+#define     SAX_Ch10WinLockOutOnShift 3
+#define SAX_Ch10WinLockOut                      14279      // uint8_t
+#define SAX_Ch10WinWait                         14280      // uint8_t
+#define SAX_Ch10WinAfter                        14281      // 2 Bits, Bit 5-4
+#define     SAX_Ch10WinAfterMask 0x30
+#define     SAX_Ch10WinAfterShift 4
+#define SAX_Ch10TWinOn                          14282      // 1 Bit, Bit 7
+#define     SAX_Ch10TWinOnMask 0x80
+#define     SAX_Ch10TWinOnShift 7
+#define SAX_Ch10TWinInvert                      14282      // 1 Bit, Bit 6
+#define     SAX_Ch10TWinInvertMask 0x40
+#define     SAX_Ch10TWinInvertShift 6
+#define SAX_Ch10TWinAction                      14282      // 2 Bits, Bit 5-4
+#define     SAX_Ch10TWinActionMask 0x30
+#define     SAX_Ch10TWinActionShift 4
+#define SAX_Ch10TWinDelay                       14283      // uint8_t
+#define SAX_Ch11FunctionSel                     14290      // 3 Bits, Bit 7-5
 #define     SAX_Ch11FunctionSelMask 0xE0
 #define     SAX_Ch11FunctionSelShift 5
-#define SAX_Ch11Phase                           14130      // 2 Bits, Bit 1-0
+#define SAX_Ch11Phase                           14290      // 2 Bits, Bit 1-0
 #define     SAX_Ch11PhaseMask 0x03
 #define     SAX_Ch11PhaseShift 0
-#define SAX_Ch11Function                        14131      // 4 Bits, Bit 7-4
+#define SAX_Ch11Function                        14291      // 4 Bits, Bit 7-4
 #define     SAX_Ch11FunctionMask 0xF0
 #define     SAX_Ch11FunctionShift 4
-#define SAX_Ch11PhaseMonitor                    14131      // 1 Bit, Bit 3
+#define SAX_Ch11PhaseMonitor                    14291      // 1 Bit, Bit 3
 #define     SAX_Ch11PhaseMonitorMask 0x08
 #define     SAX_Ch11PhaseMonitorShift 3
-#define SAX_Ch11RuntimeMode                     14132      // 1 Bit, Bit 7
+#define SAX_Ch11RuntimeMode                     14292      // 1 Bit, Bit 7
 #define     SAX_Ch11RuntimeModeMask 0x80
 #define     SAX_Ch11RuntimeModeShift 7
-#define SAX_Ch11AlarmWind                       14132      // 1 Bit, Bit 6
+#define SAX_Ch11AlarmWind                       14292      // 1 Bit, Bit 6
 #define     SAX_Ch11AlarmWindMask 0x40
 #define     SAX_Ch11AlarmWindShift 6
-#define SAX_Ch11AlarmRain                       14132      // 1 Bit, Bit 5
+#define SAX_Ch11AlarmRain                       14292      // 1 Bit, Bit 5
 #define     SAX_Ch11AlarmRainMask 0x20
 #define     SAX_Ch11AlarmRainShift 5
-#define SAX_Ch11AlarmFrost                      14132      // 1 Bit, Bit 4
+#define SAX_Ch11AlarmFrost                      14292      // 1 Bit, Bit 4
 #define     SAX_Ch11AlarmFrostMask 0x10
 #define     SAX_Ch11AlarmFrostShift 4
-#define SAX_Ch11AlarmAction                     14132      // 2 Bits, Bit 3-2
+#define SAX_Ch11AlarmAction                     14292      // 2 Bits, Bit 3-2
 #define     SAX_Ch11AlarmActionMask 0x0C
 #define     SAX_Ch11AlarmActionShift 2
-#define SAX_Ch11LockAction                      14132      // 2 Bits, Bit 1-0
+#define SAX_Ch11LockAction                      14292      // 2 Bits, Bit 1-0
 #define     SAX_Ch11LockActionMask 0x03
 #define     SAX_Ch11LockActionShift 0
-#define SAX_Ch11BusReturnAction                 14133      // 2 Bits, Bit 7-6
+#define SAX_Ch11BusReturnAction                 14293      // 2 Bits, Bit 7-6
 #define     SAX_Ch11BusReturnActionMask 0xC0
 #define     SAX_Ch11BusReturnActionShift 6
-#define SAX_Ch11TimeUp                          14134      // float (4 Byte)
-#define SAX_Ch11TimeDown                        14138      // float (4 Byte)
-#define SAX_Ch11SlatTime                        14142      // float (4 Byte)
-#define SAX_Ch11SlatStep                        14146      // uint8_t
-#define SAX_Ch11PauseReverse                    14147      // uint8_t
-#define SAX_Ch11EndExtra                        14148      // uint8_t
-#define SAX_Ch11CurrentThreshold                14149      // uint8_t
-#define SAX_Ch11TMode                           14133      // 1 Bit, Bit 5
+#define SAX_Ch11TimeUp                          14294      // float (4 Byte)
+#define SAX_Ch11TimeDown                        14298      // float (4 Byte)
+#define SAX_Ch11SlatTime                        14302      // float (4 Byte)
+#define SAX_Ch11SlatStep                        14306      // uint8_t
+#define SAX_Ch11PauseReverse                    14307      // uint8_t
+#define SAX_Ch11EndExtra                        14308      // uint8_t
+#define SAX_Ch11CurrentThreshold                14309      // uint8_t
+#define SAX_Ch11TMode                           14293      // 1 Bit, Bit 5
 #define     SAX_Ch11TModeMask 0x20
 #define     SAX_Ch11TModeShift 5
-#define SAX_Ch11TModeByKo                       14133      // 1 Bit, Bit 4
+#define SAX_Ch11TModeByKo                       14293      // 1 Bit, Bit 4
 #define     SAX_Ch11TModeByKoMask 0x10
 #define     SAX_Ch11TModeByKoShift 4
-#define SAX_Ch11TEmergency                      14133      // 2 Bits, Bit 3-2
+#define SAX_Ch11TEmergency                      14293      // 2 Bits, Bit 3-2
 #define     SAX_Ch11TEmergencyMask 0x0C
 #define     SAX_Ch11TEmergencyShift 2
-#define SAX_Ch11TContact                        14133      // 1 Bit, Bit 1
+#define SAX_Ch11TContact                        14293      // 1 Bit, Bit 1
 #define     SAX_Ch11TContactMask 0x02
 #define     SAX_Ch11TContactShift 1
-#define SAX_Ch11TSetpoint                       14150      // float (4 Byte)
-#define SAX_Ch11THysteresis                     14154      // float (4 Byte)
-#define SAX_Ch11TMonitor                        14158      // uint8_t
-#define SAX_Ch11TEmergencyPwm                   14159      // uint8_t
-#define SAX_Ch11TPwmCycle                       14160      // uint8_t
-#define SAX_Ch11TFrost                          14161      // uint8_t
-#define SAX_Ch11ForceEnd                        14162      // 2 Bits, Bit 7-6
+#define SAX_Ch11TSetpoint                       14310      // float (4 Byte)
+#define SAX_Ch11THysteresis                     14314      // float (4 Byte)
+#define SAX_Ch11TMonitor                        14318      // uint8_t
+#define SAX_Ch11TEmergencyPwm                   14319      // uint8_t
+#define SAX_Ch11TPwmCycle                       14320      // uint8_t
+#define SAX_Ch11TFrost                          14321      // uint8_t
+#define SAX_Ch11ForceEnd                        14322      // 2 Bits, Bit 7-6
 #define     SAX_Ch11ForceEndMask 0xC0
 #define     SAX_Ch11ForceEndShift 6
-#define SAX_Ch11LinkMode                        14162      // 3 Bits, Bit 5-3
+#define SAX_Ch11LinkMode                        14322      // 3 Bits, Bit 5-3
 #define     SAX_Ch11LinkModeMask 0x38
 #define     SAX_Ch11LinkModeShift 3
-#define SAX_Ch11LinkInit                        14162      // 1 Bit, Bit 2
+#define SAX_Ch11LinkInit                        14322      // 1 Bit, Bit 2
 #define     SAX_Ch11LinkInitMask 0x04
 #define     SAX_Ch11LinkInitShift 2
-#define SAX_Ch11CountersOn                      14162      // 1 Bit, Bit 1
+#define SAX_Ch11CountersOn                      14322      // 1 Bit, Bit 1
 #define     SAX_Ch11CountersOnMask 0x02
 #define     SAX_Ch11CountersOnShift 1
-#define SAX_Ch11LoadOn                          14162      // 1 Bit, Bit 0
+#define SAX_Ch11LoadOn                          14322      // 1 Bit, Bit 0
 #define     SAX_Ch11LoadOnMask 0x01
 #define     SAX_Ch11LoadOnShift 0
-#define SAX_Ch11ForceActive                     14163      // 1 Bit, Bit 7
+#define SAX_Ch11ForceActive                     14323      // 1 Bit, Bit 7
 #define     SAX_Ch11ForceActiveMask 0x80
 #define     SAX_Ch11ForceActiveShift 7
-#define SAX_Ch11UnderAlarm                      14163      // 1 Bit, Bit 6
+#define SAX_Ch11UnderAlarm                      14323      // 1 Bit, Bit 6
 #define     SAX_Ch11UnderAlarmMask 0x40
 #define     SAX_Ch11UnderAlarmShift 6
-#define SAX_Ch11OverAlarm                       14163      // 1 Bit, Bit 5
+#define SAX_Ch11OverAlarm                       14323      // 1 Bit, Bit 5
 #define     SAX_Ch11OverAlarmMask 0x20
 #define     SAX_Ch11OverAlarmShift 5
-#define SAX_Ch11OverOff                         14163      // 1 Bit, Bit 4
+#define SAX_Ch11OverOff                         14323      // 1 Bit, Bit 4
 #define     SAX_Ch11OverOffMask 0x10
 #define     SAX_Ch11OverOffShift 4
-#define SAX_Ch11HoursLimit                      14164      // uint16_t
-#define SAX_Ch11CyclesLimit                     14166      // uint32_t
-#define SAX_Ch11LoadThreshold                   14170      // uint8_t
-#define SAX_Ch11UnderThreshold                  14171      // uint16_t
-#define SAX_Ch11OverThreshold                   14173      // uint16_t
-#define SAX_Ch11AlarmDelay                      14175      // uint8_t
-#define SAX_Ch11AutoOn                          14163      // 1 Bit, Bit 3
+#define SAX_Ch11HoursLimit                      14324      // uint16_t
+#define SAX_Ch11CyclesLimit                     14326      // uint32_t
+#define SAX_Ch11LoadThreshold                   14330      // uint8_t
+#define SAX_Ch11UnderThreshold                  14331      // uint16_t
+#define SAX_Ch11OverThreshold                   14333      // uint16_t
+#define SAX_Ch11AlarmDelay                      14335      // uint8_t
+#define SAX_Ch11AutoOn                          14323      // 1 Bit, Bit 3
 #define     SAX_Ch11AutoOnMask 0x08
 #define     SAX_Ch11AutoOnShift 3
-#define SAX_Ch11RestartKo                       14163      // 1 Bit, Bit 2
+#define SAX_Ch11RestartKo                       14323      // 1 Bit, Bit 2
 #define     SAX_Ch11RestartKoMask 0x04
 #define     SAX_Ch11RestartKoShift 2
-#define SAX_Ch11RestartTime                     14176      // uint16_t
-#define SAX_Ch12FunctionSel                     14178      // 3 Bits, Bit 7-5
+#define SAX_Ch11RestartTime                     14336      // uint16_t
+#define SAX_Ch11MeasureOnly                     14323      // 1 Bit, Bit 1
+#define     SAX_Ch11MeasureOnlyMask 0x02
+#define     SAX_Ch11MeasureOnlyShift 1
+#define SAX_Ch11WinOn                           14345      // 1 Bit, Bit 2
+#define     SAX_Ch11WinOnMask 0x04
+#define     SAX_Ch11WinOnShift 2
+#define SAX_Ch11WinTiltOn                       14345      // 1 Bit, Bit 1
+#define     SAX_Ch11WinTiltOnMask 0x02
+#define     SAX_Ch11WinTiltOnShift 1
+#define SAX_Ch11WinOpenInvert                   14345      // 1 Bit, Bit 7
+#define     SAX_Ch11WinOpenInvertMask 0x80
+#define     SAX_Ch11WinOpenInvertShift 7
+#define SAX_Ch11WinTiltInvert                   14345      // 1 Bit, Bit 6
+#define     SAX_Ch11WinTiltInvertMask 0x40
+#define     SAX_Ch11WinTiltInvertShift 6
+#define SAX_Ch11WinOpenPosCtl                   14338      // 2 Bits, Bit 7-6
+#define     SAX_Ch11WinOpenPosCtlMask 0xC0
+#define     SAX_Ch11WinOpenPosCtlShift 6
+#define SAX_Ch11WinOpenSlatCtl                  14338      // 2 Bits, Bit 5-4
+#define     SAX_Ch11WinOpenSlatCtlMask 0x30
+#define     SAX_Ch11WinOpenSlatCtlShift 4
+#define SAX_Ch11WinTiltPosCtl                   14338      // 2 Bits, Bit 3-2
+#define     SAX_Ch11WinTiltPosCtlMask 0x0C
+#define     SAX_Ch11WinTiltPosCtlShift 2
+#define SAX_Ch11WinTiltSlatCtl                  14338      // 2 Bits, Bit 1-0
+#define     SAX_Ch11WinTiltSlatCtlMask 0x03
+#define     SAX_Ch11WinTiltSlatCtlShift 0
+#define SAX_Ch11WinOpenPos                      14339      // uint8_t
+#define SAX_Ch11WinOpenSlat                     14340      // uint8_t
+#define SAX_Ch11WinTiltPos                      14341      // uint8_t
+#define SAX_Ch11WinTiltSlat                     14342      // uint8_t
+#define SAX_Ch11WinLockOutOn                    14345      // 1 Bit, Bit 3
+#define     SAX_Ch11WinLockOutOnMask 0x08
+#define     SAX_Ch11WinLockOutOnShift 3
+#define SAX_Ch11WinLockOut                      14343      // uint8_t
+#define SAX_Ch11WinWait                         14344      // uint8_t
+#define SAX_Ch11WinAfter                        14345      // 2 Bits, Bit 5-4
+#define     SAX_Ch11WinAfterMask 0x30
+#define     SAX_Ch11WinAfterShift 4
+#define SAX_Ch11TWinOn                          14346      // 1 Bit, Bit 7
+#define     SAX_Ch11TWinOnMask 0x80
+#define     SAX_Ch11TWinOnShift 7
+#define SAX_Ch11TWinInvert                      14346      // 1 Bit, Bit 6
+#define     SAX_Ch11TWinInvertMask 0x40
+#define     SAX_Ch11TWinInvertShift 6
+#define SAX_Ch11TWinAction                      14346      // 2 Bits, Bit 5-4
+#define     SAX_Ch11TWinActionMask 0x30
+#define     SAX_Ch11TWinActionShift 4
+#define SAX_Ch11TWinDelay                       14347      // uint8_t
+#define SAX_Ch12FunctionSel                     14354      // 3 Bits, Bit 7-5
 #define     SAX_Ch12FunctionSelMask 0xE0
 #define     SAX_Ch12FunctionSelShift 5
-#define SAX_Ch12Phase                           14178      // 2 Bits, Bit 1-0
+#define SAX_Ch12Phase                           14354      // 2 Bits, Bit 1-0
 #define     SAX_Ch12PhaseMask 0x03
 #define     SAX_Ch12PhaseShift 0
-#define SAX_Ch12Function                        14179      // 4 Bits, Bit 7-4
+#define SAX_Ch12Function                        14355      // 4 Bits, Bit 7-4
 #define     SAX_Ch12FunctionMask 0xF0
 #define     SAX_Ch12FunctionShift 4
-#define SAX_Ch12PhaseMonitor                    14179      // 1 Bit, Bit 3
+#define SAX_Ch12PhaseMonitor                    14355      // 1 Bit, Bit 3
 #define     SAX_Ch12PhaseMonitorMask 0x08
 #define     SAX_Ch12PhaseMonitorShift 3
-#define SAX_Ch12RuntimeMode                     14180      // 1 Bit, Bit 7
+#define SAX_Ch12RuntimeMode                     14356      // 1 Bit, Bit 7
 #define     SAX_Ch12RuntimeModeMask 0x80
 #define     SAX_Ch12RuntimeModeShift 7
-#define SAX_Ch12AlarmWind                       14180      // 1 Bit, Bit 6
+#define SAX_Ch12AlarmWind                       14356      // 1 Bit, Bit 6
 #define     SAX_Ch12AlarmWindMask 0x40
 #define     SAX_Ch12AlarmWindShift 6
-#define SAX_Ch12AlarmRain                       14180      // 1 Bit, Bit 5
+#define SAX_Ch12AlarmRain                       14356      // 1 Bit, Bit 5
 #define     SAX_Ch12AlarmRainMask 0x20
 #define     SAX_Ch12AlarmRainShift 5
-#define SAX_Ch12AlarmFrost                      14180      // 1 Bit, Bit 4
+#define SAX_Ch12AlarmFrost                      14356      // 1 Bit, Bit 4
 #define     SAX_Ch12AlarmFrostMask 0x10
 #define     SAX_Ch12AlarmFrostShift 4
-#define SAX_Ch12AlarmAction                     14180      // 2 Bits, Bit 3-2
+#define SAX_Ch12AlarmAction                     14356      // 2 Bits, Bit 3-2
 #define     SAX_Ch12AlarmActionMask 0x0C
 #define     SAX_Ch12AlarmActionShift 2
-#define SAX_Ch12LockAction                      14180      // 2 Bits, Bit 1-0
+#define SAX_Ch12LockAction                      14356      // 2 Bits, Bit 1-0
 #define     SAX_Ch12LockActionMask 0x03
 #define     SAX_Ch12LockActionShift 0
-#define SAX_Ch12BusReturnAction                 14181      // 2 Bits, Bit 7-6
+#define SAX_Ch12BusReturnAction                 14357      // 2 Bits, Bit 7-6
 #define     SAX_Ch12BusReturnActionMask 0xC0
 #define     SAX_Ch12BusReturnActionShift 6
-#define SAX_Ch12TimeUp                          14182      // float (4 Byte)
-#define SAX_Ch12TimeDown                        14186      // float (4 Byte)
-#define SAX_Ch12SlatTime                        14190      // float (4 Byte)
-#define SAX_Ch12SlatStep                        14194      // uint8_t
-#define SAX_Ch12PauseReverse                    14195      // uint8_t
-#define SAX_Ch12EndExtra                        14196      // uint8_t
-#define SAX_Ch12CurrentThreshold                14197      // uint8_t
-#define SAX_Ch12TMode                           14181      // 1 Bit, Bit 5
+#define SAX_Ch12TimeUp                          14358      // float (4 Byte)
+#define SAX_Ch12TimeDown                        14362      // float (4 Byte)
+#define SAX_Ch12SlatTime                        14366      // float (4 Byte)
+#define SAX_Ch12SlatStep                        14370      // uint8_t
+#define SAX_Ch12PauseReverse                    14371      // uint8_t
+#define SAX_Ch12EndExtra                        14372      // uint8_t
+#define SAX_Ch12CurrentThreshold                14373      // uint8_t
+#define SAX_Ch12TMode                           14357      // 1 Bit, Bit 5
 #define     SAX_Ch12TModeMask 0x20
 #define     SAX_Ch12TModeShift 5
-#define SAX_Ch12TModeByKo                       14181      // 1 Bit, Bit 4
+#define SAX_Ch12TModeByKo                       14357      // 1 Bit, Bit 4
 #define     SAX_Ch12TModeByKoMask 0x10
 #define     SAX_Ch12TModeByKoShift 4
-#define SAX_Ch12TEmergency                      14181      // 2 Bits, Bit 3-2
+#define SAX_Ch12TEmergency                      14357      // 2 Bits, Bit 3-2
 #define     SAX_Ch12TEmergencyMask 0x0C
 #define     SAX_Ch12TEmergencyShift 2
-#define SAX_Ch12TContact                        14181      // 1 Bit, Bit 1
+#define SAX_Ch12TContact                        14357      // 1 Bit, Bit 1
 #define     SAX_Ch12TContactMask 0x02
 #define     SAX_Ch12TContactShift 1
-#define SAX_Ch12TSetpoint                       14198      // float (4 Byte)
-#define SAX_Ch12THysteresis                     14202      // float (4 Byte)
-#define SAX_Ch12TMonitor                        14206      // uint8_t
-#define SAX_Ch12TEmergencyPwm                   14207      // uint8_t
-#define SAX_Ch12TPwmCycle                       14208      // uint8_t
-#define SAX_Ch12TFrost                          14209      // uint8_t
-#define SAX_Ch12ForceEnd                        14210      // 2 Bits, Bit 7-6
+#define SAX_Ch12TSetpoint                       14374      // float (4 Byte)
+#define SAX_Ch12THysteresis                     14378      // float (4 Byte)
+#define SAX_Ch12TMonitor                        14382      // uint8_t
+#define SAX_Ch12TEmergencyPwm                   14383      // uint8_t
+#define SAX_Ch12TPwmCycle                       14384      // uint8_t
+#define SAX_Ch12TFrost                          14385      // uint8_t
+#define SAX_Ch12ForceEnd                        14386      // 2 Bits, Bit 7-6
 #define     SAX_Ch12ForceEndMask 0xC0
 #define     SAX_Ch12ForceEndShift 6
-#define SAX_Ch12LinkMode                        14210      // 3 Bits, Bit 5-3
+#define SAX_Ch12LinkMode                        14386      // 3 Bits, Bit 5-3
 #define     SAX_Ch12LinkModeMask 0x38
 #define     SAX_Ch12LinkModeShift 3
-#define SAX_Ch12LinkInit                        14210      // 1 Bit, Bit 2
+#define SAX_Ch12LinkInit                        14386      // 1 Bit, Bit 2
 #define     SAX_Ch12LinkInitMask 0x04
 #define     SAX_Ch12LinkInitShift 2
-#define SAX_Ch12CountersOn                      14210      // 1 Bit, Bit 1
+#define SAX_Ch12CountersOn                      14386      // 1 Bit, Bit 1
 #define     SAX_Ch12CountersOnMask 0x02
 #define     SAX_Ch12CountersOnShift 1
-#define SAX_Ch12LoadOn                          14210      // 1 Bit, Bit 0
+#define SAX_Ch12LoadOn                          14386      // 1 Bit, Bit 0
 #define     SAX_Ch12LoadOnMask 0x01
 #define     SAX_Ch12LoadOnShift 0
-#define SAX_Ch12ForceActive                     14211      // 1 Bit, Bit 7
+#define SAX_Ch12ForceActive                     14387      // 1 Bit, Bit 7
 #define     SAX_Ch12ForceActiveMask 0x80
 #define     SAX_Ch12ForceActiveShift 7
-#define SAX_Ch12UnderAlarm                      14211      // 1 Bit, Bit 6
+#define SAX_Ch12UnderAlarm                      14387      // 1 Bit, Bit 6
 #define     SAX_Ch12UnderAlarmMask 0x40
 #define     SAX_Ch12UnderAlarmShift 6
-#define SAX_Ch12OverAlarm                       14211      // 1 Bit, Bit 5
+#define SAX_Ch12OverAlarm                       14387      // 1 Bit, Bit 5
 #define     SAX_Ch12OverAlarmMask 0x20
 #define     SAX_Ch12OverAlarmShift 5
-#define SAX_Ch12OverOff                         14211      // 1 Bit, Bit 4
+#define SAX_Ch12OverOff                         14387      // 1 Bit, Bit 4
 #define     SAX_Ch12OverOffMask 0x10
 #define     SAX_Ch12OverOffShift 4
-#define SAX_Ch12HoursLimit                      14212      // uint16_t
-#define SAX_Ch12CyclesLimit                     14214      // uint32_t
-#define SAX_Ch12LoadThreshold                   14218      // uint8_t
-#define SAX_Ch12UnderThreshold                  14219      // uint16_t
-#define SAX_Ch12OverThreshold                   14221      // uint16_t
-#define SAX_Ch12AlarmDelay                      14223      // uint8_t
-#define SAX_Ch12AutoOn                          14211      // 1 Bit, Bit 3
+#define SAX_Ch12HoursLimit                      14388      // uint16_t
+#define SAX_Ch12CyclesLimit                     14390      // uint32_t
+#define SAX_Ch12LoadThreshold                   14394      // uint8_t
+#define SAX_Ch12UnderThreshold                  14395      // uint16_t
+#define SAX_Ch12OverThreshold                   14397      // uint16_t
+#define SAX_Ch12AlarmDelay                      14399      // uint8_t
+#define SAX_Ch12AutoOn                          14387      // 1 Bit, Bit 3
 #define     SAX_Ch12AutoOnMask 0x08
 #define     SAX_Ch12AutoOnShift 3
-#define SAX_Ch12RestartKo                       14211      // 1 Bit, Bit 2
+#define SAX_Ch12RestartKo                       14387      // 1 Bit, Bit 2
 #define     SAX_Ch12RestartKoMask 0x04
 #define     SAX_Ch12RestartKoShift 2
-#define SAX_Ch12RestartTime                     14224      // uint16_t
-#define SAX_PhasePowerSend                      14226      // 1 Bit, Bit 7
+#define SAX_Ch12RestartTime                     14400      // uint16_t
+#define SAX_Ch12MeasureOnly                     14387      // 1 Bit, Bit 1
+#define     SAX_Ch12MeasureOnlyMask 0x02
+#define     SAX_Ch12MeasureOnlyShift 1
+#define SAX_Ch12WinOn                           14409      // 1 Bit, Bit 2
+#define     SAX_Ch12WinOnMask 0x04
+#define     SAX_Ch12WinOnShift 2
+#define SAX_Ch12WinTiltOn                       14409      // 1 Bit, Bit 1
+#define     SAX_Ch12WinTiltOnMask 0x02
+#define     SAX_Ch12WinTiltOnShift 1
+#define SAX_Ch12WinOpenInvert                   14409      // 1 Bit, Bit 7
+#define     SAX_Ch12WinOpenInvertMask 0x80
+#define     SAX_Ch12WinOpenInvertShift 7
+#define SAX_Ch12WinTiltInvert                   14409      // 1 Bit, Bit 6
+#define     SAX_Ch12WinTiltInvertMask 0x40
+#define     SAX_Ch12WinTiltInvertShift 6
+#define SAX_Ch12WinOpenPosCtl                   14402      // 2 Bits, Bit 7-6
+#define     SAX_Ch12WinOpenPosCtlMask 0xC0
+#define     SAX_Ch12WinOpenPosCtlShift 6
+#define SAX_Ch12WinOpenSlatCtl                  14402      // 2 Bits, Bit 5-4
+#define     SAX_Ch12WinOpenSlatCtlMask 0x30
+#define     SAX_Ch12WinOpenSlatCtlShift 4
+#define SAX_Ch12WinTiltPosCtl                   14402      // 2 Bits, Bit 3-2
+#define     SAX_Ch12WinTiltPosCtlMask 0x0C
+#define     SAX_Ch12WinTiltPosCtlShift 2
+#define SAX_Ch12WinTiltSlatCtl                  14402      // 2 Bits, Bit 1-0
+#define     SAX_Ch12WinTiltSlatCtlMask 0x03
+#define     SAX_Ch12WinTiltSlatCtlShift 0
+#define SAX_Ch12WinOpenPos                      14403      // uint8_t
+#define SAX_Ch12WinOpenSlat                     14404      // uint8_t
+#define SAX_Ch12WinTiltPos                      14405      // uint8_t
+#define SAX_Ch12WinTiltSlat                     14406      // uint8_t
+#define SAX_Ch12WinLockOutOn                    14409      // 1 Bit, Bit 3
+#define     SAX_Ch12WinLockOutOnMask 0x08
+#define     SAX_Ch12WinLockOutOnShift 3
+#define SAX_Ch12WinLockOut                      14407      // uint8_t
+#define SAX_Ch12WinWait                         14408      // uint8_t
+#define SAX_Ch12WinAfter                        14409      // 2 Bits, Bit 5-4
+#define     SAX_Ch12WinAfterMask 0x30
+#define     SAX_Ch12WinAfterShift 4
+#define SAX_Ch12TWinOn                          14410      // 1 Bit, Bit 7
+#define     SAX_Ch12TWinOnMask 0x80
+#define     SAX_Ch12TWinOnShift 7
+#define SAX_Ch12TWinInvert                      14410      // 1 Bit, Bit 6
+#define     SAX_Ch12TWinInvertMask 0x40
+#define     SAX_Ch12TWinInvertShift 6
+#define SAX_Ch12TWinAction                      14410      // 2 Bits, Bit 5-4
+#define     SAX_Ch12TWinActionMask 0x30
+#define     SAX_Ch12TWinActionShift 4
+#define SAX_Ch12TWinDelay                       14411      // uint8_t
+#define SAX_PhasePowerSend                      14418      // 1 Bit, Bit 7
 #define     SAX_PhasePowerSendMask 0x80
 #define     SAX_PhasePowerSendShift 7
-#define SAX_PhaseAuto                           14226      // 1 Bit, Bit 6
+#define SAX_PhaseAuto                           14418      // 1 Bit, Bit 6
 #define     SAX_PhaseAutoMask 0x40
 #define     SAX_PhaseAutoShift 6
 
@@ -5411,6 +5999,48 @@
 #define ParamSAX_Ch1RestartKo                        ((bool)(knx.paramByte(SAX_Ch1RestartKo) & SAX_Ch1RestartKoMask))
 // Auszeit
 #define ParamSAX_Ch1RestartTime                      (knx.paramWord(SAX_Ch1RestartTime))
+// Nur messen (Relais dauerhaft ein)
+#define ParamSAX_Ch1MeasureOnly                      ((bool)(knx.paramByte(SAX_Ch1MeasureOnly) & SAX_Ch1MeasureOnlyMask))
+// Fensterkontakt
+#define ParamSAX_Ch1WinOn                            ((bool)(knx.paramByte(SAX_Ch1WinOn) & SAX_Ch1WinOnMask))
+// Eigener Kontakt für gekippt
+#define ParamSAX_Ch1WinTiltOn                        ((bool)(knx.paramByte(SAX_Ch1WinTiltOn) & SAX_Ch1WinTiltOnMask))
+// Objekt Fenster offen
+#define ParamSAX_Ch1WinOpenInvert                    ((bool)(knx.paramByte(SAX_Ch1WinOpenInvert) & SAX_Ch1WinOpenInvertMask))
+// Objekt Fenster gekippt
+#define ParamSAX_Ch1WinTiltInvert                    ((bool)(knx.paramByte(SAX_Ch1WinTiltInvert) & SAX_Ch1WinTiltInvertMask))
+// Fenster offen: Position anfahren
+#define ParamSAX_Ch1WinOpenPosCtl                    ((knx.paramByte(SAX_Ch1WinOpenPosCtl) & SAX_Ch1WinOpenPosCtlMask) >> SAX_Ch1WinOpenPosCtlShift)
+// Fenster offen: Lamelle
+#define ParamSAX_Ch1WinOpenSlatCtl                   ((knx.paramByte(SAX_Ch1WinOpenSlatCtl) & SAX_Ch1WinOpenSlatCtlMask) >> SAX_Ch1WinOpenSlatCtlShift)
+// Fenster gekippt: Position anfahren
+#define ParamSAX_Ch1WinTiltPosCtl                    ((knx.paramByte(SAX_Ch1WinTiltPosCtl) & SAX_Ch1WinTiltPosCtlMask) >> SAX_Ch1WinTiltPosCtlShift)
+// Fenster gekippt: Lamelle
+#define ParamSAX_Ch1WinTiltSlatCtl                   (knx.paramByte(SAX_Ch1WinTiltSlatCtl) & SAX_Ch1WinTiltSlatCtlMask)
+// Fenster offen: Position Höhe
+#define ParamSAX_Ch1WinOpenPos                       (knx.paramByte(SAX_Ch1WinOpenPos))
+// Fenster offen: Position Lamelle
+#define ParamSAX_Ch1WinOpenSlat                      (knx.paramByte(SAX_Ch1WinOpenSlat))
+// Fenster gekippt: Position Höhe
+#define ParamSAX_Ch1WinTiltPos                       (knx.paramByte(SAX_Ch1WinTiltPos))
+// Fenster gekippt: Position Lamelle
+#define ParamSAX_Ch1WinTiltSlat                      (knx.paramByte(SAX_Ch1WinTiltSlat))
+// Aussperrschutz (Fenster offen)
+#define ParamSAX_Ch1WinLockOutOn                     ((bool)(knx.paramByte(SAX_Ch1WinLockOutOn) & SAX_Ch1WinLockOutOnMask))
+// Aussperrschutz: nicht tiefer als
+#define ParamSAX_Ch1WinLockOut                       (knx.paramByte(SAX_Ch1WinLockOut))
+// Kontaktänderung auswerten nach
+#define ParamSAX_Ch1WinWait                          (knx.paramByte(SAX_Ch1WinWait))
+// Nach dem Schließen
+#define ParamSAX_Ch1WinAfter                         ((knx.paramByte(SAX_Ch1WinAfter) & SAX_Ch1WinAfterMask) >> SAX_Ch1WinAfterShift)
+// Fensterkontakt
+#define ParamSAX_Ch1TWinOn                           ((bool)(knx.paramByte(SAX_Ch1TWinOn) & SAX_Ch1TWinOnMask))
+// Objekt Fensterkontakt
+#define ParamSAX_Ch1TWinInvert                       ((bool)(knx.paramByte(SAX_Ch1TWinInvert) & SAX_Ch1TWinInvertMask))
+// Bei offenem Fenster
+#define ParamSAX_Ch1TWinAction                       ((knx.paramByte(SAX_Ch1TWinAction) & SAX_Ch1TWinActionMask) >> SAX_Ch1TWinActionShift)
+// Verzögerung
+#define ParamSAX_Ch1TWinDelay                        (knx.paramByte(SAX_Ch1TWinDelay))
 // Funktion
 #define ParamSAX_Ch2FunctionSel                      ((knx.paramByte(SAX_Ch2FunctionSel) & SAX_Ch2FunctionSelMask) >> SAX_Ch2FunctionSelShift)
 // Phase
@@ -5503,6 +6133,48 @@
 #define ParamSAX_Ch2RestartKo                        ((bool)(knx.paramByte(SAX_Ch2RestartKo) & SAX_Ch2RestartKoMask))
 // Auszeit
 #define ParamSAX_Ch2RestartTime                      (knx.paramWord(SAX_Ch2RestartTime))
+// Nur messen (Relais dauerhaft ein)
+#define ParamSAX_Ch2MeasureOnly                      ((bool)(knx.paramByte(SAX_Ch2MeasureOnly) & SAX_Ch2MeasureOnlyMask))
+// Fensterkontakt
+#define ParamSAX_Ch2WinOn                            ((bool)(knx.paramByte(SAX_Ch2WinOn) & SAX_Ch2WinOnMask))
+// Eigener Kontakt für gekippt
+#define ParamSAX_Ch2WinTiltOn                        ((bool)(knx.paramByte(SAX_Ch2WinTiltOn) & SAX_Ch2WinTiltOnMask))
+// Objekt Fenster offen
+#define ParamSAX_Ch2WinOpenInvert                    ((bool)(knx.paramByte(SAX_Ch2WinOpenInvert) & SAX_Ch2WinOpenInvertMask))
+// Objekt Fenster gekippt
+#define ParamSAX_Ch2WinTiltInvert                    ((bool)(knx.paramByte(SAX_Ch2WinTiltInvert) & SAX_Ch2WinTiltInvertMask))
+// Fenster offen: Position anfahren
+#define ParamSAX_Ch2WinOpenPosCtl                    ((knx.paramByte(SAX_Ch2WinOpenPosCtl) & SAX_Ch2WinOpenPosCtlMask) >> SAX_Ch2WinOpenPosCtlShift)
+// Fenster offen: Lamelle
+#define ParamSAX_Ch2WinOpenSlatCtl                   ((knx.paramByte(SAX_Ch2WinOpenSlatCtl) & SAX_Ch2WinOpenSlatCtlMask) >> SAX_Ch2WinOpenSlatCtlShift)
+// Fenster gekippt: Position anfahren
+#define ParamSAX_Ch2WinTiltPosCtl                    ((knx.paramByte(SAX_Ch2WinTiltPosCtl) & SAX_Ch2WinTiltPosCtlMask) >> SAX_Ch2WinTiltPosCtlShift)
+// Fenster gekippt: Lamelle
+#define ParamSAX_Ch2WinTiltSlatCtl                   (knx.paramByte(SAX_Ch2WinTiltSlatCtl) & SAX_Ch2WinTiltSlatCtlMask)
+// Fenster offen: Position Höhe
+#define ParamSAX_Ch2WinOpenPos                       (knx.paramByte(SAX_Ch2WinOpenPos))
+// Fenster offen: Position Lamelle
+#define ParamSAX_Ch2WinOpenSlat                      (knx.paramByte(SAX_Ch2WinOpenSlat))
+// Fenster gekippt: Position Höhe
+#define ParamSAX_Ch2WinTiltPos                       (knx.paramByte(SAX_Ch2WinTiltPos))
+// Fenster gekippt: Position Lamelle
+#define ParamSAX_Ch2WinTiltSlat                      (knx.paramByte(SAX_Ch2WinTiltSlat))
+// Aussperrschutz (Fenster offen)
+#define ParamSAX_Ch2WinLockOutOn                     ((bool)(knx.paramByte(SAX_Ch2WinLockOutOn) & SAX_Ch2WinLockOutOnMask))
+// Aussperrschutz: nicht tiefer als
+#define ParamSAX_Ch2WinLockOut                       (knx.paramByte(SAX_Ch2WinLockOut))
+// Kontaktänderung auswerten nach
+#define ParamSAX_Ch2WinWait                          (knx.paramByte(SAX_Ch2WinWait))
+// Nach dem Schließen
+#define ParamSAX_Ch2WinAfter                         ((knx.paramByte(SAX_Ch2WinAfter) & SAX_Ch2WinAfterMask) >> SAX_Ch2WinAfterShift)
+// Fensterkontakt
+#define ParamSAX_Ch2TWinOn                           ((bool)(knx.paramByte(SAX_Ch2TWinOn) & SAX_Ch2TWinOnMask))
+// Objekt Fensterkontakt
+#define ParamSAX_Ch2TWinInvert                       ((bool)(knx.paramByte(SAX_Ch2TWinInvert) & SAX_Ch2TWinInvertMask))
+// Bei offenem Fenster
+#define ParamSAX_Ch2TWinAction                       ((knx.paramByte(SAX_Ch2TWinAction) & SAX_Ch2TWinActionMask) >> SAX_Ch2TWinActionShift)
+// Verzögerung
+#define ParamSAX_Ch2TWinDelay                        (knx.paramByte(SAX_Ch2TWinDelay))
 // Funktion
 #define ParamSAX_Ch3FunctionSel                      ((knx.paramByte(SAX_Ch3FunctionSel) & SAX_Ch3FunctionSelMask) >> SAX_Ch3FunctionSelShift)
 // Phase
@@ -5595,6 +6267,48 @@
 #define ParamSAX_Ch3RestartKo                        ((bool)(knx.paramByte(SAX_Ch3RestartKo) & SAX_Ch3RestartKoMask))
 // Auszeit
 #define ParamSAX_Ch3RestartTime                      (knx.paramWord(SAX_Ch3RestartTime))
+// Nur messen (Relais dauerhaft ein)
+#define ParamSAX_Ch3MeasureOnly                      ((bool)(knx.paramByte(SAX_Ch3MeasureOnly) & SAX_Ch3MeasureOnlyMask))
+// Fensterkontakt
+#define ParamSAX_Ch3WinOn                            ((bool)(knx.paramByte(SAX_Ch3WinOn) & SAX_Ch3WinOnMask))
+// Eigener Kontakt für gekippt
+#define ParamSAX_Ch3WinTiltOn                        ((bool)(knx.paramByte(SAX_Ch3WinTiltOn) & SAX_Ch3WinTiltOnMask))
+// Objekt Fenster offen
+#define ParamSAX_Ch3WinOpenInvert                    ((bool)(knx.paramByte(SAX_Ch3WinOpenInvert) & SAX_Ch3WinOpenInvertMask))
+// Objekt Fenster gekippt
+#define ParamSAX_Ch3WinTiltInvert                    ((bool)(knx.paramByte(SAX_Ch3WinTiltInvert) & SAX_Ch3WinTiltInvertMask))
+// Fenster offen: Position anfahren
+#define ParamSAX_Ch3WinOpenPosCtl                    ((knx.paramByte(SAX_Ch3WinOpenPosCtl) & SAX_Ch3WinOpenPosCtlMask) >> SAX_Ch3WinOpenPosCtlShift)
+// Fenster offen: Lamelle
+#define ParamSAX_Ch3WinOpenSlatCtl                   ((knx.paramByte(SAX_Ch3WinOpenSlatCtl) & SAX_Ch3WinOpenSlatCtlMask) >> SAX_Ch3WinOpenSlatCtlShift)
+// Fenster gekippt: Position anfahren
+#define ParamSAX_Ch3WinTiltPosCtl                    ((knx.paramByte(SAX_Ch3WinTiltPosCtl) & SAX_Ch3WinTiltPosCtlMask) >> SAX_Ch3WinTiltPosCtlShift)
+// Fenster gekippt: Lamelle
+#define ParamSAX_Ch3WinTiltSlatCtl                   (knx.paramByte(SAX_Ch3WinTiltSlatCtl) & SAX_Ch3WinTiltSlatCtlMask)
+// Fenster offen: Position Höhe
+#define ParamSAX_Ch3WinOpenPos                       (knx.paramByte(SAX_Ch3WinOpenPos))
+// Fenster offen: Position Lamelle
+#define ParamSAX_Ch3WinOpenSlat                      (knx.paramByte(SAX_Ch3WinOpenSlat))
+// Fenster gekippt: Position Höhe
+#define ParamSAX_Ch3WinTiltPos                       (knx.paramByte(SAX_Ch3WinTiltPos))
+// Fenster gekippt: Position Lamelle
+#define ParamSAX_Ch3WinTiltSlat                      (knx.paramByte(SAX_Ch3WinTiltSlat))
+// Aussperrschutz (Fenster offen)
+#define ParamSAX_Ch3WinLockOutOn                     ((bool)(knx.paramByte(SAX_Ch3WinLockOutOn) & SAX_Ch3WinLockOutOnMask))
+// Aussperrschutz: nicht tiefer als
+#define ParamSAX_Ch3WinLockOut                       (knx.paramByte(SAX_Ch3WinLockOut))
+// Kontaktänderung auswerten nach
+#define ParamSAX_Ch3WinWait                          (knx.paramByte(SAX_Ch3WinWait))
+// Nach dem Schließen
+#define ParamSAX_Ch3WinAfter                         ((knx.paramByte(SAX_Ch3WinAfter) & SAX_Ch3WinAfterMask) >> SAX_Ch3WinAfterShift)
+// Fensterkontakt
+#define ParamSAX_Ch3TWinOn                           ((bool)(knx.paramByte(SAX_Ch3TWinOn) & SAX_Ch3TWinOnMask))
+// Objekt Fensterkontakt
+#define ParamSAX_Ch3TWinInvert                       ((bool)(knx.paramByte(SAX_Ch3TWinInvert) & SAX_Ch3TWinInvertMask))
+// Bei offenem Fenster
+#define ParamSAX_Ch3TWinAction                       ((knx.paramByte(SAX_Ch3TWinAction) & SAX_Ch3TWinActionMask) >> SAX_Ch3TWinActionShift)
+// Verzögerung
+#define ParamSAX_Ch3TWinDelay                        (knx.paramByte(SAX_Ch3TWinDelay))
 // Funktion
 #define ParamSAX_Ch4FunctionSel                      ((knx.paramByte(SAX_Ch4FunctionSel) & SAX_Ch4FunctionSelMask) >> SAX_Ch4FunctionSelShift)
 // Phase
@@ -5687,6 +6401,48 @@
 #define ParamSAX_Ch4RestartKo                        ((bool)(knx.paramByte(SAX_Ch4RestartKo) & SAX_Ch4RestartKoMask))
 // Auszeit
 #define ParamSAX_Ch4RestartTime                      (knx.paramWord(SAX_Ch4RestartTime))
+// Nur messen (Relais dauerhaft ein)
+#define ParamSAX_Ch4MeasureOnly                      ((bool)(knx.paramByte(SAX_Ch4MeasureOnly) & SAX_Ch4MeasureOnlyMask))
+// Fensterkontakt
+#define ParamSAX_Ch4WinOn                            ((bool)(knx.paramByte(SAX_Ch4WinOn) & SAX_Ch4WinOnMask))
+// Eigener Kontakt für gekippt
+#define ParamSAX_Ch4WinTiltOn                        ((bool)(knx.paramByte(SAX_Ch4WinTiltOn) & SAX_Ch4WinTiltOnMask))
+// Objekt Fenster offen
+#define ParamSAX_Ch4WinOpenInvert                    ((bool)(knx.paramByte(SAX_Ch4WinOpenInvert) & SAX_Ch4WinOpenInvertMask))
+// Objekt Fenster gekippt
+#define ParamSAX_Ch4WinTiltInvert                    ((bool)(knx.paramByte(SAX_Ch4WinTiltInvert) & SAX_Ch4WinTiltInvertMask))
+// Fenster offen: Position anfahren
+#define ParamSAX_Ch4WinOpenPosCtl                    ((knx.paramByte(SAX_Ch4WinOpenPosCtl) & SAX_Ch4WinOpenPosCtlMask) >> SAX_Ch4WinOpenPosCtlShift)
+// Fenster offen: Lamelle
+#define ParamSAX_Ch4WinOpenSlatCtl                   ((knx.paramByte(SAX_Ch4WinOpenSlatCtl) & SAX_Ch4WinOpenSlatCtlMask) >> SAX_Ch4WinOpenSlatCtlShift)
+// Fenster gekippt: Position anfahren
+#define ParamSAX_Ch4WinTiltPosCtl                    ((knx.paramByte(SAX_Ch4WinTiltPosCtl) & SAX_Ch4WinTiltPosCtlMask) >> SAX_Ch4WinTiltPosCtlShift)
+// Fenster gekippt: Lamelle
+#define ParamSAX_Ch4WinTiltSlatCtl                   (knx.paramByte(SAX_Ch4WinTiltSlatCtl) & SAX_Ch4WinTiltSlatCtlMask)
+// Fenster offen: Position Höhe
+#define ParamSAX_Ch4WinOpenPos                       (knx.paramByte(SAX_Ch4WinOpenPos))
+// Fenster offen: Position Lamelle
+#define ParamSAX_Ch4WinOpenSlat                      (knx.paramByte(SAX_Ch4WinOpenSlat))
+// Fenster gekippt: Position Höhe
+#define ParamSAX_Ch4WinTiltPos                       (knx.paramByte(SAX_Ch4WinTiltPos))
+// Fenster gekippt: Position Lamelle
+#define ParamSAX_Ch4WinTiltSlat                      (knx.paramByte(SAX_Ch4WinTiltSlat))
+// Aussperrschutz (Fenster offen)
+#define ParamSAX_Ch4WinLockOutOn                     ((bool)(knx.paramByte(SAX_Ch4WinLockOutOn) & SAX_Ch4WinLockOutOnMask))
+// Aussperrschutz: nicht tiefer als
+#define ParamSAX_Ch4WinLockOut                       (knx.paramByte(SAX_Ch4WinLockOut))
+// Kontaktänderung auswerten nach
+#define ParamSAX_Ch4WinWait                          (knx.paramByte(SAX_Ch4WinWait))
+// Nach dem Schließen
+#define ParamSAX_Ch4WinAfter                         ((knx.paramByte(SAX_Ch4WinAfter) & SAX_Ch4WinAfterMask) >> SAX_Ch4WinAfterShift)
+// Fensterkontakt
+#define ParamSAX_Ch4TWinOn                           ((bool)(knx.paramByte(SAX_Ch4TWinOn) & SAX_Ch4TWinOnMask))
+// Objekt Fensterkontakt
+#define ParamSAX_Ch4TWinInvert                       ((bool)(knx.paramByte(SAX_Ch4TWinInvert) & SAX_Ch4TWinInvertMask))
+// Bei offenem Fenster
+#define ParamSAX_Ch4TWinAction                       ((knx.paramByte(SAX_Ch4TWinAction) & SAX_Ch4TWinActionMask) >> SAX_Ch4TWinActionShift)
+// Verzögerung
+#define ParamSAX_Ch4TWinDelay                        (knx.paramByte(SAX_Ch4TWinDelay))
 // Funktion
 #define ParamSAX_Ch5FunctionSel                      ((knx.paramByte(SAX_Ch5FunctionSel) & SAX_Ch5FunctionSelMask) >> SAX_Ch5FunctionSelShift)
 // Phase
@@ -5779,6 +6535,48 @@
 #define ParamSAX_Ch5RestartKo                        ((bool)(knx.paramByte(SAX_Ch5RestartKo) & SAX_Ch5RestartKoMask))
 // Auszeit
 #define ParamSAX_Ch5RestartTime                      (knx.paramWord(SAX_Ch5RestartTime))
+// Nur messen (Relais dauerhaft ein)
+#define ParamSAX_Ch5MeasureOnly                      ((bool)(knx.paramByte(SAX_Ch5MeasureOnly) & SAX_Ch5MeasureOnlyMask))
+// Fensterkontakt
+#define ParamSAX_Ch5WinOn                            ((bool)(knx.paramByte(SAX_Ch5WinOn) & SAX_Ch5WinOnMask))
+// Eigener Kontakt für gekippt
+#define ParamSAX_Ch5WinTiltOn                        ((bool)(knx.paramByte(SAX_Ch5WinTiltOn) & SAX_Ch5WinTiltOnMask))
+// Objekt Fenster offen
+#define ParamSAX_Ch5WinOpenInvert                    ((bool)(knx.paramByte(SAX_Ch5WinOpenInvert) & SAX_Ch5WinOpenInvertMask))
+// Objekt Fenster gekippt
+#define ParamSAX_Ch5WinTiltInvert                    ((bool)(knx.paramByte(SAX_Ch5WinTiltInvert) & SAX_Ch5WinTiltInvertMask))
+// Fenster offen: Position anfahren
+#define ParamSAX_Ch5WinOpenPosCtl                    ((knx.paramByte(SAX_Ch5WinOpenPosCtl) & SAX_Ch5WinOpenPosCtlMask) >> SAX_Ch5WinOpenPosCtlShift)
+// Fenster offen: Lamelle
+#define ParamSAX_Ch5WinOpenSlatCtl                   ((knx.paramByte(SAX_Ch5WinOpenSlatCtl) & SAX_Ch5WinOpenSlatCtlMask) >> SAX_Ch5WinOpenSlatCtlShift)
+// Fenster gekippt: Position anfahren
+#define ParamSAX_Ch5WinTiltPosCtl                    ((knx.paramByte(SAX_Ch5WinTiltPosCtl) & SAX_Ch5WinTiltPosCtlMask) >> SAX_Ch5WinTiltPosCtlShift)
+// Fenster gekippt: Lamelle
+#define ParamSAX_Ch5WinTiltSlatCtl                   (knx.paramByte(SAX_Ch5WinTiltSlatCtl) & SAX_Ch5WinTiltSlatCtlMask)
+// Fenster offen: Position Höhe
+#define ParamSAX_Ch5WinOpenPos                       (knx.paramByte(SAX_Ch5WinOpenPos))
+// Fenster offen: Position Lamelle
+#define ParamSAX_Ch5WinOpenSlat                      (knx.paramByte(SAX_Ch5WinOpenSlat))
+// Fenster gekippt: Position Höhe
+#define ParamSAX_Ch5WinTiltPos                       (knx.paramByte(SAX_Ch5WinTiltPos))
+// Fenster gekippt: Position Lamelle
+#define ParamSAX_Ch5WinTiltSlat                      (knx.paramByte(SAX_Ch5WinTiltSlat))
+// Aussperrschutz (Fenster offen)
+#define ParamSAX_Ch5WinLockOutOn                     ((bool)(knx.paramByte(SAX_Ch5WinLockOutOn) & SAX_Ch5WinLockOutOnMask))
+// Aussperrschutz: nicht tiefer als
+#define ParamSAX_Ch5WinLockOut                       (knx.paramByte(SAX_Ch5WinLockOut))
+// Kontaktänderung auswerten nach
+#define ParamSAX_Ch5WinWait                          (knx.paramByte(SAX_Ch5WinWait))
+// Nach dem Schließen
+#define ParamSAX_Ch5WinAfter                         ((knx.paramByte(SAX_Ch5WinAfter) & SAX_Ch5WinAfterMask) >> SAX_Ch5WinAfterShift)
+// Fensterkontakt
+#define ParamSAX_Ch5TWinOn                           ((bool)(knx.paramByte(SAX_Ch5TWinOn) & SAX_Ch5TWinOnMask))
+// Objekt Fensterkontakt
+#define ParamSAX_Ch5TWinInvert                       ((bool)(knx.paramByte(SAX_Ch5TWinInvert) & SAX_Ch5TWinInvertMask))
+// Bei offenem Fenster
+#define ParamSAX_Ch5TWinAction                       ((knx.paramByte(SAX_Ch5TWinAction) & SAX_Ch5TWinActionMask) >> SAX_Ch5TWinActionShift)
+// Verzögerung
+#define ParamSAX_Ch5TWinDelay                        (knx.paramByte(SAX_Ch5TWinDelay))
 // Funktion
 #define ParamSAX_Ch6FunctionSel                      ((knx.paramByte(SAX_Ch6FunctionSel) & SAX_Ch6FunctionSelMask) >> SAX_Ch6FunctionSelShift)
 // Phase
@@ -5871,6 +6669,48 @@
 #define ParamSAX_Ch6RestartKo                        ((bool)(knx.paramByte(SAX_Ch6RestartKo) & SAX_Ch6RestartKoMask))
 // Auszeit
 #define ParamSAX_Ch6RestartTime                      (knx.paramWord(SAX_Ch6RestartTime))
+// Nur messen (Relais dauerhaft ein)
+#define ParamSAX_Ch6MeasureOnly                      ((bool)(knx.paramByte(SAX_Ch6MeasureOnly) & SAX_Ch6MeasureOnlyMask))
+// Fensterkontakt
+#define ParamSAX_Ch6WinOn                            ((bool)(knx.paramByte(SAX_Ch6WinOn) & SAX_Ch6WinOnMask))
+// Eigener Kontakt für gekippt
+#define ParamSAX_Ch6WinTiltOn                        ((bool)(knx.paramByte(SAX_Ch6WinTiltOn) & SAX_Ch6WinTiltOnMask))
+// Objekt Fenster offen
+#define ParamSAX_Ch6WinOpenInvert                    ((bool)(knx.paramByte(SAX_Ch6WinOpenInvert) & SAX_Ch6WinOpenInvertMask))
+// Objekt Fenster gekippt
+#define ParamSAX_Ch6WinTiltInvert                    ((bool)(knx.paramByte(SAX_Ch6WinTiltInvert) & SAX_Ch6WinTiltInvertMask))
+// Fenster offen: Position anfahren
+#define ParamSAX_Ch6WinOpenPosCtl                    ((knx.paramByte(SAX_Ch6WinOpenPosCtl) & SAX_Ch6WinOpenPosCtlMask) >> SAX_Ch6WinOpenPosCtlShift)
+// Fenster offen: Lamelle
+#define ParamSAX_Ch6WinOpenSlatCtl                   ((knx.paramByte(SAX_Ch6WinOpenSlatCtl) & SAX_Ch6WinOpenSlatCtlMask) >> SAX_Ch6WinOpenSlatCtlShift)
+// Fenster gekippt: Position anfahren
+#define ParamSAX_Ch6WinTiltPosCtl                    ((knx.paramByte(SAX_Ch6WinTiltPosCtl) & SAX_Ch6WinTiltPosCtlMask) >> SAX_Ch6WinTiltPosCtlShift)
+// Fenster gekippt: Lamelle
+#define ParamSAX_Ch6WinTiltSlatCtl                   (knx.paramByte(SAX_Ch6WinTiltSlatCtl) & SAX_Ch6WinTiltSlatCtlMask)
+// Fenster offen: Position Höhe
+#define ParamSAX_Ch6WinOpenPos                       (knx.paramByte(SAX_Ch6WinOpenPos))
+// Fenster offen: Position Lamelle
+#define ParamSAX_Ch6WinOpenSlat                      (knx.paramByte(SAX_Ch6WinOpenSlat))
+// Fenster gekippt: Position Höhe
+#define ParamSAX_Ch6WinTiltPos                       (knx.paramByte(SAX_Ch6WinTiltPos))
+// Fenster gekippt: Position Lamelle
+#define ParamSAX_Ch6WinTiltSlat                      (knx.paramByte(SAX_Ch6WinTiltSlat))
+// Aussperrschutz (Fenster offen)
+#define ParamSAX_Ch6WinLockOutOn                     ((bool)(knx.paramByte(SAX_Ch6WinLockOutOn) & SAX_Ch6WinLockOutOnMask))
+// Aussperrschutz: nicht tiefer als
+#define ParamSAX_Ch6WinLockOut                       (knx.paramByte(SAX_Ch6WinLockOut))
+// Kontaktänderung auswerten nach
+#define ParamSAX_Ch6WinWait                          (knx.paramByte(SAX_Ch6WinWait))
+// Nach dem Schließen
+#define ParamSAX_Ch6WinAfter                         ((knx.paramByte(SAX_Ch6WinAfter) & SAX_Ch6WinAfterMask) >> SAX_Ch6WinAfterShift)
+// Fensterkontakt
+#define ParamSAX_Ch6TWinOn                           ((bool)(knx.paramByte(SAX_Ch6TWinOn) & SAX_Ch6TWinOnMask))
+// Objekt Fensterkontakt
+#define ParamSAX_Ch6TWinInvert                       ((bool)(knx.paramByte(SAX_Ch6TWinInvert) & SAX_Ch6TWinInvertMask))
+// Bei offenem Fenster
+#define ParamSAX_Ch6TWinAction                       ((knx.paramByte(SAX_Ch6TWinAction) & SAX_Ch6TWinActionMask) >> SAX_Ch6TWinActionShift)
+// Verzögerung
+#define ParamSAX_Ch6TWinDelay                        (knx.paramByte(SAX_Ch6TWinDelay))
 // Funktion
 #define ParamSAX_Ch7FunctionSel                      ((knx.paramByte(SAX_Ch7FunctionSel) & SAX_Ch7FunctionSelMask) >> SAX_Ch7FunctionSelShift)
 // Phase
@@ -5963,6 +6803,48 @@
 #define ParamSAX_Ch7RestartKo                        ((bool)(knx.paramByte(SAX_Ch7RestartKo) & SAX_Ch7RestartKoMask))
 // Auszeit
 #define ParamSAX_Ch7RestartTime                      (knx.paramWord(SAX_Ch7RestartTime))
+// Nur messen (Relais dauerhaft ein)
+#define ParamSAX_Ch7MeasureOnly                      ((bool)(knx.paramByte(SAX_Ch7MeasureOnly) & SAX_Ch7MeasureOnlyMask))
+// Fensterkontakt
+#define ParamSAX_Ch7WinOn                            ((bool)(knx.paramByte(SAX_Ch7WinOn) & SAX_Ch7WinOnMask))
+// Eigener Kontakt für gekippt
+#define ParamSAX_Ch7WinTiltOn                        ((bool)(knx.paramByte(SAX_Ch7WinTiltOn) & SAX_Ch7WinTiltOnMask))
+// Objekt Fenster offen
+#define ParamSAX_Ch7WinOpenInvert                    ((bool)(knx.paramByte(SAX_Ch7WinOpenInvert) & SAX_Ch7WinOpenInvertMask))
+// Objekt Fenster gekippt
+#define ParamSAX_Ch7WinTiltInvert                    ((bool)(knx.paramByte(SAX_Ch7WinTiltInvert) & SAX_Ch7WinTiltInvertMask))
+// Fenster offen: Position anfahren
+#define ParamSAX_Ch7WinOpenPosCtl                    ((knx.paramByte(SAX_Ch7WinOpenPosCtl) & SAX_Ch7WinOpenPosCtlMask) >> SAX_Ch7WinOpenPosCtlShift)
+// Fenster offen: Lamelle
+#define ParamSAX_Ch7WinOpenSlatCtl                   ((knx.paramByte(SAX_Ch7WinOpenSlatCtl) & SAX_Ch7WinOpenSlatCtlMask) >> SAX_Ch7WinOpenSlatCtlShift)
+// Fenster gekippt: Position anfahren
+#define ParamSAX_Ch7WinTiltPosCtl                    ((knx.paramByte(SAX_Ch7WinTiltPosCtl) & SAX_Ch7WinTiltPosCtlMask) >> SAX_Ch7WinTiltPosCtlShift)
+// Fenster gekippt: Lamelle
+#define ParamSAX_Ch7WinTiltSlatCtl                   (knx.paramByte(SAX_Ch7WinTiltSlatCtl) & SAX_Ch7WinTiltSlatCtlMask)
+// Fenster offen: Position Höhe
+#define ParamSAX_Ch7WinOpenPos                       (knx.paramByte(SAX_Ch7WinOpenPos))
+// Fenster offen: Position Lamelle
+#define ParamSAX_Ch7WinOpenSlat                      (knx.paramByte(SAX_Ch7WinOpenSlat))
+// Fenster gekippt: Position Höhe
+#define ParamSAX_Ch7WinTiltPos                       (knx.paramByte(SAX_Ch7WinTiltPos))
+// Fenster gekippt: Position Lamelle
+#define ParamSAX_Ch7WinTiltSlat                      (knx.paramByte(SAX_Ch7WinTiltSlat))
+// Aussperrschutz (Fenster offen)
+#define ParamSAX_Ch7WinLockOutOn                     ((bool)(knx.paramByte(SAX_Ch7WinLockOutOn) & SAX_Ch7WinLockOutOnMask))
+// Aussperrschutz: nicht tiefer als
+#define ParamSAX_Ch7WinLockOut                       (knx.paramByte(SAX_Ch7WinLockOut))
+// Kontaktänderung auswerten nach
+#define ParamSAX_Ch7WinWait                          (knx.paramByte(SAX_Ch7WinWait))
+// Nach dem Schließen
+#define ParamSAX_Ch7WinAfter                         ((knx.paramByte(SAX_Ch7WinAfter) & SAX_Ch7WinAfterMask) >> SAX_Ch7WinAfterShift)
+// Fensterkontakt
+#define ParamSAX_Ch7TWinOn                           ((bool)(knx.paramByte(SAX_Ch7TWinOn) & SAX_Ch7TWinOnMask))
+// Objekt Fensterkontakt
+#define ParamSAX_Ch7TWinInvert                       ((bool)(knx.paramByte(SAX_Ch7TWinInvert) & SAX_Ch7TWinInvertMask))
+// Bei offenem Fenster
+#define ParamSAX_Ch7TWinAction                       ((knx.paramByte(SAX_Ch7TWinAction) & SAX_Ch7TWinActionMask) >> SAX_Ch7TWinActionShift)
+// Verzögerung
+#define ParamSAX_Ch7TWinDelay                        (knx.paramByte(SAX_Ch7TWinDelay))
 // Funktion
 #define ParamSAX_Ch8FunctionSel                      ((knx.paramByte(SAX_Ch8FunctionSel) & SAX_Ch8FunctionSelMask) >> SAX_Ch8FunctionSelShift)
 // Phase
@@ -6055,6 +6937,48 @@
 #define ParamSAX_Ch8RestartKo                        ((bool)(knx.paramByte(SAX_Ch8RestartKo) & SAX_Ch8RestartKoMask))
 // Auszeit
 #define ParamSAX_Ch8RestartTime                      (knx.paramWord(SAX_Ch8RestartTime))
+// Nur messen (Relais dauerhaft ein)
+#define ParamSAX_Ch8MeasureOnly                      ((bool)(knx.paramByte(SAX_Ch8MeasureOnly) & SAX_Ch8MeasureOnlyMask))
+// Fensterkontakt
+#define ParamSAX_Ch8WinOn                            ((bool)(knx.paramByte(SAX_Ch8WinOn) & SAX_Ch8WinOnMask))
+// Eigener Kontakt für gekippt
+#define ParamSAX_Ch8WinTiltOn                        ((bool)(knx.paramByte(SAX_Ch8WinTiltOn) & SAX_Ch8WinTiltOnMask))
+// Objekt Fenster offen
+#define ParamSAX_Ch8WinOpenInvert                    ((bool)(knx.paramByte(SAX_Ch8WinOpenInvert) & SAX_Ch8WinOpenInvertMask))
+// Objekt Fenster gekippt
+#define ParamSAX_Ch8WinTiltInvert                    ((bool)(knx.paramByte(SAX_Ch8WinTiltInvert) & SAX_Ch8WinTiltInvertMask))
+// Fenster offen: Position anfahren
+#define ParamSAX_Ch8WinOpenPosCtl                    ((knx.paramByte(SAX_Ch8WinOpenPosCtl) & SAX_Ch8WinOpenPosCtlMask) >> SAX_Ch8WinOpenPosCtlShift)
+// Fenster offen: Lamelle
+#define ParamSAX_Ch8WinOpenSlatCtl                   ((knx.paramByte(SAX_Ch8WinOpenSlatCtl) & SAX_Ch8WinOpenSlatCtlMask) >> SAX_Ch8WinOpenSlatCtlShift)
+// Fenster gekippt: Position anfahren
+#define ParamSAX_Ch8WinTiltPosCtl                    ((knx.paramByte(SAX_Ch8WinTiltPosCtl) & SAX_Ch8WinTiltPosCtlMask) >> SAX_Ch8WinTiltPosCtlShift)
+// Fenster gekippt: Lamelle
+#define ParamSAX_Ch8WinTiltSlatCtl                   (knx.paramByte(SAX_Ch8WinTiltSlatCtl) & SAX_Ch8WinTiltSlatCtlMask)
+// Fenster offen: Position Höhe
+#define ParamSAX_Ch8WinOpenPos                       (knx.paramByte(SAX_Ch8WinOpenPos))
+// Fenster offen: Position Lamelle
+#define ParamSAX_Ch8WinOpenSlat                      (knx.paramByte(SAX_Ch8WinOpenSlat))
+// Fenster gekippt: Position Höhe
+#define ParamSAX_Ch8WinTiltPos                       (knx.paramByte(SAX_Ch8WinTiltPos))
+// Fenster gekippt: Position Lamelle
+#define ParamSAX_Ch8WinTiltSlat                      (knx.paramByte(SAX_Ch8WinTiltSlat))
+// Aussperrschutz (Fenster offen)
+#define ParamSAX_Ch8WinLockOutOn                     ((bool)(knx.paramByte(SAX_Ch8WinLockOutOn) & SAX_Ch8WinLockOutOnMask))
+// Aussperrschutz: nicht tiefer als
+#define ParamSAX_Ch8WinLockOut                       (knx.paramByte(SAX_Ch8WinLockOut))
+// Kontaktänderung auswerten nach
+#define ParamSAX_Ch8WinWait                          (knx.paramByte(SAX_Ch8WinWait))
+// Nach dem Schließen
+#define ParamSAX_Ch8WinAfter                         ((knx.paramByte(SAX_Ch8WinAfter) & SAX_Ch8WinAfterMask) >> SAX_Ch8WinAfterShift)
+// Fensterkontakt
+#define ParamSAX_Ch8TWinOn                           ((bool)(knx.paramByte(SAX_Ch8TWinOn) & SAX_Ch8TWinOnMask))
+// Objekt Fensterkontakt
+#define ParamSAX_Ch8TWinInvert                       ((bool)(knx.paramByte(SAX_Ch8TWinInvert) & SAX_Ch8TWinInvertMask))
+// Bei offenem Fenster
+#define ParamSAX_Ch8TWinAction                       ((knx.paramByte(SAX_Ch8TWinAction) & SAX_Ch8TWinActionMask) >> SAX_Ch8TWinActionShift)
+// Verzögerung
+#define ParamSAX_Ch8TWinDelay                        (knx.paramByte(SAX_Ch8TWinDelay))
 // Funktion
 #define ParamSAX_Ch9FunctionSel                      ((knx.paramByte(SAX_Ch9FunctionSel) & SAX_Ch9FunctionSelMask) >> SAX_Ch9FunctionSelShift)
 // Phase
@@ -6147,6 +7071,48 @@
 #define ParamSAX_Ch9RestartKo                        ((bool)(knx.paramByte(SAX_Ch9RestartKo) & SAX_Ch9RestartKoMask))
 // Auszeit
 #define ParamSAX_Ch9RestartTime                      (knx.paramWord(SAX_Ch9RestartTime))
+// Nur messen (Relais dauerhaft ein)
+#define ParamSAX_Ch9MeasureOnly                      ((bool)(knx.paramByte(SAX_Ch9MeasureOnly) & SAX_Ch9MeasureOnlyMask))
+// Fensterkontakt
+#define ParamSAX_Ch9WinOn                            ((bool)(knx.paramByte(SAX_Ch9WinOn) & SAX_Ch9WinOnMask))
+// Eigener Kontakt für gekippt
+#define ParamSAX_Ch9WinTiltOn                        ((bool)(knx.paramByte(SAX_Ch9WinTiltOn) & SAX_Ch9WinTiltOnMask))
+// Objekt Fenster offen
+#define ParamSAX_Ch9WinOpenInvert                    ((bool)(knx.paramByte(SAX_Ch9WinOpenInvert) & SAX_Ch9WinOpenInvertMask))
+// Objekt Fenster gekippt
+#define ParamSAX_Ch9WinTiltInvert                    ((bool)(knx.paramByte(SAX_Ch9WinTiltInvert) & SAX_Ch9WinTiltInvertMask))
+// Fenster offen: Position anfahren
+#define ParamSAX_Ch9WinOpenPosCtl                    ((knx.paramByte(SAX_Ch9WinOpenPosCtl) & SAX_Ch9WinOpenPosCtlMask) >> SAX_Ch9WinOpenPosCtlShift)
+// Fenster offen: Lamelle
+#define ParamSAX_Ch9WinOpenSlatCtl                   ((knx.paramByte(SAX_Ch9WinOpenSlatCtl) & SAX_Ch9WinOpenSlatCtlMask) >> SAX_Ch9WinOpenSlatCtlShift)
+// Fenster gekippt: Position anfahren
+#define ParamSAX_Ch9WinTiltPosCtl                    ((knx.paramByte(SAX_Ch9WinTiltPosCtl) & SAX_Ch9WinTiltPosCtlMask) >> SAX_Ch9WinTiltPosCtlShift)
+// Fenster gekippt: Lamelle
+#define ParamSAX_Ch9WinTiltSlatCtl                   (knx.paramByte(SAX_Ch9WinTiltSlatCtl) & SAX_Ch9WinTiltSlatCtlMask)
+// Fenster offen: Position Höhe
+#define ParamSAX_Ch9WinOpenPos                       (knx.paramByte(SAX_Ch9WinOpenPos))
+// Fenster offen: Position Lamelle
+#define ParamSAX_Ch9WinOpenSlat                      (knx.paramByte(SAX_Ch9WinOpenSlat))
+// Fenster gekippt: Position Höhe
+#define ParamSAX_Ch9WinTiltPos                       (knx.paramByte(SAX_Ch9WinTiltPos))
+// Fenster gekippt: Position Lamelle
+#define ParamSAX_Ch9WinTiltSlat                      (knx.paramByte(SAX_Ch9WinTiltSlat))
+// Aussperrschutz (Fenster offen)
+#define ParamSAX_Ch9WinLockOutOn                     ((bool)(knx.paramByte(SAX_Ch9WinLockOutOn) & SAX_Ch9WinLockOutOnMask))
+// Aussperrschutz: nicht tiefer als
+#define ParamSAX_Ch9WinLockOut                       (knx.paramByte(SAX_Ch9WinLockOut))
+// Kontaktänderung auswerten nach
+#define ParamSAX_Ch9WinWait                          (knx.paramByte(SAX_Ch9WinWait))
+// Nach dem Schließen
+#define ParamSAX_Ch9WinAfter                         ((knx.paramByte(SAX_Ch9WinAfter) & SAX_Ch9WinAfterMask) >> SAX_Ch9WinAfterShift)
+// Fensterkontakt
+#define ParamSAX_Ch9TWinOn                           ((bool)(knx.paramByte(SAX_Ch9TWinOn) & SAX_Ch9TWinOnMask))
+// Objekt Fensterkontakt
+#define ParamSAX_Ch9TWinInvert                       ((bool)(knx.paramByte(SAX_Ch9TWinInvert) & SAX_Ch9TWinInvertMask))
+// Bei offenem Fenster
+#define ParamSAX_Ch9TWinAction                       ((knx.paramByte(SAX_Ch9TWinAction) & SAX_Ch9TWinActionMask) >> SAX_Ch9TWinActionShift)
+// Verzögerung
+#define ParamSAX_Ch9TWinDelay                        (knx.paramByte(SAX_Ch9TWinDelay))
 // Funktion
 #define ParamSAX_Ch10FunctionSel                     ((knx.paramByte(SAX_Ch10FunctionSel) & SAX_Ch10FunctionSelMask) >> SAX_Ch10FunctionSelShift)
 // Phase
@@ -6239,6 +7205,48 @@
 #define ParamSAX_Ch10RestartKo                       ((bool)(knx.paramByte(SAX_Ch10RestartKo) & SAX_Ch10RestartKoMask))
 // Auszeit
 #define ParamSAX_Ch10RestartTime                     (knx.paramWord(SAX_Ch10RestartTime))
+// Nur messen (Relais dauerhaft ein)
+#define ParamSAX_Ch10MeasureOnly                     ((bool)(knx.paramByte(SAX_Ch10MeasureOnly) & SAX_Ch10MeasureOnlyMask))
+// Fensterkontakt
+#define ParamSAX_Ch10WinOn                           ((bool)(knx.paramByte(SAX_Ch10WinOn) & SAX_Ch10WinOnMask))
+// Eigener Kontakt für gekippt
+#define ParamSAX_Ch10WinTiltOn                       ((bool)(knx.paramByte(SAX_Ch10WinTiltOn) & SAX_Ch10WinTiltOnMask))
+// Objekt Fenster offen
+#define ParamSAX_Ch10WinOpenInvert                   ((bool)(knx.paramByte(SAX_Ch10WinOpenInvert) & SAX_Ch10WinOpenInvertMask))
+// Objekt Fenster gekippt
+#define ParamSAX_Ch10WinTiltInvert                   ((bool)(knx.paramByte(SAX_Ch10WinTiltInvert) & SAX_Ch10WinTiltInvertMask))
+// Fenster offen: Position anfahren
+#define ParamSAX_Ch10WinOpenPosCtl                   ((knx.paramByte(SAX_Ch10WinOpenPosCtl) & SAX_Ch10WinOpenPosCtlMask) >> SAX_Ch10WinOpenPosCtlShift)
+// Fenster offen: Lamelle
+#define ParamSAX_Ch10WinOpenSlatCtl                  ((knx.paramByte(SAX_Ch10WinOpenSlatCtl) & SAX_Ch10WinOpenSlatCtlMask) >> SAX_Ch10WinOpenSlatCtlShift)
+// Fenster gekippt: Position anfahren
+#define ParamSAX_Ch10WinTiltPosCtl                   ((knx.paramByte(SAX_Ch10WinTiltPosCtl) & SAX_Ch10WinTiltPosCtlMask) >> SAX_Ch10WinTiltPosCtlShift)
+// Fenster gekippt: Lamelle
+#define ParamSAX_Ch10WinTiltSlatCtl                  (knx.paramByte(SAX_Ch10WinTiltSlatCtl) & SAX_Ch10WinTiltSlatCtlMask)
+// Fenster offen: Position Höhe
+#define ParamSAX_Ch10WinOpenPos                      (knx.paramByte(SAX_Ch10WinOpenPos))
+// Fenster offen: Position Lamelle
+#define ParamSAX_Ch10WinOpenSlat                     (knx.paramByte(SAX_Ch10WinOpenSlat))
+// Fenster gekippt: Position Höhe
+#define ParamSAX_Ch10WinTiltPos                      (knx.paramByte(SAX_Ch10WinTiltPos))
+// Fenster gekippt: Position Lamelle
+#define ParamSAX_Ch10WinTiltSlat                     (knx.paramByte(SAX_Ch10WinTiltSlat))
+// Aussperrschutz (Fenster offen)
+#define ParamSAX_Ch10WinLockOutOn                    ((bool)(knx.paramByte(SAX_Ch10WinLockOutOn) & SAX_Ch10WinLockOutOnMask))
+// Aussperrschutz: nicht tiefer als
+#define ParamSAX_Ch10WinLockOut                      (knx.paramByte(SAX_Ch10WinLockOut))
+// Kontaktänderung auswerten nach
+#define ParamSAX_Ch10WinWait                         (knx.paramByte(SAX_Ch10WinWait))
+// Nach dem Schließen
+#define ParamSAX_Ch10WinAfter                        ((knx.paramByte(SAX_Ch10WinAfter) & SAX_Ch10WinAfterMask) >> SAX_Ch10WinAfterShift)
+// Fensterkontakt
+#define ParamSAX_Ch10TWinOn                          ((bool)(knx.paramByte(SAX_Ch10TWinOn) & SAX_Ch10TWinOnMask))
+// Objekt Fensterkontakt
+#define ParamSAX_Ch10TWinInvert                      ((bool)(knx.paramByte(SAX_Ch10TWinInvert) & SAX_Ch10TWinInvertMask))
+// Bei offenem Fenster
+#define ParamSAX_Ch10TWinAction                      ((knx.paramByte(SAX_Ch10TWinAction) & SAX_Ch10TWinActionMask) >> SAX_Ch10TWinActionShift)
+// Verzögerung
+#define ParamSAX_Ch10TWinDelay                       (knx.paramByte(SAX_Ch10TWinDelay))
 // Funktion
 #define ParamSAX_Ch11FunctionSel                     ((knx.paramByte(SAX_Ch11FunctionSel) & SAX_Ch11FunctionSelMask) >> SAX_Ch11FunctionSelShift)
 // Phase
@@ -6331,6 +7339,48 @@
 #define ParamSAX_Ch11RestartKo                       ((bool)(knx.paramByte(SAX_Ch11RestartKo) & SAX_Ch11RestartKoMask))
 // Auszeit
 #define ParamSAX_Ch11RestartTime                     (knx.paramWord(SAX_Ch11RestartTime))
+// Nur messen (Relais dauerhaft ein)
+#define ParamSAX_Ch11MeasureOnly                     ((bool)(knx.paramByte(SAX_Ch11MeasureOnly) & SAX_Ch11MeasureOnlyMask))
+// Fensterkontakt
+#define ParamSAX_Ch11WinOn                           ((bool)(knx.paramByte(SAX_Ch11WinOn) & SAX_Ch11WinOnMask))
+// Eigener Kontakt für gekippt
+#define ParamSAX_Ch11WinTiltOn                       ((bool)(knx.paramByte(SAX_Ch11WinTiltOn) & SAX_Ch11WinTiltOnMask))
+// Objekt Fenster offen
+#define ParamSAX_Ch11WinOpenInvert                   ((bool)(knx.paramByte(SAX_Ch11WinOpenInvert) & SAX_Ch11WinOpenInvertMask))
+// Objekt Fenster gekippt
+#define ParamSAX_Ch11WinTiltInvert                   ((bool)(knx.paramByte(SAX_Ch11WinTiltInvert) & SAX_Ch11WinTiltInvertMask))
+// Fenster offen: Position anfahren
+#define ParamSAX_Ch11WinOpenPosCtl                   ((knx.paramByte(SAX_Ch11WinOpenPosCtl) & SAX_Ch11WinOpenPosCtlMask) >> SAX_Ch11WinOpenPosCtlShift)
+// Fenster offen: Lamelle
+#define ParamSAX_Ch11WinOpenSlatCtl                  ((knx.paramByte(SAX_Ch11WinOpenSlatCtl) & SAX_Ch11WinOpenSlatCtlMask) >> SAX_Ch11WinOpenSlatCtlShift)
+// Fenster gekippt: Position anfahren
+#define ParamSAX_Ch11WinTiltPosCtl                   ((knx.paramByte(SAX_Ch11WinTiltPosCtl) & SAX_Ch11WinTiltPosCtlMask) >> SAX_Ch11WinTiltPosCtlShift)
+// Fenster gekippt: Lamelle
+#define ParamSAX_Ch11WinTiltSlatCtl                  (knx.paramByte(SAX_Ch11WinTiltSlatCtl) & SAX_Ch11WinTiltSlatCtlMask)
+// Fenster offen: Position Höhe
+#define ParamSAX_Ch11WinOpenPos                      (knx.paramByte(SAX_Ch11WinOpenPos))
+// Fenster offen: Position Lamelle
+#define ParamSAX_Ch11WinOpenSlat                     (knx.paramByte(SAX_Ch11WinOpenSlat))
+// Fenster gekippt: Position Höhe
+#define ParamSAX_Ch11WinTiltPos                      (knx.paramByte(SAX_Ch11WinTiltPos))
+// Fenster gekippt: Position Lamelle
+#define ParamSAX_Ch11WinTiltSlat                     (knx.paramByte(SAX_Ch11WinTiltSlat))
+// Aussperrschutz (Fenster offen)
+#define ParamSAX_Ch11WinLockOutOn                    ((bool)(knx.paramByte(SAX_Ch11WinLockOutOn) & SAX_Ch11WinLockOutOnMask))
+// Aussperrschutz: nicht tiefer als
+#define ParamSAX_Ch11WinLockOut                      (knx.paramByte(SAX_Ch11WinLockOut))
+// Kontaktänderung auswerten nach
+#define ParamSAX_Ch11WinWait                         (knx.paramByte(SAX_Ch11WinWait))
+// Nach dem Schließen
+#define ParamSAX_Ch11WinAfter                        ((knx.paramByte(SAX_Ch11WinAfter) & SAX_Ch11WinAfterMask) >> SAX_Ch11WinAfterShift)
+// Fensterkontakt
+#define ParamSAX_Ch11TWinOn                          ((bool)(knx.paramByte(SAX_Ch11TWinOn) & SAX_Ch11TWinOnMask))
+// Objekt Fensterkontakt
+#define ParamSAX_Ch11TWinInvert                      ((bool)(knx.paramByte(SAX_Ch11TWinInvert) & SAX_Ch11TWinInvertMask))
+// Bei offenem Fenster
+#define ParamSAX_Ch11TWinAction                      ((knx.paramByte(SAX_Ch11TWinAction) & SAX_Ch11TWinActionMask) >> SAX_Ch11TWinActionShift)
+// Verzögerung
+#define ParamSAX_Ch11TWinDelay                       (knx.paramByte(SAX_Ch11TWinDelay))
 // Funktion
 #define ParamSAX_Ch12FunctionSel                     ((knx.paramByte(SAX_Ch12FunctionSel) & SAX_Ch12FunctionSelMask) >> SAX_Ch12FunctionSelShift)
 // Phase
@@ -6423,6 +7473,48 @@
 #define ParamSAX_Ch12RestartKo                       ((bool)(knx.paramByte(SAX_Ch12RestartKo) & SAX_Ch12RestartKoMask))
 // Auszeit
 #define ParamSAX_Ch12RestartTime                     (knx.paramWord(SAX_Ch12RestartTime))
+// Nur messen (Relais dauerhaft ein)
+#define ParamSAX_Ch12MeasureOnly                     ((bool)(knx.paramByte(SAX_Ch12MeasureOnly) & SAX_Ch12MeasureOnlyMask))
+// Fensterkontakt
+#define ParamSAX_Ch12WinOn                           ((bool)(knx.paramByte(SAX_Ch12WinOn) & SAX_Ch12WinOnMask))
+// Eigener Kontakt für gekippt
+#define ParamSAX_Ch12WinTiltOn                       ((bool)(knx.paramByte(SAX_Ch12WinTiltOn) & SAX_Ch12WinTiltOnMask))
+// Objekt Fenster offen
+#define ParamSAX_Ch12WinOpenInvert                   ((bool)(knx.paramByte(SAX_Ch12WinOpenInvert) & SAX_Ch12WinOpenInvertMask))
+// Objekt Fenster gekippt
+#define ParamSAX_Ch12WinTiltInvert                   ((bool)(knx.paramByte(SAX_Ch12WinTiltInvert) & SAX_Ch12WinTiltInvertMask))
+// Fenster offen: Position anfahren
+#define ParamSAX_Ch12WinOpenPosCtl                   ((knx.paramByte(SAX_Ch12WinOpenPosCtl) & SAX_Ch12WinOpenPosCtlMask) >> SAX_Ch12WinOpenPosCtlShift)
+// Fenster offen: Lamelle
+#define ParamSAX_Ch12WinOpenSlatCtl                  ((knx.paramByte(SAX_Ch12WinOpenSlatCtl) & SAX_Ch12WinOpenSlatCtlMask) >> SAX_Ch12WinOpenSlatCtlShift)
+// Fenster gekippt: Position anfahren
+#define ParamSAX_Ch12WinTiltPosCtl                   ((knx.paramByte(SAX_Ch12WinTiltPosCtl) & SAX_Ch12WinTiltPosCtlMask) >> SAX_Ch12WinTiltPosCtlShift)
+// Fenster gekippt: Lamelle
+#define ParamSAX_Ch12WinTiltSlatCtl                  (knx.paramByte(SAX_Ch12WinTiltSlatCtl) & SAX_Ch12WinTiltSlatCtlMask)
+// Fenster offen: Position Höhe
+#define ParamSAX_Ch12WinOpenPos                      (knx.paramByte(SAX_Ch12WinOpenPos))
+// Fenster offen: Position Lamelle
+#define ParamSAX_Ch12WinOpenSlat                     (knx.paramByte(SAX_Ch12WinOpenSlat))
+// Fenster gekippt: Position Höhe
+#define ParamSAX_Ch12WinTiltPos                      (knx.paramByte(SAX_Ch12WinTiltPos))
+// Fenster gekippt: Position Lamelle
+#define ParamSAX_Ch12WinTiltSlat                     (knx.paramByte(SAX_Ch12WinTiltSlat))
+// Aussperrschutz (Fenster offen)
+#define ParamSAX_Ch12WinLockOutOn                    ((bool)(knx.paramByte(SAX_Ch12WinLockOutOn) & SAX_Ch12WinLockOutOnMask))
+// Aussperrschutz: nicht tiefer als
+#define ParamSAX_Ch12WinLockOut                      (knx.paramByte(SAX_Ch12WinLockOut))
+// Kontaktänderung auswerten nach
+#define ParamSAX_Ch12WinWait                         (knx.paramByte(SAX_Ch12WinWait))
+// Nach dem Schließen
+#define ParamSAX_Ch12WinAfter                        ((knx.paramByte(SAX_Ch12WinAfter) & SAX_Ch12WinAfterMask) >> SAX_Ch12WinAfterShift)
+// Fensterkontakt
+#define ParamSAX_Ch12TWinOn                          ((bool)(knx.paramByte(SAX_Ch12TWinOn) & SAX_Ch12TWinOnMask))
+// Objekt Fensterkontakt
+#define ParamSAX_Ch12TWinInvert                      ((bool)(knx.paramByte(SAX_Ch12TWinInvert) & SAX_Ch12TWinInvertMask))
+// Bei offenem Fenster
+#define ParamSAX_Ch12TWinAction                      ((knx.paramByte(SAX_Ch12TWinAction) & SAX_Ch12TWinActionMask) >> SAX_Ch12TWinActionShift)
+// Verzögerung
+#define ParamSAX_Ch12TWinDelay                       (knx.paramByte(SAX_Ch12TWinDelay))
 // Leistung je Phase senden
 #define ParamSAX_PhasePowerSend                      ((bool)(knx.paramByte(SAX_PhasePowerSend) & SAX_PhasePowerSendMask))
 // Phasen automatisch erkennen
@@ -6457,325 +7549,373 @@
 #define SAX_KoCh1Over 616
 #define SAX_KoCh1Restart 617
 #define SAX_KoCh1Restarting 618
-#define SAX_KoCh2UpDown 619
-#define SAX_KoCh2StopStep 620
-#define SAX_KoCh2Position 621
-#define SAX_KoCh2SlatPosition 622
-#define SAX_KoCh2PositionStatus 623
-#define SAX_KoCh2SlatStatus 624
-#define SAX_KoCh2Moving 625
-#define SAX_KoCh2TopEnd 626
-#define SAX_KoCh2BottomEnd 627
-#define SAX_KoCh2Lock 628
-#define SAX_KoCh2Learn 629
-#define SAX_KoCh2Actual 630
-#define SAX_KoCh2Setpoint 631
-#define SAX_KoCh2SetpointStatus 632
-#define SAX_KoCh2HeatCool 633
-#define SAX_KoCh2Output 634
-#define SAX_KoCh2Fault 635
-#define SAX_KoCh2PhaseFault 636
-#define SAX_KoCh2Force 637
-#define SAX_KoCh2Link 638
-#define SAX_KoCh2Hours 639
-#define SAX_KoCh2Cycles 640
-#define SAX_KoCh2CounterReset 641
-#define SAX_KoCh2Maintenance 642
-#define SAX_KoCh2Load 643
-#define SAX_KoCh2Under 644
-#define SAX_KoCh2Over 645
-#define SAX_KoCh2Restart 646
-#define SAX_KoCh2Restarting 647
-#define SAX_KoCh3UpDown 648
-#define SAX_KoCh3StopStep 649
-#define SAX_KoCh3Position 650
-#define SAX_KoCh3SlatPosition 651
-#define SAX_KoCh3PositionStatus 652
-#define SAX_KoCh3SlatStatus 653
-#define SAX_KoCh3Moving 654
-#define SAX_KoCh3TopEnd 655
-#define SAX_KoCh3BottomEnd 656
-#define SAX_KoCh3Lock 657
-#define SAX_KoCh3Learn 658
-#define SAX_KoCh3Actual 659
-#define SAX_KoCh3Setpoint 660
-#define SAX_KoCh3SetpointStatus 661
-#define SAX_KoCh3HeatCool 662
-#define SAX_KoCh3Output 663
-#define SAX_KoCh3Fault 664
-#define SAX_KoCh3PhaseFault 665
-#define SAX_KoCh3Force 666
-#define SAX_KoCh3Link 667
-#define SAX_KoCh3Hours 668
-#define SAX_KoCh3Cycles 669
-#define SAX_KoCh3CounterReset 670
-#define SAX_KoCh3Maintenance 671
-#define SAX_KoCh3Load 672
-#define SAX_KoCh3Under 673
-#define SAX_KoCh3Over 674
-#define SAX_KoCh3Restart 675
-#define SAX_KoCh3Restarting 676
-#define SAX_KoCh4UpDown 677
-#define SAX_KoCh4StopStep 678
-#define SAX_KoCh4Position 679
-#define SAX_KoCh4SlatPosition 680
-#define SAX_KoCh4PositionStatus 681
-#define SAX_KoCh4SlatStatus 682
-#define SAX_KoCh4Moving 683
-#define SAX_KoCh4TopEnd 684
-#define SAX_KoCh4BottomEnd 685
-#define SAX_KoCh4Lock 686
-#define SAX_KoCh4Learn 687
-#define SAX_KoCh4Actual 688
-#define SAX_KoCh4Setpoint 689
-#define SAX_KoCh4SetpointStatus 690
-#define SAX_KoCh4HeatCool 691
-#define SAX_KoCh4Output 692
-#define SAX_KoCh4Fault 693
-#define SAX_KoCh4PhaseFault 694
-#define SAX_KoCh4Force 695
-#define SAX_KoCh4Link 696
-#define SAX_KoCh4Hours 697
-#define SAX_KoCh4Cycles 698
-#define SAX_KoCh4CounterReset 699
-#define SAX_KoCh4Maintenance 700
-#define SAX_KoCh4Load 701
-#define SAX_KoCh4Under 702
-#define SAX_KoCh4Over 703
-#define SAX_KoCh4Restart 704
-#define SAX_KoCh4Restarting 705
-#define SAX_KoCh5UpDown 706
-#define SAX_KoCh5StopStep 707
-#define SAX_KoCh5Position 708
-#define SAX_KoCh5SlatPosition 709
-#define SAX_KoCh5PositionStatus 710
-#define SAX_KoCh5SlatStatus 711
-#define SAX_KoCh5Moving 712
-#define SAX_KoCh5TopEnd 713
-#define SAX_KoCh5BottomEnd 714
-#define SAX_KoCh5Lock 715
-#define SAX_KoCh5Learn 716
-#define SAX_KoCh5Actual 717
-#define SAX_KoCh5Setpoint 718
-#define SAX_KoCh5SetpointStatus 719
-#define SAX_KoCh5HeatCool 720
-#define SAX_KoCh5Output 721
-#define SAX_KoCh5Fault 722
-#define SAX_KoCh5PhaseFault 723
-#define SAX_KoCh5Force 724
-#define SAX_KoCh5Link 725
-#define SAX_KoCh5Hours 726
-#define SAX_KoCh5Cycles 727
-#define SAX_KoCh5CounterReset 728
-#define SAX_KoCh5Maintenance 729
-#define SAX_KoCh5Load 730
-#define SAX_KoCh5Under 731
-#define SAX_KoCh5Over 732
-#define SAX_KoCh5Restart 733
-#define SAX_KoCh5Restarting 734
-#define SAX_KoCh6UpDown 735
-#define SAX_KoCh6StopStep 736
-#define SAX_KoCh6Position 737
-#define SAX_KoCh6SlatPosition 738
-#define SAX_KoCh6PositionStatus 739
-#define SAX_KoCh6SlatStatus 740
-#define SAX_KoCh6Moving 741
-#define SAX_KoCh6TopEnd 742
-#define SAX_KoCh6BottomEnd 743
-#define SAX_KoCh6Lock 744
-#define SAX_KoCh6Learn 745
-#define SAX_KoCh6Actual 746
-#define SAX_KoCh6Setpoint 747
-#define SAX_KoCh6SetpointStatus 748
-#define SAX_KoCh6HeatCool 749
-#define SAX_KoCh6Output 750
-#define SAX_KoCh6Fault 751
-#define SAX_KoCh6PhaseFault 752
-#define SAX_KoCh6Force 753
-#define SAX_KoCh6Link 754
-#define SAX_KoCh6Hours 755
-#define SAX_KoCh6Cycles 756
-#define SAX_KoCh6CounterReset 757
-#define SAX_KoCh6Maintenance 758
-#define SAX_KoCh6Load 759
-#define SAX_KoCh6Under 760
-#define SAX_KoCh6Over 761
-#define SAX_KoCh6Restart 762
-#define SAX_KoCh6Restarting 763
-#define SAX_KoCh7UpDown 764
-#define SAX_KoCh7StopStep 765
-#define SAX_KoCh7Position 766
-#define SAX_KoCh7SlatPosition 767
-#define SAX_KoCh7PositionStatus 768
-#define SAX_KoCh7SlatStatus 769
-#define SAX_KoCh7Moving 770
-#define SAX_KoCh7TopEnd 771
-#define SAX_KoCh7BottomEnd 772
-#define SAX_KoCh7Lock 773
-#define SAX_KoCh7Learn 774
-#define SAX_KoCh7Actual 775
-#define SAX_KoCh7Setpoint 776
-#define SAX_KoCh7SetpointStatus 777
-#define SAX_KoCh7HeatCool 778
-#define SAX_KoCh7Output 779
-#define SAX_KoCh7Fault 780
-#define SAX_KoCh7PhaseFault 781
-#define SAX_KoCh7Force 782
-#define SAX_KoCh7Link 783
-#define SAX_KoCh7Hours 784
-#define SAX_KoCh7Cycles 785
-#define SAX_KoCh7CounterReset 786
-#define SAX_KoCh7Maintenance 787
-#define SAX_KoCh7Load 788
-#define SAX_KoCh7Under 789
-#define SAX_KoCh7Over 790
-#define SAX_KoCh7Restart 791
-#define SAX_KoCh7Restarting 792
-#define SAX_KoCh8UpDown 793
-#define SAX_KoCh8StopStep 794
-#define SAX_KoCh8Position 795
-#define SAX_KoCh8SlatPosition 796
-#define SAX_KoCh8PositionStatus 797
-#define SAX_KoCh8SlatStatus 798
-#define SAX_KoCh8Moving 799
-#define SAX_KoCh8TopEnd 800
-#define SAX_KoCh8BottomEnd 801
-#define SAX_KoCh8Lock 802
-#define SAX_KoCh8Learn 803
-#define SAX_KoCh8Actual 804
-#define SAX_KoCh8Setpoint 805
-#define SAX_KoCh8SetpointStatus 806
-#define SAX_KoCh8HeatCool 807
-#define SAX_KoCh8Output 808
-#define SAX_KoCh8Fault 809
-#define SAX_KoCh8PhaseFault 810
-#define SAX_KoCh8Force 811
-#define SAX_KoCh8Link 812
-#define SAX_KoCh8Hours 813
-#define SAX_KoCh8Cycles 814
-#define SAX_KoCh8CounterReset 815
-#define SAX_KoCh8Maintenance 816
-#define SAX_KoCh8Load 817
-#define SAX_KoCh8Under 818
-#define SAX_KoCh8Over 819
-#define SAX_KoCh8Restart 820
-#define SAX_KoCh8Restarting 821
-#define SAX_KoCh9UpDown 822
-#define SAX_KoCh9StopStep 823
-#define SAX_KoCh9Position 824
-#define SAX_KoCh9SlatPosition 825
-#define SAX_KoCh9PositionStatus 826
-#define SAX_KoCh9SlatStatus 827
-#define SAX_KoCh9Moving 828
-#define SAX_KoCh9TopEnd 829
-#define SAX_KoCh9BottomEnd 830
-#define SAX_KoCh9Lock 831
-#define SAX_KoCh9Learn 832
-#define SAX_KoCh9Actual 833
-#define SAX_KoCh9Setpoint 834
-#define SAX_KoCh9SetpointStatus 835
-#define SAX_KoCh9HeatCool 836
-#define SAX_KoCh9Output 837
-#define SAX_KoCh9Fault 838
-#define SAX_KoCh9PhaseFault 839
-#define SAX_KoCh9Force 840
-#define SAX_KoCh9Link 841
-#define SAX_KoCh9Hours 842
-#define SAX_KoCh9Cycles 843
-#define SAX_KoCh9CounterReset 844
-#define SAX_KoCh9Maintenance 845
-#define SAX_KoCh9Load 846
-#define SAX_KoCh9Under 847
-#define SAX_KoCh9Over 848
-#define SAX_KoCh9Restart 849
-#define SAX_KoCh9Restarting 850
-#define SAX_KoCh10UpDown 851
-#define SAX_KoCh10StopStep 852
-#define SAX_KoCh10Position 853
-#define SAX_KoCh10SlatPosition 854
-#define SAX_KoCh10PositionStatus 855
-#define SAX_KoCh10SlatStatus 856
-#define SAX_KoCh10Moving 857
-#define SAX_KoCh10TopEnd 858
-#define SAX_KoCh10BottomEnd 859
-#define SAX_KoCh10Lock 860
-#define SAX_KoCh10Learn 861
-#define SAX_KoCh10Actual 862
-#define SAX_KoCh10Setpoint 863
-#define SAX_KoCh10SetpointStatus 864
-#define SAX_KoCh10HeatCool 865
-#define SAX_KoCh10Output 866
-#define SAX_KoCh10Fault 867
-#define SAX_KoCh10PhaseFault 868
-#define SAX_KoCh10Force 869
-#define SAX_KoCh10Link 870
-#define SAX_KoCh10Hours 871
-#define SAX_KoCh10Cycles 872
-#define SAX_KoCh10CounterReset 873
-#define SAX_KoCh10Maintenance 874
-#define SAX_KoCh10Load 875
-#define SAX_KoCh10Under 876
-#define SAX_KoCh10Over 877
-#define SAX_KoCh10Restart 878
-#define SAX_KoCh10Restarting 879
-#define SAX_KoCh11UpDown 880
-#define SAX_KoCh11StopStep 881
-#define SAX_KoCh11Position 882
-#define SAX_KoCh11SlatPosition 883
-#define SAX_KoCh11PositionStatus 884
-#define SAX_KoCh11SlatStatus 885
-#define SAX_KoCh11Moving 886
-#define SAX_KoCh11TopEnd 887
-#define SAX_KoCh11BottomEnd 888
-#define SAX_KoCh11Lock 889
-#define SAX_KoCh11Learn 890
-#define SAX_KoCh11Actual 891
-#define SAX_KoCh11Setpoint 892
-#define SAX_KoCh11SetpointStatus 893
-#define SAX_KoCh11HeatCool 894
-#define SAX_KoCh11Output 895
-#define SAX_KoCh11Fault 896
-#define SAX_KoCh11PhaseFault 897
-#define SAX_KoCh11Force 898
-#define SAX_KoCh11Link 899
-#define SAX_KoCh11Hours 900
-#define SAX_KoCh11Cycles 901
-#define SAX_KoCh11CounterReset 902
-#define SAX_KoCh11Maintenance 903
-#define SAX_KoCh11Load 904
-#define SAX_KoCh11Under 905
-#define SAX_KoCh11Over 906
-#define SAX_KoCh11Restart 907
-#define SAX_KoCh11Restarting 908
-#define SAX_KoCh12UpDown 909
-#define SAX_KoCh12StopStep 910
-#define SAX_KoCh12Position 911
-#define SAX_KoCh12SlatPosition 912
-#define SAX_KoCh12PositionStatus 913
-#define SAX_KoCh12SlatStatus 914
-#define SAX_KoCh12Moving 915
-#define SAX_KoCh12TopEnd 916
-#define SAX_KoCh12BottomEnd 917
-#define SAX_KoCh12Lock 918
-#define SAX_KoCh12Learn 919
-#define SAX_KoCh12Actual 920
-#define SAX_KoCh12Setpoint 921
-#define SAX_KoCh12SetpointStatus 922
-#define SAX_KoCh12HeatCool 923
-#define SAX_KoCh12Output 924
-#define SAX_KoCh12Fault 925
-#define SAX_KoCh12PhaseFault 926
-#define SAX_KoCh12Force 927
-#define SAX_KoCh12Link 928
-#define SAX_KoCh12Hours 929
-#define SAX_KoCh12Cycles 930
-#define SAX_KoCh12CounterReset 931
-#define SAX_KoCh12Maintenance 932
-#define SAX_KoCh12Load 933
-#define SAX_KoCh12Under 934
-#define SAX_KoCh12Over 935
-#define SAX_KoCh12Restart 936
-#define SAX_KoCh12Restarting 937
+#define SAX_KoCh1WinOpen 619
+#define SAX_KoCh1WinTilt 620
+#define SAX_KoCh1WinLock 621
+#define SAX_KoCh1WinActive 622
+#define SAX_KoCh2UpDown 623
+#define SAX_KoCh2StopStep 624
+#define SAX_KoCh2Position 625
+#define SAX_KoCh2SlatPosition 626
+#define SAX_KoCh2PositionStatus 627
+#define SAX_KoCh2SlatStatus 628
+#define SAX_KoCh2Moving 629
+#define SAX_KoCh2TopEnd 630
+#define SAX_KoCh2BottomEnd 631
+#define SAX_KoCh2Lock 632
+#define SAX_KoCh2Learn 633
+#define SAX_KoCh2Actual 634
+#define SAX_KoCh2Setpoint 635
+#define SAX_KoCh2SetpointStatus 636
+#define SAX_KoCh2HeatCool 637
+#define SAX_KoCh2Output 638
+#define SAX_KoCh2Fault 639
+#define SAX_KoCh2PhaseFault 640
+#define SAX_KoCh2Force 641
+#define SAX_KoCh2Link 642
+#define SAX_KoCh2Hours 643
+#define SAX_KoCh2Cycles 644
+#define SAX_KoCh2CounterReset 645
+#define SAX_KoCh2Maintenance 646
+#define SAX_KoCh2Load 647
+#define SAX_KoCh2Under 648
+#define SAX_KoCh2Over 649
+#define SAX_KoCh2Restart 650
+#define SAX_KoCh2Restarting 651
+#define SAX_KoCh2WinOpen 652
+#define SAX_KoCh2WinTilt 653
+#define SAX_KoCh2WinLock 654
+#define SAX_KoCh2WinActive 655
+#define SAX_KoCh3UpDown 656
+#define SAX_KoCh3StopStep 657
+#define SAX_KoCh3Position 658
+#define SAX_KoCh3SlatPosition 659
+#define SAX_KoCh3PositionStatus 660
+#define SAX_KoCh3SlatStatus 661
+#define SAX_KoCh3Moving 662
+#define SAX_KoCh3TopEnd 663
+#define SAX_KoCh3BottomEnd 664
+#define SAX_KoCh3Lock 665
+#define SAX_KoCh3Learn 666
+#define SAX_KoCh3Actual 667
+#define SAX_KoCh3Setpoint 668
+#define SAX_KoCh3SetpointStatus 669
+#define SAX_KoCh3HeatCool 670
+#define SAX_KoCh3Output 671
+#define SAX_KoCh3Fault 672
+#define SAX_KoCh3PhaseFault 673
+#define SAX_KoCh3Force 674
+#define SAX_KoCh3Link 675
+#define SAX_KoCh3Hours 676
+#define SAX_KoCh3Cycles 677
+#define SAX_KoCh3CounterReset 678
+#define SAX_KoCh3Maintenance 679
+#define SAX_KoCh3Load 680
+#define SAX_KoCh3Under 681
+#define SAX_KoCh3Over 682
+#define SAX_KoCh3Restart 683
+#define SAX_KoCh3Restarting 684
+#define SAX_KoCh3WinOpen 685
+#define SAX_KoCh3WinTilt 686
+#define SAX_KoCh3WinLock 687
+#define SAX_KoCh3WinActive 688
+#define SAX_KoCh4UpDown 689
+#define SAX_KoCh4StopStep 690
+#define SAX_KoCh4Position 691
+#define SAX_KoCh4SlatPosition 692
+#define SAX_KoCh4PositionStatus 693
+#define SAX_KoCh4SlatStatus 694
+#define SAX_KoCh4Moving 695
+#define SAX_KoCh4TopEnd 696
+#define SAX_KoCh4BottomEnd 697
+#define SAX_KoCh4Lock 698
+#define SAX_KoCh4Learn 699
+#define SAX_KoCh4Actual 700
+#define SAX_KoCh4Setpoint 701
+#define SAX_KoCh4SetpointStatus 702
+#define SAX_KoCh4HeatCool 703
+#define SAX_KoCh4Output 704
+#define SAX_KoCh4Fault 705
+#define SAX_KoCh4PhaseFault 706
+#define SAX_KoCh4Force 707
+#define SAX_KoCh4Link 708
+#define SAX_KoCh4Hours 709
+#define SAX_KoCh4Cycles 710
+#define SAX_KoCh4CounterReset 711
+#define SAX_KoCh4Maintenance 712
+#define SAX_KoCh4Load 713
+#define SAX_KoCh4Under 714
+#define SAX_KoCh4Over 715
+#define SAX_KoCh4Restart 716
+#define SAX_KoCh4Restarting 717
+#define SAX_KoCh4WinOpen 718
+#define SAX_KoCh4WinTilt 719
+#define SAX_KoCh4WinLock 720
+#define SAX_KoCh4WinActive 721
+#define SAX_KoCh5UpDown 722
+#define SAX_KoCh5StopStep 723
+#define SAX_KoCh5Position 724
+#define SAX_KoCh5SlatPosition 725
+#define SAX_KoCh5PositionStatus 726
+#define SAX_KoCh5SlatStatus 727
+#define SAX_KoCh5Moving 728
+#define SAX_KoCh5TopEnd 729
+#define SAX_KoCh5BottomEnd 730
+#define SAX_KoCh5Lock 731
+#define SAX_KoCh5Learn 732
+#define SAX_KoCh5Actual 733
+#define SAX_KoCh5Setpoint 734
+#define SAX_KoCh5SetpointStatus 735
+#define SAX_KoCh5HeatCool 736
+#define SAX_KoCh5Output 737
+#define SAX_KoCh5Fault 738
+#define SAX_KoCh5PhaseFault 739
+#define SAX_KoCh5Force 740
+#define SAX_KoCh5Link 741
+#define SAX_KoCh5Hours 742
+#define SAX_KoCh5Cycles 743
+#define SAX_KoCh5CounterReset 744
+#define SAX_KoCh5Maintenance 745
+#define SAX_KoCh5Load 746
+#define SAX_KoCh5Under 747
+#define SAX_KoCh5Over 748
+#define SAX_KoCh5Restart 749
+#define SAX_KoCh5Restarting 750
+#define SAX_KoCh5WinOpen 751
+#define SAX_KoCh5WinTilt 752
+#define SAX_KoCh5WinLock 753
+#define SAX_KoCh5WinActive 754
+#define SAX_KoCh6UpDown 755
+#define SAX_KoCh6StopStep 756
+#define SAX_KoCh6Position 757
+#define SAX_KoCh6SlatPosition 758
+#define SAX_KoCh6PositionStatus 759
+#define SAX_KoCh6SlatStatus 760
+#define SAX_KoCh6Moving 761
+#define SAX_KoCh6TopEnd 762
+#define SAX_KoCh6BottomEnd 763
+#define SAX_KoCh6Lock 764
+#define SAX_KoCh6Learn 765
+#define SAX_KoCh6Actual 766
+#define SAX_KoCh6Setpoint 767
+#define SAX_KoCh6SetpointStatus 768
+#define SAX_KoCh6HeatCool 769
+#define SAX_KoCh6Output 770
+#define SAX_KoCh6Fault 771
+#define SAX_KoCh6PhaseFault 772
+#define SAX_KoCh6Force 773
+#define SAX_KoCh6Link 774
+#define SAX_KoCh6Hours 775
+#define SAX_KoCh6Cycles 776
+#define SAX_KoCh6CounterReset 777
+#define SAX_KoCh6Maintenance 778
+#define SAX_KoCh6Load 779
+#define SAX_KoCh6Under 780
+#define SAX_KoCh6Over 781
+#define SAX_KoCh6Restart 782
+#define SAX_KoCh6Restarting 783
+#define SAX_KoCh6WinOpen 784
+#define SAX_KoCh6WinTilt 785
+#define SAX_KoCh6WinLock 786
+#define SAX_KoCh6WinActive 787
+#define SAX_KoCh7UpDown 788
+#define SAX_KoCh7StopStep 789
+#define SAX_KoCh7Position 790
+#define SAX_KoCh7SlatPosition 791
+#define SAX_KoCh7PositionStatus 792
+#define SAX_KoCh7SlatStatus 793
+#define SAX_KoCh7Moving 794
+#define SAX_KoCh7TopEnd 795
+#define SAX_KoCh7BottomEnd 796
+#define SAX_KoCh7Lock 797
+#define SAX_KoCh7Learn 798
+#define SAX_KoCh7Actual 799
+#define SAX_KoCh7Setpoint 800
+#define SAX_KoCh7SetpointStatus 801
+#define SAX_KoCh7HeatCool 802
+#define SAX_KoCh7Output 803
+#define SAX_KoCh7Fault 804
+#define SAX_KoCh7PhaseFault 805
+#define SAX_KoCh7Force 806
+#define SAX_KoCh7Link 807
+#define SAX_KoCh7Hours 808
+#define SAX_KoCh7Cycles 809
+#define SAX_KoCh7CounterReset 810
+#define SAX_KoCh7Maintenance 811
+#define SAX_KoCh7Load 812
+#define SAX_KoCh7Under 813
+#define SAX_KoCh7Over 814
+#define SAX_KoCh7Restart 815
+#define SAX_KoCh7Restarting 816
+#define SAX_KoCh7WinOpen 817
+#define SAX_KoCh7WinTilt 818
+#define SAX_KoCh7WinLock 819
+#define SAX_KoCh7WinActive 820
+#define SAX_KoCh8UpDown 821
+#define SAX_KoCh8StopStep 822
+#define SAX_KoCh8Position 823
+#define SAX_KoCh8SlatPosition 824
+#define SAX_KoCh8PositionStatus 825
+#define SAX_KoCh8SlatStatus 826
+#define SAX_KoCh8Moving 827
+#define SAX_KoCh8TopEnd 828
+#define SAX_KoCh8BottomEnd 829
+#define SAX_KoCh8Lock 830
+#define SAX_KoCh8Learn 831
+#define SAX_KoCh8Actual 832
+#define SAX_KoCh8Setpoint 833
+#define SAX_KoCh8SetpointStatus 834
+#define SAX_KoCh8HeatCool 835
+#define SAX_KoCh8Output 836
+#define SAX_KoCh8Fault 837
+#define SAX_KoCh8PhaseFault 838
+#define SAX_KoCh8Force 839
+#define SAX_KoCh8Link 840
+#define SAX_KoCh8Hours 841
+#define SAX_KoCh8Cycles 842
+#define SAX_KoCh8CounterReset 843
+#define SAX_KoCh8Maintenance 844
+#define SAX_KoCh8Load 845
+#define SAX_KoCh8Under 846
+#define SAX_KoCh8Over 847
+#define SAX_KoCh8Restart 848
+#define SAX_KoCh8Restarting 849
+#define SAX_KoCh8WinOpen 850
+#define SAX_KoCh8WinTilt 851
+#define SAX_KoCh8WinLock 852
+#define SAX_KoCh8WinActive 853
+#define SAX_KoCh9UpDown 854
+#define SAX_KoCh9StopStep 855
+#define SAX_KoCh9Position 856
+#define SAX_KoCh9SlatPosition 857
+#define SAX_KoCh9PositionStatus 858
+#define SAX_KoCh9SlatStatus 859
+#define SAX_KoCh9Moving 860
+#define SAX_KoCh9TopEnd 861
+#define SAX_KoCh9BottomEnd 862
+#define SAX_KoCh9Lock 863
+#define SAX_KoCh9Learn 864
+#define SAX_KoCh9Actual 865
+#define SAX_KoCh9Setpoint 866
+#define SAX_KoCh9SetpointStatus 867
+#define SAX_KoCh9HeatCool 868
+#define SAX_KoCh9Output 869
+#define SAX_KoCh9Fault 870
+#define SAX_KoCh9PhaseFault 871
+#define SAX_KoCh9Force 872
+#define SAX_KoCh9Link 873
+#define SAX_KoCh9Hours 874
+#define SAX_KoCh9Cycles 875
+#define SAX_KoCh9CounterReset 876
+#define SAX_KoCh9Maintenance 877
+#define SAX_KoCh9Load 878
+#define SAX_KoCh9Under 879
+#define SAX_KoCh9Over 880
+#define SAX_KoCh9Restart 881
+#define SAX_KoCh9Restarting 882
+#define SAX_KoCh9WinOpen 883
+#define SAX_KoCh9WinTilt 884
+#define SAX_KoCh9WinLock 885
+#define SAX_KoCh9WinActive 886
+#define SAX_KoCh10UpDown 887
+#define SAX_KoCh10StopStep 888
+#define SAX_KoCh10Position 889
+#define SAX_KoCh10SlatPosition 890
+#define SAX_KoCh10PositionStatus 891
+#define SAX_KoCh10SlatStatus 892
+#define SAX_KoCh10Moving 893
+#define SAX_KoCh10TopEnd 894
+#define SAX_KoCh10BottomEnd 895
+#define SAX_KoCh10Lock 896
+#define SAX_KoCh10Learn 897
+#define SAX_KoCh10Actual 898
+#define SAX_KoCh10Setpoint 899
+#define SAX_KoCh10SetpointStatus 900
+#define SAX_KoCh10HeatCool 901
+#define SAX_KoCh10Output 902
+#define SAX_KoCh10Fault 903
+#define SAX_KoCh10PhaseFault 904
+#define SAX_KoCh10Force 905
+#define SAX_KoCh10Link 906
+#define SAX_KoCh10Hours 907
+#define SAX_KoCh10Cycles 908
+#define SAX_KoCh10CounterReset 909
+#define SAX_KoCh10Maintenance 910
+#define SAX_KoCh10Load 911
+#define SAX_KoCh10Under 912
+#define SAX_KoCh10Over 913
+#define SAX_KoCh10Restart 914
+#define SAX_KoCh10Restarting 915
+#define SAX_KoCh10WinOpen 916
+#define SAX_KoCh10WinTilt 917
+#define SAX_KoCh10WinLock 918
+#define SAX_KoCh10WinActive 919
+#define SAX_KoCh11UpDown 920
+#define SAX_KoCh11StopStep 921
+#define SAX_KoCh11Position 922
+#define SAX_KoCh11SlatPosition 923
+#define SAX_KoCh11PositionStatus 924
+#define SAX_KoCh11SlatStatus 925
+#define SAX_KoCh11Moving 926
+#define SAX_KoCh11TopEnd 927
+#define SAX_KoCh11BottomEnd 928
+#define SAX_KoCh11Lock 929
+#define SAX_KoCh11Learn 930
+#define SAX_KoCh11Actual 931
+#define SAX_KoCh11Setpoint 932
+#define SAX_KoCh11SetpointStatus 933
+#define SAX_KoCh11HeatCool 934
+#define SAX_KoCh11Output 935
+#define SAX_KoCh11Fault 936
+#define SAX_KoCh11PhaseFault 937
+#define SAX_KoCh11Force 938
+#define SAX_KoCh11Link 939
+#define SAX_KoCh11Hours 940
+#define SAX_KoCh11Cycles 941
+#define SAX_KoCh11CounterReset 942
+#define SAX_KoCh11Maintenance 943
+#define SAX_KoCh11Load 944
+#define SAX_KoCh11Under 945
+#define SAX_KoCh11Over 946
+#define SAX_KoCh11Restart 947
+#define SAX_KoCh11Restarting 948
+#define SAX_KoCh11WinOpen 949
+#define SAX_KoCh11WinTilt 950
+#define SAX_KoCh11WinLock 951
+#define SAX_KoCh11WinActive 952
+#define SAX_KoCh12UpDown 953
+#define SAX_KoCh12StopStep 954
+#define SAX_KoCh12Position 955
+#define SAX_KoCh12SlatPosition 956
+#define SAX_KoCh12PositionStatus 957
+#define SAX_KoCh12SlatStatus 958
+#define SAX_KoCh12Moving 959
+#define SAX_KoCh12TopEnd 960
+#define SAX_KoCh12BottomEnd 961
+#define SAX_KoCh12Lock 962
+#define SAX_KoCh12Learn 963
+#define SAX_KoCh12Actual 964
+#define SAX_KoCh12Setpoint 965
+#define SAX_KoCh12SetpointStatus 966
+#define SAX_KoCh12HeatCool 967
+#define SAX_KoCh12Output 968
+#define SAX_KoCh12Fault 969
+#define SAX_KoCh12PhaseFault 970
+#define SAX_KoCh12Force 971
+#define SAX_KoCh12Link 972
+#define SAX_KoCh12Hours 973
+#define SAX_KoCh12Cycles 974
+#define SAX_KoCh12CounterReset 975
+#define SAX_KoCh12Maintenance 976
+#define SAX_KoCh12Load 977
+#define SAX_KoCh12Under 978
+#define SAX_KoCh12Over 979
+#define SAX_KoCh12Restart 980
+#define SAX_KoCh12Restarting 981
+#define SAX_KoCh12WinOpen 982
+#define SAX_KoCh12WinTilt 983
+#define SAX_KoCh12WinLock 984
+#define SAX_KoCh12WinActive 985
 #define SAX_KoPowerL1 580
 #define SAX_KoPowerL2 581
 #define SAX_KoPowerL3 582
@@ -6841,6 +7981,14 @@
 #define KoSAX_Ch1Restart                          (knx.getGroupObject(SAX_KoCh1Restart))
 // Neustart läuft
 #define KoSAX_Ch1Restarting                       (knx.getGroupObject(SAX_KoCh1Restarting))
+// Fenster offen (Kontakt)
+#define KoSAX_Ch1WinOpen                          (knx.getGroupObject(SAX_KoCh1WinOpen))
+// Fenster gekippt (Kontakt)
+#define KoSAX_Ch1WinTilt                          (knx.getGroupObject(SAX_KoCh1WinTilt))
+// Fensterfunktion sperren
+#define KoSAX_Ch1WinLock                          (knx.getGroupObject(SAX_KoCh1WinLock))
+// Fensterfunktion aktiv
+#define KoSAX_Ch1WinActive                        (knx.getGroupObject(SAX_KoCh1WinActive))
 // Auf/Ab
 #define KoSAX_Ch2UpDown                           (knx.getGroupObject(SAX_KoCh2UpDown))
 // Stopp/Lamelle
@@ -6899,6 +8047,14 @@
 #define KoSAX_Ch2Restart                          (knx.getGroupObject(SAX_KoCh2Restart))
 // Neustart läuft
 #define KoSAX_Ch2Restarting                       (knx.getGroupObject(SAX_KoCh2Restarting))
+// Fenster offen (Kontakt)
+#define KoSAX_Ch2WinOpen                          (knx.getGroupObject(SAX_KoCh2WinOpen))
+// Fenster gekippt (Kontakt)
+#define KoSAX_Ch2WinTilt                          (knx.getGroupObject(SAX_KoCh2WinTilt))
+// Fensterfunktion sperren
+#define KoSAX_Ch2WinLock                          (knx.getGroupObject(SAX_KoCh2WinLock))
+// Fensterfunktion aktiv
+#define KoSAX_Ch2WinActive                        (knx.getGroupObject(SAX_KoCh2WinActive))
 // Auf/Ab
 #define KoSAX_Ch3UpDown                           (knx.getGroupObject(SAX_KoCh3UpDown))
 // Stopp/Lamelle
@@ -6957,6 +8113,14 @@
 #define KoSAX_Ch3Restart                          (knx.getGroupObject(SAX_KoCh3Restart))
 // Neustart läuft
 #define KoSAX_Ch3Restarting                       (knx.getGroupObject(SAX_KoCh3Restarting))
+// Fenster offen (Kontakt)
+#define KoSAX_Ch3WinOpen                          (knx.getGroupObject(SAX_KoCh3WinOpen))
+// Fenster gekippt (Kontakt)
+#define KoSAX_Ch3WinTilt                          (knx.getGroupObject(SAX_KoCh3WinTilt))
+// Fensterfunktion sperren
+#define KoSAX_Ch3WinLock                          (knx.getGroupObject(SAX_KoCh3WinLock))
+// Fensterfunktion aktiv
+#define KoSAX_Ch3WinActive                        (knx.getGroupObject(SAX_KoCh3WinActive))
 // Auf/Ab
 #define KoSAX_Ch4UpDown                           (knx.getGroupObject(SAX_KoCh4UpDown))
 // Stopp/Lamelle
@@ -7015,6 +8179,14 @@
 #define KoSAX_Ch4Restart                          (knx.getGroupObject(SAX_KoCh4Restart))
 // Neustart läuft
 #define KoSAX_Ch4Restarting                       (knx.getGroupObject(SAX_KoCh4Restarting))
+// Fenster offen (Kontakt)
+#define KoSAX_Ch4WinOpen                          (knx.getGroupObject(SAX_KoCh4WinOpen))
+// Fenster gekippt (Kontakt)
+#define KoSAX_Ch4WinTilt                          (knx.getGroupObject(SAX_KoCh4WinTilt))
+// Fensterfunktion sperren
+#define KoSAX_Ch4WinLock                          (knx.getGroupObject(SAX_KoCh4WinLock))
+// Fensterfunktion aktiv
+#define KoSAX_Ch4WinActive                        (knx.getGroupObject(SAX_KoCh4WinActive))
 // Auf/Ab
 #define KoSAX_Ch5UpDown                           (knx.getGroupObject(SAX_KoCh5UpDown))
 // Stopp/Lamelle
@@ -7073,6 +8245,14 @@
 #define KoSAX_Ch5Restart                          (knx.getGroupObject(SAX_KoCh5Restart))
 // Neustart läuft
 #define KoSAX_Ch5Restarting                       (knx.getGroupObject(SAX_KoCh5Restarting))
+// Fenster offen (Kontakt)
+#define KoSAX_Ch5WinOpen                          (knx.getGroupObject(SAX_KoCh5WinOpen))
+// Fenster gekippt (Kontakt)
+#define KoSAX_Ch5WinTilt                          (knx.getGroupObject(SAX_KoCh5WinTilt))
+// Fensterfunktion sperren
+#define KoSAX_Ch5WinLock                          (knx.getGroupObject(SAX_KoCh5WinLock))
+// Fensterfunktion aktiv
+#define KoSAX_Ch5WinActive                        (knx.getGroupObject(SAX_KoCh5WinActive))
 // Auf/Ab
 #define KoSAX_Ch6UpDown                           (knx.getGroupObject(SAX_KoCh6UpDown))
 // Stopp/Lamelle
@@ -7131,6 +8311,14 @@
 #define KoSAX_Ch6Restart                          (knx.getGroupObject(SAX_KoCh6Restart))
 // Neustart läuft
 #define KoSAX_Ch6Restarting                       (knx.getGroupObject(SAX_KoCh6Restarting))
+// Fenster offen (Kontakt)
+#define KoSAX_Ch6WinOpen                          (knx.getGroupObject(SAX_KoCh6WinOpen))
+// Fenster gekippt (Kontakt)
+#define KoSAX_Ch6WinTilt                          (knx.getGroupObject(SAX_KoCh6WinTilt))
+// Fensterfunktion sperren
+#define KoSAX_Ch6WinLock                          (knx.getGroupObject(SAX_KoCh6WinLock))
+// Fensterfunktion aktiv
+#define KoSAX_Ch6WinActive                        (knx.getGroupObject(SAX_KoCh6WinActive))
 // Auf/Ab
 #define KoSAX_Ch7UpDown                           (knx.getGroupObject(SAX_KoCh7UpDown))
 // Stopp/Lamelle
@@ -7189,6 +8377,14 @@
 #define KoSAX_Ch7Restart                          (knx.getGroupObject(SAX_KoCh7Restart))
 // Neustart läuft
 #define KoSAX_Ch7Restarting                       (knx.getGroupObject(SAX_KoCh7Restarting))
+// Fenster offen (Kontakt)
+#define KoSAX_Ch7WinOpen                          (knx.getGroupObject(SAX_KoCh7WinOpen))
+// Fenster gekippt (Kontakt)
+#define KoSAX_Ch7WinTilt                          (knx.getGroupObject(SAX_KoCh7WinTilt))
+// Fensterfunktion sperren
+#define KoSAX_Ch7WinLock                          (knx.getGroupObject(SAX_KoCh7WinLock))
+// Fensterfunktion aktiv
+#define KoSAX_Ch7WinActive                        (knx.getGroupObject(SAX_KoCh7WinActive))
 // Auf/Ab
 #define KoSAX_Ch8UpDown                           (knx.getGroupObject(SAX_KoCh8UpDown))
 // Stopp/Lamelle
@@ -7247,6 +8443,14 @@
 #define KoSAX_Ch8Restart                          (knx.getGroupObject(SAX_KoCh8Restart))
 // Neustart läuft
 #define KoSAX_Ch8Restarting                       (knx.getGroupObject(SAX_KoCh8Restarting))
+// Fenster offen (Kontakt)
+#define KoSAX_Ch8WinOpen                          (knx.getGroupObject(SAX_KoCh8WinOpen))
+// Fenster gekippt (Kontakt)
+#define KoSAX_Ch8WinTilt                          (knx.getGroupObject(SAX_KoCh8WinTilt))
+// Fensterfunktion sperren
+#define KoSAX_Ch8WinLock                          (knx.getGroupObject(SAX_KoCh8WinLock))
+// Fensterfunktion aktiv
+#define KoSAX_Ch8WinActive                        (knx.getGroupObject(SAX_KoCh8WinActive))
 // Auf/Ab
 #define KoSAX_Ch9UpDown                           (knx.getGroupObject(SAX_KoCh9UpDown))
 // Stopp/Lamelle
@@ -7305,6 +8509,14 @@
 #define KoSAX_Ch9Restart                          (knx.getGroupObject(SAX_KoCh9Restart))
 // Neustart läuft
 #define KoSAX_Ch9Restarting                       (knx.getGroupObject(SAX_KoCh9Restarting))
+// Fenster offen (Kontakt)
+#define KoSAX_Ch9WinOpen                          (knx.getGroupObject(SAX_KoCh9WinOpen))
+// Fenster gekippt (Kontakt)
+#define KoSAX_Ch9WinTilt                          (knx.getGroupObject(SAX_KoCh9WinTilt))
+// Fensterfunktion sperren
+#define KoSAX_Ch9WinLock                          (knx.getGroupObject(SAX_KoCh9WinLock))
+// Fensterfunktion aktiv
+#define KoSAX_Ch9WinActive                        (knx.getGroupObject(SAX_KoCh9WinActive))
 // Auf/Ab
 #define KoSAX_Ch10UpDown                          (knx.getGroupObject(SAX_KoCh10UpDown))
 // Stopp/Lamelle
@@ -7363,6 +8575,14 @@
 #define KoSAX_Ch10Restart                         (knx.getGroupObject(SAX_KoCh10Restart))
 // Neustart läuft
 #define KoSAX_Ch10Restarting                      (knx.getGroupObject(SAX_KoCh10Restarting))
+// Fenster offen (Kontakt)
+#define KoSAX_Ch10WinOpen                         (knx.getGroupObject(SAX_KoCh10WinOpen))
+// Fenster gekippt (Kontakt)
+#define KoSAX_Ch10WinTilt                         (knx.getGroupObject(SAX_KoCh10WinTilt))
+// Fensterfunktion sperren
+#define KoSAX_Ch10WinLock                         (knx.getGroupObject(SAX_KoCh10WinLock))
+// Fensterfunktion aktiv
+#define KoSAX_Ch10WinActive                       (knx.getGroupObject(SAX_KoCh10WinActive))
 // Auf/Ab
 #define KoSAX_Ch11UpDown                          (knx.getGroupObject(SAX_KoCh11UpDown))
 // Stopp/Lamelle
@@ -7421,6 +8641,14 @@
 #define KoSAX_Ch11Restart                         (knx.getGroupObject(SAX_KoCh11Restart))
 // Neustart läuft
 #define KoSAX_Ch11Restarting                      (knx.getGroupObject(SAX_KoCh11Restarting))
+// Fenster offen (Kontakt)
+#define KoSAX_Ch11WinOpen                         (knx.getGroupObject(SAX_KoCh11WinOpen))
+// Fenster gekippt (Kontakt)
+#define KoSAX_Ch11WinTilt                         (knx.getGroupObject(SAX_KoCh11WinTilt))
+// Fensterfunktion sperren
+#define KoSAX_Ch11WinLock                         (knx.getGroupObject(SAX_KoCh11WinLock))
+// Fensterfunktion aktiv
+#define KoSAX_Ch11WinActive                       (knx.getGroupObject(SAX_KoCh11WinActive))
 // Auf/Ab
 #define KoSAX_Ch12UpDown                          (knx.getGroupObject(SAX_KoCh12UpDown))
 // Stopp/Lamelle
@@ -7479,6 +8707,14 @@
 #define KoSAX_Ch12Restart                         (knx.getGroupObject(SAX_KoCh12Restart))
 // Neustart läuft
 #define KoSAX_Ch12Restarting                      (knx.getGroupObject(SAX_KoCh12Restarting))
+// Fenster offen (Kontakt)
+#define KoSAX_Ch12WinOpen                         (knx.getGroupObject(SAX_KoCh12WinOpen))
+// Fenster gekippt (Kontakt)
+#define KoSAX_Ch12WinTilt                         (knx.getGroupObject(SAX_KoCh12WinTilt))
+// Fensterfunktion sperren
+#define KoSAX_Ch12WinLock                         (knx.getGroupObject(SAX_KoCh12WinLock))
+// Fensterfunktion aktiv
+#define KoSAX_Ch12WinActive                       (knx.getGroupObject(SAX_KoCh12WinActive))
 // Leistung L1
 #define KoSAX_PowerL1                             (knx.getGroupObject(SAX_KoPowerL1))
 // Leistung L2
@@ -7500,7 +8736,7 @@
 #define BASE_KommentarModuleModuleParamSize 0
 #define BASE_KommentarModuleSubmodulesParamSize 0
 #define BASE_KommentarModuleParamSize 0
-#define BASE_KommentarModuleParamOffset 14227
+#define BASE_KommentarModuleParamOffset 14419
 #define BASE_KommentarModuleCalcIndex(index, m1) (index + BASE_KommentarModuleParamOffset + _channelIndex * BASE_KommentarModuleCount * BASE_KommentarModuleParamSize + m1 * BASE_KommentarModuleParamSize)
 
 

@@ -1,5 +1,12 @@
 # Änderungen
 
+## ETS-Applikation und Firmware 0.9 – 14.12.2026
+- Standardfunktion in der Kanalzuordnung ist **„nicht benutzt“**.
+- **„Nur messen“** ist keine eigene Funktion mehr, sondern eine Option bei Schalten und Drehstrom (Drehstrom: alle drei Relais dauerhaft ein, alle drei messen). Nicht mehr wirksame Einstellungen werden **ausgegraut** (zweite Parameter-Referenz nur lesen), ihre Objekte entfallen.
+- **Fensterkontakt für Rollladen/Jalousie** nach dem OpenKNX-Beschattungscontroller (offen/gekippt, Position nur hochfahren oder immer, Höhe und Lamelle, Aussperrschutz, Wartezeit, Sperre, Status) und wie MDT nach dem Schließen zurück auf die gewünschte bzw. vorherige Lage.
+- **Fensterkontakt für den Thermostat** wie MDT: Verzögerung, bei offenem Fenster Ausgang aus oder Frostschutz.
+- 33 statt 29 Objekte je Kanal in den Kanalfunktionen (Nummern ab Kanal 2 verschoben), Objekte bis 985. `release/Schaltaktor12-0.9.uf2`, knxprod-Bausatz neu. Nicht am Gerät erprobt.
+
 ## ETS-Applikation 0.8 – 14.12.2026
 - **Behoben:** Die Seite von Schaltkanal und Drehstrom zeigte weiterhin nur die Kanaldefinition. Ursache: Die Abfragen auf „Kanalaktivität“ und Dreiergruppe waren mit einem Wert erfüllt, den der Parametertyp nicht kennt; die ETS verwirft solche Bedingungen. Beide Abfragen sind jetzt entfernt, der Inhalt (Schaltfunktionen, Status, Verhalten, Sperre, Treppenlicht, Szenen, Messungen) steht direkt auf der Seite. Prüfskript: alle eigenen Bedingungen nutzen nur Werte ihres Typs.
 - Funktion „Schaltkanal“ heißt jetzt **„Schalten“**.

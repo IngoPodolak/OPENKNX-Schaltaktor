@@ -13,6 +13,9 @@
 <ParameterRefRef RefId="%AID%_UP-40%CC%035_R-40%CC%03501" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%033_R-40%CC%03301" />
 <choose ParamRefId="%AID%_UP-40%CC%030_R-40%CC%03001"><when test="0"><ParameterRefRef RefId="%AID%_UP-40%CC%039_R-40%CC%03901" /></when></choose>
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Fensterkontakt" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%080_R-40%CC%08001" />
+<choose ParamRefId="%AID%_UP-40%CC%080_R-40%CC%08001"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%081_R-40%CC%08101" /><ParameterRefRef RefId="%AID%_UP-40%CC%083_R-40%CC%08301" /><ParameterRefRef RefId="%AID%_UP-40%CC%082_R-40%CC%08201" /><ComObjectRefRef RefId="%AID%_O-40%CC%029_R-40%CC%02901" /><ComObjectRefRef RefId="%AID%_O-40%CC%032_R-40%CC%03201" /></when></choose>
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Überwachung" UIHint="Headline" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%036_R-40%CC%03601" />
 <choose ParamRefId="%AID%_UP-40%CC%036_R-40%CC%03601"><when test="!=0"><ParameterRefRef RefId="%AID%_UP-40%CC%032_R-40%CC%03201" /><choose ParamRefId="%AID%_UP-40%CC%032_R-40%CC%03201"><when test="2"><ParameterRefRef RefId="%AID%_UP-40%CC%037_R-40%CC%03701" /><ParameterRefRef RefId="%AID%_UP-40%CC%038_R-40%CC%03801" /></when></choose><ComObjectRefRef RefId="%AID%_O-40%CC%016_R-40%CC%01601" /></when></choose>
@@ -44,6 +47,10 @@
 <ParameterRefRef RefId="%AID%_UP-40%CC%019_R-40%CC%01901" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%020_R-40%CC%02001" />
 </when></choose>
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Fensterkontakt" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Wie im OpenKNX-Beschattungscontroller: Bei offenem bzw. gekipptem Fenster fährt der Behang auf die eingestellte Position (nur hochfahren oder immer). Der Aussperrschutz verhindert bei offenem Fenster, dass der Behang tiefer fährt. Ohne eigenen Kontakt für gekippt gilt nur offen." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%060_R-40%CC%06001" />
+<choose ParamRefId="%AID%_UP-40%CC%060_R-40%CC%06001"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%062_R-40%CC%06201" /><ParameterRefRef RefId="%AID%_UP-40%CC%061_R-40%CC%06101" /><ParameterRefRef RefId="%AID%_UP-40%CC%074_R-40%CC%07401" /><ParameterRefRef RefId="%AID%_UP-40%CC%064_R-40%CC%06401" /><choose ParamRefId="%AID%_UP-40%CC%064_R-40%CC%06401"><when test="!=0"><ParameterRefRef RefId="%AID%_UP-40%CC%068_R-40%CC%06801" /></when></choose><choose ParamRefId="%AID%_UP-40%CC%004_R-40%CC%00401"><when test="4"><ParameterRefRef RefId="%AID%_UP-40%CC%065_R-40%CC%06501" /><choose ParamRefId="%AID%_UP-40%CC%065_R-40%CC%06501"><when test="!=0"><ParameterRefRef RefId="%AID%_UP-40%CC%069_R-40%CC%06901" /></when></choose></when></choose><ParameterRefRef RefId="%AID%_UP-40%CC%072_R-40%CC%07201" /><choose ParamRefId="%AID%_UP-40%CC%072_R-40%CC%07201"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%073_R-40%CC%07301" /></when></choose><choose ParamRefId="%AID%_UP-40%CC%061_R-40%CC%06101"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%063_R-40%CC%06301" /><ParameterRefRef RefId="%AID%_UP-40%CC%066_R-40%CC%06601" /><choose ParamRefId="%AID%_UP-40%CC%066_R-40%CC%06601"><when test="!=0"><ParameterRefRef RefId="%AID%_UP-40%CC%070_R-40%CC%07001" /></when></choose><choose ParamRefId="%AID%_UP-40%CC%004_R-40%CC%00401"><when test="4"><ParameterRefRef RefId="%AID%_UP-40%CC%067_R-40%CC%06701" /><choose ParamRefId="%AID%_UP-40%CC%067_R-40%CC%06701"><when test="!=0"><ParameterRefRef RefId="%AID%_UP-40%CC%071_R-40%CC%07101" /></when></choose></when></choose><ComObjectRefRef RefId="%AID%_O-40%CC%030_R-40%CC%03001" /></when></choose><ParameterRefRef RefId="%AID%_UP-40%CC%075_R-40%CC%07501" /><ComObjectRefRef RefId="%AID%_O-40%CC%029_R-40%CC%02901" /><ComObjectRefRef RefId="%AID%_O-40%CC%031_R-40%CC%03101" /><ComObjectRefRef RefId="%AID%_O-40%CC%032_R-40%CC%03201" /></when></choose>
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Sicherheit" UIHint="Headline" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%015_R-40%CC%01501" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%011_R-40%CC%01101" />
@@ -65,7 +72,7 @@
   </Behang>
   <Zusatz>
 <ParameterBlock Id="%AID%_PB-nnn" Name="Extra" Text="Erweitert" Icon="cog-outline">
-<choose ParamRefId="%AID%_UP-40%CC%004_R-40%CC%00401"><when test="0 2">
+<choose ParamRefId="%AID%_UP-40%CC%058_R-40%CC%05801"><when test="0">
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Zwangsführung" UIHint="Headline" />
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Objekt Zwangsführung (DPT 2.001): Steuerung = 1 schaltet den Kanal fest ein oder aus, unabhängig von Schalten, Sperre, Zeitfunktionen und Verknüpfung; Steuerung = 0 beendet die Zwangsführung." UIHint="Information" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%045_R-40%CC%04501" />
@@ -80,6 +87,21 @@
 <ParameterRefRef RefId="%AID%_UP-40%CC%056_R-40%CC%05601" />
 <choose ParamRefId="%AID%_UP-40%CC%055_R-40%CC%05501"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%057_R-40%CC%05701" /><ComObjectRefRef RefId="%AID%_O-40%CC%028_R-40%CC%02801" /></when><when test="0"><choose ParamRefId="%AID%_UP-40%CC%056_R-40%CC%05601"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%057_R-40%CC%05701" /><ComObjectRefRef RefId="%AID%_O-40%CC%028_R-40%CC%02801" /></when></choose></when></choose>
 <choose ParamRefId="%AID%_UP-40%CC%056_R-40%CC%05601"><when test="1"><ComObjectRefRef RefId="%AID%_O-40%CC%027_R-40%CC%02701" /></when></choose>
+</when><when test="1">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Zwangsführung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Objekt Zwangsführung (DPT 2.001): Steuerung = 1 schaltet den Kanal fest ein oder aus, unabhängig von Schalten, Sperre, Zeitfunktionen und Verknüpfung; Steuerung = 0 beendet die Zwangsführung." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%045_R-40%CC%04502" />
+<choose ParamRefId="%AID%_UP-40%CC%045_R-40%CC%04501"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%040_R-40%CC%04002" /></when></choose>
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Verknüpfung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Das Objekt Schalten wird mit dem Objekt Verknüpfung verknüpft, das Ergebnis schaltet den Kanal. Tor: Schaltbefehle wirken nur, solange die Verknüpfung 1 ist." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%041_R-40%CC%04102" />
+<choose ParamRefId="%AID%_UP-40%CC%041_R-40%CC%04101"><when test="!=0"><ParameterRefRef RefId="%AID%_UP-40%CC%042_R-40%CC%04202" /></when></choose>
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Wiedereinschalten / Neustart" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Reset-Funktion, z. B. für Router oder Modem. Automatisch: Jedes Ausschalten (Bus, Fronttaste, Zentral) schaltet den Kanal nach der Auszeit wieder ein. Objekt Neustart: schaltet aus, wartet die Auszeit und schaltet wieder ein. Sperre und Zwangsführung verhindern das Wiedereinschalten." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%055_R-40%CC%05502" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%056_R-40%CC%05602" />
+<choose ParamRefId="%AID%_UP-40%CC%055_R-40%CC%05501"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%057_R-40%CC%05702" /></when><when test="0"><choose ParamRefId="%AID%_UP-40%CC%056_R-40%CC%05601"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%057_R-40%CC%05702" /></when></choose></when></choose>
+<choose ParamRefId="%AID%_UP-40%CC%056_R-40%CC%05601"><when test="1"></when></choose>
 </when></choose>
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Betriebsstunden und Schaltspiele" UIHint="Headline" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%043_R-40%CC%04301" />
@@ -91,8 +113,13 @@
 <ParameterRefRef RefId="%AID%_UP-40%CC%046_R-40%CC%04601" />
 <choose ParamRefId="%AID%_UP-40%CC%046_R-40%CC%04601"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%052_R-40%CC%05201" /><ComObjectRefRef RefId="%AID%_O-40%CC%025_R-40%CC%02501" /></when></choose>
 <ParameterRefRef RefId="%AID%_UP-40%CC%047_R-40%CC%04701" />
-<choose ParamRefId="%AID%_UP-40%CC%047_R-40%CC%04701"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%053_R-40%CC%05301" /><ParameterRefRef RefId="%AID%_UP-40%CC%048_R-40%CC%04801" /><ComObjectRefRef RefId="%AID%_O-40%CC%026_R-40%CC%02601" /></when></choose>
+<choose ParamRefId="%AID%_UP-40%CC%047_R-40%CC%04701"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%053_R-40%CC%05301" /><choose ParamRefId="%AID%_UP-40%CC%058_R-40%CC%05801"><when test="0"><ParameterRefRef RefId="%AID%_UP-40%CC%048_R-40%CC%04801" /></when><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%048_R-40%CC%04802" /></when></choose><ComObjectRefRef RefId="%AID%_O-40%CC%026_R-40%CC%02601" /></when></choose>
 <ParameterRefRef RefId="%AID%_UP-40%CC%054_R-40%CC%05401" />
 </ParameterBlock>
   </Zusatz>
+  <Messen>
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Betrieb" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%058_R-40%CC%05801" />
+<choose ParamRefId="%AID%_UP-40%CC%058_R-40%CC%05801"><when test="1"><ParameterSeparator Id="%AID%_PS-nnn" Text="Nur messen: Das Relais ist dauerhaft ein (bei Drehstrom alle drei), der Kanal nimmt keine Schaltbefehle an. Messwerte, Vorsicherung, Zähler und Laststrom bleiben aktiv; was nicht mehr wirkt, ist ausgegraut." UIHint="Information" /></when></choose>
+  </Messen>
 </KNX>

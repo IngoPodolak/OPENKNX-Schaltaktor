@@ -81,6 +81,13 @@ class SaxModule : public OpenKNX::Module
         bool startPosKnown = false;               // Fahrt begann in der Gegen-Endlage (für das Lernen)
         float pendingPos = -1, pendingSlat = -1; // Ziel, sobald die Lage nach einer Referenzfahrt bekannt ist
         uint32_t maxDuration = 0;                 // Fahrt in die Endlage: spätestens dann aus
+        // Fensterkontakt (wie OFM-ShutterControllerModule): 0 zu, 1 gekippt, 2 offen
+        bool winOpenRaw = false, winTiltRaw = false, winLock = false;
+        uint8_t winMode = 0, winPending = 0;
+        uint32_t winPendingSince = 0;
+        float winBeforePos = -1, winBeforeSlat = -1; // Lage vor dem Öffnen
+        float winWantPos = -1, winWantSlat = -1;     // während des Öffnens gewünscht (nach dem Schließen anfahren)
+        int8_t sentWinActive = -1;
     };
     Blind _blind[CH];
 
@@ -96,6 +103,8 @@ class SaxModule : public OpenKNX::Module
         bool demand = false;
         bool fault = false;
         bool first = true;
+        bool winRaw = false, winOpen = false;
+        uint32_t winSince = 0;
     };
     Thermo _thermo[CH];
 
@@ -161,6 +170,15 @@ class SaxModule : public OpenKNX::Module
     void blindLoop(uint8_t h);
     void blindStatus(uint8_t h, bool force);
     bool blindBlocked(uint8_t h) { return _blind[h].lock || _blind[h].alarm; }
+    // Fenster
+    float winPosLimit(uint8_t h);   // tiefste erlaubte Position (-1 = keine Grenze)
+    float winSlatLimit(uint8_t h);  // am weitesten geschlossene Lamelle (-1 = keine Grenze)
+    void winEvaluate(uint8_t h);
+    void winStart(uint8_t h);
+    void winEnd(uint8_t h);
+    void userMove(uint8_t h, int8_t dir);            // Auf/Ab von Bus oder Fronttaste
+    void userPosition(uint8_t h, float pos, float slat);
+    bool measureOnly(uint8_t ch);
     void evaluateAlarms();
     void processBlindKo(uint8_t h, uint8_t idx, GroupObject &ko);
     void processKeys();

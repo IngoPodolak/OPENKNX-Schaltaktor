@@ -18,10 +18,10 @@ Aufruf:  python3 gen_kanalfunktionen.py   (im Ordner app/)
 from pathlib import Path
 
 CH = 12
-BLOCK = 48            # Byte je Kanal
+BLOCK = 64            # Byte je Kanal
 GLOBAL_OFF = CH * BLOCK
 KO_CH_BASE = 10       # erste KO-Nummer der Kanäle (relativ zu KoSingleOffset)
-KO_CH_SIZE = 29       # KOs je Kanal
+KO_CH_SIZE = 33       # KOs je Kanal
 
 # Funktionswerte (gleich in Firmware: SaxFunction)
 F_SWITCH, F_THERMO, F_THREE, F_SHUTTER, F_BLIND, F_DOWN, F_L2, F_UNUSED, F_L3, F_MEASURE = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
@@ -29,9 +29,9 @@ SEL_MEASURE = 6   # Auswahlwert "nur messen" (3 Bit), wirksame Funktion F_MEASUR
 
 # --- Parameter je Kanal: (nr, name, type, offset, bit, default, text) ------------------------------------
 P = [
-    (1, "FunctionSel", "SAXFuncSel", 0, 0, 0, "Funktion"),
+    (1, "FunctionSel", "SAXFuncSel", 0, 0, 7, "Funktion"),
     (3, "Phase", "SAXPhase", 0, 6, 0, "Phase"),
-    (4, "Function", "SAXFunc", 1, 0, 0, "Wirksame Funktion"),
+    (4, "Function", "SAXFunc", 1, 0, 7, "Wirksame Funktion"),
     (5, "PhaseMonitor", "OnOffYesNo", 1, 4, 0, "Phasenausfall melden"),
     # Behang
     (10, "RuntimeMode", "SAXRuntime", 2, 0, 0, "Fahrzeit"),
@@ -78,8 +78,32 @@ P = [
     (55, "AutoOn", "OnOffYesNo", 33, 4, 0, "Nach dem Ausschalten automatisch wieder einschalten"),
     (56, "RestartKo", "OnOffYesNo", 33, 5, 0, "Objekt Neustart (aus, warten, ein)"),
     (57, "RestartTime", "SAXRestartS", 46, 0, 10, "Auszeit"),
+    (58, "MeasureOnly", "OnOffYesNo", 33, 6, 0, "Nur messen (Relais dauerhaft ein)"),
+    # Fensterkontakt Behang (wie OFM-ShutterControllerModule: offen / gekippt)
+    (60, "WinOn", "OnOffYesNo", 55, 5, 0, "Fensterkontakt"),
+    (61, "WinTiltOn", "OnOffYesNo", 55, 6, 0, "Eigener Kontakt für gekippt"),
+    (62, "WinOpenInvert", "SAXContactKo", 55, 0, 0, "Objekt Fenster offen"),
+    (63, "WinTiltInvert", "SAXContactKo", 55, 1, 0, "Objekt Fenster gekippt"),
+    (64, "WinOpenPosCtl", "SAXWinPos", 48, 0, 1, "Fenster offen: Position anfahren"),
+    (65, "WinOpenSlatCtl", "SAXWinPos", 48, 2, 0, "Fenster offen: Lamelle"),
+    (66, "WinTiltPosCtl", "SAXWinPos", 48, 4, 0, "Fenster gekippt: Position anfahren"),
+    (67, "WinTiltSlatCtl", "SAXWinPos", 48, 6, 1, "Fenster gekippt: Lamelle"),
+    (68, "WinOpenPos", "SAXPercent", 49, 0, 0, "Fenster offen: Position Höhe"),
+    (69, "WinOpenSlat", "SAXPercent", 50, 0, 0, "Fenster offen: Position Lamelle"),
+    (70, "WinTiltPos", "SAXPercent", 51, 0, 50, "Fenster gekippt: Position Höhe"),
+    (71, "WinTiltSlat", "SAXPercent", 52, 0, 50, "Fenster gekippt: Position Lamelle"),
+    (72, "WinLockOutOn", "OnOffYesNo", 55, 4, 1, "Aussperrschutz (Fenster offen)"),
+    (73, "WinLockOut", "SAXPercent", 53, 0, 0, "Aussperrschutz: nicht tiefer als"),
+    (74, "WinWait", "SAXWinWait", 54, 0, 2, "Kontaktänderung auswerten nach"),
+    (75, "WinAfter", "SAXWinAfter", 55, 2, 1, "Nach dem Schließen"),
+    # Fensterkontakt Thermostat (wie MDT)
+    (80, "TWinOn", "OnOffYesNo", 56, 0, 0, "Fensterkontakt"),
+    (81, "TWinInvert", "SAXContactKo", 56, 1, 0, "Objekt Fensterkontakt"),
+    (82, "TWinAction", "SAXTWin", 56, 2, 1, "Bei offenem Fenster"),
+    (83, "TWinDelay", "SAXWinWait", 57, 0, 30, "Verzögerung"),
 ]
-SUFFIX = {"SAXRestartS": "s", "SAXHours": "h", "SAXmA16": "mA", "SAXDelayS": "s", "SAXTimeS": "s", "SAXSlatS": "s", "SAXStep": "x 10 ms", "SAXPause": "x 100 ms", "SAXPercent": "%",
+RO_PARAMS = (40, 41, 42, 45, 48, 55, 56, 57)   # bei "nur messen" ausgegraut (zweite ParameterRef, nur lesen)
+SUFFIX = {"SAXWinWait": "s", "SAXRestartS": "s", "SAXHours": "h", "SAXmA16": "mA", "SAXDelayS": "s", "SAXTimeS": "s", "SAXSlatS": "s", "SAXStep": "x 10 ms", "SAXPause": "x 100 ms", "SAXPercent": "%",
           "SAXmA": "x 10 mA", "SAXTempC": "°C", "SAXHystK": "K", "SAXMinutes": "min", "SAXMinutesPwm": "min", "SAXFrost": "°C"}
 
 # --- KOs je Kanal: (index, name, text, size, dpt, flags R W T U) -------------------------------------------
@@ -118,6 +142,10 @@ K_EXTRA = [
     (26, "Over", "Überstrom", "1 Bit", "DPST-1-5", "R-T-"),
     (27, "Restart", "Neustart", "1 Bit", "DPST-1-17", "-W--"),
     (28, "Restarting", "Neustart läuft", "1 Bit", "DPST-1-1", "R-T-"),
+    (29, "WinOpen", "Fenster offen (Kontakt)", "1 Bit", "DPST-1-19", "-W-U"),
+    (30, "WinTilt", "Fenster gekippt (Kontakt)", "1 Bit", "DPST-1-19", "-W-U"),
+    (31, "WinLock", "Fensterfunktion sperren", "1 Bit", "DPST-1-3", "-W--"),
+    (32, "WinActive", "Fensterfunktion aktiv", "1 Bit", "DPST-1-1", "R-T-"),
 ]
 K_GLOBAL = [
     (0, "PowerL1", "Leistung L1", "4 Bytes", "DPST-14-56", "R-T-", "Phasen"),
@@ -154,6 +182,8 @@ for c in range(1, CH + 1):
         access = ' Access="None"' if name == "Function" else ""
         params.append(f'<Parameter Id="{pid(C2(c), n)}" Name="Ch{c}{name}" ParameterType="{ptype}" Offset="{base + off}" BitOffset="{bit}" Text="{text}" Value="{val}"{suf}{access} />')
         prefs.append(f'<ParameterRef Id="{rid(C2(c), n)}" RefId="{pid(C2(c), n)}" />')
+        if n in RO_PARAMS:
+            prefs.append(f'<ParameterRef Id="{pid(C2(c), n)}_R-%TT%{C2(c)}{n:03d}02" RefId="{pid(C2(c), n)}" Access="Read" />')
     used = set()
     for k, name, text, size, dpt, fl in K_BLIND + K_THERMO + K_PHASE + K_EXTRA:
         if k in used: continue
@@ -174,11 +204,11 @@ def enum(vals):
 FUNC_ALL = [(0, "Schalten"), (1, "Thermostat"), (2, "Drehstrom (mit den 2 nächsten Kanälen)"),
             (3, "Rollladen (mit nächstem Kanal)"), (4, "Jalousie (mit nächstem Kanal)"), (5, "Ab-Kanal eines Behangs"),
             (6, "Drehstrom L2"), (7, "nicht benutzt"), (8, "Drehstrom L3"), (9, "Nur messen")]
-SEL = [f for f in FUNC_ALL if f[0] in (0, 1, 2, 3, 4)] + [(SEL_MEASURE, "Nur messen (Relais dauerhaft ein)"), (7, "nicht benutzt")]
+SEL = [(7, "nicht benutzt")] + [f for f in FUNC_ALL if f[0] in (0, 1, 2, 3, 4)]
 ptypes = f"""
 <ParameterType Id="%AID%_PT-SAXFuncFull" Name="SAXFuncFull"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum(SEL)}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXFuncNoThree" Name="SAXFuncNoThree"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum([f for f in SEL if f[0] != 2])}</TypeRestriction></ParameterType>
-<ParameterType Id="%AID%_PT-SAXFuncBasic" Name="SAXFuncBasic"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum([f for f in SEL if f[0] in (0, 1, SEL_MEASURE, 7)])}</TypeRestriction></ParameterType>
+<ParameterType Id="%AID%_PT-SAXFuncBasic" Name="SAXFuncBasic"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum([f for f in SEL if f[0] in (0, 1, 7)])}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXFunc" Name="SAXFunc"><TypeRestriction Base="Value" SizeInBit="4">{enum(FUNC_ALL)}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXPhase" Name="SAXPhase"><TypeRestriction Base="Value" SizeInBit="2" UIHint="DropDown">{enum([(0, "automatisch"), (1, "L1"), (2, "L2"), (3, "L3")])}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXRuntime" Name="SAXRuntime"><TypeRestriction Base="Value" SizeInBit="1">{enum([(0, "fest eingestellt"), (1, "automatisch (Strommessung)")])}</TypeRestriction></ParameterType>
@@ -204,6 +234,11 @@ ptypes = f"""
 <ParameterType Id="%AID%_PT-SAXmA16" Name="SAXmA16"><TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="10" maxInclusive="20000" /></ParameterType>
 <ParameterType Id="%AID%_PT-SAXDelayS" Name="SAXDelayS"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="120" /></ParameterType>
 <ParameterType Id="%AID%_PT-SAXRestartS" Name="SAXRestartS"><TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="1" maxInclusive="65000" /></ParameterType>
+<ParameterType Id="%AID%_PT-SAXContactKo" Name="SAXContactKo"><TypeRestriction Base="Value" SizeInBit="1" UIHint="DropDown">{enum([(0, "1 = offen, 0 = geschlossen"), (1, "0 = offen, 1 = geschlossen")])}</TypeRestriction></ParameterType>
+<ParameterType Id="%AID%_PT-SAXWinPos" Name="SAXWinPos"><TypeRestriction Base="Value" SizeInBit="2" UIHint="DropDown">{enum([(0, "nein"), (1, "nur hochfahren / öffnen"), (2, "immer")])}</TypeRestriction></ParameterType>
+<ParameterType Id="%AID%_PT-SAXWinAfter" Name="SAXWinAfter"><TypeRestriction Base="Value" SizeInBit="2" UIHint="DropDown">{enum([(0, "stehen bleiben"), (1, "vorherige bzw. zwischenzeitlich gewünschte Position")])}</TypeRestriction></ParameterType>
+<ParameterType Id="%AID%_PT-SAXWinWait" Name="SAXWinWait"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" /></ParameterType>
+<ParameterType Id="%AID%_PT-SAXTWin" Name="SAXTWin"><TypeRestriction Base="Value" SizeInBit="2" UIHint="DropDown">{enum([(0, "Ausgang aus"), (1, "Frostschutz")])}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXFrost" Name="SAXFrost"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="15" /></ParameterType>"""
 
 NL = "\n"
@@ -267,7 +302,7 @@ grid = []
 for c in range(1, CH + 1):
     r = c + 1
     grid.append(f'<ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal {c}" Cell="{r},1" />')
-    own = [F_SWITCH, F_THERMO] + ([F_THREE] if c <= CH - 2 else []) + ([F_SHUTTER, F_BLIND] if c <= CH - 1 else []) + [SEL_MEASURE, F_UNUSED]
+    own = [F_UNUSED, F_SWITCH, F_THERMO] + ([F_THREE] if c <= CH - 2 else []) + ([F_SHUTTER, F_BLIND] if c <= CH - 1 else [])
     if c == 1:
         grid += own_cells(c, own)
         continue
@@ -336,6 +371,17 @@ blind = [f'<ParameterBlock Id="%AID%_PB-nnn" Name="Blind" Text="Kanal %Z%: {{{{0
          pr(23), '</when></choose>',
          pr(17), pr(18), pr(22), pr(21),
          f'<choose ParamRefId="{ch(4)}"><when test="{F_BLIND}">', headline("Lamelle"), pr(19), pr(20), '</when></choose>',
+         headline("Fensterkontakt"),
+         info("Wie im OpenKNX-Beschattungscontroller: Bei offenem bzw. gekipptem Fenster fährt der Behang auf die eingestellte Position (nur hochfahren oder immer). Der Aussperrschutz verhindert bei offenem Fenster, dass der Behang tiefer fährt. Ohne eigenen Kontakt für gekippt gilt nur offen."),
+         pr(60),
+         f'<choose ParamRefId="{ch(60)}"><when test="1">'
+         + pr(62) + pr(61) + pr(74)
+         + pr(64) + f'<choose ParamRefId="{ch(64)}"><when test="!=0">{pr(68)}</when></choose>'
+         + f'<choose ParamRefId="{ch(4)}"><when test="{F_BLIND}">{pr(65)}<choose ParamRefId="{ch(65)}"><when test="!=0">{pr(69)}</when></choose></when></choose>'
+         + pr(72) + f'<choose ParamRefId="{ch(72)}"><when test="1">{pr(73)}</when></choose>'
+         + f'<choose ParamRefId="{ch(61)}"><when test="1">{pr(63)}{pr(66)}<choose ParamRefId="{ch(66)}"><when test="!=0">{pr(70)}</when></choose>'
+         + f'<choose ParamRefId="{ch(4)}"><when test="{F_BLIND}">{pr(67)}<choose ParamRefId="{ch(67)}"><when test="!=0">{pr(71)}</when></choose></when></choose>{ko(30)}</when></choose>'
+         + pr(75) + ko(29) + ko(31) + ko(32) + '</when></choose>',
          headline("Sicherheit"), pr(15), pr(11), pr(12), pr(13),
          f'<choose ParamRefId="{ch(11)}"><when test="1">{pr(14)}</when><when test="0"><choose ParamRefId="{ch(12)}"><when test="1">{pr(14)}</when><when test="0"><choose ParamRefId="{ch(13)}"><when test="1">{pr(14)}</when></choose></when></choose></when></choose>',
          pr(16)] + [ko(k) for k in (0, 1, 2, 4, 6, 7, 8, 9)] + [
@@ -347,34 +393,43 @@ thermo = [f'<ParameterBlock Id="%AID%_PB-nnn" Name="Thermo" Text="Kanal %Z%: {{{
           info("Zweipunktregler: Der Kanal schaltet seinen Stellantrieb oder seine Heizung selbst nach Ist- und Sollwert."),
           headline("Regelung"), pr(30), pr(31), pr(34), pr(35), pr(33),
           f'<choose ParamRefId="{ch(30)}"><when test="0">{pr(39)}</when></choose>',
+          headline("Fensterkontakt"), pr(80),
+          f'<choose ParamRefId="{ch(80)}"><when test="1">{pr(81)}{pr(83)}{pr(82)}{ko(29)}{ko(32)}</when></choose>',
           headline("Überwachung"), pr(36),
           f'<choose ParamRefId="{ch(36)}"><when test="!=0">{pr(32)}<choose ParamRefId="{ch(32)}"><when test="2">{pr(37)}{pr(38)}</when></choose>{ko(16)}</when></choose>',
           ko(11), ko(12), ko(13), ko(15), ko(9),
           f'<choose ParamRefId="{ch(31)}"><when test="1">{ko(14)}</when></choose>',
           '</ParameterBlock>']
-zusatz = [f'<ParameterBlock Id="%AID%_PB-nnn" Name="Extra" Text="Erweitert" Icon="cog-outline">',
-          f'<choose ParamRefId="{ch(4)}"><when test="{F_SWITCH} {F_THREE}">',
-          headline("Zwangsführung"),
-          info("Objekt Zwangsführung (DPT 2.001): Steuerung = 1 schaltet den Kanal fest ein oder aus, unabhängig von Schalten, Sperre, Zeitfunktionen und Verknüpfung; Steuerung = 0 beendet die Zwangsführung."),
-          pr(45), f'<choose ParamRefId="{ch(45)}"><when test="1">{pr(40)}{ko(18)}</when></choose>',
-          headline("Verknüpfung"),
-          info("Das Objekt Schalten wird mit dem Objekt Verknüpfung verknüpft, das Ergebnis schaltet den Kanal. Tor: Schaltbefehle wirken nur, solange die Verknüpfung 1 ist."),
-          pr(41), f'<choose ParamRefId="{ch(41)}"><when test="!=0">{pr(42)}{ko(19)}</when></choose>',
-          headline("Wiedereinschalten / Neustart"),
-          info("Reset-Funktion, z. B. für Router oder Modem. Automatisch: Jedes Ausschalten (Bus, Fronttaste, Zentral) schaltet den Kanal nach der Auszeit wieder ein. Objekt Neustart: schaltet aus, wartet die Auszeit und schaltet wieder ein. Sperre und Zwangsführung verhindern das Wiedereinschalten."),
-          pr(55), pr(56),
-          f'<choose ParamRefId="{ch(55)}"><when test="1">{pr(57)}{ko(28)}</when><when test="0"><choose ParamRefId="{ch(56)}"><when test="1">{pr(57)}{ko(28)}</when></choose></when></choose>',
-          f'<choose ParamRefId="{ch(56)}"><when test="1">{ko(27)}</when></choose>',
-          '</when></choose>',
+def prr(n): return f'<ParameterRefRef RefId="{pid("%CC%", n, T)}_R-{T}%CC%{n:03d}02" />'   # ausgegraut
+def switch_sections(ro):
+    p = prr if ro else pr
+    k = (lambda x: "") if ro else ko
+    return [headline("Zwangsführung"),
+            info("Objekt Zwangsführung (DPT 2.001): Steuerung = 1 schaltet den Kanal fest ein oder aus, unabhängig von Schalten, Sperre, Zeitfunktionen und Verknüpfung; Steuerung = 0 beendet die Zwangsführung."),
+            p(45), f'<choose ParamRefId="{ch(45)}"><when test="1">{p(40)}{k(18)}</when></choose>',
+            headline("Verknüpfung"),
+            info("Das Objekt Schalten wird mit dem Objekt Verknüpfung verknüpft, das Ergebnis schaltet den Kanal. Tor: Schaltbefehle wirken nur, solange die Verknüpfung 1 ist."),
+            p(41), f'<choose ParamRefId="{ch(41)}"><when test="!=0">{p(42)}{k(19)}</when></choose>',
+            headline("Wiedereinschalten / Neustart"),
+            info("Reset-Funktion, z. B. für Router oder Modem. Automatisch: Jedes Ausschalten (Bus, Fronttaste, Zentral) schaltet den Kanal nach der Auszeit wieder ein. Objekt Neustart: schaltet aus, wartet die Auszeit und schaltet wieder ein. Sperre und Zwangsführung verhindern das Wiedereinschalten."),
+            p(55), p(56),
+            f'<choose ParamRefId="{ch(55)}"><when test="1">{p(57)}{k(28)}</when><when test="0"><choose ParamRefId="{ch(56)}"><when test="1">{p(57)}{k(28)}</when></choose></when></choose>',
+            f'<choose ParamRefId="{ch(56)}"><when test="1">{k(27)}</when></choose>']
+MO = ch(58)
+zusatz = ([f'<ParameterBlock Id="%AID%_PB-nnn" Name="Extra" Text="Erweitert" Icon="cog-outline">',
+           f'<choose ParamRefId="{MO}"><when test="0">'] + switch_sections(False) +
+          ['</when><when test="1">'] + switch_sections(True) + ['</when></choose>',
           headline("Betriebsstunden und Schaltspiele"),
           pr(43), f'<choose ParamRefId="{ch(43)}"><when test="1">{pr(49)}{pr(50)}{ko(20)}{ko(21)}{ko(22)}{ko(23)}</when></choose>',
           headline("Laststrom"),
           info("Wertet den gemessenen Strom des Kanals aus (Messung läuft dafür automatisch)."),
           pr(44), f'<choose ParamRefId="{ch(44)}"><when test="1">{pr(51)}{ko(24)}</when></choose>',
           pr(46), f'<choose ParamRefId="{ch(46)}"><when test="1">{pr(52)}{ko(25)}</when></choose>',
-          pr(47), f'<choose ParamRefId="{ch(47)}"><when test="1">{pr(53)}{pr(48)}{ko(26)}</when></choose>',
+          pr(47), f'<choose ParamRefId="{ch(47)}"><when test="1">{pr(53)}<choose ParamRefId="{MO}"><when test="0">{pr(48)}</when><when test="1">{prr(48)}</when></choose>{ko(26)}</when></choose>',
           pr(54),
-          '</ParameterBlock>']
+          '</ParameterBlock>'])
+messen = [headline("Betrieb"), pr(58),
+          f'<choose ParamRefId="{MO}"><when test="1">' + info("Nur messen: Das Relais ist dauerhaft ein (bei Drehstrom alle drei), der Kanal nimmt keine Schaltbefehle an. Messwerte, Vorsicherung, Zähler und Laststrom bleiben aktiv; was nicht mehr wirkt, ist ausgegraut.") + '</when></choose>']
 kanal = f"""<?xml version="1.0" encoding="utf-8"?>
 <KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20">
   <!-- ERZEUGT von gen_kanalfunktionen.py. swa_einbinden.py setzt die Blöcke in die Kanalvorlage des Schaltaktors. -->
@@ -387,6 +442,9 @@ kanal = f"""<?xml version="1.0" encoding="utf-8"?>
   <Zusatz>
 {NL.join(zusatz)}
   </Zusatz>
+  <Messen>
+{NL.join(messen)}
+  </Messen>
 </KNX>
 """
 here = Path(__file__).parent

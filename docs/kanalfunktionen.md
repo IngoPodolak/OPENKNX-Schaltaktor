@@ -8,22 +8,23 @@ In der ETS gibt es **einen** Bereich „Schaltaktor“:
 
 | Funktion | belegt | Seite |
 | --- | --- | --- |
-| **Schalten** (Standard) | 1 Kanal | „Kanal n“: Schalten, Ein-/Ausschaltverzögerung, Treppenlicht mit Vorwarnung und Nachtriggern, Sperre, Szenen, Zentral, Öffner/Schließer, Messwerte, Vorsicherung |
+| **Schalten** | 1 Kanal | „Kanal n“: Schalten, Ein-/Ausschaltverzögerung, Treppenlicht mit Vorwarnung und Nachtriggern, Sperre, Szenen, Zentral, Öffner/Schließer, Messwerte, Vorsicherung |
 | **Thermostat** | 1 Kanal | „Kanal n: Thermostat“ (Zweipunktregler, schaltet den Kanal selbst) |
 | **Drehstrom** | 3 nebeneinanderliegende Kanäle: gewählter Kanal = L1, die zwei nächsten = L2, L3 | „Kanal n“ wie ein Schaltkanal (alle Zeitfunktionen); L2 und L3 schalten immer mit |
 | **Rollladen** / **Jalousie** | 2 Kanäle: gewählter Kanal fährt auf, der nächste ab | „Kanal n: Behang“ |
-| **Nur messen** | 1 Kanal | „Kanal n“ nur mit Messwerten, Vorsicherung, Zählern und Laststrom. Das Relais ist dauerhaft ein, Schaltbefehle gibt es nicht |
-| **nicht benutzt** | 1 Kanal | keine (Relais bleibt aus) |
+| **nicht benutzt** (Standard) | 1 Kanal | keine (Relais bleibt aus) |
 
 Gruppen können an **jedem** Kanal beginnen (Drehstrom bis Kanal 10, Behang bis Kanal 11). Sobald eine Zeile eine Gruppe beginnt, zeigen die folgenden Zeilen „↳ Ab (zu Kanal n)“ bzw. „↳ Drehstrom L2/L3 (zu Kanal n)“ statt einer Auswahl.
 
 **Bezeichnung:** Ein Name je Kanal bzw. je Gruppe: Bei Rollladen, Jalousie und Drehstrom gibt es das Namensfeld nur am ersten Kanal. Der Name steht auch im Seitentitel (z. B. „Kanal 3: Küche“) und in den Objekttexten („Küche: Auf/Ab“).
 
-In der Tabelle zeigt die ETS Werte, die vom Standard abweichen, blau (ETS-Standard). „Schalten“ ist der Standard und bleibt deshalb weiß.
+In der Tabelle zeigt die ETS Werte, die vom Standard abweichen, blau (ETS-Standard). „nicht benutzt“ ist der Standard und bleibt deshalb weiß.
 
 Entfallen sind die Auswahl „Kanalaktivität“ und die festen Dreiergruppen (1–3, 4–6 …) des Schaltkanals. Beides ergibt sich jetzt aus der Tabelle.
 
 ## Schaltkanal und Drehstrom: Funktionen
+
+**Option „Nur messen“** (auf der Seite von Schalten und Drehstrom, unter der Kanaldefinition): Das Relais ist dauerhaft ein, bei Drehstrom alle drei; der Kanal nimmt keine Schaltbefehle an. Messwerte, Vorsicherung, Zähler und Laststrom bleiben aktiv. Alles andere (Schaltfunktionen, Status, Verhalten, Treppenlicht, Szenen, Zwangsführung, Verknüpfung, Neustart, Abschalten bei Überstrom) ist **ausgegraut**, die zugehörigen Objekte entfallen.
 
 Die Kanalseite enthält alles, was ein Schaltkanal bei MDT oder Gira kann:
 
@@ -102,6 +103,16 @@ Das Kanalpaar wird als Einheit gesteuert. **Die Firmware schaltet nie beide Rela
 
 **Fronttasten:** Die Taste des Auf-Kanals fährt auf, die des Ab-Kanals ab. Während der Fahrt hält jede der beiden Tasten an.
 
+### Fensterkontakt (Behang)
+
+Übernommen aus dem OpenKNX-Beschattungscontroller (OFM-ShutterControllerModule), ergänzt wie bei MDT:
+
+- Objekte **Fenster offen** und optional **Fenster gekippt** (DPT 1.019, Polarität einstellbar). Offen hat Vorrang vor gekippt. Kontaktänderungen werden nach einer Wartezeit ausgewertet (Standard 2 s), damit kurzes Kippen über „offen“ nicht stört.
+- Je Zustand: **Position anfahren** (nein / nur hochfahren / immer) mit Höhe in %, bei Jalousie auch die Lamelle.
+- **Aussperrschutz** (Fenster offen): Der Behang fährt nicht tiefer als die eingestellte Höhe, auch nicht auf Befehl.
+- Fahrbefehle bei offenem Fenster werden auf die Grenze begrenzt und gemerkt. **Nach dem Schließen** fährt der Behang auf die zwischenzeitlich gewünschte Lage oder auf die Lage vor dem Öffnen (oder bleibt stehen, einstellbar).
+- **Fensterfunktion sperren** (1.003) und **Fensterfunktion aktiv** (1.001). Sperre und Wetteralarm des Behangs haben Vorrang.
+
 ## Thermostat
 
 Zweipunktregler mit Hysterese um den Sollwert (z. B. 21 °C, Hysterese 0,5 K: ein unter 20,75 °C, aus über 21,25 °C; beim Kühlen umgekehrt).
@@ -117,6 +128,7 @@ Zweipunktregler mit Hysterese um den Sollwert (z. B. 21 °C, Hysterese 0,5 K: ei
 
 - **Stellantrieb** stromlos geschlossen oder stromlos offen: Bei „stromlos offen“ schaltet das Relais umgekehrt.
 - **Überwachung:** Kommt länger als die eingestellte Zeit keine Ist-Temperatur, meldet „Fehler“ eine 1 und der Kanal geht in den Notbetrieb: Ausgang aus, Ausgang ein oder **Takten** (z. B. 30 % von 15 min).
+- **Fensterkontakt** (wie MDT): Objekt Fensterkontakt (1.019, Polarität einstellbar), Verzögerung (Standard 30 s); bei offenem Fenster **Ausgang aus** oder **Frostschutz** (nur unter der Frostgrenze heizen). Status „Fensterfunktion aktiv“.
 - **Frostschutz** (nur Heizen): Unter der Frostgrenze (Standard 7 °C) heizt der Kanal auch bei Sperre.
 - Sollwert und Betriebsart werden bei Busspannungsausfall gespeichert.
 - Ein Thermostat-Kanal hat nur die Thermostat-Seite. Zeitfunktionen, Messwerte und die Meldung der Vorsicherung des Schaltkanals gibt es dort nicht.

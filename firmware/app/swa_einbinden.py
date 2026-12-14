@@ -7,7 +7,7 @@ einzigen Bereich "Schaltaktor" zeigt: Allgemein, Kanalzuordnung, dann je Kanal d
 - SwitchActuatorModule.share.xml: Seite "Kanalzuordnung" (Kanalfunktionen.zuordnung.xml) hinter "Allgemein"
 - SwitchActuatorModule.templ.xml je Kanal, nach der wirksamen Funktion (Parameter SAX 004):
     Schaltkanal / Drehstrom L1  -> bisherige Schaltkanal-Seite + Unterseite "Erweitert", "Kanal aktiv" = 1
-    Nur messen                  -> dieselbe Seite ohne Schaltfunktionen, Treppenlicht, Szenen
+    Option "Nur messen" (Schalten, Drehstrom): Schaltfunktionen, Status, Verhalten, Treppenlicht, Szenen ausgegraut
     Thermostat                  -> Thermostat-Seite, Schaltkanal aus
     Rollladen / Jalousie        -> Behang-Seite, Schaltkanal aus
     Ab-Kanal, L2, L3, unbenutzt -> keine Seite, Schaltkanal aus
@@ -48,7 +48,9 @@ templ = src / "SwitchActuatorModule.templ.xml"
 t = templ.read_text(encoding="utf-8")
 if MARK not in t:
     kanal = (app / "Kanalfunktionen.kanal.xml").read_text(encoding="utf-8")
-    thermo, behang, zusatz = inner(kanal, "Thermostat"), inner(kanal, "Behang"), inner(kanal, "Zusatz")
+    thermo, behang, zusatz, messen = (inner(kanal, n) for n in ("Thermostat", "Behang", "Zusatz", "Messen"))
+    MO = "%AID%_UP-40%CC%058_R-40%CC%05801"
+    ro_refs = set()
 
     # Kanalaktivität nicht mehr zeigen (wird zugewiesen)
     line = f'<ParameterRefRef RefId="{ACTIVE}" IndentLevel="1" HelpContext="%DOC%" />'
@@ -94,9 +96,23 @@ if MARK not in t:
     # "Nur messen": Schaltfunktionen, Treppenlicht und Szenen ausblenden, Messungen bleiben
     def find(pred, start=0):
         return [i for i in range(start, len(swa_block)) if pred(swa_block[i])][0]
-    def wrap(a, b):  # Zeilen a..b-1 nur für Schaltkanal und Drehstrom
-        swa_block[b:b] = [f'</when></choose>']
-        swa_block[a:a] = [f'<choose ParamRefId="{EFF}"><when test="0 2">']
+    def readonly(lines):
+        """Kopie zum Ausgrauen: Parameter über eine zweite Referenz (nur lesen), ohne Objekte, Tasten und Zuweisungen"""
+        out = []
+        for l in lines:
+            st = l.strip()
+            if st.startswith("<ComObjectRefRef") or st.startswith("<Button") or st.startswith("<Assign"):
+                continue
+            def sub(m):
+                ro_refs.add((m.group(1), m.group(2)))
+                return f'RefId="%AID%_{m.group(1)}-%TT%%CC%{m.group(2)}_R-%TT%%CC%{m.group(2)}02"'
+            if st.startswith("<ParameterRefRef"):
+                l = re.sub(r'RefId="%AID%_(U?P)-%TT%%CC%(\d{3})_R-%TT%%CC%\d{3}01"', sub, l)
+            out.append(l)
+        return out
+    def wrap(a, b):  # Zeilen a..b-1: normal, bei "nur messen" ausgegraut
+        part = swa_block[a:b]
+        swa_block[a:b] = [f'<choose ParamRefId="{MO}"><when test="0">'] + part + ['</when><when test="1">'] + readonly(part) + ['</when></choose>']
     scen_choose = find(lambda l: '<choose ParamRefId="%AID%_UP-%TT%%CC%018_R-%TT%%CC%01801">' in l)
     ind_c = swa_block[scen_choose][:len(swa_block[scen_choose]) - len(swa_block[scen_choose].lstrip())]
     scen_end = find(lambda l: l == ind_c + "</choose>", scen_choose)
@@ -109,6 +125,9 @@ if MARK not in t:
     wrap(first, hw)
     # Seite "Erweitert" (Zwangsführung, Verknüpfung, Zähler, Laststrom) als Unterseite
     swa_block[-1:-1] = [zusatz]
+    # Option "Nur messen" unter der Kanaldefinition
+    nm = find(lambda l: '<ParameterRefRef RefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101"' in l)
+    swa_block[nm + 1:nm + 1] = [messen]
     # Hinweis für Drehstrom oben in der Schaltkanal-Seite
     swa_block.insert(1, ind + f'  <choose ParamRefId="{EFF}"><when test="2"><ParameterSeparator Id="%AID%_PS-nnn" '
                      'Text="Drehstrom: Kanal %Z% (L1) und die zwei nächsten Kanäle (L2, L3) schalten gemeinsam mit den Einstellungen dieser Seite." '
@@ -124,6 +143,10 @@ if MARK not in t:
            ind + '  <when test="5 6 7 8">', ind + "    " + off, ind + '  </when>',
            ind + '</choose>']
     L = L[:s0] + new + L[e0 + 1:]
+    # zweite Parameter-Referenzen (nur lesen) für die ausgegrauten Abschnitte
+    endrefs = [i for i, l in enumerate(L) if l.strip() == "</ParameterRefs>"][0]
+    L[endrefs:endrefs] = [f'              <ParameterRef Id="%AID%_{k}-%TT%%CC%{n}_R-%TT%%CC%{n}02" RefId="%AID%_{k}-%TT%%CC%{n}" Access="Read" />'
+                          for k, n in sorted(ro_refs)]
     # Kanäle überall mit Zahlen 1-12 benennen (wie Tabelle, Front und Doku), nicht mit Buchstaben
     templ.write_text("\n".join(L).replace("%Z%", "%C%"), encoding="utf-8")
 print("Kanalfunktionen in OFM-SwitchActuator eingesetzt")

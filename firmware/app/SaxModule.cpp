@@ -23,14 +23,15 @@ enum
     K_UPDOWN = 0, K_STOPSTEP = 1, K_POS = 2, K_SLATPOS = 3, K_POSSTATUS = 4, K_SLATSTATUS = 5, K_MOVING = 6,
     K_TOP = 7, K_BOTTOM = 8, K_LOCK = 9, K_LEARN = 10, K_ACTUAL = 11, K_SETPOINT = 12, K_SETPOINTSTATUS = 13,
     K_HEATCOOL = 14, K_OUTPUT = 15, K_FAULT = 16, K_PHASEFAULT = 17, K_FORCE = 18, K_LINK = 19, K_HOURS = 20,
-    K_CYCLES = 21, K_RESET = 22, K_MAINT = 23, K_LOAD = 24, K_UNDER = 25, K_OVER = 26, K_RESTART = 27, K_RESTARTING = 28
+    K_CYCLES = 21, K_RESET = 22, K_MAINT = 23, K_LOAD = 24, K_UNDER = 25, K_OVER = 26, K_RESTART = 27, K_RESTARTING = 28,
+    K_WINOPEN = 29, K_WINTILT = 30, K_WINLOCK = 31, K_WINACTIVE = 32
 };
 enum { A_NONE = 0, A_UP = 1, A_DOWN = 2, A_STOP = 3 };
 
 static const uint32_t START_IGNORE_MS = 1500;  // Anlaufstrom und Messzyklus des BL0942 abwarten
 static const uint32_t NO_CURRENT_MS = 3000;    // ohne Strom: Endschalter hatte schon abgeschaltet
 static const uint32_t LOW_CURRENT_MS = 800;    // so lange unter der Schwelle = Endlage
-static const uint32_t FLASH_VERSION = 3;
+static const uint32_t FLASH_VERSION = 3; // Speicheraufbau unverändert
 
 GroupObject &SaxModule::ko(uint8_t ch, uint8_t idx) { return knx.getGroupObject(SAX_KoCh1UpDown + ch * SAX_KOS + idx); }
 
@@ -69,10 +70,17 @@ void SaxModule::loadConfig()
     _loaded = true;
 }
 
+bool SaxModule::measureOnly(uint8_t ch)
+{
+    return measureOnly(ch) || ((_func[ch] == SAX_SWITCH || _func[ch] == SAX_THREE) && PBITS(MeasureOnly, ch));
+}
+
 bool SaxModule::external(uint8_t ch)
 {
     loadConfig();
-    return _loaded && ch < CH && _func[ch] != SAX_SWITCH && _func[ch] != SAX_THREE;
+    if (!_loaded || ch >= CH)
+        return false;
+    return (_func[ch] != SAX_SWITCH && _func[ch] != SAX_THREE) || measureOnly(ch);
 }
 
 bool SaxModule::needsMeasure(uint8_t ch)
@@ -85,7 +93,7 @@ bool SaxModule::needsMeasure(uint8_t ch)
         return PBITS(RuntimeMode, _head[ch]);
     if ((f == SAX_THREE || f == SAX_L2 || f == SAX_L3) && PBITS(PhaseMonitor, _head[ch]))
         return true;
-    if (f == SAX_MEASURE)
+    if (measureOnly(ch) || ((f == SAX_L2 || f == SAX_L3) && measureOnly(_head[ch])))
         return true;
     if ((f == SAX_SWITCH || f == SAX_THREE) && (PBITS(LoadOn, ch) || PBITS(UnderAlarm, ch) || PBITS(OverAlarm, ch)))
         return true;
@@ -159,8 +167,8 @@ void SaxModule::loop(bool configured)
             const uint8_t f = _func[ch];
             if ((f == SAX_SHUTTER || f == SAX_BLIND || f == SAX_DOWN || f == SAX_UNUSED) && swa(ch))
                 swa(ch)->driveRelay(false);
-            if (f == SAX_MEASURE && swa(ch))
-                swa(ch)->driveRelay(true); // nur messen: Relais dauerhaft ein
+            if (measureOnly(ch) && swa(ch))
+                swa(ch)->driveRelay(true); // nur messen: Relais dauerhaft ein (L2/L3 folgen)
             return;
         }
         _started = true;
@@ -415,9 +423,161 @@ void SaxModule::blindAction(uint8_t h, uint8_t action)
     }
 }
 
+// ---- Fensterkontakt ----
+float SaxModule::winPosLimit(uint8_t h)
+{
+    const Blind &b = _blind[h];
+    float lim = -1;
+    if (b.winMode == 2)
+    {
+        if (PBITS(WinOpenPosCtl, h))
+            lim = PBYTE(WinOpenPos, h);
+        if (PBITS(WinLockOutOn, h))
+            lim = lim < 0 ? PBYTE(WinLockOut, h) : fminf(lim, PBYTE(WinLockOut, h));
+    }
+    else if (b.winMode == 1 && PBITS(WinTiltPosCtl, h))
+        lim = PBYTE(WinTiltPos, h);
+    return lim;
+}
+
+float SaxModule::winSlatLimit(uint8_t h)
+{
+    const Blind &b = _blind[h];
+    if (!b.jalousie)
+        return -1;
+    if (b.winMode == 2 && PBITS(WinOpenSlatCtl, h))
+        return PBYTE(WinOpenSlat, h);
+    if (b.winMode == 1 && PBITS(WinTiltSlatCtl, h))
+        return PBYTE(WinTiltSlat, h);
+    return -1;
+}
+
+void SaxModule::winEvaluate(uint8_t h)
+{
+    Blind &b = _blind[h];
+    if (!PBITS(WinOn, h) || b.winPendingSince == 0)
+        return;
+    if (b.winPendingSince != 1 && millis() - b.winPendingSince < (uint32_t)PBYTE(WinWait, h) * 1000)
+        return;
+    b.winPendingSince = 0;
+    uint8_t mode = 0;
+    if (!b.winLock)
+    {
+        if (b.winOpenRaw)
+            mode = 2; // offen hat Vorrang vor gekippt
+        else if (PBITS(WinTiltOn, h) && b.winTiltRaw)
+            mode = 1;
+    }
+    if (mode == b.winMode)
+        return;
+    const uint8_t old = b.winMode;
+    b.winMode = mode;
+    logInfoP("Behang %u/%u: Fenster %s", h + 1, h + 2, mode == 2 ? "offen" : mode == 1 ? "gekippt" : "zu");
+    if (mode == 0)
+        winEnd(h);
+    else
+    {
+        if (old == 0)
+        {
+            blindTrack(h);
+            b.winBeforePos = b.known ? b.pos : -1;
+            b.winBeforeSlat = b.slat;
+            b.winWantPos = b.winWantSlat = -1;
+        }
+        winStart(h);
+    }
+    const int8_t active = mode != 0;
+    if (active != b.sentWinActive)
+    {
+        ko(h, K_WINACTIVE).value((bool)active, DPT_Switch);
+        b.sentWinActive = active;
+    }
+}
+
+// Fenster geöffnet/gekippt: Position anfahren (immer) bzw. nur hochfahren, Aussperrschutz
+void SaxModule::winStart(uint8_t h)
+{
+    Blind &b = _blind[h];
+    if (blindBlocked(h))
+        return;
+    blindTrack(h);
+    const uint8_t pc = b.winMode == 2 ? PBITS(WinOpenPosCtl, h) : PBITS(WinTiltPosCtl, h);
+    const uint8_t sc = b.winMode == 2 ? PBITS(WinOpenSlatCtl, h) : PBITS(WinTiltSlatCtl, h);
+    const float pl = winPosLimit(h), sl = winSlatLimit(h);
+    float pos = -1, slat = -1;
+    if (pl >= 0 && (pc == 2 || !b.known || b.pos > pl + 0.5f))
+        pos = pl;
+    if (sl >= 0 && (sc == 2 || b.slat > sl + 0.5f))
+        slat = sl;
+    if (pos >= 0)
+        blindToPosition(h, pos, slat);
+    else if (slat >= 0)
+        blindToSlat(h, slat);
+}
+
+// Fenster zu: stehen bleiben oder vorherige / zwischenzeitlich gewünschte Lage anfahren
+void SaxModule::winEnd(uint8_t h)
+{
+    Blind &b = _blind[h];
+    if (PBITS(WinAfter, h) == 0 || blindBlocked(h))
+        return;
+    const float pos = b.winWantPos >= 0 ? b.winWantPos : b.winBeforePos;
+    const float slat = b.winWantSlat >= 0 ? b.winWantSlat : b.winBeforeSlat;
+    b.winWantPos = b.winWantSlat = -1;
+    if (pos >= 0)
+        blindToPosition(h, pos, b.jalousie ? slat : -1);
+    else if (slat >= 0 && b.jalousie)
+        blindToSlat(h, slat);
+}
+
+void SaxModule::userMove(uint8_t h, int8_t dir)
+{
+    Blind &b = _blind[h];
+    b.learnStep = 0;
+    b.pendingPos = -1;
+    b.slatAfter = -1;
+    const float pl = winPosLimit(h);
+    if (b.winMode && dir > 0 && pl >= 0)
+    {
+        b.winWantPos = 100;
+        b.winWantSlat = b.jalousie ? 100 : -1;
+        const float sl = winSlatLimit(h);
+        blindToPosition(h, pl, sl >= 0 ? sl : (b.jalousie ? 100 : -1));
+        return;
+    }
+    if (b.winMode)
+    {
+        b.winWantPos = dir > 0 ? 100 : 0;
+        b.winWantSlat = dir > 0 ? 100 : 0;
+    }
+    blindCommand(h, dir, 0, true);
+}
+
+void SaxModule::userPosition(uint8_t h, float pos, float slat)
+{
+    Blind &b = _blind[h];
+    if (b.winMode)
+    {
+        if (pos >= 0)
+            b.winWantPos = pos;
+        if (slat >= 0)
+            b.winWantSlat = slat;
+        const float pl = winPosLimit(h), sl = winSlatLimit(h);
+        if (pos >= 0 && pl >= 0)
+            pos = fminf(pos, pl);
+        if (slat >= 0 && sl >= 0)
+            slat = fminf(slat, sl);
+    }
+    if (pos >= 0)
+        blindToPosition(h, pos, slat);
+    else if (slat >= 0)
+        blindToSlat(h, slat);
+}
+
 void SaxModule::blindLoop(uint8_t h)
 {
     Blind &b = _blind[h];
+    winEvaluate(h);
     const uint8_t up = h;
 
     // nach der Umschaltpause die gemerkte Fahrt starten
@@ -630,7 +790,7 @@ void SaxModule::processBlindKo(uint8_t h, uint8_t idx, GroupObject &k)
             b.learnStep = 0;
             b.pendingPos = -1;
             b.slatAfter = -1;
-            blindCommand(h, (bool)k.value(DPT_UpDown) ? 1 : -1, 0, true);
+            userMove(h, (bool)k.value(DPT_UpDown) ? 1 : -1);
             break;
         case K_STOPSTEP:
             if (blindBlocked(h))
@@ -643,11 +803,23 @@ void SaxModule::processBlindKo(uint8_t h, uint8_t idx, GroupObject &k)
             break;
         case K_POS:
             b.learnStep = 0;
-            blindToPosition(h, (float)k.value(DPT_Scaling), -1);
+            userPosition(h, (float)k.value(DPT_Scaling), -1);
             break;
         case K_SLATPOS:
             b.learnStep = 0;
-            blindToSlat(h, (float)k.value(DPT_Scaling));
+            userPosition(h, -1, (float)k.value(DPT_Scaling));
+            break;
+        case K_WINOPEN:
+            b.winOpenRaw = (bool)k.value(DPT_OpenClose) != (bool)PBITS(WinOpenInvert, h);
+            b.winPendingSince = millis() | 1;
+            break;
+        case K_WINTILT:
+            b.winTiltRaw = (bool)k.value(DPT_OpenClose) != (bool)PBITS(WinTiltInvert, h);
+            b.winPendingSince = millis() | 1;
+            break;
+        case K_WINLOCK:
+            b.winLock = k.value(DPT_Enable);
+            b.winPendingSince = 1; // sofort auswerten
             break;
         case K_LOCK:
         {
@@ -697,7 +869,7 @@ void SaxModule::processKeys()
             if (b.dir != 0 || b.nextDir != 0)
                 blindStop(h);
             else
-                blindCommand(h, f == SAX_DOWN ? 1 : -1, 0, true);
+                userMove(h, f == SAX_DOWN ? 1 : -1);
         }
         _keyLast[ch] = pressed;
     }
@@ -769,8 +941,21 @@ void SaxModule::thermoLoop(uint8_t ch)
     }
     if (t.lock)
         demand = false;
+    // Fensterkontakt: nach der Verzögerung Ausgang aus bzw. nur noch Frostschutz
+    if (PBITS(TWinOn, ch))
+    {
+        const bool open = t.winRaw && (millis() - t.winSince) >= (uint32_t)PBYTE(TWinDelay, ch) * 1000;
+        if (open != t.winOpen)
+        {
+            t.winOpen = open;
+            ko(ch, K_WINACTIVE).value(open, DPT_Switch);
+            logInfoP("Thermostat %u: Fenster %s", ch + 1, open ? "offen" : "zu");
+        }
+        if (open)
+            demand = false; // Frostschutz folgt unten (nur bei "Frostschutz", sonst bleibt der Ausgang aus)
+    }
     // Frostschutz (nur Heizen) gilt auch bei Sperre
-    if (!t.cooling && !isnan(t.actual) && !stale && t.actual < PBYTE(TFrost, ch))
+    if (!t.cooling && !isnan(t.actual) && !stale && t.actual < PBYTE(TFrost, ch) && !(t.winOpen && PBITS(TWinAction, ch) == 0))
         demand = true;
 
     if (demand != t.demand)
@@ -805,6 +990,14 @@ void SaxModule::processThermoKo(uint8_t ch, uint8_t idx, GroupObject &k)
         case K_LOCK:
             t.lock = k.value(DPT_Enable);
             break;
+        case K_WINOPEN:
+        {
+            const bool raw = (bool)k.value(DPT_OpenClose) != (bool)PBITS(TWinInvert, ch);
+            if (raw != t.winRaw)
+                t.winSince = millis();
+            t.winRaw = raw;
+            break;
+        }
         default:
             return;
     }
@@ -888,7 +1081,7 @@ bool SaxModule::linkResult(uint8_t ch, bool bus)
 bool SaxModule::filterSwitch(uint8_t ch, bool &value)
 {
     loadConfig();
-    if (!_loaded || ch >= CH || !isSwitchLike(ch))
+    if (!_loaded || ch >= CH || !isSwitchLike(ch) || measureOnly(ch))
         return true;
     Extra &e = _ext[ch];
     e.bus = value;
@@ -911,7 +1104,7 @@ void SaxModule::processExtraKo(uint8_t ch, uint8_t idx, GroupObject &k)
     {
         case K_FORCE:
         {
-            if (_func[ch] == SAX_MEASURE || !PBITS(ForceActive, ch))
+            if (measureOnly(ch) || !PBITS(ForceActive, ch))
                 break;
             const uint8_t raw = *k.valueRef() & 0x03; // DPT 2.001: Bit 1 Steuerung, Bit 0 Wert
             if (raw & 0x02)
@@ -940,7 +1133,7 @@ void SaxModule::processExtraKo(uint8_t ch, uint8_t idx, GroupObject &k)
         }
         case K_LINK:
         {
-            if (_func[ch] == SAX_MEASURE)
+            if (measureOnly(ch))
                 break;
             e.link = k.value(DPT_Switch);
             const uint8_t mode = PBITS(LinkMode, ch);
@@ -949,7 +1142,7 @@ void SaxModule::processExtraKo(uint8_t ch, uint8_t idx, GroupObject &k)
             break;
         }
         case K_RESTART:
-            if (_func[ch] == SAX_MEASURE || !PBITS(RestartKo, ch) || !(bool)k.value(DPT_Trigger) || e.forced || s->isLocked())
+            if (measureOnly(ch) || !PBITS(RestartKo, ch) || !(bool)k.value(DPT_Trigger) || e.forced || s->isLocked())
                 break;
             logInfoP("Kanal %u: Neustart (%u s aus)", ch + 1, PWORD(RestartTime, ch));
             if (s->isRelayActive())
@@ -1024,7 +1217,7 @@ void SaxModule::extLoop(uint8_t ch, uint32_t dt)
         }
     }
     // Wiedereinschalten nach Ausschalten (Reset-Funktion)
-    if (_func[ch] != SAX_MEASURE && (PBITS(AutoOn, ch) || PBITS(RestartKo, ch)))
+    if (!measureOnly(ch) && (PBITS(AutoOn, ch) || PBITS(RestartKo, ch)))
     {
         if (e.primed && e.lastRelay && !relay && !e.forced && (PBITS(AutoOn, ch) || e.restartRequested))
         {
@@ -1108,7 +1301,7 @@ void SaxModule::extLoop(uint8_t ch, uint32_t dt)
         {
             ko(ch, K_OVER).value((bool)a, DPT_Alarm);
             e.over = a;
-            if (a && PBITS(OverOff, ch) && _func[ch] != SAX_MEASURE)
+            if (a && PBITS(OverOff, ch) && !measureOnly(ch))
             {
                 logErrorP("Kanal %u: Überstrom %.0f mA, ausgeschaltet", ch + 1, mA);
                 s->switchDirect(false);
@@ -1138,7 +1331,7 @@ void SaxModule::processInputKo(GroupObject &k)
     const uint8_t idx = (asap - SAX_KoCh1UpDown) % SAX_KOS;
     if (!_started)
         return;
-    if ((_func[ch] == SAX_SHUTTER || _func[ch] == SAX_BLIND) && idx <= K_LEARN)
+    if ((_func[ch] == SAX_SHUTTER || _func[ch] == SAX_BLIND) && (idx <= K_LEARN || (idx >= K_WINOPEN && idx <= K_WINLOCK)))
         processBlindKo(ch, idx, k);
     else if (_func[ch] == SAX_THERMO)
         processThermoKo(ch, idx, k);
