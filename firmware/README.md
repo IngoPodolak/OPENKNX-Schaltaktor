@@ -1,9 +1,18 @@
 # Firmware und ETS-Applikation
 
-> Stand 14.12.2026: **ETS-Applikation 0.10 und Firmware 0.10 liegen vor**: mit Überwachung der Vorsicherung und neu den **Kanalfunktionen** (Rollladen/Jalousie, Thermostat, Drehstrom, Phase; siehe [docs/kanalfunktionen.md](../docs/kanalfunktionen.md)). Die Firmware ist übersetzt (`release/Schaltaktor12-0.10.uf2`),
+> Stand 14.12.2026: **ETS-Applikation 0.11 und Firmware 0.11 liegen vor**: mit Überwachung der Vorsicherung und neu den **Kanalfunktionen** (Rollladen/Jalousie, Thermostat, Drehstrom, Phase; siehe [docs/kanalfunktionen.md](../docs/kanalfunktionen.md)). Die Firmware ist übersetzt (`release/Schaltaktor12-0.11.uf2`),
 > die Logik der Hardwareschicht im Rechnertest geprüft. **Auf einem Gerät gelaufen ist sie noch nicht** – es gibt noch keine Platine.
 
 ## Grundlage
+
+Grundsatz: Wo es ein OpenKNX-Modul gibt, wird es genutzt; eigener Code nur, wo keins existiert (Hardwareschicht, Behang-Motorsteuerung, Kanalzuordnung, Kopplungen).
+
+| Modul | Zweck |
+| --- | --- |
+| OFM-SwitchActuator (gepatcht) | Schaltkanäle mit Messung |
+| OFM-ClimateControl 0.1 (`0b1b82a`) | Raumtemperaturregelung, 6 Räume |
+| OFM-ShutterControllerModule 0.9.1 (`e3f37c0`) | Beschattungscontroller, 6 Kanäle |
+| OFM-LogicModule, OFM-FunctionBlocks | Logiken, Wertüberwachung u. a. |
 
 OpenKNX [`OAM-SwitchActuator`](https://github.com/OpenKNX/OAM-SwitchActuator) mit dem Modul `OFM-SwitchActuator` (Schaltkanäle mit Strommessung, Frontbedienung), Logikmodul (99 Kanäle) und Funktionsblöcken – wie beim LED-Dimmer.
 
@@ -18,7 +27,7 @@ OpenKNX [`OAM-SwitchActuator`](https://github.com/OpenKNX/OAM-SwitchActuator) mi
 | `patches/OGM-Common.patch` | GPIO-Manager: Erweiterungstyp `OPENKNX_GPIO_T_CUSTOM` (Treiber kommt aus der Firmware) |
 | `patches/OAM-SwitchActuator.patch` | Platine `BOARD_OPENKNX_SCHALTAKTOR12` (Pins, Umrechnung der Messwerte), Build-Umgebung, Hardwaremodul in `main.cpp` |
 | `test/test_sa12logic.cpp` | Rechnertest der Registerbelegung, der Spulenimpulse und der Tastenkette |
-| `release/Schaltaktor12-0.10.uf2` | fertige Firmware für die Universal-Controllerfront |
+| `release/Schaltaktor12-0.11.uf2` | fertige Firmware für die Universal-Controllerfront |
 | `setup.sh` | holt OAM-SwitchActuator in genau dem Stand und legt die Applikation hinein |
 | `release/knxprod-bausatz.zip` | aufgelöste Applikation (`Schaltaktor12.xml` + baggages) zum Signieren auf einem PC mit ETS |
 
@@ -28,7 +37,7 @@ OpenKNX [`OAM-SwitchActuator`](https://github.com/OpenKNX/OAM-SwitchActuator) mi
 | --- | --- |
 | OpenKNX-Kennung | `0xAF` (Bereich für private Entwicklungen) |
 | Applikationsnummer | `0x53` (Dimmer `0x2C`, Heizungsaktor `0x12`) |
-| Version | 0.10 (ersetzt 0.9 bis 0.1) |
+| Version | 0.11 (ersetzt 0.10 bis 0.1) |
 | Produkt | „Schaltaktor REG 12CH (OpenKNX)“, Bestellnummer `OpenKnxSchaltaktor12` |
 
 Vor einer Veröffentlichung als OpenKNX-Gerät die Kennung mit dem OpenKNX-Projekt abstimmen.
@@ -39,7 +48,7 @@ Auf einem Windows-PC mit ETS: `release/knxprod-bausatz.zip` entpacken, `OpenKNXp
 
 ## Firmware
 
-**Aufspielen:** BOOT-Taster der Front gedrückt halten, USB-C anstecken, `release/Schaltaktor12-0.10.uf2` auf das Laufwerk `RPI-RP2` kopieren. Danach in der ETS die Applikation programmieren.
+**Aufspielen:** BOOT-Taster der Front gedrückt halten, USB-C anstecken, `release/Schaltaktor12-0.11.uf2` auf das Laufwerk `RPI-RP2` kopieren. Danach in der ETS die Applikation programmieren.
 
 **Selbst bauen** (PlatformIO, Git):
 
@@ -71,6 +80,8 @@ pio run -e release_OpenKNX_Schaltaktor12
 - Grenzen und Wartezeit lassen sich in `hardware.h` ändern (`OPENKNX_SWA_FUSE_LOW_V`, `_OK_V`, `_DELAY_MS`).
 - **Objektnummern:** Jeder Kanal hat seit 0.2 10 statt 9 Objekte. Ab Kanal 2 verschieben sich die Nummern. Ein Gerät mit 0.1 lässt sich in der ETS auf 0.2 aktualisieren; die ETS übernimmt die Gruppenadressen.
 
+**Speicher (ab 0.11):** Die ETS-Daten belegen mit Klimasteuerung und Beschattung rund 39 KB; der KNX-Bereich im Flash ist deshalb 64 KB groß (`KNX_FLASH_OFFSET=0xEC000`, wie beim LED-Dimmer). Nach dem Aufspielen von 0.11 das Gerät einmal komplett aus der ETS programmieren. Sonnenstand für den Beschattungscontroller: Build-Schalter `OPENKNX_SUN_POSITION`.
+
 **Messwerte.** Umrechnung nach dem Datenblatt des BL0942 (Vref 1,218 V), eingetragen in `hardware.h`:
 
 | Größe | Rechnung | Wert |
@@ -82,7 +93,7 @@ pio run -e release_OpenKNX_Schaltaktor12
 
 Das sind Rechenwerte aus den Nennwerten der Bauteile (Spannungsteiler 1 %, Hall-Sensor einige %). Am ersten Gerät mit einer bekannten Last abgleichen und die vier Werte anpassen.
 
-**Kanalfunktionen (ab 0.3, ein gemeinsamer Bereich ab 0.4).** Im Bereich „Schaltaktor“ steht nach „Allgemein“ die Tabelle **Kanalzuordnung**: je Kanal Bezeichnung, Funktion (Schaltkanal, Thermostat, Drehstrom über 3 Kanäle, Rollladen oder Jalousie über 2 Kanäle, nicht benutzt) und Phase. Danach folgen nur die Kanalseiten, die sich daraus ergeben. Rollladen/Jalousie mit Position, Lamelle, Sperre, Wetteralarmen und **automatischer Fahrzeit über die Strommessung** (Lernfahrt). Beschreibung: [docs/kanalfunktionen.md](../docs/kanalfunktionen.md). Die neuen Objekte liegen ab Nummer 580 (bis 1117); die Nummern der Schaltkanäle ändern sich nicht. Ein Gerät mit 0.2 lässt sich in der ETS auf 0.10 aktualisieren; die Kanäle sind danach Schaltkanäle wie vorher.
+**Kanalfunktionen (ab 0.3, ein gemeinsamer Bereich ab 0.4).** Im Bereich „Schaltaktor“ steht nach „Allgemein“ die Tabelle **Kanalzuordnung**: je Kanal Bezeichnung, Funktion (Schaltkanal, Thermostat, Drehstrom über 3 Kanäle, Rollladen oder Jalousie über 2 Kanäle, nicht benutzt) und Phase. Danach folgen nur die Kanalseiten, die sich daraus ergeben. Rollladen/Jalousie mit Position, Lamelle, Sperre, Wetteralarmen und **automatischer Fahrzeit über die Strommessung** (Lernfahrt). Beschreibung: [docs/kanalfunktionen.md](../docs/kanalfunktionen.md). Die neuen Objekte liegen ab Nummer 580 (bis 1117); die Nummern der Schaltkanäle ändern sich nicht. Ein Gerät mit 0.2 lässt sich in der ETS auf 0.11 aktualisieren; die Kanäle sind danach Schaltkanäle wie vorher.
 
 **Noch nicht enthalten / am Muster zu prüfen**
 

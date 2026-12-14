@@ -6,6 +6,7 @@
 // über swaExternalControl() sperrt es dort Bus-Telegramme, Zeitfunktionen und Fronttaste des Schaltkanals.
 #include "OpenKNX.h"
 #include "SwitchActuatorModule.h"
+#include "knxprod.h"
 
 enum SaxFunction : uint8_t
 {
@@ -173,12 +174,9 @@ class SaxModule : public OpenKNX::Module
     void blindLoop(uint8_t h);
     void blindStatus(uint8_t h, bool force);
     bool blindBlocked(uint8_t h) { return _blind[h].lock || _blind[h].alarm; }
-    // Fenster
-    float winPosLimit(uint8_t h);   // tiefste erlaubte Position (-1 = keine Grenze)
-    float winSlatLimit(uint8_t h);  // am weitesten geschlossene Lamelle (-1 = keine Grenze)
-    void winEvaluate(uint8_t h);
-    void winStart(uint8_t h);
-    void winEnd(uint8_t h);
+    // Beschattungscontroller
+    bool processShcOutput(GroupObject &k);
+    void shcFeedback(uint8_t h);
     void userMove(uint8_t h, int8_t dir);            // Auf/Ab von Bus oder Fronttaste
     void userPosition(uint8_t h, float pos, float slat);
     bool measureOnly(uint8_t ch);

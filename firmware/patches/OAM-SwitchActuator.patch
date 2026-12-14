@@ -70,10 +70,26 @@ index db757a0..74d48c4 100644
 +    #define OPENKNX_GPIO_CLOCK 100000
 +#endif
 diff --git a/platformio.custom.ini b/platformio.custom.ini
-index 4816623..6fdc2d4 100644
+index 4816623..f711e31 100644
 --- a/platformio.custom.ini
 +++ b/platformio.custom.ini
-@@ -68,3 +68,17 @@ extends = RP2040_custom_releases
+@@ -11,6 +11,15 @@ build_flags =
+   -D BL0942_SPI_CALLBACK
+ debug_build_flags = -ggdb3
+ 
++; ETS-Daten (Parameter + Objekttabellen) brauchen mit Klimasteuerung und Beschattung mehr als 32 KB:
++; 64 KB wie beim LED-Dimmer (Firmware bleibt unter 0xEC000)
++[RP2040_FLASH]
++build_flags =
++  -D KNX_FLASH_SIZE=0x10000
++  -D KNX_FLASH_OFFSET=0xEC000
++  -D OPENKNX_FLASH_SIZE=0x4000
++  -D OPENKNX_FLASH_OFFSET=0xFC000
++
+ [RP2040_custom]
+ extends = RP2040, RP2040_16MB, custom
+ board_build.filesystem_size = 15314944
+@@ -68,3 +77,19 @@ extends = RP2040_custom_releases
  build_flags = 
    ${RP2040_custom_releases.build_flags}
    -D BOARD_AB_SMARTHOUSE_SA_REG6_6CH_CS
@@ -85,30 +101,34 @@ index 4816623..6fdc2d4 100644
 +build_flags =
 +   ${RP2040_custom_develop.build_flags}
 +  -D BOARD_OPENKNX_SCHALTAKTOR12
++  -D OPENKNX_SUN_POSITION ; Sonnenstand für den Beschattungscontroller
 +
 +[env:release_OpenKNX_Schaltaktor12]
 +extends = RP2040_custom_releases
 +build_flags =
 +  ${RP2040_custom_releases.build_flags}
 +  -D BOARD_OPENKNX_SCHALTAKTOR12
++  -D OPENKNX_SUN_POSITION ; Sonnenstand für den Beschattungscontroller
 diff --git a/src/main.cpp b/src/main.cpp
-index d33c48a..a15df4a 100644
+index d33c48a..9d2d4ab 100644
 --- a/src/main.cpp
 +++ b/src/main.cpp
-@@ -4,6 +4,12 @@
+@@ -4,6 +4,14 @@
  #include "FunctionBlocksModule.h"
  #include "OpenKNX.h"
  #include "hardware.h"
 +#ifdef BOARD_OPENKNX_SCHALTAKTOR12
 +    #include "Sa12Hardware.h"
 +#endif
-+#ifdef SAX_KoCh1UpDown // Applikation mit Kanalfunktionen (Behang, Thermostat, Drehstrom)
++#ifdef SAX_KoCh1UpDown // Applikation mit Kanalfunktionen (Behang, Heizen/Kühlen, Drehstrom)
++    #include "ClimateControlModule.h"
++    #include "ShutterControllerModule.h"
 +    #include "SaxModule.h"
 +#endif
  
  void setup()
  {
-@@ -14,6 +20,12 @@ void setup()
+@@ -14,6 +22,14 @@ void setup()
      openknx.addModule(2, openknxSwitchActuatorModule);
      openknx.addModule(3, openknxFileTransferModule);
      openknx.addModule(4, openknxFunctionBlocksModule);
@@ -116,6 +136,8 @@ index d33c48a..a15df4a 100644
 +    openknx.addModule(5, openknxSa12HardwareModule); // Wächter, Spulenimpulse, Tasten, Lichtpunkte
 +#endif
 +#ifdef SAX_KoCh1UpDown
++    openknx.addModule(7, openknxClimateControlModule);     // OpenKNX-Raumtemperaturregelung
++    openknx.addModule(8, openknxShutterControllerModule);  // OpenKNX-Beschattungscontroller
 +    openknx.addModule(6, openknxSaxModule);
 +#endif
      openknx.setup();

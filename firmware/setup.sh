@@ -25,6 +25,14 @@ python3 "$HERE/app/swa_einbinden.py" OFM-SwitchActuator/src "$HERE/app"
 grep -q OPENKNX_GPIO_T_CUSTOM OGM-Common/src/OpenKNX/GPIO/GPIO.h || git -C OGM-Common apply "$HERE/patches/OGM-Common.patch"
 # Platine, Umgebung und Hardwaremodul in der Applikation
 grep -q BOARD_OPENKNX_SCHALTAKTOR12 OAM-SwitchActuator/include/hardware.h || git -C OAM-SwitchActuator apply "$HERE/patches/OAM-SwitchActuator.patch"
+# OpenKNX-Module für Raumtemperaturregelung und Beschattung (in festem Stand)
+for m in OFM-ClimateControl:0b1b82a OFM-ShutterControllerModule:e3f37c0; do
+  name="${m%%:*}"; rev="${m##*:}"
+  [ -d "$name/.git" ] || git clone --branch v1 "https://github.com/OpenKNX/$name.git" "$name"
+  git -C "$name" checkout -q "$rev"
+  ln -sfn "../../$name" "OAM-SwitchActuator/lib/$name"
+  echo "ok  $name @ $rev"
+done
 cp "$HERE"/hw/Sa12*.h "$HERE"/hw/Sa12*.cpp OAM-SwitchActuator/src/
 cp "$HERE"/app/Schaltaktor12*.xml "$HERE"/app/Kanalfunktionen.share.xml "$HERE"/app/SaxModule.h "$HERE"/app/SaxModule.cpp OAM-SwitchActuator/src/
 cp "$HERE/app/knxprod.h" OAM-SwitchActuator/include/knxprod.h

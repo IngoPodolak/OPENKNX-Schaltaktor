@@ -9,7 +9,7 @@ In der ETS gibt es **einen** Bereich „Schaltaktor“:
 | Funktion | belegt | Seite |
 | --- | --- | --- |
 | **Schalten** | 1 Kanal | „Kanal n“: Schalten, Ein-/Ausschaltverzögerung, Treppenlicht mit Vorwarnung und Nachtriggern, Sperre, Szenen, Zentral, Öffner/Schließer, Messwerte, Vorsicherung |
-| **Thermostat** | 1 Kanal | „Kanal n: Thermostat“ (Zweipunktregler, schaltet den Kanal selbst) |
+| **Heizen/Kühlen (Raumregelung)** | 1 Kanal | „Kanal n: Heizen/Kühlen“: Kopplung an einen Raum der OpenKNX-Raumtemperaturregelung |
 | **Drehstrom** | 3 nebeneinanderliegende Kanäle: gewählter Kanal = L1, die zwei nächsten = L2, L3 | „Kanal n“ wie ein Schaltkanal (alle Zeitfunktionen); L2 und L3 schalten immer mit |
 | **Rollladen** / **Jalousie** | 2 Kanäle: gewählter Kanal fährt auf, der nächste ab | „Kanal n: Behang“ |
 | **nicht benutzt** (Standard) | 1 Kanal | keine (Relais bleibt aus) |
@@ -24,7 +24,7 @@ Entfallen sind die Auswahl „Kanalaktivität“ und die festen Dreiergruppen (1
 
 ## Schaltkanal und Drehstrom: Funktionen
 
-**Option „Nur messen“** (auf der Seite von Schalten und Drehstrom, unter der Kanaldefinition): Das Relais ist dauerhaft ein, bei Drehstrom alle drei; der Kanal nimmt keine Schaltbefehle an. Messwerte, Vorsicherung, Zähler und Laststrom bleiben aktiv. Alles andere (Schaltfunktionen, Status, Verhalten, Treppenlicht, Szenen, Zwangsführung, Verknüpfung, Neustart, Abschalten bei Überstrom) ist **ausgegraut**, die zugehörigen Objekte entfallen.
+**Option „Nur messen“** (auf der Seite von Schalten und Drehstrom, unter der Kanaldefinition): Das Relais ist dauerhaft ein, bei Drehstrom alle drei; der Kanal nimmt keine Schaltbefehle an. Messwerte, Vorsicherung und Zähler bleiben aktiv. Alles andere (Schaltfunktionen, Status, Verhalten, Treppenlicht, Szenen, Zwangsführung, Verknüpfung, Neustart) ist **ausgegraut**, die zugehörigen Objekte entfallen.
 
 Die Kanalseite enthält alles, was ein Schaltkanal bei MDT oder Gira kann:
 
@@ -36,7 +36,7 @@ Die Kanalseite enthält alles, was ein Schaltkanal bei MDT oder Gira kann:
 | Treppenlicht (Unterseite) | Zeit, Vorwarnung durch Blinken, verlängerbar, vorzeitig ausschaltbar |
 | Szenen (Unterseite) | 8 Szenen, lernbar |
 | Messungen (Unterseite) | Wirkleistung, Strom, Spannung (bei Änderung / zyklisch), Vorsicherung |
-| **Erweitert** (Unterseite, neu) | **Zwangsführung** (DPT 2.001; Ende: Zustand wie vorher, aus, ein oder nachgeführt). **Verknüpfung** (UND, ODER, Exklusiv-ODER, Tor) mit eigenem Objekt. **Betriebsstunden** (DPT 7.007) und **Schaltspiele** (DPT 12.001) mit Rücksetzen und Meldung „Wartung fällig“ nach Stunden oder Schaltspielen. **Laststrom:** Laststatus (Last erkannt ab x mA), Unterstrom (Kanal ein, aber kein Strom, z. B. Lampe defekt), Überstrom mit optionaler Abschaltung; Meldungen verzögert |
+| **Erweitert** (Unterseite, neu) | **Zwangsführung** (DPT 2.001; Ende: Zustand wie vorher, aus, ein oder nachgeführt). **Verknüpfung** (UND, ODER, Exklusiv-ODER, Tor) mit eigenem Objekt. **Betriebsstunden** (DPT 7.007) und **Schaltspiele** (DPT 12.001) mit Rücksetzen und Meldung „Wartung fällig“ nach Stunden oder Schaltspielen. Laststrom: siehe unten (Funktionsblöcke) |
 
 **Wiedereinschalten / Neustart** (auf „Erweitert“, z. B. als Reset für Router oder Modem):
 - *Automatisch wieder einschalten*: Jedes Ausschalten (Bus, Fronttaste, Zentral) schaltet den Kanal nach der Auszeit (1–65000 s) wieder ein.
@@ -105,35 +105,28 @@ Das Kanalpaar wird als Einheit gesteuert. **Die Firmware schaltet nie beide Rela
 
 **Fronttasten:** Die Taste des Auf-Kanals fährt auf, die des Ab-Kanals ab. Während der Fahrt hält jede der beiden Tasten an.
 
-### Fensterkontakt (Behang)
+### Beschattung, Nacht, Fensterkontakt (Behang)
 
-Übernommen aus dem OpenKNX-Beschattungscontroller (OFM-ShutterControllerModule), ergänzt wie bei MDT:
+Dafür ist der **OpenKNX-Beschattungscontroller** (OFM-ShutterControllerModule 0.9.1) eingebaut, Bereich **„Jalousiensteuerung“**, 6 Kanäle:
+- Beschattung nach Sonnenstand (Azimut/Elevation aus Uhrzeit und Standort), Helligkeit, Temperatur, Wetter-Prognose
+- Nachtbetrieb, manueller Betrieb mit Sperre, Szenen
+- Fenster **offen / gekippt** mit Position, Lamelle und **Aussperrschutz**
 
-- Objekte **Fenster offen** und optional **Fenster gekippt** (DPT 1.019, Polarität einstellbar). Offen hat Vorrang vor gekippt. Kontaktänderungen werden nach einer Wartezeit ausgewertet (Standard 2 s), damit kurzes Kippen über „offen“ nicht stört.
-- Je Zustand: **Position anfahren** (nein / nur hochfahren / immer) mit Höhe in %, bei Jalousie auch die Lamelle.
-- **Aussperrschutz** (Fenster offen): Der Behang fährt nicht tiefer als die eingestellte Höhe, auch nicht auf Befehl.
-- Fahrbefehle bei offenem Fenster werden auf die Grenze begrenzt und gemerkt. **Nach dem Schließen** fährt der Behang auf die zwischenzeitlich gewünschte Lage oder auf die Lage vor dem Öffnen (oder bleibt stehen, einstellbar).
-- **Fensterfunktion sperren** (1.003) und **Fensterfunktion aktiv** (1.001). Sperre und Wetteralarm des Behangs haben Vorrang.
+Auf der Behang-Seite wählt **„Jalousiensteuerung“** den Beschattungskanal (keine / Kanal 1–6). Der Behang fährt dann dessen Ausgänge Höhe, Lamelle, Auf/Ab und Stopp/Schritt, und er meldet Höhe und Lamelle an dessen Eingänge zurück. Die Kopplung läuft intern, Gruppenadressen sind dafür nicht nötig. Taster gehören dann an die Objekte **„Manuell …“** des Beschattungskanals, damit der Controller die Bedienung kennt. Die Objekte des Behangs selbst wirken weiterhin direkt.
 
-## Thermostat
+## Heizen/Kühlen (Raumregelung)
 
-Zweipunktregler mit Hysterese um den Sollwert (z. B. 21 °C, Hysterese 0,5 K: ein unter 20,75 °C, aus über 21,25 °C; beim Kühlen umgekehrt).
+Geregelt wird mit der **OpenKNX-Raumtemperaturregelung** (OFM-ClimateControl 0.1), Bereich **„Klimasteuerung (HVAC)“**, 6 Räume mit je 2 Kühl-/Heizsystemen:
+- PI-Regler mit Pulsweitenmodulation, Heizen und Kühlen, Betriebsarten
+- Sollwerte (getrennt für Heizen/Kühlen, relativ verstellbar), **Fenster offen**
+- Sommer-/Winter-Umschaltung, 24-h-Mitteltemperatur
+- speichert Betriebsart, Sollwert und Außentemperatur bei Busspannungsausfall
 
-| Objekt | Typ |
-| --- | --- |
-| Ist-Temperatur | 9.001, Eingang |
-| Sollwert / Status Sollwert | 9.001 |
-| Heizen/Kühlen (wenn eingestellt) | 1.100 (1 = Heizen) |
-| Sperre (Ausgang aus) | 1.003 |
-| Status Stellgröße | 1.001 |
-| Fehler Ist-Temperatur (Notbetrieb) | 1.005 |
+Ein Kanal mit **„Heizen/Kühlen (Raumregelung)“** wählt **Raum** (1–6) und **System** (1/2). Sein Relais folgt dem Objekt „Pulsweitenmodulation“ dieses Systems; dort „Temperaturregelung über“ auf Pulsweitenmodulation stellen. „Stellantrieb stromlos offen“ schaltet das Relais umgekehrt. Objekt des Kanals: „Status Stellgröße“.
 
-- **Stellantrieb** stromlos geschlossen oder stromlos offen: Bei „stromlos offen“ schaltet das Relais umgekehrt.
-- **Überwachung:** Kommt länger als die eingestellte Zeit keine Ist-Temperatur, meldet „Fehler“ eine 1 und der Kanal geht in den Notbetrieb: Ausgang aus, Ausgang ein oder **Takten** (z. B. 30 % von 15 min).
-- **Fensterkontakt** (wie MDT): Objekt Fensterkontakt (1.019, Polarität einstellbar), Verzögerung (Standard 30 s); bei offenem Fenster **Ausgang aus** oder **Frostschutz** (nur unter der Frostgrenze heizen). Status „Fensterfunktion aktiv“.
-- **Frostschutz** (nur Heizen): Unter der Frostgrenze (Standard 7 °C) heizt der Kanal auch bei Sperre.
-- Sollwert und Betriebsart werden bei Busspannungsausfall gespeichert.
-- Ein Thermostat-Kanal hat nur die Thermostat-Seite. Zeitfunktionen, Messwerte und die Meldung der Vorsicherung des Schaltkanals gibt es dort nicht.
+## Laststrom (Unter-/Überstrom)
+
+Dafür werden die vorhandenen **Funktionsblöcke** genutzt (Bereich „Funktionsblöcke“, **Wertüberwachung** mit Minimum/Maximum). Eingang ist das Objekt **Strom** bzw. **Wirkleistung** des Kanals (Seite „Messungen“). Ein Abschalten bei Überstrom geht über eine Logik auf das Objekt „Schalten“ oder „Zwangsführung“.
 
 ## Firmware
 

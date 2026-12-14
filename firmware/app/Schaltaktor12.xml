@@ -63,5 +63,27 @@
     share="Kanalfunktionen.share.xml"
     KoSingleOffset="580" /> <!-- 10 + 44 KOs/Ch x 12 = 580..1117 -->
 
+  <!-- Raumtemperaturregelung von OpenKNX (OFM-ClimateControl): 6 Räume, je 2 Heiz-/Kühlsysteme.
+       Thermostat-Kanäle schalten ihr Relais nach dem PWM-Ausgang eines Raums (Kopplung in SaxModule). -->
+  <op:define prefix="CLI" ModuleType="41"
+    share="../lib/OFM-ClimateControl/src/ClimateControl.share.xml"
+    template="../lib/OFM-ClimateControl/src/ClimateControl.templ.xml"
+    NumChannels="6"
+    KoSingleOffset="1120"
+    KoOffset="1130">
+    <op:verify File="../lib/OFM-ClimateControl/library.json" ModuleVersion="%CLI_VerifyVersion%" />
+  </op:define> <!-- 4 + 43 KOs/Ch x 6 = 1120..1387 -->
+
+  <!-- Beschattungscontroller von OpenKNX (OFM-ShutterControllerModule): 6 Kanäle (höchstens 6 Behänge bei 12 Relais).
+       Ein Behang übernimmt die Positionsausgänge seines Beschattungskanals und meldet seine Lage zurück (SaxModule). -->
+  <op:define prefix="SHC" ModuleType="42"
+    share="../lib/OFM-ShutterControllerModule/src/ShutterControllerModule.share.xml"
+    template="../lib/OFM-ShutterControllerModule/src/ShutterControllerModule.templ.xml"
+    NumChannels="6"
+    KoSingleOffset="1390"
+    KoOffset="1410">
+    <op:verify File="../lib/OFM-ShutterControllerModule/library.json" ModuleVersion="%SHC_VerifyVersion%" />
+  </op:define> <!-- 13 + 49 KOs/Ch x 6 = 1390..1703 -->
+
   <generate />
 </KNX>

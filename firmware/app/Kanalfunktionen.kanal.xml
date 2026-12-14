@@ -2,29 +2,15 @@
 <KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20">
   <!-- ERZEUGT von gen_kanalfunktionen.py. swa_einbinden.py setzt die Blöcke in die Kanalvorlage des Schaltaktors. -->
   <Thermostat>
-<ParameterBlock Id="%AID%_PB-nnn" Name="Thermo" Text="Kanal %Z%: {{0: Thermostat}}" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" Icon="thermometer" ShowInComObjectTree="true">
+<ParameterBlock Id="%AID%_PB-nnn" Name="Thermo" Text="Kanal %Z%: {{0: Heizen/Kühlen}}" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" Icon="thermometer" ShowInComObjectTree="true">
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanaldefinition" UIHint="Headline" />
 <ParameterRefRef RefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" IndentLevel="1" />
-<ParameterSeparator Id="%AID%_PS-nnn" Text="Zweipunktregler: Der Kanal schaltet seinen Stellantrieb oder seine Heizung selbst nach Ist- und Sollwert." UIHint="Information" />
-<ParameterSeparator Id="%AID%_PS-nnn" Text="Regelung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Regelung (Sollwerte, PI-Regler, PWM, Fenster offen, Sommer/Winter) übernimmt die OpenKNX-Raumtemperaturregelung im Bereich &quot;Klimasteuerung (HVAC)&quot;. Dieser Kanal schaltet sein Relais nach dem Objekt &quot;Pulsweitenmodulation&quot; des gewählten Raums und Systems; dort &quot;Temperaturregelung über&quot; auf Pulsweitenmodulation stellen." UIHint="Information" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Kopplung" UIHint="Headline" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%030_R-40%CC%03001" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%031_R-40%CC%03101" />
-<ParameterRefRef RefId="%AID%_UP-40%CC%034_R-40%CC%03401" />
-<ParameterRefRef RefId="%AID%_UP-40%CC%035_R-40%CC%03501" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%033_R-40%CC%03301" />
-<choose ParamRefId="%AID%_UP-40%CC%030_R-40%CC%03001"><when test="0"><ParameterRefRef RefId="%AID%_UP-40%CC%039_R-40%CC%03901" /></when></choose>
-<ParameterSeparator Id="%AID%_PS-nnn" Text="Fensterkontakt" UIHint="Headline" />
-<ParameterRefRef RefId="%AID%_UP-40%CC%080_R-40%CC%08001" />
-<choose ParamRefId="%AID%_UP-40%CC%080_R-40%CC%08001"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%081_R-40%CC%08101" /><ParameterRefRef RefId="%AID%_UP-40%CC%083_R-40%CC%08301" /><ParameterRefRef RefId="%AID%_UP-40%CC%082_R-40%CC%08201" /><ComObjectRefRef RefId="%AID%_O-40%CC%029_R-40%CC%02901" /><ComObjectRefRef RefId="%AID%_O-40%CC%032_R-40%CC%03201" /></when></choose>
-<ParameterSeparator Id="%AID%_PS-nnn" Text="Überwachung" UIHint="Headline" />
-<ParameterRefRef RefId="%AID%_UP-40%CC%036_R-40%CC%03601" />
-<choose ParamRefId="%AID%_UP-40%CC%036_R-40%CC%03601"><when test="!=0"><ParameterRefRef RefId="%AID%_UP-40%CC%032_R-40%CC%03201" /><choose ParamRefId="%AID%_UP-40%CC%032_R-40%CC%03201"><when test="2"><ParameterRefRef RefId="%AID%_UP-40%CC%037_R-40%CC%03701" /><ParameterRefRef RefId="%AID%_UP-40%CC%038_R-40%CC%03801" /></when></choose><ComObjectRefRef RefId="%AID%_O-40%CC%016_R-40%CC%01601" /></when></choose>
-<ComObjectRefRef RefId="%AID%_O-40%CC%011_R-40%CC%01101" />
-<ComObjectRefRef RefId="%AID%_O-40%CC%012_R-40%CC%01201" />
-<ComObjectRefRef RefId="%AID%_O-40%CC%013_R-40%CC%01301" />
 <ComObjectRefRef RefId="%AID%_O-40%CC%015_R-40%CC%01501" />
-<ComObjectRefRef RefId="%AID%_O-40%CC%009_R-40%CC%00901" />
-<choose ParamRefId="%AID%_UP-40%CC%031_R-40%CC%03101"><when test="1"><ComObjectRefRef RefId="%AID%_O-40%CC%014_R-40%CC%01401" /></when></choose>
 </ParameterBlock>
   </Thermostat>
   <Behang>
@@ -47,10 +33,9 @@
 <ParameterRefRef RefId="%AID%_UP-40%CC%019_R-40%CC%01901" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%020_R-40%CC%02001" />
 </when></choose>
-<ParameterSeparator Id="%AID%_PS-nnn" Text="Fensterkontakt" UIHint="Headline" />
-<ParameterSeparator Id="%AID%_PS-nnn" Text="Wie im OpenKNX-Beschattungscontroller: Bei offenem bzw. gekipptem Fenster fährt der Behang auf die eingestellte Position (nur hochfahren oder immer). Der Aussperrschutz verhindert bei offenem Fenster, dass der Behang tiefer fährt. Ohne eigenen Kontakt für gekippt gilt nur offen." UIHint="Information" />
-<ParameterRefRef RefId="%AID%_UP-40%CC%060_R-40%CC%06001" />
-<choose ParamRefId="%AID%_UP-40%CC%060_R-40%CC%06001"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%062_R-40%CC%06201" /><ParameterRefRef RefId="%AID%_UP-40%CC%061_R-40%CC%06101" /><ParameterRefRef RefId="%AID%_UP-40%CC%074_R-40%CC%07401" /><ParameterRefRef RefId="%AID%_UP-40%CC%064_R-40%CC%06401" /><choose ParamRefId="%AID%_UP-40%CC%064_R-40%CC%06401"><when test="!=0"><ParameterRefRef RefId="%AID%_UP-40%CC%068_R-40%CC%06801" /></when></choose><choose ParamRefId="%AID%_UP-40%CC%004_R-40%CC%00401"><when test="4"><ParameterRefRef RefId="%AID%_UP-40%CC%065_R-40%CC%06501" /><choose ParamRefId="%AID%_UP-40%CC%065_R-40%CC%06501"><when test="!=0"><ParameterRefRef RefId="%AID%_UP-40%CC%069_R-40%CC%06901" /></when></choose></when></choose><ParameterRefRef RefId="%AID%_UP-40%CC%072_R-40%CC%07201" /><choose ParamRefId="%AID%_UP-40%CC%072_R-40%CC%07201"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%073_R-40%CC%07301" /></when></choose><choose ParamRefId="%AID%_UP-40%CC%061_R-40%CC%06101"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%063_R-40%CC%06301" /><ParameterRefRef RefId="%AID%_UP-40%CC%066_R-40%CC%06601" /><choose ParamRefId="%AID%_UP-40%CC%066_R-40%CC%06601"><when test="!=0"><ParameterRefRef RefId="%AID%_UP-40%CC%070_R-40%CC%07001" /></when></choose><choose ParamRefId="%AID%_UP-40%CC%004_R-40%CC%00401"><when test="4"><ParameterRefRef RefId="%AID%_UP-40%CC%067_R-40%CC%06701" /><choose ParamRefId="%AID%_UP-40%CC%067_R-40%CC%06701"><when test="!=0"><ParameterRefRef RefId="%AID%_UP-40%CC%071_R-40%CC%07101" /></when></choose></when></choose><ComObjectRefRef RefId="%AID%_O-40%CC%030_R-40%CC%03001" /></when></choose><ParameterRefRef RefId="%AID%_UP-40%CC%075_R-40%CC%07501" /><ComObjectRefRef RefId="%AID%_O-40%CC%029_R-40%CC%02901" /><ComObjectRefRef RefId="%AID%_O-40%CC%031_R-40%CC%03101" /><ComObjectRefRef RefId="%AID%_O-40%CC%032_R-40%CC%03201" /></when></choose>
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Jalousiensteuerung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Beschattung nach Sonnenstand und Helligkeit, Nachtbetrieb, Fenster offen/gekippt mit Aussperrschutz und manuelle Bedienung übernimmt der OpenKNX-Beschattungscontroller (Bereich &quot;Jalousiensteuerung&quot;). Mit einem Kanal verbunden, fährt dieser Behang dessen Höhe, Lamelle und Auf/Ab und meldet seine Lage zurück; Taster dann an die Objekte &quot;Manuell …&quot; des Beschattungskanals legen." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%059_R-40%CC%05901" />
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Sicherheit" UIHint="Headline" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%015_R-40%CC%01501" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%011_R-40%CC%01101" />
@@ -107,14 +92,7 @@
 <ParameterRefRef RefId="%AID%_UP-40%CC%043_R-40%CC%04301" />
 <choose ParamRefId="%AID%_UP-40%CC%043_R-40%CC%04301"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%049_R-40%CC%04901" /><ParameterRefRef RefId="%AID%_UP-40%CC%050_R-40%CC%05001" /><ComObjectRefRef RefId="%AID%_O-40%CC%020_R-40%CC%02001" /><ComObjectRefRef RefId="%AID%_O-40%CC%021_R-40%CC%02101" /><ComObjectRefRef RefId="%AID%_O-40%CC%022_R-40%CC%02201" /><ComObjectRefRef RefId="%AID%_O-40%CC%023_R-40%CC%02301" /></when></choose>
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Laststrom" UIHint="Headline" />
-<ParameterSeparator Id="%AID%_PS-nnn" Text="Wertet den gemessenen Strom des Kanals aus (Messung läuft dafür automatisch)." UIHint="Information" />
-<ParameterRefRef RefId="%AID%_UP-40%CC%044_R-40%CC%04401" />
-<choose ParamRefId="%AID%_UP-40%CC%044_R-40%CC%04401"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%051_R-40%CC%05101" /><ComObjectRefRef RefId="%AID%_O-40%CC%024_R-40%CC%02401" /></when></choose>
-<ParameterRefRef RefId="%AID%_UP-40%CC%046_R-40%CC%04601" />
-<choose ParamRefId="%AID%_UP-40%CC%046_R-40%CC%04601"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%052_R-40%CC%05201" /><ComObjectRefRef RefId="%AID%_O-40%CC%025_R-40%CC%02501" /></when></choose>
-<ParameterRefRef RefId="%AID%_UP-40%CC%047_R-40%CC%04701" />
-<choose ParamRefId="%AID%_UP-40%CC%047_R-40%CC%04701"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%053_R-40%CC%05301" /><choose ParamRefId="%AID%_UP-40%CC%058_R-40%CC%05801"><when test="0"><ParameterRefRef RefId="%AID%_UP-40%CC%048_R-40%CC%04801" /></when><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%048_R-40%CC%04802" /></when></choose><ComObjectRefRef RefId="%AID%_O-40%CC%026_R-40%CC%02601" /></when></choose>
-<ParameterRefRef RefId="%AID%_UP-40%CC%054_R-40%CC%05401" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Unter-/Überstrom und Laststatus: mit den Funktionsblöcken (Wertüberwachung) auf die Messobjekte Strom bzw. Wirkleistung dieses Kanals." UIHint="Information" />
 </ParameterBlock>
   </Zusatz>
   <Messen>

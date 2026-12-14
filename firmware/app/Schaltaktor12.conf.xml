@@ -13,7 +13,9 @@
   <op:config name="%LOG_VerifyVersion%" value="4.3" />
   <op:config name="%BASE_VerifyVersion%" value="1.8" />
   <op:config name="%FCB_VerifyVersion%" value="0.10" />
+  <op:config name="%CLI_VerifyVersion%" value="0.1" />
+  <op:config name="%SHC_VerifyVersion%" value="0.9" />
 
-  <op:config name="%SWA_ApplicationVersion%" value="0.10" />
-  <op:config name="%SWA_ReplacesVersions%" value="0.9 0.8 0.7 0.6 0.5 0.4 0.3 0.2 0.1" />
+  <op:config name="%SWA_ApplicationVersion%" value="0.11" />
+  <op:config name="%SWA_ReplacesVersions%" value="0.10 0.9 0.8 0.7 0.6 0.5 0.4 0.3 0.2 0.1" />
 </KNX>

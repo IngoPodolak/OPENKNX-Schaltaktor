@@ -48,63 +48,30 @@ P = [
     (21, "PauseReverse", "SAXPause", 17, 0, 5, "Umschaltpause bei Richtungswechsel"),
     (22, "EndExtra", "SAXPercent", 18, 0, 10, "Nachlauf in die Endlage"),
     (23, "CurrentThreshold", "SAXmA", 19, 0, 5, "Endlage erkannt unter"),
-    # Thermostat
-    (30, "TMode", "SAXHeatCool", 3, 2, 0, "Betriebsart"),
-    (31, "TModeByKo", "OnOffYesNo", 3, 3, 0, "Heizen/Kühlen über Objekt umschalten"),
-    (32, "TEmergency", "SAXEmergency", 3, 4, 2, "Notbetrieb bei fehlender Ist-Temperatur"),
+    # Heizen/Kühlen: Kopplung an die Raumtemperaturregelung (OFM-ClimateControl)
+    (30, "TRoom", "SAXRoom", 3, 2, 1, "Raum der Klimasteuerung"),
+    (31, "TSystem", "SAXSystem", 3, 5, 0, "Kühl-/Heizsystem"),
     (33, "TContact", "SAXContact", 3, 6, 0, "Stellantrieb"),
-    (34, "TSetpoint", "SAXTempC", 20, 0, 21, "Sollwert nach Neustart"),
-    (35, "THysteresis", "SAXHystK", 24, 0, 0.5, "Hysterese (gesamt)"),
-    (36, "TMonitor", "SAXMinutes", 28, 0, 30, "Ist-Temperatur überwachen (0 = nein)"),
-    (37, "TEmergencyPwm", "SAXPercent", 29, 0, 30, "Notbetrieb Einschaltdauer"),
-    (38, "TPwmCycle", "SAXMinutesPwm", 30, 0, 15, "Notbetrieb Zykluszeit"),
-    (39, "TFrost", "SAXFrost", 31, 0, 7, "Frostschutz (Heizen) unter"),
+    # Behang: Kopplung an den Beschattungscontroller (OFM-ShutterControllerModule)
+    (59, "ShcChannel", "SAXShc", 54, 0, 0, "Jalousiensteuerung (Beschattung, Nacht, Fenster)"),
     # Zusatzfunktionen Schaltkanal (wie MDT/Gira)
     (40, "ForceEnd", "SAXForceEnd", 32, 0, 0, "Nach Ende der Zwangsführung"),
     (41, "LinkMode", "SAXLink", 32, 2, 0, "Verknüpfung"),
     (42, "LinkInit", "SAXLinkInit", 32, 5, 1, "Verknüpfungsobjekt nach Neustart"),
     (43, "CountersOn", "OnOffYesNo", 32, 6, 0, "Betriebsstunden und Schaltspiele zählen"),
-    (44, "LoadOn", "OnOffYesNo", 32, 7, 0, "Laststatus melden"),
     (45, "ForceActive", "OnOffYesNo", 33, 0, 0, "Zwangsführung"),
-    (46, "UnderAlarm", "OnOffYesNo", 33, 1, 0, "Unterstrom melden (Last ausgefallen)"),
-    (47, "OverAlarm", "OnOffYesNo", 33, 2, 0, "Überstrom melden"),
-    (48, "OverOff", "OnOffYesNo", 33, 3, 0, "Bei Überstrom Kanal ausschalten"),
     (49, "HoursLimit", "SAXHours", 34, 0, 0, "Wartung fällig nach Betriebsstunden (0 = nein)"),
     (50, "CyclesLimit", "SAXCycles", 36, 0, 0, "Wartung fällig nach Schaltspielen (0 = nein)"),
-    (51, "LoadThreshold", "SAXmA", 40, 0, 5, "Last erkannt ab"),
-    (52, "UnderThreshold", "SAXmA16", 41, 0, 50, "Unterstrom, wenn eingeschaltet und unter"),
-    (53, "OverThreshold", "SAXmA16", 43, 0, 10000, "Überstrom über"),
-    (54, "AlarmDelay", "SAXDelayS", 45, 0, 5, "Verzögerung der Strommeldungen"),
     (55, "AutoOn", "OnOffYesNo", 33, 4, 0, "Nach dem Ausschalten automatisch wieder einschalten"),
     (56, "RestartKo", "OnOffYesNo", 33, 5, 0, "Objekt Neustart (aus, warten, ein)"),
     (57, "RestartTime", "SAXRestartS", 46, 0, 10, "Auszeit"),
     (58, "MeasureOnly", "OnOffYesNo", 33, 6, 0, "Nur messen (Relais dauerhaft ein)"),
     # Fensterkontakt Behang (wie OFM-ShutterControllerModule: offen / gekippt)
-    (60, "WinOn", "OnOffYesNo", 55, 5, 0, "Fensterkontakt"),
-    (61, "WinTiltOn", "OnOffYesNo", 55, 6, 0, "Eigener Kontakt für gekippt"),
-    (62, "WinOpenInvert", "SAXContactKo", 55, 0, 0, "Objekt Fenster offen"),
-    (63, "WinTiltInvert", "SAXContactKo", 55, 1, 0, "Objekt Fenster gekippt"),
-    (64, "WinOpenPosCtl", "SAXWinPos", 48, 0, 1, "Fenster offen: Position anfahren"),
-    (65, "WinOpenSlatCtl", "SAXWinPos", 48, 2, 0, "Fenster offen: Lamelle"),
-    (66, "WinTiltPosCtl", "SAXWinPos", 48, 4, 0, "Fenster gekippt: Position anfahren"),
-    (67, "WinTiltSlatCtl", "SAXWinPos", 48, 6, 1, "Fenster gekippt: Lamelle"),
-    (68, "WinOpenPos", "SAXPercent", 49, 0, 0, "Fenster offen: Position Höhe"),
-    (69, "WinOpenSlat", "SAXPercent", 50, 0, 0, "Fenster offen: Position Lamelle"),
-    (70, "WinTiltPos", "SAXPercent", 51, 0, 50, "Fenster gekippt: Position Höhe"),
-    (71, "WinTiltSlat", "SAXPercent", 52, 0, 50, "Fenster gekippt: Position Lamelle"),
-    (72, "WinLockOutOn", "OnOffYesNo", 55, 4, 1, "Aussperrschutz (Fenster offen)"),
-    (73, "WinLockOut", "SAXPercent", 53, 0, 0, "Aussperrschutz: nicht tiefer als"),
-    (74, "WinWait", "SAXWinWait", 54, 0, 2, "Kontaktänderung auswerten nach"),
-    (75, "WinAfter", "SAXWinAfter", 55, 2, 1, "Nach dem Schließen"),
     # Drehstrom-Messwerte (Leitkanal)
     (90, "DsSend", "OnOffYesNo", 58, 0, 1, "Messwerte je Phase und gesamt senden"),
     (91, "DsChangePct", "SAXPercent", 59, 0, 5, "Bei Änderung um"),
     (92, "DsCyclic", "SAXCyclicS", 60, 0, 300, "Zyklisch senden (0 = nicht)"),
     # Fensterkontakt Thermostat (wie MDT)
-    (80, "TWinOn", "OnOffYesNo", 56, 0, 0, "Fensterkontakt"),
-    (81, "TWinInvert", "SAXContactKo", 56, 1, 0, "Objekt Fensterkontakt"),
-    (82, "TWinAction", "SAXTWin", 56, 2, 1, "Bei offenem Fenster"),
-    (83, "TWinDelay", "SAXWinWait", 57, 0, 30, "Verzögerung"),
 ]
 RO_PARAMS = (40, 41, 42, 45, 48, 55, 56, 57)   # bei "nur messen" ausgegraut (zweite ParameterRef, nur lesen)
 SUFFIX = {"SAXCyclicS": "s", "SAXWinWait": "s", "SAXRestartS": "s", "SAXHours": "h", "SAXmA16": "mA", "SAXDelayS": "s", "SAXTimeS": "s", "SAXSlatS": "s", "SAXStep": "x 10 ms", "SAXPause": "x 100 ms", "SAXPercent": "%",
@@ -125,13 +92,7 @@ K_BLIND = [
     (10, "Learn", "Fahrzeit messen (Lernfahrt)", "1 Bit", "DPST-1-17", "-W--"),
 ]
 K_THERMO = [
-    (9, "Lock", "Sperre (Ausgang aus)", "1 Bit", "DPST-1-3", "-W--"),
-    (11, "Actual", "Ist-Temperatur", "2 Bytes", "DPST-9-1", "-W-U"),
-    (12, "Setpoint", "Sollwert", "2 Bytes", "DPST-9-1", "-W--"),
-    (13, "SetpointStatus", "Status Sollwert", "2 Bytes", "DPST-9-1", "R-T-"),
-    (14, "HeatCool", "Heizen/Kühlen", "1 Bit", "DPST-1-100", "-W--"),
     (15, "Output", "Status Stellgröße", "1 Bit", "DPST-1-1", "R-T-"),
-    (16, "Fault", "Fehler Ist-Temperatur (Notbetrieb)", "1 Bit", "DPST-1-5", "R-T-"),
 ]
 K_PHASE = [(17, "PhaseFault", "Drehstrom: Phasenausfall", "1 Bit", "DPST-1-5", "R-T-")]
 K_EXTRA = [
@@ -141,15 +102,8 @@ K_EXTRA = [
     (21, "Cycles", "Schaltspiele", "4 Bytes", "DPST-12-1", "R-T-"),
     (22, "CounterReset", "Zähler zurücksetzen", "1 Bit", "DPST-1-15", "-W--"),
     (23, "Maintenance", "Wartung fällig", "1 Bit", "DPST-1-5", "R-T-"),
-    (24, "Load", "Laststatus", "1 Bit", "DPST-1-2", "R-T-"),
-    (25, "Under", "Unterstrom (Last ausgefallen)", "1 Bit", "DPST-1-5", "R-T-"),
-    (26, "Over", "Überstrom", "1 Bit", "DPST-1-5", "R-T-"),
     (27, "Restart", "Neustart", "1 Bit", "DPST-1-17", "-W--"),
     (28, "Restarting", "Neustart läuft", "1 Bit", "DPST-1-1", "R-T-"),
-    (29, "WinOpen", "Fenster offen (Kontakt)", "1 Bit", "DPST-1-19", "-W-U"),
-    (30, "WinTilt", "Fenster gekippt (Kontakt)", "1 Bit", "DPST-1-19", "-W-U"),
-    (31, "WinLock", "Fensterfunktion sperren", "1 Bit", "DPST-1-3", "-W--"),
-    (32, "WinActive", "Fensterfunktion aktiv", "1 Bit", "DPST-1-1", "R-T-"),
     (33, "PowerL1", "Wirkleistung L1", "4 Bytes", "DPST-14-56", "R-T-"),
     (34, "PowerL2", "Wirkleistung L2", "4 Bytes", "DPST-14-56", "R-T-"),
     (35, "PowerL3", "Wirkleistung L3", "4 Bytes", "DPST-14-56", "R-T-"),
@@ -216,7 +170,7 @@ for n, name, typ, off, bit, val, text in G:
 
 def enum(vals):
     return "".join(f'<Enumeration Text="{t}" Value="{v}" Id="%ENID%" />' for v, t in vals)
-FUNC_ALL = [(0, "Schalten"), (1, "Thermostat"), (2, "Drehstrom (mit den 2 nächsten Kanälen)"),
+FUNC_ALL = [(0, "Schalten"), (1, "Heizen/Kühlen (Raumregelung)"), (2, "Drehstrom (mit den 2 nächsten Kanälen)"),
             (3, "Rollladen (mit nächstem Kanal)"), (4, "Jalousie (mit nächstem Kanal)"), (5, "Ab-Kanal eines Behangs"),
             (6, "Drehstrom L2"), (7, "nicht benutzt"), (8, "Drehstrom L3"), (9, "Nur messen")]
 SEL = [(7, "nicht benutzt")] + [f for f in FUNC_ALL if f[0] in (0, 1, 2, 3, 4)]
@@ -255,6 +209,9 @@ ptypes = f"""
 <ParameterType Id="%AID%_PT-SAXWinWait" Name="SAXWinWait"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" /></ParameterType>
 <ParameterType Id="%AID%_PT-SAXTWin" Name="SAXTWin"><TypeRestriction Base="Value" SizeInBit="2" UIHint="DropDown">{enum([(0, "Ausgang aus"), (1, "Frostschutz")])}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXCyclicS" Name="SAXCyclicS"><TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="0" maxInclusive="65000" /></ParameterType>
+<ParameterType Id="%AID%_PT-SAXRoom" Name="SAXRoom"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum([(i, f"Raum {i}") for i in range(1, 7)])}</TypeRestriction></ParameterType>
+<ParameterType Id="%AID%_PT-SAXSystem" Name="SAXSystem"><TypeRestriction Base="Value" SizeInBit="1">{enum([(0, "System 1"), (1, "System 2")])}</TypeRestriction></ParameterType>
+<ParameterType Id="%AID%_PT-SAXShc" Name="SAXShc"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum([(0, "keine")] + [(i, f"Kanal {i}") for i in range(1, 7)])}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXFrost" Name="SAXFrost"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="15" /></ParameterType>"""
 
 NL = "\n"
@@ -387,34 +344,19 @@ blind = [f'<ParameterBlock Id="%AID%_PB-nnn" Name="Blind" Text="Kanal %Z%: {{{{0
          pr(23), '</when></choose>',
          pr(17), pr(18), pr(22), pr(21),
          f'<choose ParamRefId="{ch(4)}"><when test="{F_BLIND}">', headline("Lamelle"), pr(19), pr(20), '</when></choose>',
-         headline("Fensterkontakt"),
-         info("Wie im OpenKNX-Beschattungscontroller: Bei offenem bzw. gekipptem Fenster fährt der Behang auf die eingestellte Position (nur hochfahren oder immer). Der Aussperrschutz verhindert bei offenem Fenster, dass der Behang tiefer fährt. Ohne eigenen Kontakt für gekippt gilt nur offen."),
-         pr(60),
-         f'<choose ParamRefId="{ch(60)}"><when test="1">'
-         + pr(62) + pr(61) + pr(74)
-         + pr(64) + f'<choose ParamRefId="{ch(64)}"><when test="!=0">{pr(68)}</when></choose>'
-         + f'<choose ParamRefId="{ch(4)}"><when test="{F_BLIND}">{pr(65)}<choose ParamRefId="{ch(65)}"><when test="!=0">{pr(69)}</when></choose></when></choose>'
-         + pr(72) + f'<choose ParamRefId="{ch(72)}"><when test="1">{pr(73)}</when></choose>'
-         + f'<choose ParamRefId="{ch(61)}"><when test="1">{pr(63)}{pr(66)}<choose ParamRefId="{ch(66)}"><when test="!=0">{pr(70)}</when></choose>'
-         + f'<choose ParamRefId="{ch(4)}"><when test="{F_BLIND}">{pr(67)}<choose ParamRefId="{ch(67)}"><when test="!=0">{pr(71)}</when></choose></when></choose>{ko(30)}</when></choose>'
-         + pr(75) + ko(29) + ko(31) + ko(32) + '</when></choose>',
+         headline("Jalousiensteuerung"),
+         info("Beschattung nach Sonnenstand und Helligkeit, Nachtbetrieb, Fenster offen/gekippt mit Aussperrschutz und manuelle Bedienung übernimmt der OpenKNX-Beschattungscontroller (Bereich &quot;Jalousiensteuerung&quot;). Mit einem Kanal verbunden, fährt dieser Behang dessen Höhe, Lamelle und Auf/Ab und meldet seine Lage zurück; Taster dann an die Objekte &quot;Manuell …&quot; des Beschattungskanals legen."),
+         pr(59),
          headline("Sicherheit"), pr(15), pr(11), pr(12), pr(13),
          f'<choose ParamRefId="{ch(11)}"><when test="1">{pr(14)}</when><when test="0"><choose ParamRefId="{ch(12)}"><when test="1">{pr(14)}</when><when test="0"><choose ParamRefId="{ch(13)}"><when test="1">{pr(14)}</when></choose></when></choose></when></choose>',
          pr(16)] + [ko(k) for k in (0, 1, 2, 4, 6, 7, 8, 9)] + [
          f'<choose ParamRefId="{ch(4)}"><when test="{F_BLIND}">{ko(3)}{ko(5)}</when></choose>',
          f'<choose ParamRefId="{ch(10)}"><when test="1">{ko(10)}</when></choose>',
          '</ParameterBlock>']
-thermo = [f'<ParameterBlock Id="%AID%_PB-nnn" Name="Thermo" Text="Kanal %Z%: {{{{0: Thermostat}}}}" {TITLE} Icon="thermometer" ShowInComObjectTree="true">',
+thermo = [f'<ParameterBlock Id="%AID%_PB-nnn" Name="Thermo" Text="Kanal %Z%: {{{{0: Heizen/Kühlen}}}}" {TITLE} Icon="thermometer" ShowInComObjectTree="true">',
           headline("Kanaldefinition"), NAME,
-          info("Zweipunktregler: Der Kanal schaltet seinen Stellantrieb oder seine Heizung selbst nach Ist- und Sollwert."),
-          headline("Regelung"), pr(30), pr(31), pr(34), pr(35), pr(33),
-          f'<choose ParamRefId="{ch(30)}"><when test="0">{pr(39)}</when></choose>',
-          headline("Fensterkontakt"), pr(80),
-          f'<choose ParamRefId="{ch(80)}"><when test="1">{pr(81)}{pr(83)}{pr(82)}{ko(29)}{ko(32)}</when></choose>',
-          headline("Überwachung"), pr(36),
-          f'<choose ParamRefId="{ch(36)}"><when test="!=0">{pr(32)}<choose ParamRefId="{ch(32)}"><when test="2">{pr(37)}{pr(38)}</when></choose>{ko(16)}</when></choose>',
-          ko(11), ko(12), ko(13), ko(15), ko(9),
-          f'<choose ParamRefId="{ch(31)}"><when test="1">{ko(14)}</when></choose>',
+          info("Regelung (Sollwerte, PI-Regler, PWM, Fenster offen, Sommer/Winter) übernimmt die OpenKNX-Raumtemperaturregelung im Bereich &quot;Klimasteuerung (HVAC)&quot;. Dieser Kanal schaltet sein Relais nach dem Objekt &quot;Pulsweitenmodulation&quot; des gewählten Raums und Systems; dort &quot;Temperaturregelung über&quot; auf Pulsweitenmodulation stellen."),
+          headline("Kopplung"), pr(30), pr(31), pr(33), ko(15),
           '</ParameterBlock>']
 def prr(n): return f'<ParameterRefRef RefId="{pid("%CC%", n, T)}_R-{T}%CC%{n:03d}02" />'   # ausgegraut
 def switch_sections(ro):
@@ -438,11 +380,7 @@ zusatz = ([f'<ParameterBlock Id="%AID%_PB-nnn" Name="Extra" Text="Erweitert" Ico
           headline("Betriebsstunden und Schaltspiele"),
           pr(43), f'<choose ParamRefId="{ch(43)}"><when test="1">{pr(49)}{pr(50)}{ko(20)}{ko(21)}{ko(22)}{ko(23)}</when></choose>',
           headline("Laststrom"),
-          info("Wertet den gemessenen Strom des Kanals aus (Messung läuft dafür automatisch)."),
-          pr(44), f'<choose ParamRefId="{ch(44)}"><when test="1">{pr(51)}{ko(24)}</when></choose>',
-          pr(46), f'<choose ParamRefId="{ch(46)}"><when test="1">{pr(52)}{ko(25)}</when></choose>',
-          pr(47), f'<choose ParamRefId="{ch(47)}"><when test="1">{pr(53)}<choose ParamRefId="{MO}"><when test="0">{pr(48)}</when><when test="1">{prr(48)}</when></choose>{ko(26)}</when></choose>',
-          pr(54),
+          info("Unter-/Überstrom und Laststatus: mit den Funktionsblöcken (Wertüberwachung) auf die Messobjekte Strom bzw. Wirkleistung dieses Kanals."),
           '</ParameterBlock>'])
 drehstrom = [f'<choose ParamRefId="{ch(4)}"><when test="{F_THREE}">',
              '<ParameterBlock Id="%AID%_PB-nnn" Name="Three" Text="Drehstrom-Messwerte" Icon="sine-wave">',

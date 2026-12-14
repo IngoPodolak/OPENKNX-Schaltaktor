@@ -1,5 +1,12 @@
 # Änderungen
 
+## ETS-Applikation und Firmware 0.11 – 14.12.2026 (OpenKNX-Module statt Eigenbau)
+- **Raumtemperaturregelung:** OpenKNX **OFM-ClimateControl** (6 Räume, je 2 Systeme: PI/PWM, Heizen/Kühlen, Fenster offen, Sommer/Winter). Der eigene Zweipunkt-Thermostat entfällt; die Funktion heißt „Heizen/Kühlen (Raumregelung)“ und koppelt das Relais an den PWM-Ausgang von Raum/System.
+- **Beschattung:** OpenKNX **OFM-ShutterControllerModule** (6 Kanäle: Sonnenstand, Helligkeit, Nacht, Fenster offen/gekippt, Aussperrschutz, manuell). Der eigene Fensterkontakt beim Behang entfällt; der Behang wird über „Jalousiensteuerung: Kanal n“ intern gekoppelt (Ausgänge → Behang, Lage → Eingänge).
+- **Laststrom-Meldungen** entfallen zugunsten der Funktionsblöcke (Wertüberwachung).
+- KNX-Flashbereich 64 KB (ETS-Daten ~39 KB). Objekte bis 1703. `setup.sh` holt ClimateControl und ShutterController in festem Stand; Build-Schalter `OPENKNX_SUN_POSITION`.
+- `release/Schaltaktor12-0.11.uf2`, knxprod-Bausatz neu. Nicht am Gerät erprobt.
+
 ## ETS-Applikation und Firmware 0.10 – 14.12.2026
 - **Drehstrom-Messwerte** beim Leitkanal: Wirkleistung, Strom, Spannung je Phase und Wirkleistung/Strom gesamt, bei Änderung und zyklisch.
 - 44 Objekte je Kanal in den Kanalfunktionen (Nummern ab Kanal 2 verschoben), Objekte bis 1117. `release/Schaltaktor12-0.10.uf2`, knxprod-Bausatz neu.
