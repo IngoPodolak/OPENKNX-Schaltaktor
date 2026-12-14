@@ -1,6 +1,6 @@
 # Firmware und ETS-Applikation
 
-> Stand 14.12.2026: **ETS-Applikation 0.15 und Firmware 0.15 liegen vor**: mit Überwachung der Vorsicherung und neu den **Kanalfunktionen** (Rollladen, Jalousie, Raffstore, Markise, Vorhang, Leinwand, Fenster, Thermostat, Drehstrom, Phase; siehe [docs/kanalfunktionen.md](../docs/kanalfunktionen.md)). Die Firmware ist übersetzt (`release/Schaltaktor12-0.15.uf2`),
+> Stand 14.12.2026: **ETS-Applikation 1.0 und Firmware 1.0.0 liegen vor** (Produkt „Schaltaktor SA-12“, Applikation „SA-12-Schaltaktor“): mit Überwachung der Vorsicherung und neu den **Kanalfunktionen** (Rollladen, Jalousie, Raffstore, Markise, Vorhang, Leinwand, Fenster, Thermostat, Drehstrom, Phase; siehe [docs/kanalfunktionen.md](../docs/kanalfunktionen.md)). Die Firmware ist übersetzt (`release/SA-12-Schaltaktor-1.0.0.uf2`),
 > die Logik der Hardwareschicht im Rechnertest geprüft. **Auf einem Gerät gelaufen ist sie noch nicht** – es gibt noch keine Platine.
 
 ## Grundlage
@@ -27,9 +27,9 @@ OpenKNX [`OAM-SwitchActuator`](https://github.com/OpenKNX/OAM-SwitchActuator) mi
 | `patches/OGM-Common.patch` | GPIO-Manager: Erweiterungstyp `OPENKNX_GPIO_T_CUSTOM` (Treiber kommt aus der Firmware) |
 | `patches/OAM-SwitchActuator.patch` | Platine `BOARD_OPENKNX_SCHALTAKTOR12` (Pins, Umrechnung der Messwerte), Build-Umgebung, Hardwaremodul in `main.cpp` |
 | `test/test_sa12logic.cpp` | Rechnertest der Registerbelegung, der Spulenimpulse und der Tastenkette |
-| `release/Schaltaktor12-0.15.uf2` | fertige Firmware für die Universal-Controllerfront |
+| `release/SA-12-Schaltaktor-1.0.0.zip` | Release-Paket im OpenKNX-Format: Firmware, ETS-Daten (`Schaltaktor12.xml` + baggages), `Build-knxprod.ps1`, Liesmich |
+| `release/SA-12-Schaltaktor-1.0.0.uf2` | dieselbe Firmware einzeln |
 | `setup.sh` | holt OAM-SwitchActuator in genau dem Stand und legt die Applikation hinein |
-| `release/knxprod-bausatz.zip` | aufgelöste Applikation (`Schaltaktor12.xml` + baggages) zum Signieren auf einem PC mit ETS |
 
 ## Kennung
 
@@ -37,18 +37,18 @@ OpenKNX [`OAM-SwitchActuator`](https://github.com/OpenKNX/OAM-SwitchActuator) mi
 | --- | --- |
 | OpenKNX-Kennung | `0xAF` (Bereich für private Entwicklungen) |
 | Applikationsnummer | `0x53` (Dimmer `0x2C`, Heizungsaktor `0x12`) |
-| Version | 0.15 (ersetzt 0.14 bis 0.1) |
-| Produkt | „Schaltaktor REG 12CH (OpenKNX)“, Bestellnummer `OpenKnxSchaltaktor12` |
+| Version | 1.0 (ersetzt 0.15 bis 0.1; nach 0.15 ist im Versionsbyte der ETS kein 0.16 möglich) |
+| Produkt | „Schaltaktor SA-12“, Applikation „SA-12-Schaltaktor“, Bestellnummer `SA-12` |
 
 Vor einer Veröffentlichung als OpenKNX-Gerät die Kennung mit dem OpenKNX-Projekt abstimmen.
 
 ## knxprod erzeugen
 
-Auf einem Windows-PC mit ETS: `release/knxprod-bausatz.zip` entpacken, `OpenKNXproducer-x64.exe` (Release 4.3.12, Ordner `tools\Windows`) dazulegen, `knxprod-erzeugen.bat` starten, `Schaltaktor12.knxprod` in die ETS importieren.
+Auf einem Windows-PC mit ETS und den [OpenKNX-Tools](https://github.com/OpenKNX/OpenKNXproducer/releases): `release/SA-12-Schaltaktor-1.0.0.zip` entpacken, im Ordner `ETS-Applikation` das Skript `Build-knxprod.ps1` ausführen, `Schaltaktor12.knxprod` in die ETS importieren. Das Paket entsteht mit `common/werkzeuge/release_paket.py` (gleicher Aufbau bei allen Geräten der Familie).
 
 ## Firmware
 
-**Aufspielen:** BOOT-Taster der Front gedrückt halten, USB-C anstecken, `release/Schaltaktor12-0.15.uf2` auf das Laufwerk `RPI-RP2` kopieren. Danach in der ETS die Applikation programmieren.
+**Aufspielen:** BOOT-Taster der Front gedrückt halten, USB-C anstecken, `release/SA-12-Schaltaktor-1.0.0.uf2` auf das Laufwerk `RPI-RP2` kopieren. Danach in der ETS die Applikation programmieren.
 
 **Selbst bauen** (PlatformIO, Git):
 

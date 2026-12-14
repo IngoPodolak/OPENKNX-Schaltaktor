@@ -1,6 +1,6 @@
 # Hardware
 
-Stand 13.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.md](openknx-designrichtlinie.md) und [common/controllerfront](../common/controllerfront/README.md)).
+Stand 13.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.md](../common/designrichtlinie.md) und [common/controllerfront](../common/controllerfront/README.md)).
 
 ## Blockschaltbild
 

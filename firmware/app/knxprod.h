@@ -17,14 +17,14 @@
 #define ETS_ModuleId_SAX 6
 #define ETS_ModuleId_CLI 7
 #define ETS_ModuleId_SHC 8
-#define MAIN_FirmwareName "Schaltaktor REG 12CH (OpenKNX)"
+#define MAIN_FirmwareName "Schaltaktor SA-12"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 83
-#define MAIN_ApplicationVersion 15
+#define MAIN_ApplicationVersion 16
 #define MAIN_ApplicationEncoding iso-8859-15
 #define MAIN_ParameterSize 15677
 #define MAIN_MaxKoNumber 3499
-#define MAIN_OrderNumber "OpenKnxSchaltaktor12"
+#define MAIN_OrderNumber "SA-12"
 #define BASE_ModuleVersion 24
 #define UCT_ModuleVersion 5
 #define SWA_ModuleVersion 3

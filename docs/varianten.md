@@ -1,7 +1,7 @@
 # Varianten erstellen
 
 Das Projekt ist so aufgebaut, dass sich weitere Geräte und Varianten aus denselben Bausteinen ableiten lassen.
-Jede Variante muss die [OpenKNX-Designrichtlinie](openknx-designrichtlinie.md) einhalten.
+Jede Variante muss die [OpenKNX-Designrichtlinie](../common/designrichtlinie.md) einhalten.
 
 ## Was wo festgelegt ist
 
@@ -28,7 +28,7 @@ Jede Variante muss die [OpenKNX-Designrichtlinie](openknx-designrichtlinie.md) e
 ## Vorgehen
 
 1. Neuen Branch oder eigenes Repository `OPENKNX-<Gerät>` anlegen.
-2. `docs/openknx-designrichtlinie.md` unverändert übernehmen.
+2. `common/designrichtlinie.md` unverändert übernehmen.
 3. Parameter in `gen/` anpassen und die Generatoren laufen lassen (siehe [generator.md](generator.md)).
 4. In KiCad prüfen:
    - Designprüfung (DRC) ohne Fehler bei `clearance`, `hole_clearance` und `unconnected_items`.

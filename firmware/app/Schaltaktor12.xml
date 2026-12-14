@@ -9,10 +9,10 @@
     ApplicationVersion="%SWA_ApplicationVersion%"
     ReplacesVersions="%SWA_ReplacesVersions%"
     ApplicationRevision="0"
-    ProductName="Schaltaktor REG 12CH (OpenKNX)"
+    ProductName="Schaltaktor SA-12"
     BusCurrent="25"
-    ApplicationName="OpenKNX-Schaltaktor-12"
-    OrderNumber="OpenKnxSchaltaktor12"
+    ApplicationName="SA-12-Schaltaktor"
+    OrderNumber="SA-12"
   />
   <op:define prefix="BASE" ModuleType="10"
     share="../lib/OGM-Common/src/Common.share.xml">

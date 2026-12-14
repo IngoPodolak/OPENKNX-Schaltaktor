@@ -1,82 +1,141 @@
-# OpenKNX Schaltaktor 12-fach mit Leistungsmessung
+<p align="center">
+  <img src="docs/bilder/platine_basis_oben.png" alt="Schaltaktor SA-12" width="760">
+</p>
 
-KNX-Schaltaktor auf OpenKNX-Basis für die Hutschiene (12 TE) oder Aufputz:
+<h1 align="center">OpenKNX Schaltaktor SA-12</h1>
 
-- **12 Kanäle in 12 TE**, je **16 A** (max. 20 A), Einschaltstrom **192 A / 1,2 ms**: bistabile Relais Hongfa HF163F-L16. Geeignet für Induktionskochfeld, Hebeanlage, Mean Well HLG-600 und CEE-Steckdosen 16 A.
-- **Leistungsmessung je Kanal**: ein Energiemess-Chip BL0942 je Kanal mit Hall-Stromsensor und Spannungsteiler am eigenen Kanal. Er liefert Urms, Irms, Wirkleistung, Energie und Frequenz fertig berechnet.
-- **Sicherungs-/FI-Überwachung je Kanal**: Ist der Eingang spannungslos, leuchtet die LED rot und ein KNX-Alarm geht raus.
-- **400-V-Drehstromgruppen**: drei beliebige Kanäle frei koppelbar; Drehfeld- und Phasenausfall-Prüfung.
-- **Jalousie/Rollladen** auf Kanalpaaren, mit Laufzeiterkennung über den Motorstrom und Verriegelung per Software.
-- **Nullpunktschaltung**, mit laufend nachgemessener Relais-Schaltzeit.
-- WAGO-Hebelklemmen: **Eingänge, L L N N und KNX unten**, **Abgänge oben**. USB-C vorne im Servicefeld der Front.
-- **Gemeinsame Controllerfront** der OpenKNX-Familie (NanoBCU, RP2040, RGB-Lichtpunkte); die Basis hat keinen eigenen Controller.
+<p align="center"><b>KNX-Schaltaktor 12-fach · 16 A · Leistungsmessung je Kanal · Hutschiene 12 TE</b></p>
 
-> **Status:** Entwicklung. Grundplatine fertig verdrahtet (KiCad-Prüfung ohne offene Verbindung und ohne Abstandsfehler, Grenzwerte von JLCPCB für 2 oz eingehalten), Fertigungsdaten in `fertigung/`. Als Front dient die **Universal-Controllerfront** der Familie (101 × 36 mm, 4 Lagen) aus `common/controllerfront/kicad/`; die frühere eigene Front (206 × 45 mm) ist entfallen. Noch kein Muster gebaut. Vor der Bestellung die offenen Punkte in [docs/hardware.md](docs/hardware.md) lesen (Ablauf in der Firmware; Stapelabstand jetzt 24 mm wegen des KNX-Moduls über Relais K2).
-> Kein zertifiziertes Gerät. Einbau nur durch eine Elektrofachkraft. Vor dem ersten Einbau Hochspannungsprüfung (siehe [Sicherheit](docs/sicherheit.md)).
+<p align="center">
+  <img src="https://img.shields.io/badge/Status-Entwicklung-orange" alt="Status: Entwicklung">
+  <img src="https://img.shields.io/badge/OpenKNX-RP2040%20%C2%B7%20NanoBCU-2ea44f" alt="OpenKNX">
+  <img src="https://img.shields.io/badge/ETS-SA--12--Schaltaktor%201.0-informational" alt="ETS-Applikation">
+  <img src="https://img.shields.io/badge/Hardware-CERN--OHL--S--2.0-blue" alt="Hardware-Lizenz">
+  <img src="https://img.shields.io/badge/Software-GPL--3.0-blue" alt="Software-Lizenz">
+</p>
 
-## Gemeinsame Basis
+---
 
-Alle OpenKNX-Geräte dieser Reihe (Schaltaktor, LED-Dimmer, Heizungsaktor …) folgen der
-**[OpenKNX-Designrichtlinie](docs/openknx-designrichtlinie.md)**. Die Richtlinie legt Folgendes fest:
+## Beschreibung
 
-- Optik: schwarz, weiße Schrift
-- Klemmenlage
-- USB-C
-- Platinenstapel
-- Isolationsabstände
-- Fertigung
+Der **SA-12** ist ein KNX-Schaltaktor für die Hutschiene mit 12 bistabilen 16-A-Relais und einem eigenen Energiemess-Chip je Kanal. Jeder Kanal misst Spannung, Strom, Wirkleistung und Energie und überwacht seine Vorsicherung. In der ETS bekommt jeder Kanal eine Funktion – vom einfachen Schaltkanal über Drehstromgruppen bis zu Rollladen, Jalousie, Markise oder Raumregelung – und dazu die passenden Seiten und Objekte.
 
-## Dokumentation
+- **12 Kanäle, je 16 A** (max. 20 A), Einschaltstrom 192 A / 1,2 ms – geeignet für Induktionskochfeld, Hebeanlage, große LED-Netzteile und CEE-Steckdosen
+- **Leistungsmessung je Kanal** (BL0942 + Hall-Sensor): Spannung, Strom, Wirkleistung, Energie; Leistung je Phase und gesamt
+- **Überwachung der Vorsicherung bzw. des FI** je Kanal mit KNX-Alarm und rotem Lichtpunkt
+- **Kanalfunktionen:** Schalten (Zeitfunktionen, Treppenlicht, Szenen, Zwangsführung, Verknüpfung, Zähler, Reset-Funktion, „nur messen“), **Drehstrom** auf drei nebeneinanderliegenden Kanälen mit Messwerten je Phase, **Antriebe** (Rollladen, Jalousie, Raffstore, Markise, Vorhang, Leinwand, Fenster) mit Fahrzeit-Erkennung über den Motorstrom, **Heizen/Kühlen** über die Raumregelung
+- **Bestehende OpenKNX-Module:** Beschattungscontroller (Sonnenstand, Fensterkontakt, Aussperrschutz), Klimasteuerung (PI-Regler, PWM), Logikmodul, Funktionsblöcke
+- **Übersichtliche Objekte:** „Jalousie 1: Wohnzimmer Auf/Ab“, je Kanal ein eigener Nummernblock (Kanal 3 = 300–399)
+- **Sicherer Ausfallzustand:** ohne Front bzw. Bus keine Spulenpulse, die bistabilen Relais halten ihren Zustand
 
-| Dokument | Inhalt |
-|---|---|
-| [docs/openknx-designrichtlinie.md](docs/openknx-designrichtlinie.md) | gemeinsame Regeln für alle Geräte |
-| [docs/konzept.md](docs/konzept.md) | Funktionen, Messprinzip, Sicherungsüberwachung, Drehstrom, Jalousie, LED-Bild |
-| [docs/kanalfunktionen.md](docs/kanalfunktionen.md) | Kanalzuordnung in der ETS: Schaltkanal, Thermostat, Drehstrom (3 Kanäle), Rollladen/Jalousie mit automatischer Fahrzeit, Phase |
-| [docs/hardware.md](docs/hardware.md) | Blockschaltbild, Platinen, Pinbelegungen, Lagenaufbau, Layout-Geometrie |
-| [docs/sicherheit.md](docs/sicherheit.md) | Isolationskoordination, Netzteil, Prüfungen, Grenzen |
-| [docs/varianten.md](docs/varianten.md) | wie aus diesem Projekt weitere Varianten entstehen |
-| [docs/fertigung.md](docs/fertigung.md) | JLCPCB-Bestellung, Bestückung, Inbetriebnahme |
-| [docs/generator.md](docs/generator.md) | wie die KiCad-Dateien aus den Python-Skripten erzeugt werden |
+Das Gerät gehört zu einer **OpenKNX-Gerätefamilie** mit gemeinsamer Technik und Optik: Alle Geräte nutzen dieselbe
+[Controllerfront](common/controllerfront/README.md) (RP2040, NanoBCU V2, USB-C, RGB-Lichtpunkt und Taster je Kanal)
+und folgen derselben [Designrichtlinie](common/designrichtlinie.md) (schwarzes Gehäuse mit weißer Schrift,
+WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenstapel).
 
-## Aufbau des Repositorys
-
-`common/` ist in allen Geräte-Repositories (Schaltaktor, Dimmer, Heizungsaktor) gleich: Designrichtlinie und Controllerfront.
-
-```
-common/      gemeinsame Bausteine der Familie (Designrichtlinie, Controllerfront mit KiCad- und Fertigungsdaten)
-docs/        Dokumentation (Deutsch)
-gen/         Python-Generatoren (KiCad 7): Bibliothek, Schaltpläne, Platzierung, Regeln, Routing-Helfer
-lib/         Projektbibliothek: Symbole (aktor.kicad_sym) und Footprints (aktor.pretty)
-leistung/    KiCad-Projekt Grundplatine (Basis, 4 Lagen)
-fertigung/   Gerber, Bohrdaten, BOM, CPL für JLCPCB
-gehaeuse/    3D-Druck-Gehäuse (folgt)
-firmware/    OpenKNX-Firmware 0.2 und ETS-Applikation (Hardwareschicht in firmware/hw, noch nicht am Gerät erprobt)
-```
-
-Die KiCad-Projekte lassen sich direkt in **KiCad 7 oder neuer** öffnen. Alle Bibliotheken liegen relativ im Repository.
+> [!WARNING]
+> Entwicklungsstand: Noch kein Muster gebaut, Firmware nur am Rechner geprüft. 230/400-V-Gerät ohne Zulassung – Aufbau, Prüfung und Einbau nur durch eine Elektrofachkraft, vor dem ersten Einbau Hochspannungsprüfung (siehe [Sicherheit](docs/sicherheit.md)).
 
 ## Eckdaten
 
 | Merkmal | Wert |
 |---|---|
-| Breite | 12 TE (Grundplatine 206 × 86 mm, 4 Lagen; Universal-Front 101 × 36 mm, sitzt links über X1) |
-| Kanäle | 12, Raster 13 mm |
-| Relais | Hongfa HF163F-L16, bistabil, 16 A (max. 20 A), 192 A / 1,2 ms |
-| Schaltstrom | 16 A AC1 je Kanal, 230/400 V |
-| Summenstrom | Startwert 120 A je Gerät, im Wärmetest bestätigen |
-| Messung | 12 × Belling BL0942 (ein Messchip je Kanal), 12 × Cross Chip CC6920BSO-30A |
-| Ausfallzustand | Wächter in Hardware: ohne Front/Bus keine Spulenpulse, bistabile Relais halten |
-| Versorgung Netzseite | L/N, gekapseltes Modul HLK-5M12 (12 V) + AP63203 (3,3 V) |
-| KNX | KNX-Klemme unten auf der Basis (SELV-Insel), NanoBCU V2 + RP2040 auf der Controllerfront |
-| Trennung Netz ↔ KNX | ISO7762 auf der Basis (verstärkt), 8 mm, Frässchlitz; SPI direkt von der Front |
-| Firmware-Update | KNX (ETS/OpenKNX-Toolbox) oder USB-C |
+| Bauform | Hutschiene **12 TE** (oder Aufputz) · Basis 206 × 86 mm, 4 Lagen · Controllerfront 101 × 36 mm |
+| Kanäle | 12 × Relais Hongfa HF163F-L16, bistabil, 16 A AC1 (max. 20 A), 230/400 V, Raster 13 mm |
+| Messung | je Kanal Belling BL0942 + Cross Chip CC6920BSO-30A: U, I, P, Energie, Frequenz |
+| Diagnose | Vorsicherung/FI je Kanal, Phasenausfall, Strom an Endlagen (Antriebe), Wartungszähler |
+| Summenstrom | Startwert 120 A je Gerät (im Wärmetest zu bestätigen) |
+| Anschlüsse | WAGO-Hebelklemmen · **oben:** Abgänge 1–12 · **unten:** Eingänge E1–E12, L L N N, KNX |
+| Bedienung | je Kanal Taster und RGB-Lichtpunkt, NETZ und HAND, PROG, USB-C vorne |
+| Elektronik | Front: RP2040, 16 MB Flash, NanoBCU V2 · Basis: kein eigener Controller, Ansteuerung über SPI |
+| Trennung Netz ↔ KNX | ISO7762F (verstärkt), 8 mm Kriechstrecke mit Frässchlitz |
+| Versorgung | Basis aus dem Netz (HLK-5M12, 12 V) · Front aus dem KNX-Bus |
+| Firmware-Update | USB-C an der Front (KNX über OpenKNX-Toolbox vorbereitet) |
+| Gehäuse | 3D-Druck nach der gemeinsamen Gehäusevorgabe (in Arbeit) |
+
+## Bilder
+
+| Gerät | Basis (Oberseite) |
+|:---:|:---:|
+| <i>Gehäuse folgt</i> | <img src="docs/bilder/platine_basis_oben.png" alt="Basis oben" width="420"> |
+| **Basis (Unterseite)** | **Controllerfront (Ober- und Unterseite)** |
+| <img src="docs/bilder/platine_basis_unten.png" alt="Basis unten" width="420"> | <img src="common/controllerfront/bilder/platine_front_oben.png" alt="Front oben" width="420"><br><img src="common/controllerfront/bilder/platine_front_unten.png" alt="Front unten" width="420"> |
+
+<sub>Platinenansichten aus den KiCad-Daten erzeugt (`common/werkzeuge/platinenbild.py`): Lötstopp schwarz, Druck weiß, ENIG – wie für die Fertigung vorgesehen. Das Gehäuse wird wie beim LED-Dimmer und Heizungsaktor aufgebaut und folgt.</sub>
+
+## Dokumentation
+
+| Dokument | Inhalt |
+|---|---|
+| [Konzept](docs/konzept.md) | Funktionen, Messprinzip, Sicherungsüberwachung, Drehstrom, Antriebe, Lichtpunkte |
+| [Kanalfunktionen und Objekte](docs/kanalfunktionen.md) | ETS: Kanalzuordnung, Schalten, Drehstrom, Antriebe, Heizen/Kühlen, **Objektnummern** |
+| [Firmware](firmware/README.md) | Aufbau der Firmware, Übersetzen, ETS-Applikation |
+| [Hardware](docs/hardware.md) | Blockschaltbild, Platinen, Pinbelegung, Lagenaufbau |
+| [Sicherheit](docs/sicherheit.md) | Isolationskoordination, Netzteil, Prüfungen, Grenzen |
+| [Fertigung](docs/fertigung.md) | JLCPCB-Bestellung, Bestückung, Inbetriebnahme |
+| [Lieferbarkeit](docs/lieferbarkeit.md) | Bauteile, Ersatztypen |
+| [Gehäuse](gehaeuse/README.md) | 3D-Druck-Gehäuse |
+| [Varianten](docs/varianten.md) | weitere Geräte aus diesem Projekt ableiten |
+| [Generator](docs/generator.md) | KiCad-Dateien aus Python-Skripten erzeugen |
+| [Designrichtlinie](common/designrichtlinie.md) · [Controllerfront](common/controllerfront/README.md) | gemeinsame Regeln und Front der Familie |
+| [Änderungen](CHANGELOG.md) | Versionsgeschichte |
+
+## Firmware und ETS-Applikation
+
+| | |
+|---|---|
+| Produkt in der ETS | **Schaltaktor SA-12** |
+| Applikation | **SA-12-Schaltaktor**, Version 1.0 |
+| Download | [`SA-12-Schaltaktor-1.0.0.zip`](firmware/release/SA-12-Schaltaktor-1.0.0.zip) (Firmware + ETS-Daten im OpenKNX-Format) · [`SA-12-Schaltaktor-1.0.0.uf2`](firmware/release/SA-12-Schaltaktor-1.0.0.uf2) (nur Firmware) |
+| Grundlage | OpenKNX **OAM-SwitchActuator** mit OFM-SwitchActuator, dazu OFM-ClimateControl, OFM-ShutterControllerModule, Logikmodul, Funktionsblöcke und das eigene Modul Kanalfunktionen |
+| Objekte | „Art Nummer: Name Objekt“, z. B. „Rollladen 3: Küche Position Höhe“ · Kanal n = n00–n99, Tabelle in [docs/kanalfunktionen.md](docs/kanalfunktionen.md#objektnummern-ab-015) |
+
+So kommt das Gerät in Betrieb:
+
+1. **knxprod erzeugen:** Paket entpacken, im Ordner `ETS-Applikation` das Skript `Build-knxprod.ps1` ausführen (Windows mit ETS 5/6 und [OpenKNX-Tools](https://github.com/OpenKNX/OpenKNXproducer/releases)), die entstandene `.knxprod` in der ETS importieren.
+2. **Firmware aufspielen:** BOOT-Taste der Front halten, USB-C einstecken, die `.uf2` auf das Laufwerk `RPI-RP2` kopieren (oder `USB-Upload-Firmware.ps1`).
+3. **In der ETS:** physikalische Adresse programmieren (PROG-Taste), parametrieren, Applikation programmieren.
+
+Details, Aufbau der Quellen und eigenes Übersetzen: [firmware/README.md](firmware/README.md).
+
+## Projektstand
+
+| Teil | Stand |
+|---|---|
+| Basis (Leistungsteil) | vollständig verlegt, KiCad-Prüfung ohne Fehler, Fertigungsdaten in `fertigung/` |
+| Controllerfront | gemeinsame Universal-Front, Fertigungsdaten in `common/controllerfront/kicad/front/` |
+| Firmware / ETS | Applikation 1.0, übersetzt und mit dem OpenKNXproducer geprüft; an Hardware nicht erprobt |
+| Gehäuse | folgt |
+| Offen | Nullpunktschaltung, automatische Phasenerkennung, Muster, Wärmetest, Kalibrierung der Messung |
+
+## Aufbau des Repositorys
+
+```
+common/       gemeinsame Bausteine der Familie: Controllerfront (KiCad, Fertigung), Designrichtlinie, Werkzeuge
+docs/         Dokumentation (Deutsch) und Bilder
+firmware/     OpenKNX-Firmware, ETS-Applikation, fertige Pakete in firmware/release/
+leistung/     KiCad-Projekt der Basis (Leistungsteil) mit Schaltplan-PDF
+fertigung/    Gerber, Bohrdaten, BOM und CPL für JLCPCB
+gehaeuse/     3D-Druck-Gehäuse
+gen/          Python-Generatoren für Schaltplan, Platine, Fertigung und Gehäuse
+lib/          Symbole und Footprints des Projekts
+```
+
+`common/` ist in allen Repositories der Familie gleich. Die KiCad-Projekte lassen sich mit **KiCad 7 oder neuer** öffnen; alle Bibliotheken liegen relativ im Repository.
+
+## Gerätefamilie
+
+| Gerät | Kurzbeschreibung | Breite | Repository |
+|---|---|---|---|
+| **Schaltaktor SA-12** | 12 × 16 A, Leistungsmessung je Kanal, Antriebe, Drehstrom | 12 TE | dieses Repository |
+| LED-Dimmer DIM-12 | 12 × 10 A, 24 V CV, Strommessung, HCL | 6 TE | [OPENKNX-Dimmer](../../../OPENKNX-Dimmer) |
+| Heizungsaktor HZA-12 | 12 × Triac 24/230 V AC, Raumregler, 1-Wire, Abgleich | 6 TE | [OPENKNX-Heizungsaktor](../../../OPENKNX-Heizungsaktor) |
 
 ## Vorbild und Dank
 
-- Funktionsumfang angelehnt an den [AB-SmartHouse Schaltaktor 6-fach mit Strommessung](https://www.ab-smarthouse.com/produkt/knx-kompatibler-schaltaktor-6-fach-6-te-strommessung/)
-- [OpenKNX](https://github.com/OpenKNX): Stack, NanoBCU und [KiCad-Bibliothek](https://github.com/OpenKNX/OpenKNX-KiCad-Lib)
+- Funktionsumfang angelehnt an den [AB-SmartHouse Schaltaktor 6-fach mit Strommessung](https://www.ab-smarthouse.com/produkt/knx-kompatibler-schaltaktor-6-fach-6-te-strommessung/) und die Schaltaktoren von MDT und Gira
+- [OpenKNX](https://github.com/OpenKNX): KNX-Stack, NanoBCU, OpenKNX-Module und [KiCad-Bibliothek](https://github.com/OpenKNX/OpenKNX-KiCad-Lib) – ohne diese Arbeit gäbe es diese Geräte nicht.
 
 ## Lizenz
 
-Hardware (KiCad, Gehäuse, Dokumentation): CERN-OHL-S-2.0 · Skripte in `gen/`: GPL-3.0-or-later (wie die übrigen Geräte der Familie).
+Hardware: **CERN-OHL-S-2.0** · Software und Skripte: **GPL-3.0-or-later** · Einzelheiten in [LICENSE](LICENSE).

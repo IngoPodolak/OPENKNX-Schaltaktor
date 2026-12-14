@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2026-12-14 (Repository aufgeräumt, ETS-Applikation 1.0)
+- **README neu** im gemeinsamen Aufbau der Familie: Beschreibung, Eckdaten, Bilder, Dokumentation, Firmware und ETS-Applikation, Projektstand, Aufbau, Gerätefamilie.
+- **Einheitliche Benennung:** ETS-Produkt „Schaltaktor SA-12“, Applikation „SA-12-Schaltaktor“, Bestellnummer `SA-12`; Release als `firmware/release/SA-12-Schaltaktor-1.0.0.zip` (OpenKNX-Format: Firmware, ETS-Daten, `Build-knxprod.ps1`, Liesmich) und `.uf2`. Der knxprod-Bausatz entfällt.
+- Applikation **1.0** (ersetzt 0.15 bis 0.1): nur neue Namen, Funktionen wie 0.15. Nach 0.15 erlaubt das Versionsbyte der ETS kein 0.16.
+- **Bilder:** Platinenansichten Basis oben/unten und Controllerfront aus den KiCad-Daten (`common/werkzeuge/platinenbild.py`).
+- Designrichtlinie nur noch in `common/designrichtlinie.md` (Doppel in `docs/` und `common/` entfernt), Lizenzdatei `LICENSE` wie in den anderen Repositories.
+
 ## ETS-Applikation und Firmware 0.15 – 14.12.2026
 - **Objektnummern neu geordnet** (noch nichts verbunden): Kanal n = n00–n99 (n00–n09 Schaltkanal, n10–n53 Antrieb/Heizen/Drehstrom/Zusatz, Rest Puffer); zentrale Objekte 20–35; Klimasteuerung 1300 und Raum r ab 1300 + 100·r; Beschattung 2000 und Kanal k ab 2000 + 100·k; Logik 3000–3296; Funktionsblöcke 3400–3499. Tabelle in `docs/kanalfunktionen.md`.
 - Blockgröße 100 über ein unsichtbares Reserve-Objekt (%K99%) in den Vorlagen von OFM-SwitchActuator, OFM-ClimateControl und OFM-ShutterControllerModule (`swa_einbinden.py`, `setup.sh`).
