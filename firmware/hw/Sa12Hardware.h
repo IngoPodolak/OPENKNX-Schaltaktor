@@ -29,6 +29,7 @@
 #define SA12_VPIN_EN 0x30     // ohne Funktion (die Messchips sind dauernd versorgt)
 #define SA12_VPIN_STATUS 0x40 // high = Lichtpunkt des Kanals an
 #define SA12_VPIN_SWITCH 0x50 // low = Taster gedrückt
+#define SA12_VPIN_FUSE 0x60   // high = Vorsicherung des Kanals ausgelöst (Lichtpunkt rot)
 
 #define SA12_LEDS 14          // 0 NETZ, 1 HAND, 2..13 Kanal 1..12
 #define SA12_LED_LEVEL 20     // Helligkeit 0..255; die Front hängt am Bus
@@ -58,7 +59,7 @@ class Sa12Driver : public OpenKNX::GPIO::Base
     int8_t _selected = -1;
     bool _spiReady = false;
     uint32_t _lastFlush = 0, _lastKeys = 0;
-    uint16_t _status = 0, _keys = 0;
+    uint16_t _status = 0, _fuse = 0, _keys = 0;
     bool _keysValid = false, _ledDirty = true;
     int _sm = -1;
 };

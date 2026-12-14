@@ -17,10 +17,10 @@
 #define MAIN_FirmwareName "Schaltaktor REG 12CH (OpenKNX)"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 83
-#define MAIN_ApplicationVersion 1
+#define MAIN_ApplicationVersion 2
 #define MAIN_ApplicationEncoding iso-8859-15
 #define MAIN_ParameterSize 13650
-#define MAIN_MaxKoNumber 557
+#define MAIN_MaxKoNumber 569
 #define MAIN_OrderNumber "OpenKnxSchaltaktor12"
 #define BASE_ModuleVersion 24
 #define UCT_ModuleVersion 5
@@ -333,6 +333,9 @@
 #define SWA_ChMeasureActive                      9      // 1 Bit, Bit 5
 #define     SWA_ChMeasureActiveMask 0x20
 #define     SWA_ChMeasureActiveShift 5
+#define SWA_ChFuseMonitor                        9      // 1 Bit, Bit 4
+#define     SWA_ChFuseMonitorMask 0x10
+#define     SWA_ChFuseMonitorShift 4
 #define SWA_ChSceneLearn                         9      // 1 Bit, Bit 0
 #define     SWA_ChSceneLearnMask 0x01
 #define     SWA_ChSceneLearnShift 0
@@ -488,6 +491,8 @@
 #define ParamSWA_ChScenesActive                      ((bool)(knx.paramByte(SWA_ParamCalcIndex(SWA_ChScenesActive)) & SWA_ChScenesActiveMask))
 // Messungen aktivieren
 #define ParamSWA_ChMeasureActive                     ((bool)(knx.paramByte(SWA_ParamCalcIndex(SWA_ChMeasureActive)) & SWA_ChMeasureActiveMask))
+// Vorsicherung überwachen
+#define ParamSWA_ChFuseMonitor                       ((bool)(knx.paramByte(SWA_ParamCalcIndex(SWA_ChFuseMonitor)) & SWA_ChFuseMonitorMask))
 // Szene lernen
 #define ParamSWA_ChSceneLearn                        ((bool)(knx.paramByte(SWA_ParamCalcIndex(SWA_ChSceneLearn)) & SWA_ChSceneLearnMask))
 // Zeit für Treppenlicht
@@ -596,7 +601,7 @@
 
 // Communication objects per channel (multiple occurrence)
 #define SWA_KoBlockOffset 450
-#define SWA_KoBlockSize 9
+#define SWA_KoBlockSize 10
 
 #define SWA_KoCalcNumber(index) (index + SWA_KoBlockOffset + _channelIndex * SWA_KoBlockSize)
 #define SWA_KoCalcIndex(number) ((number >= SWA_KoCalcNumber(0) && number < SWA_KoCalcNumber(SWA_KoBlockSize)) ? (number - SWA_KoBlockOffset) % SWA_KoBlockSize : -1)
@@ -611,6 +616,7 @@
 #define SWA_KoChPower 6
 #define SWA_KoChCurrent 7
 #define SWA_KoChVoltage 8
+#define SWA_KoChFuseTripped 9
 
 // Schalten
 #define KoSWA_ChSwitch                            (knx.getGroupObject(SWA_KoCalcNumber(SWA_KoChSwitch)))
@@ -630,6 +636,8 @@
 #define KoSWA_ChCurrent                           (knx.getGroupObject(SWA_KoCalcNumber(SWA_KoChCurrent)))
 // Spannung
 #define KoSWA_ChVoltage                           (knx.getGroupObject(SWA_KoCalcNumber(SWA_KoChVoltage)))
+// Vorsicherung ausgelöst
+#define KoSWA_ChFuseTripped                       (knx.getGroupObject(SWA_KoCalcNumber(SWA_KoChFuseTripped)))
 
 #define LOG_VisibleChannels                     1021      // uint8_t
 #define LOG_VacationKo                          1022      // 1 Bit, Bit 7

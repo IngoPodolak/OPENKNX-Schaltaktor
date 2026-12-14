@@ -1,3 +1,89 @@
+diff --git a/src/SwitchActuatorChannel.cpp b/src/SwitchActuatorChannel.cpp
+index cb86fca..18ce931 100644
+--- a/src/SwitchActuatorChannel.cpp
++++ b/src/SwitchActuatorChannel.cpp
+@@ -526,6 +526,43 @@ void SwitchActuatorChannel::setChannelSelectorBl0942(bool active)
+     }
+ }
+ 
++// Vorsicherung: fehlt die Spannung am Kanaleingang länger als 2 s, gilt sie als ausgelöst (Hysterese 100 V / 160 V)
++#ifndef OPENKNX_SWA_FUSE_LOW_V
++  #define OPENKNX_SWA_FUSE_LOW_V 100.0f
++  #define OPENKNX_SWA_FUSE_OK_V 160.0f
++  #define OPENKNX_SWA_FUSE_DELAY_MS 2000
++#endif
++
++void SwitchActuatorChannel::evaluateFuse(float voltage)
++{
++    if (!ParamSWA_ChFuseMonitor)
++        return;
++
++    int8_t state = _fuseState;
++    if (voltage >= OPENKNX_SWA_FUSE_OK_V)
++    {
++        state = 0;
++        _fuseLowSince = 0;
++    }
++    else if (voltage < OPENKNX_SWA_FUSE_LOW_V)
++    {
++        if (_fuseLowSince == 0)
++            _fuseLowSince = delayTimerInit();
++        else if (delayCheck(_fuseLowSince, OPENKNX_SWA_FUSE_DELAY_MS))
++            state = 1;
++    }
++
++    if (state != _fuseState && state >= 0)
++    {
++        _fuseState = state;
++        logInfoP("Vorsicherung %s (%.0f V)", state ? "ausgelöst" : "in Ordnung", voltage);
++        KoSWA_ChFuseTripped.value(state == 1, DPT_Alarm);
++  #ifdef OPENKNX_SWA_FUSE_PINS
++        openknx.gpio.digitalWrite(RELAY_FUSE_PINS[_channelIndex], state == 1 ? HIGH : LOW);
++  #endif
++    }
++}
++
+ void SwitchActuatorChannel::dataReceivedBl0942(bl0942::SensorData &data)
+ {
+     if (_channelIndex == 0)
+@@ -544,6 +581,7 @@ void SwitchActuatorChannel::dataReceivedBl0942(bl0942::SensorData &data)
+         data.current *= -1;
+ 
+     lastDataReceived = data;
++    evaluateFuse(data.voltage);
+ }
+ 
+ float SwitchActuatorChannel::getPower()
+diff --git a/src/SwitchActuatorChannel.h b/src/SwitchActuatorChannel.h
+index c36b6c8..c235dc5 100644
+--- a/src/SwitchActuatorChannel.h
++++ b/src/SwitchActuatorChannel.h
+@@ -40,6 +40,11 @@ class SwitchActuatorChannel : public OpenKNX::Channel
+ 
+     uint32_t _debugTimer = 0;
+ 
++    // Überwachung der Vorsicherung über die Spannung am Kanaleingang
++    int8_t _fuseState = -1;       // -1 unbekannt, 0 in Ordnung, 1 ausgelöst
++    uint32_t _fuseLowSince = 0;   // seit wann die Spannung fehlt (0 = Spannung vorhanden)
++    void evaluateFuse(float voltage);
++
+     void dataReceivedBl0942(bl0942::SensorData &data);
+     void setChannelSelectorBl0942(bool active);
+     void initBl0942();
+diff --git a/src/SwitchActuatorModule.h b/src/SwitchActuatorModule.h
+index ec10921..ec59dc3 100644
+--- a/src/SwitchActuatorModule.h
++++ b/src/SwitchActuatorModule.h
+@@ -20,6 +20,9 @@
+   const uint16_t RELAY_MEASURE_CS_PINS[OPENKNX_SWA_CHANNEL_COUNT] = {OPENKNX_SWA_MEASURE_CS_PINS};
+ #endif
+ 
++#ifdef OPENKNX_SWA_FUSE_PINS
++const uint16_t RELAY_FUSE_PINS[OPENKNX_SWA_CHANNEL_COUNT] = {OPENKNX_SWA_FUSE_PINS};
++#endif
+ #ifdef OPENKNX_SWA_STATUS_PINS
+ const uint16_t RELAY_STATUS_PINS[OPENKNX_SWA_CHANNEL_COUNT] = {OPENKNX_SWA_STATUS_PINS};
+ #endif
 diff --git a/src/SwitchActuatorModule.share.xml b/src/SwitchActuatorModule.share.xml
 index 1169e8f..11aa020 100644
 --- a/src/SwitchActuatorModule.share.xml
@@ -18,3 +104,56 @@ index 1169e8f..11aa020 100644
                    </when>
                  </choose>
  
+diff --git a/src/SwitchActuatorModule.templ.xml b/src/SwitchActuatorModule.templ.xml
+index a3bbd87..b030d3b 100644
+--- a/src/SwitchActuatorModule.templ.xml
++++ b/src/SwitchActuatorModule.templ.xml
+@@ -44,7 +44,8 @@
+                 <Parameter Id="%AID%_UP-%TT%%CC%017" Name="Ch%C%StairLightActive" ParameterType="%AID%_PT-OnOffYesNo" Offset="0" BitOffset="0" Text="Treppenlicht aktivieren" Value="0" Access="None" />
+                 <Parameter Id="%AID%_UP-%TT%%CC%018" Name="Ch%C%ScenesActive" ParameterType="%AID%_PT-OnOffYesNo" Offset="0" BitOffset="1" Text="Szenen aktivieren" Value="0" />
+                 <Parameter Id="%AID%_UP-%TT%%CC%053" Name="Ch%C%MeasureActive" ParameterType="%AID%_PT-OnOffYesNo" Offset="0" BitOffset="2" Text="Messungen aktivieren" Value="0" />
+-                <!-- 4 bits free -->
++                <Parameter Id="%AID%_UP-%TT%%CC%069" Name="Ch%C%FuseMonitor" ParameterType="%AID%_PT-OnOffYesNo" Offset="0" BitOffset="3" Text="Vorsicherung überwachen" Value="1" />
++                <!-- 3 bits free -->
+                 <Parameter Id="%AID%_UP-%TT%%CC%025" Name="Ch%C%SceneLearn" ParameterType="%AID%_PT-OnOffYesNo" Offset="0" BitOffset="7" Text="Szene lernen" Value="0" Access="None" />
+               </Union>
+               <Union SizeInBit="40">
+@@ -128,6 +129,7 @@
+               <ParameterRef Id="%AID%_UP-%TT%%CC%066_R-%TT%%CC%06601" RefId="%AID%_UP-%TT%%CC%066" />
+               <ParameterRef Id="%AID%_UP-%TT%%CC%067_R-%TT%%CC%06701" RefId="%AID%_UP-%TT%%CC%067" />
+               <ParameterRef Id="%AID%_UP-%TT%%CC%068_R-%TT%%CC%06801" RefId="%AID%_UP-%TT%%CC%068" />
++              <ParameterRef Id="%AID%_UP-%TT%%CC%069_R-%TT%%CC%06901" RefId="%AID%_UP-%TT%%CC%069" />
+             </ParameterRefs>
+             <ComObjectTable>
+               <ComObject Id="%AID%_O-%TT%%CC%001" Name="Ch%C%Switch" Number="%K0%" ObjectSize="1 Bit" Text="Schalten" FunctionText="SA %Z%: Schalten" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Enabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
+@@ -139,6 +141,7 @@
+               <ComObject Id="%AID%_O-%TT%%CC%007" Name="Ch%C%Power" Number="%K6%" ObjectSize="4 Bytes" Text="Wirkleistung" FunctionText="SA %Z%: Status" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-14-56" />
+               <ComObject Id="%AID%_O-%TT%%CC%008" Name="Ch%C%Current" Number="%K7%" ObjectSize="4 Bytes" Text="Strom" FunctionText="SA %Z%: Status" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-14-19" />
+               <ComObject Id="%AID%_O-%TT%%CC%009" Name="Ch%C%Voltage" Number="%K8%" ObjectSize="4 Bytes" Text="Spannung" FunctionText="SA %Z%: Status" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-14-27" />
++              <ComObject Id="%AID%_O-%TT%%CC%010" Name="Ch%C%FuseTripped" Number="%K9%" ObjectSize="1 Bit" Text="Vorsicherung ausgelöst" FunctionText="SA %Z%: Alarm" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-5" />
+             </ComObjectTable>
+             <ComObjectRefs>
+               <ComObjectRef Id="%AID%_O-%TT%%CC%001_R-%TT%%CC%00101" RefId="%AID%_O-%TT%%CC%001" Text="{{0:SA %Z%}}: Schalten" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" />
+@@ -150,6 +153,7 @@
+               <ComObjectRef Id="%AID%_O-%TT%%CC%007_R-%TT%%CC%00701" RefId="%AID%_O-%TT%%CC%007" Text="{{0:SA %Z%}}: Wirkleistung" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" />
+               <ComObjectRef Id="%AID%_O-%TT%%CC%008_R-%TT%%CC%00801" RefId="%AID%_O-%TT%%CC%008" Text="{{0:SA %Z%}}: Strom" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" />
+               <ComObjectRef Id="%AID%_O-%TT%%CC%009_R-%TT%%CC%00901" RefId="%AID%_O-%TT%%CC%009" Text="{{0:SA %Z%}}: Spannung" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" />
++              <ComObjectRef Id="%AID%_O-%TT%%CC%010_R-%TT%%CC%01001" RefId="%AID%_O-%TT%%CC%010" Text="{{0:SA %Z%}}: Vorsicherung ausgelöst" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" />
+             </ComObjectRefs>
+           </Static>
+           <Dynamic>
+@@ -332,6 +336,14 @@
+                             <choose ParamRefId="%AID%_UP-%TT%%CC%053_R-%TT%%CC%05301">
+                               <when test="1">
+                                 <ParameterBlock Id="%AID%_PB-nnn" Text="Messungen" Icon="meter-electric-outline">
++                                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Vorsicherung" UIHint="Headline" />
++                                  <ParameterRefRef RefId="%AID%_UP-%TT%%CC%069_R-%TT%%CC%06901" IndentLevel="1" />
++                                  <choose ParamRefId="%AID%_UP-%TT%%CC%069_R-%TT%%CC%06901">
++                                    <when test="1">
++                                      <ParameterSeparator Id="%AID%_PS-nnn" Text="Fehlt die Spannung am Kanaleingang länger als 2 s (unter 100 V), meldet das Objekt „Vorsicherung ausgelöst“ eine 1 und der Lichtpunkt leuchtet rot. Kehrt die Spannung zurück (über 160 V), meldet es eine 0. Für Kanäle ohne Zuleitung ausschalten." />
++                                      <ComObjectRefRef RefId="%AID%_O-%TT%%CC%010_R-%TT%%CC%01001" />
++                                    </when>
++                                  </choose>
+                                   <ParameterSeparator Id="%AID%_PS-nnn" Text="Wirkleistung" UIHint="Headline" />
+                                   <ParameterRefRef RefId="%AID%_UP-%TT%%CC%054_R-%TT%%CC%05401" IndentLevel="1" HelpContext="%DOC%" />
+                                   <choose ParamRefId="%AID%_UP-%TT%%CC%054_R-%TT%%CC%05401">

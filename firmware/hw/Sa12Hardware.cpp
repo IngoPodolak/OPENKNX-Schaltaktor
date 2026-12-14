@@ -80,10 +80,12 @@ void Sa12Driver::GPIOdigitalWrite(uint8_t pin, int status)
             }
             break;
         case SA12_VPIN_STATUS:
+        case SA12_VPIN_FUSE:
         {
+            uint16_t &v = (pin & 0xF0) == SA12_VPIN_STATUS ? _status : _fuse;
             const uint16_t m = 1u << ch;
-            const uint16_t n = status ? (_status | m) : (_status & ~m);
-            if (n != _status) { _status = n; _ledDirty = true; }
+            const uint16_t n = status ? (v | m) : (v & ~m);
+            if (n != v) { v = n; _ledDirty = true; }
             break;
         }
         default:
@@ -139,7 +141,10 @@ void Sa12Driver::showLeds()
     {
         uint32_t grb = 0;
         if (i == 0)
-            grb = (uint32_t)L << 16;                       // NETZ: grün, sobald die Front läuft
+            grb = _fuse ? ((uint32_t)(L / 2) << 16 | (uint32_t)L << 8)   // NETZ: orange, wenn eine Vorsicherung ausgelöst hat
+                        : (uint32_t)L << 16;                             //       sonst grün, sobald die Front läuft
+        else if (i >= 2 && (_fuse & (1u << (i - 2))))
+            grb = (uint32_t)L << 8;                        // Vorsicherung ausgelöst: rot (vor allem anderen)
         else if (i >= 2 && (_status & (1u << (i - 2))))
             grb = (uint32_t)L << 16;                       // Kanal ein: grün
         pio_sm_put_blocking(pio1, _sm, grb << 8);

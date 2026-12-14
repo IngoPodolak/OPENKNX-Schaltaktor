@@ -1,6 +1,6 @@
 # Firmware und ETS-Applikation
 
-> Stand 14.12.2026: **ETS-Applikation 0.1 und Firmware 0.1 liegen vor.** Die Firmware ist übersetzt (`release/Schaltaktor12-0.1.uf2`),
+> Stand 14.12.2026: **ETS-Applikation 0.2 und Firmware 0.2 liegen vor** (mit Überwachung der Vorsicherung). Die Firmware ist übersetzt (`release/Schaltaktor12-0.2.uf2`),
 > die Logik der Hardwareschicht im Rechnertest geprüft. **Auf einem Gerät gelaufen ist sie noch nicht** – es gibt noch keine Platine.
 
 ## Grundlage
@@ -11,12 +11,12 @@ OpenKNX [`OAM-SwitchActuator`](https://github.com/OpenKNX/OAM-SwitchActuator) mi
 | --- | --- |
 | `app/Schaltaktor12.xml`, `.conf.xml`, `.share.xml` | eigene Applikation: **12 Kanäle**, Strommessung fest eingeschaltet, Frontbedienung |
 | `app/knxprod.h` | vom OpenKNXproducer erzeugte Kopfdatei (Parameter- und KO-Nummern für die Firmware) |
-| `patches/OFM-SwitchActuator.patch` | kleine Ergänzung `%SWA_FixedCanMeasure%`: feste Hardware ohne Auswahlfeld, aber mit Messung |
+| `patches/OFM-SwitchActuator.patch` | `%SWA_FixedCanMeasure%` (feste Hardware mit Messung) und **Überwachung der Vorsicherung**: Parameter, Objekt je Kanal, Auswertung der Kanalspannung |
 | `hw/Sa12Hardware.*`, `hw/Sa12Logic.h` | **Hardwareschicht**: Schieberegister, Spulenimpulse, Wächter, Messchip-Auswahl, Tasten, Lichtpunkte |
 | `patches/OGM-Common.patch` | GPIO-Manager: Erweiterungstyp `OPENKNX_GPIO_T_CUSTOM` (Treiber kommt aus der Firmware) |
 | `patches/OAM-SwitchActuator.patch` | Platine `BOARD_OPENKNX_SCHALTAKTOR12` (Pins, Umrechnung der Messwerte), Build-Umgebung, Hardwaremodul in `main.cpp` |
 | `test/test_sa12logic.cpp` | Rechnertest der Registerbelegung, der Spulenimpulse und der Tastenkette |
-| `release/Schaltaktor12-0.1.uf2` | fertige Firmware für die Universal-Controllerfront |
+| `release/Schaltaktor12-0.2.uf2` | fertige Firmware für die Universal-Controllerfront |
 | `setup.sh` | holt OAM-SwitchActuator in genau dem Stand und legt die Applikation hinein |
 | `release/knxprod-bausatz.zip` | aufgelöste Applikation (`Schaltaktor12.xml` + baggages) zum Signieren auf einem PC mit ETS |
 
@@ -26,7 +26,7 @@ OpenKNX [`OAM-SwitchActuator`](https://github.com/OpenKNX/OAM-SwitchActuator) mi
 | --- | --- |
 | OpenKNX-Kennung | `0xAF` (Bereich für private Entwicklungen) |
 | Applikationsnummer | `0x53` (Dimmer `0x2C`, Heizungsaktor `0x12`) |
-| Version | 0.1 |
+| Version | 0.2 (ersetzt 0.1) |
 | Produkt | „Schaltaktor REG 12CH (OpenKNX)“, Bestellnummer `OpenKnxSchaltaktor12` |
 
 Vor einer Veröffentlichung als OpenKNX-Gerät die Kennung mit dem OpenKNX-Projekt abstimmen.
@@ -37,7 +37,7 @@ Auf einem Windows-PC mit ETS: `release/knxprod-bausatz.zip` entpacken, `OpenKNXp
 
 ## Firmware
 
-**Aufspielen:** BOOT-Taster der Front gedrückt halten, USB-C anstecken, `release/Schaltaktor12-0.1.uf2` auf das Laufwerk `RPI-RP2` kopieren. Danach in der ETS die Applikation programmieren.
+**Aufspielen:** BOOT-Taster der Front gedrückt halten, USB-C anstecken, `release/Schaltaktor12-0.2.uf2` auf das Laufwerk `RPI-RP2` kopieren. Danach in der ETS die Applikation programmieren.
 
 **Selbst bauen** (PlatformIO, Git):
 
@@ -56,10 +56,18 @@ pio run -e release_OpenKNX_Schaltaktor12
 | `0x0120`–`0x012B` | Messchip wählen (low) | Registerbild mit /CS low übernehmen, dann Messtakt freigeben (X1.10 high); danach Register neu schreiben |
 | `0x0140`–`0x014B` | Lichtpunkt Kanal 1–12 | grün, wenn der Kanal ein ist (Helligkeit 20 von 255) |
 | `0x0150`–`0x015B` | Taster Kanal 1–12 | Tastenkette der Front, alle 5 ms gelesen |
+| `0x0160`–`0x016B` | Vorsicherung Kanal 1–12 ausgelöst | Lichtpunkt rot (vor grün); NETZ-Lichtpunkt orange, solange eine Vorsicherung ausgelöst ist |
 
 - Alle 50 ms (und bei jeder Änderung) schiebt die Front die 6 Registerbytes neu und gibt eine LATCH-Flanke. Sie übernimmt die Ausgänge und hält den Wächter der Basis wach. Bleibt die Firmware stehen, schaltet die Basis nach ca. 0,2 s alle Spulentreiber ab; die Relais behalten ihre Stellung.
 - Vor jeder LATCH-Flanke wird vollständig neu geschoben, weil die Register während einer Messabfrage mittakten (siehe `docs/hardware.md`).
 - Basis-Kennung (X1.14): Beim Start prüft die Firmware, ob eine Schaltaktor-Basis steckt (0 V), und meldet sonst einen Fehler im Protokoll. Konsolenbefehl `sa12` zeigt Tasten und Kennung.
+
+**Vorsicherung (ab 0.2).** Jeder Messchip misst die Spannung am Kanaleingang, also hinter dem LS/FI und vor dem Relais. Fehlt sie länger als 2 s (unter 100 V), sendet das neue Objekt **„Vorsicherung ausgelöst“** (DPT 1.005, je Kanal) eine 1, der Lichtpunkt des Kanals leuchtet rot und der NETZ-Lichtpunkt orange. Kehrt die Spannung zurück (über 160 V), sendet es eine 0. Das funktioniert unabhängig davon, ob das Relais ein oder aus ist.
+
+- ETS: Kanal → „Messungen aktivieren“ = Ja → Seite „Messungen“ → **„Vorsicherung überwachen“** (Standard Ja). Für Kanäle ohne Zuleitung auf Nein stellen, sonst melden sie dauernd „ausgelöst“.
+- Nach dem Start wird erst gemeldet, wenn die Messchips laufen (ca. 5 s) und ein eindeutiger Zustand vorliegt.
+- Grenzen und Wartezeit lassen sich in `hardware.h` ändern (`OPENKNX_SWA_FUSE_LOW_V`, `_OK_V`, `_DELAY_MS`).
+- **Objektnummern:** Jeder Kanal hat jetzt 10 statt 9 Objekte. Ab Kanal 2 verschieben sich die Nummern. Ein Gerät mit 0.1 lässt sich in der ETS auf 0.2 aktualisieren; die ETS übernimmt die Gruppenadressen.
 
 **Messwerte.** Umrechnung nach dem Datenblatt des BL0942 (Vref 1,218 V), eingetragen in `hardware.h`:
 
@@ -76,7 +84,6 @@ Das sind Rechenwerte aus den Nennwerten der Bauteile (Spannungsteiler 1 %, Hall-
 
 - Vorzeichen der Leistung (`OPENKNX_SWA_BL0942_INVERT_DIRECTION`): Bezug muss positive Leistung ergeben.
 - HAND-Taster und HAND-Lichtpunkt haben keine Funktion (das Modul kennt keinen Handbetrieb); die Kanaltaster schalten direkt.
-- Erkennung „Sicherung ausgelöst“ (Spannung am Kanaleingang fehlt) wird gemessen und als Spannung gesendet, aber noch nicht als eigene Meldung/roter Lichtpunkt ausgewertet.
 - Schalten im Nulldurchgang (IRQ an GPIO 22) ist nicht umgesetzt.
 - 1-Wire-Fühler der Basis (DS2484 der Front) wird nicht gelesen.
 - Unter Windows mit PlatformIO-Registry braucht der Bau nichts weiter. Ohne Zugriff auf die Registry die Bibliotheken FastCRC, TimerInterrupt_Generic, Regexp und ANSI (0.2.1) von GitHub nach `build/OAM-SwitchActuator/lib/` legen.

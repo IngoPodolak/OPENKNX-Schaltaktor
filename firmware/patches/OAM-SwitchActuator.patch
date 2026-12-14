@@ -1,8 +1,8 @@
 diff --git a/include/hardware.h b/include/hardware.h
-index db757a0..2b00bb4 100644
+index db757a0..74d48c4 100644
 --- a/include/hardware.h
 +++ b/include/hardware.h
-@@ -97,4 +97,63 @@
+@@ -97,4 +97,64 @@
      #define OPENKNX_GPIO_SDA 6
      #define OPENKNX_GPIO_SCL 7
      #define OPENKNX_GPIO_CLOCK 400000
@@ -40,6 +40,7 @@ index db757a0..2b00bb4 100644
 +
 +    #define OPENKNX_SWA_STATUS_PINS 0x0140, 0x0141, 0x0142, 0x0143, 0x0144, 0x0145, 0x0146, 0x0147, 0x0148, 0x0149, 0x014A, 0x014B
 +    #define OPENKNX_SWA_STATUS_ACTIVE_ON HIGH
++    #define OPENKNX_SWA_FUSE_PINS 0x0160, 0x0161, 0x0162, 0x0163, 0x0164, 0x0165, 0x0166, 0x0167, 0x0168, 0x0169, 0x016A, 0x016B
 +    #define OPENKNX_SWA_SWITCH_PINS 0x0150, 0x0151, 0x0152, 0x0153, 0x0154, 0x0155, 0x0156, 0x0157, 0x0158, 0x0159, 0x015A, 0x015B
 +    #define OPENKNX_SWA_SWITCH_ACTIVE_ON LOW
 +

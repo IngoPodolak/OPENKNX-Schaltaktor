@@ -1,5 +1,10 @@
 # Änderungen
 
+## Firmware und ETS-Applikation 0.2 – 14.12.2026
+- **Überwachung der Vorsicherung:** Fehlt die Spannung am Kanaleingang länger als 2 s, meldet das neue Objekt „Vorsicherung ausgelöst“ (je Kanal, DPT 1.005) eine 1; Lichtpunkt rot, NETZ-Lichtpunkt orange. Parameter „Vorsicherung überwachen“ je Kanal (Seite „Messungen“).
+- Jeder Kanal hat jetzt 10 Objekte (vorher 9). Applikation 0.2 ersetzt 0.1.
+- `firmware/release/Schaltaktor12-0.2.uf2`, `firmware/release/knxprod-bausatz.zip` neu erzeugt (OpenKNXproducer: alle Prüfungen ohne Fehler).
+
 ## Firmware 0.1 und Stückliste – 14.12.2026
 - **Firmware:** Hardwareschicht für die Universal-Controllerfront geschrieben (`firmware/hw/`): Schieberegister und Spulenimpulse (75 ms, höchstens 4 Spulen zugleich), Wächter, Auswahl der 12 Messchips, Tasten und Lichtpunkte. Das Modul `OFM-SwitchActuator` bleibt unverändert. Übersetzt mit PlatformIO, `firmware/release/Schaltaktor12-0.1.uf2`. Rechnertest der Logik bestanden; **noch nicht auf einem Gerät erprobt**.
 - **Stückliste:** alle 27 Zeilen mit LCSC-Nummer, Spalte „Hinweis“ mit Ersatztypen. Messteiler unten jetzt **511 Ω 0,1 %** (510 Ω gibt es in 0,1 % nicht), 33 nF als X7R.

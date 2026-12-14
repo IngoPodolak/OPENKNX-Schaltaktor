@@ -50,7 +50,7 @@ lib/         Projektbibliothek: Symbole (aktor.kicad_sym) und Footprints (aktor.
 leistung/    KiCad-Projekt Grundplatine (Basis, 4 Lagen)
 fertigung/   Gerber, Bohrdaten, BOM, CPL für JLCPCB
 gehaeuse/    3D-Druck-Gehäuse (folgt)
-firmware/    OpenKNX-Firmware 0.1 und ETS-Applikation (Hardwareschicht in firmware/hw, noch nicht am Gerät erprobt)
+firmware/    OpenKNX-Firmware 0.2 und ETS-Applikation (Hardwareschicht in firmware/hw, noch nicht am Gerät erprobt)
 ```
 
 Die KiCad-Projekte lassen sich direkt in **KiCad 7 oder neuer** öffnen. Alle Bibliotheken liegen relativ im Repository.
