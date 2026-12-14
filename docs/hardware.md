@@ -107,7 +107,7 @@ Seit 14.12.2026 hat der Schaltaktor keine eigene Front mehr. Er nutzt die Univer
 - Kennung: BASE_ID 0 Ω nach Masse (R1) = Schaltaktor.
 - +5 V der Front (X1.5) nutzt die Basis nicht.
 
-**Bauhöhe – vor der Bestellung klären:** Das KNX-Modul (NanoBCU) sitzt auf der Rückseite der Front über Basis x 15,7 … 34,6 / y 37,9 … 57,0 mm und damit teilweise über **Relais K2** (x 20,7 … 45,3 / y 33,0 … 43,6; 15,7 mm hoch). Bei 22 mm Stapelabstand bleiben dort **6,3 mm**. Das reicht nur für eine flach bestückte, direkt eingelötete NanoBCU (rund 5 mm über alles); gesteckt oder in Normalausführung stößt sie an. Am Modul nachmessen. Bei der früheren Front lag das Modul neben dem Relais.
+**Bauhöhe:** Das KNX-Modul (NanoBCU) sitzt auf der Rückseite der Front über Basis x 15,7 … 34,6 / y 37,9 … 57,0 mm und damit teilweise über **Relais K2** (x 20,7 … 45,3 / y 33,0 … 43,6; 15,7 mm hoch). Der Stapelabstand ist deshalb seit 14.12.2026 für alle Geräte **24 mm** (vorher 22): Über dem Relais bleiben **8,3 mm**. Eine NanoBCU mit Stiftleiste misst von der Trägerplatine bis zur Stiftspitze etwa 8,3 mm (gemessen); die überstehenden Stifte bündig kürzen, dann bleiben rund 1,5–2 mm Luft. Das Modul darf nicht auf dem Relais aufliegen. Am ersten Muster prüfen.
 
 **Befestigung:** Die rechte Bohrung der Front (Basis etwa x 99,0 / y 34,5) liegt über Relais K7 – dort ist keine Stütze zur Basis möglich, die Front muss im Gehäuseoberteil gehalten werden.
 
@@ -161,7 +161,7 @@ Seit 14.12.2026 hat der Schaltaktor keine eigene Front mehr. Er nutzt die Univer
 
 **X1**
 - Pin 10 heißt in der gemeinsamen Front „CS_ADC“. Beim Schaltaktor gibt er den Takt der Messchips frei (High = Messtakt an); welcher Chip antwortet, bestimmen die NCS-Bits im Register.
-- Stapelabstand 22 mm: Die Stiftleiste der Basis braucht etwa 17,5–19,5 mm Stiftlänge über der Platine (lange Ausführung) für eine 8,5 mm hohe Buchse.
+- Stapelabstand 24 mm: Die Stiftleiste der Basis braucht Stiftenden etwa 19–22 mm über der Platine (lange Ausführung) für eine 8,5 mm hohe Buchse.
 
 **Messung**
 - Nulldurchgang: Nur ZX von Kanal 1 ist verdrahtet. Für alle Kanäle und Phasen bestimmt die Firmware den Nulldurchgang aus dem Kurvenform-Register des jeweiligen Messchips (über SPI, unabhängig von Kanal 1). Eine Dioden-Verknüpfung aller ZX-Ausgänge passt in der jetzigen Kanalzone nicht (siehe CHANGELOG).

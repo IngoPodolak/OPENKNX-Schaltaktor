@@ -1,5 +1,10 @@
 # Änderungen
 
+## 2026-12-14 (Stapelabstand 24 mm)
+- **Stapelabstand Basis → Controllerfront für alle drei Geräte von 22 auf 24 mm**, Frontfläche damit 60,8 statt 58,8 mm; Basis (22 mm) und Schulter (44 mm) bleiben. Grund: Das KNX-Modul der Universal-Front liegt über Relais K2 (15,7 mm). Mit 22 mm blieben 6,3 mm; eine NanoBCU mit Stiftleiste misst rund 8,3 mm bis zur Stiftspitze (am Modul gemessen). Jetzt bleiben 8,3 mm, mit bündig gekürzten Stiften rund 1,5–2 mm Luft.
+- Stiftleiste X1 der Basis: Stiftenden 19–22 mm über der Platine (vorher 17–20).
+- Designrichtlinie (Abschnitt 3.1), gemeinsame Front-Beschreibung, `docs/hardware.md` und `gehaeuse/README.md` angepasst. Die Platinen ändern sich nicht.
+
 ## 2026-12-14 (gemeinsame Front: Stand aus allen drei Repositories zusammengeführt)
 `common/controllerfront/` ist in Dimmer, Schaltaktor und Heizungsaktor wieder gleich und enthält beides:
 - Hinweise zur langen Stiftleiste für X1 und zum Einbau der NanoBCU.

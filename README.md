@@ -11,7 +11,7 @@ KNX-Schaltaktor auf OpenKNX-Basis für die Hutschiene (12 TE) oder Aufputz:
 - WAGO-Hebelklemmen: **Eingänge, L L N N und KNX unten**, **Abgänge oben**. USB-C vorne im Servicefeld der Front.
 - **Gemeinsame Controllerfront** der OpenKNX-Familie (NanoBCU, RP2040, RGB-Lichtpunkte); die Basis hat keinen eigenen Controller.
 
-> **Status:** Entwicklung. Grundplatine fertig verdrahtet (KiCad-Prüfung ohne offene Verbindung und ohne Abstandsfehler, Grenzwerte von JLCPCB für 2 oz eingehalten), Fertigungsdaten in `fertigung/`. Als Front dient die **Universal-Controllerfront** der Familie (101 × 36 mm, 4 Lagen) aus `common/controllerfront/kicad/`; die frühere eigene Front (206 × 45 mm) ist entfallen. Noch kein Muster gebaut. Vor der Bestellung die offenen Punkte in [docs/hardware.md](docs/hardware.md) lesen (Bauhöhe unter dem KNX-Modul, Ablauf in der Firmware).
+> **Status:** Entwicklung. Grundplatine fertig verdrahtet (KiCad-Prüfung ohne offene Verbindung und ohne Abstandsfehler, Grenzwerte von JLCPCB für 2 oz eingehalten), Fertigungsdaten in `fertigung/`. Als Front dient die **Universal-Controllerfront** der Familie (101 × 36 mm, 4 Lagen) aus `common/controllerfront/kicad/`; die frühere eigene Front (206 × 45 mm) ist entfallen. Noch kein Muster gebaut. Vor der Bestellung die offenen Punkte in [docs/hardware.md](docs/hardware.md) lesen (Ablauf in der Firmware; Stapelabstand jetzt 24 mm wegen des KNX-Moduls über Relais K2).
 > Kein zertifiziertes Gerät. Einbau nur durch eine Elektrofachkraft. Vor dem ersten Einbau Hochspannungsprüfung (siehe [Sicherheit](docs/sicherheit.md)).
 
 ## Gemeinsame Basis
