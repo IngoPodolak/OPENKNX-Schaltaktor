@@ -6,12 +6,15 @@ SaxModule openknxSaxModule;
 // Haken für OFM-SwitchActuator (dort als schwache Funktionen vorbelegt)
 bool swaExternalControl(uint8_t channelIndex) { return openknxSaxModule.external(channelIndex); }
 bool swaExternalMeasure(uint8_t channelIndex) { return openknxSaxModule.needsMeasure(channelIndex); }
+bool swaSwitchFilter(uint8_t channelIndex, bool &value) { return openknxSaxModule.filterSwitch(channelIndex, value); }
 
 // Parameter: alle Kanäle haben denselben Aufbau, Abstand SAX_BLOCK
 #define SAX_BLOCK (SAX_Ch2TimeUp - SAX_Ch1TimeUp)
 #define SAX_KOS (SAX_KoCh2Lock - SAX_KoCh1Lock)
 #define PBYTE(n, ch) knx.paramByte(SAX_Ch1##n + (ch) * SAX_BLOCK)
 #define PBITS(n, ch) ((PBYTE(n, ch) & SAX_Ch1##n##Mask) >> SAX_Ch1##n##Shift)
+#define PWORD(n, ch) knx.paramWord(SAX_Ch1##n + (ch) * SAX_BLOCK)
+#define PINT(n, ch) knx.paramInt(SAX_Ch1##n + (ch) * SAX_BLOCK)
 #define PFLOAT(n, ch) knx.paramFloat(SAX_Ch1##n + (ch) * SAX_BLOCK, Float_Enc_IEEE754Single)
 
 // KO-Index innerhalb eines Kanals (wie in gen_kanalfunktionen.py)
@@ -19,14 +22,15 @@ enum
 {
     K_UPDOWN = 0, K_STOPSTEP = 1, K_POS = 2, K_SLATPOS = 3, K_POSSTATUS = 4, K_SLATSTATUS = 5, K_MOVING = 6,
     K_TOP = 7, K_BOTTOM = 8, K_LOCK = 9, K_LEARN = 10, K_ACTUAL = 11, K_SETPOINT = 12, K_SETPOINTSTATUS = 13,
-    K_HEATCOOL = 14, K_OUTPUT = 15, K_FAULT = 16, K_PHASEFAULT = 17
+    K_HEATCOOL = 14, K_OUTPUT = 15, K_FAULT = 16, K_PHASEFAULT = 17, K_FORCE = 18, K_LINK = 19, K_HOURS = 20,
+    K_CYCLES = 21, K_RESET = 22, K_MAINT = 23, K_LOAD = 24, K_UNDER = 25, K_OVER = 26
 };
 enum { A_NONE = 0, A_UP = 1, A_DOWN = 2, A_STOP = 3 };
 
 static const uint32_t START_IGNORE_MS = 1500;  // Anlaufstrom und Messzyklus des BL0942 abwarten
 static const uint32_t NO_CURRENT_MS = 3000;    // ohne Strom: Endschalter hatte schon abgeschaltet
 static const uint32_t LOW_CURRENT_MS = 800;    // so lange unter der Schwelle = Endlage
-static const uint32_t FLASH_VERSION = 2;
+static const uint32_t FLASH_VERSION = 3;
 
 GroupObject &SaxModule::ko(uint8_t ch, uint8_t idx) { return knx.getGroupObject(SAX_KoCh1UpDown + ch * SAX_KOS + idx); }
 
@@ -58,7 +62,7 @@ void SaxModule::loadConfig()
         }
         else
         {
-            _func[ch] = (sel == SAX_SWITCH || sel == SAX_THERMO) ? sel : SAX_UNUSED;
+            _func[ch] = (sel == SAX_SWITCH || sel == SAX_THERMO) ? sel : (sel == 6 ? SAX_MEASURE : SAX_UNUSED);
             ch++;
         }
     }
@@ -80,6 +84,10 @@ bool SaxModule::needsMeasure(uint8_t ch)
     if (f == SAX_SHUTTER || f == SAX_BLIND || f == SAX_DOWN)
         return PBITS(RuntimeMode, _head[ch]);
     if ((f == SAX_THREE || f == SAX_L2 || f == SAX_L3) && PBITS(PhaseMonitor, _head[ch]))
+        return true;
+    if (f == SAX_MEASURE)
+        return true;
+    if ((f == SAX_SWITCH || f == SAX_THREE) && (PBITS(LoadOn, ch) || PBITS(UnderAlarm, ch) || PBITS(OverAlarm, ch)))
         return true;
     if (f != SAX_UNUSED && ParamSAX_PhasePowerSend && PBITS(Phase, ch) != 0)
         return true;
@@ -109,6 +117,8 @@ void SaxModule::setup(bool configured)
         b.active = (f == SAX_SHUTTER || f == SAX_BLIND);
         b.jalousie = (f == SAX_BLIND);
     }
+    for (uint8_t ch = 0; ch < CH; ch++)
+        _ext[ch].link = PBITS(LinkInit, ch);
     for (uint8_t ch = 0; ch < CH; ch++)
     {
         Thermo &t = _thermo[ch];
@@ -149,6 +159,8 @@ void SaxModule::loop(bool configured)
             const uint8_t f = _func[ch];
             if ((f == SAX_SHUTTER || f == SAX_BLIND || f == SAX_DOWN || f == SAX_UNUSED) && swa(ch))
                 swa(ch)->driveRelay(false);
+            if (f == SAX_MEASURE && swa(ch))
+                swa(ch)->driveRelay(true); // nur messen: Relais dauerhaft ein
             return;
         }
         _started = true;
@@ -174,6 +186,15 @@ void SaxModule::loop(bool configured)
             if (_thermo[ch].active)
                 thermoLoop(ch);
         phaseLoop();
+    }
+
+    if (delayCheck(_extTimer, 250))
+    {
+        const uint32_t dt = millis() - _extTimer;
+        _extTimer = millis();
+        for (uint8_t ch = 0; ch < CH; ch++)
+            if (isSwitchLike(ch) || _func[ch] == SAX_MEASURE)
+                extLoop(ch, dt > 1000 ? 250 : dt);
     }
 
     if (delayCheck(_keyTimer, 20))
@@ -850,6 +871,214 @@ void SaxModule::phaseLoop()
 }
 
 // =====================================================================================================
+// Zusatzfunktionen Schaltkanal
+bool SaxModule::linkResult(uint8_t ch, bool bus)
+{
+    const bool l = _ext[ch].link;
+    switch (PBITS(LinkMode, ch))
+    {
+        case 1: return bus && l;
+        case 2: return bus || l;
+        case 3: return bus != l;
+        default: return bus;
+    }
+}
+
+// vom Schaltkanal vor jedem Schaltbefehl gefragt (Objekt Schalten, Zentral)
+bool SaxModule::filterSwitch(uint8_t ch, bool &value)
+{
+    loadConfig();
+    if (!_loaded || ch >= CH || !isSwitchLike(ch))
+        return true;
+    Extra &e = _ext[ch];
+    e.bus = value;
+    if (e.forced)
+        return false; // Zwangsführung hat Vorrang, Wert wird für "nachgeführt" gemerkt
+    const uint8_t mode = PBITS(LinkMode, ch);
+    if (mode == 4)
+        return e.link; // Tor
+    value = linkResult(ch, value);
+    return true;
+}
+
+void SaxModule::processExtraKo(uint8_t ch, uint8_t idx, GroupObject &k)
+{
+    Extra &e = _ext[ch];
+    SwitchActuatorChannel *s = swa(ch);
+    if (!s)
+        return;
+    switch (idx)
+    {
+        case K_FORCE:
+        {
+            if (_func[ch] == SAX_MEASURE || !PBITS(ForceActive, ch))
+                break;
+            const uint8_t raw = *k.valueRef() & 0x03; // DPT 2.001: Bit 1 Steuerung, Bit 0 Wert
+            if (raw & 0x02)
+            {
+                if (!e.forced)
+                    e.beforeForce = s->isRelayActive();
+                e.forced = (raw & 0x01) ? 1 : 2;
+                logInfoP("Kanal %u: Zwangsführung %s", ch + 1, e.forced == 1 ? "ein" : "aus");
+                s->switchDirect(e.forced == 1);
+            }
+            else if (e.forced)
+            {
+                e.forced = 0;
+                bool v;
+                switch (PBITS(ForceEnd, ch))
+                {
+                    case 0: v = e.beforeForce; break;
+                    case 1: v = false; break;
+                    case 2: v = true; break;
+                    default: v = PBITS(LinkMode, ch) == 4 ? e.bus : linkResult(ch, e.bus); break;
+                }
+                logInfoP("Kanal %u: Zwangsführung beendet -> %u", ch + 1, v);
+                s->switchDirect(v);
+            }
+            break;
+        }
+        case K_LINK:
+        {
+            if (_func[ch] == SAX_MEASURE)
+                break;
+            e.link = k.value(DPT_Switch);
+            const uint8_t mode = PBITS(LinkMode, ch);
+            if (!e.forced && mode >= 1 && mode <= 3)
+                s->applySwitch(linkResult(ch, e.bus));
+            break;
+        }
+        case K_RESET:
+            if ((bool)k.value(DPT_Reset) && PBITS(CountersOn, ch))
+            {
+                e.onSeconds = 0;
+                e.onMsRest = 0;
+                e.cycles = 0;
+                e.sentHours = 0xFFFF;
+                e.sentCycles = 0xFFFFFFFF;
+                logInfoP("Kanal %u: Zähler zurückgesetzt", ch + 1);
+            }
+            break;
+        default:
+            break;
+    }
+}
+
+void SaxModule::extLoop(uint8_t ch, uint32_t dt)
+{
+    Extra &e = _ext[ch];
+    SwitchActuatorChannel *s = swa(ch);
+    if (!s)
+        return;
+    const bool relay = s->isRelayActive();
+
+    // Zwangsführung gegen Sperr- und Zeitfunktionen des Schaltkanals durchsetzen
+    if (e.forced && relay != (e.forced == 1))
+        s->switchDirect(e.forced == 1);
+
+    // Betriebsstunden und Schaltspiele
+    if (PBITS(CountersOn, ch))
+    {
+        if (e.primed && relay && !e.lastRelay)
+            e.cycles++;
+        if (relay)
+        {
+            e.onMsRest += dt;
+            while (e.onMsRest >= 1000)
+            {
+                e.onMsRest -= 1000;
+                e.onSeconds++;
+            }
+        }
+        const uint16_t hours = (uint16_t)min<uint32_t>(e.onSeconds / 3600, 65535);
+        if (hours != e.sentHours)
+        {
+            ko(ch, K_HOURS).value(hours, DPT_TimePeriodHrs);
+            e.sentHours = hours;
+        }
+        if (e.cycles != e.sentCycles && (e.sentCycles == 0xFFFFFFFF || delayCheck(e.cyclesTimer, 10000)))
+        {
+            ko(ch, K_CYCLES).value(e.cycles, DPT_Value_4_Ucount);
+            e.sentCycles = e.cycles;
+            e.cyclesTimer = millis();
+        }
+        const uint16_t limH = PWORD(HoursLimit, ch);
+        const uint32_t limC = PINT(CyclesLimit, ch);
+        const int8_t maint = (limH && hours >= limH) || (limC && e.cycles >= limC);
+        if (maint != e.maint)
+        {
+            ko(ch, K_MAINT).value((bool)maint, DPT_Alarm);
+            e.maint = maint;
+        }
+    }
+    e.lastRelay = relay;
+    e.primed = true;
+
+    // Laststrom
+    if (!s->measureReady())
+        return;
+    const float mA = s->getCurrent() * 1000.0f;
+    const uint32_t delayMs = (uint32_t)PBYTE(AlarmDelay, ch) * 1000;
+    if (PBITS(LoadOn, ch))
+    {
+        const int8_t load = mA >= PBYTE(LoadThreshold, ch) * 10.0f;
+        if (load != e.load)
+        {
+            ko(ch, K_LOAD).value((bool)load, DPT_Bool);
+            e.load = load;
+        }
+    }
+    if (PBITS(UnderAlarm, ch))
+    {
+        const bool cond = relay && mA < PWORD(UnderThreshold, ch);
+        int8_t a = e.under < 0 ? 0 : e.under;
+        if (!cond)
+        {
+            e.underSince = 0;
+            a = 0;
+        }
+        else if (e.underSince == 0)
+            e.underSince = millis() | 1;
+        else if (millis() - e.underSince >= delayMs)
+            a = 1;
+        if (a != e.under)
+        {
+            ko(ch, K_UNDER).value((bool)a, DPT_Alarm);
+            e.under = a;
+        }
+    }
+    if (PBITS(OverAlarm, ch))
+    {
+        const bool cond = mA > PWORD(OverThreshold, ch);
+        int8_t a = e.over < 0 ? 0 : e.over;
+        if (cond)
+        {
+            if (e.overSince == 0)
+                e.overSince = millis() | 1;
+            else if (millis() - e.overSince >= delayMs)
+                a = 1;
+        }
+        else
+        {
+            e.overSince = 0;
+            // nach Abschaltung bleibt die Meldung, bis der Kanal wieder eingeschaltet wird
+            if (!(e.over == 1 && PBITS(OverOff, ch) && !relay))
+                a = 0;
+        }
+        if (a != e.over)
+        {
+            ko(ch, K_OVER).value((bool)a, DPT_Alarm);
+            e.over = a;
+            if (a && PBITS(OverOff, ch) && _func[ch] != SAX_MEASURE)
+            {
+                logErrorP("Kanal %u: Überstrom %.0f mA, ausgeschaltet", ch + 1, mA);
+                s->switchDirect(false);
+            }
+        }
+    }
+}
+
+// =====================================================================================================
 void SaxModule::processInputKo(GroupObject &k)
 {
     if (!_configured)
@@ -874,6 +1103,8 @@ void SaxModule::processInputKo(GroupObject &k)
         processBlindKo(ch, idx, k);
     else if (_func[ch] == SAX_THERMO)
         processThermoKo(ch, idx, k);
+    else if ((isSwitchLike(ch) || _func[ch] == SAX_MEASURE) && idx >= K_FORCE)
+        processExtraKo(ch, idx, k);
 }
 
 void SaxModule::savePower()
@@ -886,7 +1117,7 @@ void SaxModule::savePower()
 }
 
 // Flash: Lage und gelernte Fahrzeiten der Behänge, Sollwert und Betriebsart der Thermostate
-uint16_t SaxModule::flashSize() { return 1 + CH * 7 + CH * 5; }
+uint16_t SaxModule::flashSize() { return 1 + CH * 7 + CH * 5 + CH * 8; }
 
 void SaxModule::writeFlash()
 {
@@ -905,6 +1136,11 @@ void SaxModule::writeFlash()
     {
         openknx.flash.writeFloat(_thermo[ch].setpoint);
         openknx.flash.writeByte(_thermo[ch].cooling);
+    }
+    for (uint8_t ch = 0; ch < CH; ch++)
+    {
+        openknx.flash.writeInt(_ext[ch].onSeconds);
+        openknx.flash.writeInt(_ext[ch].cycles);
     }
 }
 
@@ -932,6 +1168,11 @@ void SaxModule::readFlash(const uint8_t *data, const uint16_t size)
             _thermo[ch].setpoint = s;
             _thermo[ch].cooling = c == 1;
         }
+    }
+    for (uint8_t ch = 0; ch < CH; ch++)
+    {
+        _ext[ch].onSeconds = openknx.flash.readInt();
+        _ext[ch].cycles = openknx.flash.readInt();
     }
 }
 

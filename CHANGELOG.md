@@ -1,5 +1,12 @@
 # Änderungen
 
+## ETS-Applikation und Firmware 0.6 – 14.12.2026
+- **Behoben:** Bei Schaltkanal und Drehstrom fehlten auf der Kanalseite alle Einstellungen (Zeitfunktionen, Verhalten, Sperre, Treppenlicht, Szenen, Messungen). Die Anzeige hing an „Kanalaktivität“ und der festen Dreiergruppe, die nur noch zugewiesen werden; sie hängt jetzt allein an der Funktion aus der Kanalzuordnung.
+- Neue Funktion **Nur messen** (Relais dauerhaft ein; Messwerte, Vorsicherung, Zähler, Laststrom).
+- Neue Unterseite **Erweitert** je Schaltkanal/Drehstrom wie bei MDT/Gira: Zwangsführung (2.001), Verknüpfung (UND/ODER/XOR/Tor), Betriebsstunden und Schaltspiele mit Wartungsmeldung und Rücksetzen, Laststatus, Unter-/Überstrom mit optionaler Abschaltung.
+- Firmware: `SaxModule` (Zusatzfunktionen), `OFM-SwitchActuator.patch` (Haken `swaSwitchFilter`, `applySwitch`, `switchDirect`). 27 statt 18 Objekte je Kanal in den Kanalfunktionen (Nummern ab Kanal 2 verschoben), Objekte bis 913.
+- `firmware/release/Schaltaktor12-0.6.uf2`, knxprod-Bausatz neu. Nicht am Gerät erprobt.
+
 ## ETS-Applikation und Firmware 0.5 – 14.12.2026
 - Kanalzuordnung: **nur ein Name je Gruppe** – bei Rollladen, Jalousie und Drehstrom hat nur der erste Kanal ein Namensfeld, die mitbelegten Kanäle keins. Firmware unverändert bis auf die Versionsnummer (`release/Schaltaktor12-0.5.uf2`). Version 0.5 ersetzt 0.4 bis 0.1.
 

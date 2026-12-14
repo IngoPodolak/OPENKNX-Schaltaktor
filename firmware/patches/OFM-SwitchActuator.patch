@@ -1,8 +1,8 @@
 diff --git a/src/SwitchActuatorChannel.cpp b/src/SwitchActuatorChannel.cpp
-index cb86fca..4e0430c 100644
+index cb86fca..73945e7 100644
 --- a/src/SwitchActuatorChannel.cpp
 +++ b/src/SwitchActuatorChannel.cpp
-@@ -1,6 +1,11 @@
+@@ -1,6 +1,13 @@
  #include "SwitchActuatorChannel.h"
  #include "SwitchActuatorModule.h"
  
@@ -10,11 +10,13 @@ index cb86fca..4e0430c 100644
 +// Drehstrom-Folgekanal, nicht benutzt). Ohne dieses Modul gelten die schwachen Standardfassungen.
 +__attribute__((weak)) bool swaExternalControl(uint8_t channelIndex) { return false; }
 +__attribute__((weak)) bool swaExternalMeasure(uint8_t channelIndex) { return false; }
++// Zwangsführung/Verknüpfung (Schaltaktor 12): darf einen Schaltbefehl ändern (value) oder verwerfen (false)
++__attribute__((weak)) bool swaSwitchFilter(uint8_t channelIndex, bool &value) { return true; }
 +
  SwitchActuatorChannel::SwitchActuatorChannel(uint8_t iChannelNumber/*, SwitchActuatorModule* switchActuatorModulePtr*/)
  {
      _channelIndex = iChannelNumber;
-@@ -10,7 +15,7 @@ SwitchActuatorChannel::~SwitchActuatorChannel() {}
+@@ -10,7 +17,7 @@ SwitchActuatorChannel::~SwitchActuatorChannel() {}
  
  void SwitchActuatorChannel::processInputKo(GroupObject &ko)
  {
@@ -23,7 +25,16 @@ index cb86fca..4e0430c 100644
      {
          logTraceP("processInputKo: channel not active (%u)", ParamSWA_ChActive);
          return;
-@@ -291,6 +296,8 @@ void SwitchActuatorChannel::processScene(uint8_t sceneNumber, bool learn)
+@@ -58,6 +65,8 @@ void SwitchActuatorChannel::processInputKo(GroupObject &ko)
+ void SwitchActuatorChannel::processSwitchInput(bool newActive)
+ {
+     logDebugP("processSwitchInput (newActive=%u)", newActive);
++    if (!_bypassFilter && !swaSwitchFilter(_channelIndex, newActive))
++        return;
+ 
+     if (KoSWA_ChLockStatus.value(DPT_Switch))
+     {
+@@ -291,6 +300,8 @@ void SwitchActuatorChannel::processScene(uint8_t sceneNumber, bool learn)
  void SwitchActuatorChannel::doSwitch(bool active, bool syncSwitch)
  {
      logDebugP("doSwitch (active=%u, syncSwitch=%u)", active, syncSwitch);
@@ -32,7 +43,7 @@ index cb86fca..4e0430c 100644
  
      if (active && ParamSWA_ChTurnOnDelayTimeMS > 0)
      {
-@@ -313,7 +320,7 @@ void SwitchActuatorChannel::doSwitch(bool active, bool syncSwitch)
+@@ -313,7 +324,7 @@ void SwitchActuatorChannel::doSwitch(bool active, bool syncSwitch)
  void SwitchActuatorChannel::doSwitchInternal(bool active, bool syncSwitch)
  {
  #if OPENKNX_SWA_CHANNEL_COUNT > 0
@@ -41,7 +52,7 @@ index cb86fca..4e0430c 100644
      {
          logDebugP("doSwitchInternal: Channel not active (%u)", ParamSWA_ChActive);
          return;
-@@ -400,7 +407,7 @@ void SwitchActuatorChannel::setup(bool configured)
+@@ -400,7 +411,7 @@ void SwitchActuatorChannel::setup(bool configured)
              statusCyclicSendTimer = delayTimerInit();
  
  #ifdef OPENKNX_SWA_BL0942_SPI
@@ -50,7 +61,7 @@ index cb86fca..4e0430c 100644
              bl0942StartupDelay = delayTimerInit();
  #endif
      }
-@@ -431,10 +438,11 @@ void SwitchActuatorChannel::loop()
+@@ -431,10 +442,11 @@ void SwitchActuatorChannel::loop()
  
      // On/off status is sent immediately on change in doSwitchInternal(); here we only handle the
      // cyclic resend through the shared helper so all status outputs use the same mechanism.
@@ -64,7 +75,7 @@ index cb86fca..4e0430c 100644
      {
          if (delayCheck(switchLastTrigger, SWITCH_DEBOUNCE) &&
              openknx.gpio.digitalRead(RELAY_SWITCH_PINS[_channelIndex]) == OPENKNX_SWA_SWITCH_ACTIVE_ON)
-@@ -526,6 +534,43 @@ void SwitchActuatorChannel::setChannelSelectorBl0942(bool active)
+@@ -526,6 +538,43 @@ void SwitchActuatorChannel::setChannelSelectorBl0942(bool active)
      }
  }
  
@@ -108,7 +119,7 @@ index cb86fca..4e0430c 100644
  void SwitchActuatorChannel::dataReceivedBl0942(bl0942::SensorData &data)
  {
      if (_channelIndex == 0)
-@@ -544,6 +589,7 @@ void SwitchActuatorChannel::dataReceivedBl0942(bl0942::SensorData &data)
+@@ -544,6 +593,7 @@ void SwitchActuatorChannel::dataReceivedBl0942(bl0942::SensorData &data)
          data.current *= -1;
  
      lastDataReceived = data;
@@ -116,7 +127,7 @@ index cb86fca..4e0430c 100644
  }
  
  float SwitchActuatorChannel::getPower()
-@@ -570,9 +616,28 @@ void SwitchActuatorChannel::relaisOff()
+@@ -570,9 +620,44 @@ void SwitchActuatorChannel::relaisOff()
  
  bool SwitchActuatorChannel::isRelayActive()
  {
@@ -125,6 +136,22 @@ index cb86fca..4e0430c 100644
      return (bool)KoSWA_ChStatus.value(DPT_Switch);
  }
  
++// Schaltbefehl wie vom Objekt "Schalten", aber ohne swaSwitchFilter (Ergebnis einer Verknüpfung)
++void SwitchActuatorChannel::applySwitch(bool active)
++{
++    _bypassFilter = true;
++    processSwitchInput(active);
++    _bypassFilter = false;
++}
++
++// sofort schalten, ohne Sperre und Zeitfunktionen (Zwangsführung, Überstrom)
++void SwitchActuatorChannel::switchDirect(bool active)
++{
++    turnOnDelayTimer = 0;
++    turnOffDelayTimer = 0;
++    doSwitchInternal(active, true);
++}
++
 +// Relais direkt schalten (nur für Kanäle, die ein anderes Modul steuert): erst beide Spulen aus,
 +// dann ein Impuls auf Setzen oder Rücksetzen. Ohne Zeitfunktionen, Sperre, Szenen und Status-KO.
 +void SwitchActuatorChannel::driveRelay(bool on)
@@ -146,29 +173,31 @@ index cb86fca..4e0430c 100644
  {
      if (ParamSWA_ChBehaviorPowerLoss > 0)
 diff --git a/src/SwitchActuatorChannel.h b/src/SwitchActuatorChannel.h
-index c36b6c8..5074dd5 100644
+index c36b6c8..b52ae4a 100644
 --- a/src/SwitchActuatorChannel.h
 +++ b/src/SwitchActuatorChannel.h
-@@ -10,6 +10,10 @@
+@@ -10,6 +10,11 @@
  
  #define SWITCH_DEBOUNCE 250
  
 +// Kanalfunktionen (Schaltaktor 12): von einem anderen Modul bereitgestellt, sonst immer false
 +bool swaExternalControl(uint8_t channelIndex);
 +bool swaExternalMeasure(uint8_t channelIndex);
++bool swaSwitchFilter(uint8_t channelIndex, bool &value);
 +
  class SwitchActuatorChannel : public OpenKNX::Channel
  {
    private:
-@@ -20,6 +24,7 @@ class SwitchActuatorChannel : public OpenKNX::Channel
+@@ -20,6 +25,8 @@ class SwitchActuatorChannel : public OpenKNX::Channel
      uint32_t turnOnDelayTimer = 0;
      uint32_t turnOffDelayTimer = 0;
      uint32_t switchLastTrigger = 0;
 +    bool _externalState = false;
++    bool _bypassFilter = false;
  
      void doSwitchInternal(bool active, bool syncSwitch = true);
      void processSwitchInput(bool newActive);
-@@ -40,6 +45,11 @@ class SwitchActuatorChannel : public OpenKNX::Channel
+@@ -40,6 +47,11 @@ class SwitchActuatorChannel : public OpenKNX::Channel
  
      uint32_t _debugTimer = 0;
  
@@ -180,11 +209,13 @@ index c36b6c8..5074dd5 100644
      void dataReceivedBl0942(bl0942::SensorData &data);
      void setChannelSelectorBl0942(bool active);
      void initBl0942();
-@@ -57,11 +67,15 @@ class SwitchActuatorChannel : public OpenKNX::Channel
+@@ -57,11 +69,17 @@ class SwitchActuatorChannel : public OpenKNX::Channel
  
      void doSwitch(bool active, bool syncSwitch = true);
      bool isRelayActive();
 +    void driveRelay(bool on);  // für Kanäle unter fremder Steuerung (swaExternalControl)
++    void applySwitch(bool active);  // wie Objekt Schalten, ohne swaSwitchFilter
++    void switchDirect(bool active); // sofort, ohne Sperre und Zeitfunktionen
      void savePower();
      bool restorePower();
  

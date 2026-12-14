@@ -63,4 +63,30 @@
 <choose ParamRefId="%AID%_UP-40%CC%010_R-40%CC%01001"><when test="1"><ComObjectRefRef RefId="%AID%_O-40%CC%010_R-40%CC%01001" /></when></choose>
 </ParameterBlock>
   </Behang>
+  <Zusatz>
+<ParameterBlock Id="%AID%_PB-nnn" Name="Extra" Text="Erweitert" Icon="cog-outline">
+<choose ParamRefId="%AID%_UP-40%CC%004_R-40%CC%00401"><when test="0 2">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Zwangsführung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Objekt Zwangsführung (DPT 2.001): Steuerung = 1 schaltet den Kanal fest ein oder aus, unabhängig von Schalten, Sperre, Zeitfunktionen und Verknüpfung; Steuerung = 0 beendet die Zwangsführung." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%045_R-40%CC%04501" />
+<choose ParamRefId="%AID%_UP-40%CC%045_R-40%CC%04501"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%040_R-40%CC%04001" /><ComObjectRefRef RefId="%AID%_O-40%CC%018_R-40%CC%01801" /></when></choose>
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Verknüpfung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Das Objekt Schalten wird mit dem Objekt Verknüpfung verknüpft, das Ergebnis schaltet den Kanal. Tor: Schaltbefehle wirken nur, solange die Verknüpfung 1 ist." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%041_R-40%CC%04101" />
+<choose ParamRefId="%AID%_UP-40%CC%041_R-40%CC%04101"><when test="!=0"><ParameterRefRef RefId="%AID%_UP-40%CC%042_R-40%CC%04201" /><ComObjectRefRef RefId="%AID%_O-40%CC%019_R-40%CC%01901" /></when></choose>
+</when></choose>
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Betriebsstunden und Schaltspiele" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%043_R-40%CC%04301" />
+<choose ParamRefId="%AID%_UP-40%CC%043_R-40%CC%04301"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%049_R-40%CC%04901" /><ParameterRefRef RefId="%AID%_UP-40%CC%050_R-40%CC%05001" /><ComObjectRefRef RefId="%AID%_O-40%CC%020_R-40%CC%02001" /><ComObjectRefRef RefId="%AID%_O-40%CC%021_R-40%CC%02101" /><ComObjectRefRef RefId="%AID%_O-40%CC%022_R-40%CC%02201" /><ComObjectRefRef RefId="%AID%_O-40%CC%023_R-40%CC%02301" /></when></choose>
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Laststrom" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Wertet den gemessenen Strom des Kanals aus (Messung läuft dafür automatisch)." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%044_R-40%CC%04401" />
+<choose ParamRefId="%AID%_UP-40%CC%044_R-40%CC%04401"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%051_R-40%CC%05101" /><ComObjectRefRef RefId="%AID%_O-40%CC%024_R-40%CC%02401" /></when></choose>
+<ParameterRefRef RefId="%AID%_UP-40%CC%046_R-40%CC%04601" />
+<choose ParamRefId="%AID%_UP-40%CC%046_R-40%CC%04601"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%052_R-40%CC%05201" /><ComObjectRefRef RefId="%AID%_O-40%CC%025_R-40%CC%02501" /></when></choose>
+<ParameterRefRef RefId="%AID%_UP-40%CC%047_R-40%CC%04701" />
+<choose ParamRefId="%AID%_UP-40%CC%047_R-40%CC%04701"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%053_R-40%CC%05301" /><ParameterRefRef RefId="%AID%_UP-40%CC%048_R-40%CC%04801" /><ComObjectRefRef RefId="%AID%_O-40%CC%026_R-40%CC%02601" /></when></choose>
+<ParameterRefRef RefId="%AID%_UP-40%CC%054_R-40%CC%05401" />
+</ParameterBlock>
+  </Zusatz>
 </KNX>

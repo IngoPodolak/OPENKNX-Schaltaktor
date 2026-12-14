@@ -17,7 +17,8 @@ enum SaxFunction : uint8_t
     SAX_DOWN = 5,
     SAX_L2 = 6,
     SAX_UNUSED = 7,
-    SAX_L3 = 8
+    SAX_L3 = 8,
+    SAX_MEASURE = 9 // nur messen: Relais dauerhaft ein, keine Schaltbefehle
 };
 
 class SaxModule : public OpenKNX::Module
@@ -42,6 +43,7 @@ class SaxModule : public OpenKNX::Module
     // für die Haken in OFM-SwitchActuator
     bool external(uint8_t ch);
     bool needsMeasure(uint8_t ch);
+    bool filterSwitch(uint8_t ch, bool &value);
 
   private:
     static const uint8_t CH = 12;
@@ -96,6 +98,31 @@ class SaxModule : public OpenKNX::Module
         bool first = true;
     };
     Thermo _thermo[CH];
+
+    // ---- Zusatzfunktionen Schaltkanal (Zwangsführung, Verknüpfung, Zähler, Laststrom) ----
+    struct Extra
+    {
+        bool bus = false;        // letzter Wert vom Objekt Schalten
+        bool link = false;       // Objekt Verknüpfung
+        uint8_t forced = 0;      // 0 keine Zwangsführung, 1 ein, 2 aus
+        bool beforeForce = false;
+        uint32_t onSeconds = 0;  // Betriebsdauer (Relais ein)
+        uint16_t onMsRest = 0;
+        uint32_t cycles = 0;     // Schaltspiele (Einschaltungen)
+        bool lastRelay = false;
+        bool primed = false;
+        uint16_t sentHours = 0xFFFF;
+        uint32_t sentCycles = 0xFFFFFFFF;
+        uint32_t cyclesTimer = 0;
+        int8_t maint = -1, load = -1, under = -1, over = -1;
+        uint32_t underSince = 0, overSince = 0;
+    };
+    Extra _ext[CH];
+    uint32_t _extTimer = 0;
+    bool isSwitchLike(uint8_t ch) const { return _func[ch] == SAX_SWITCH || _func[ch] == SAX_THREE; }
+    bool linkResult(uint8_t ch, bool bus);
+    void extLoop(uint8_t ch, uint32_t dt);
+    void processExtraKo(uint8_t ch, uint8_t idx, GroupObject &ko);
 
     uint8_t _func[CH] = {0};
     uint8_t _head[CH] = {0}; // erster Kanal der Gruppe (Behang, Drehstrom), sonst der Kanal selbst

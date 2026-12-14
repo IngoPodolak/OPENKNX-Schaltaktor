@@ -18,13 +18,14 @@ Aufruf:  python3 gen_kanalfunktionen.py   (im Ordner app/)
 from pathlib import Path
 
 CH = 12
-BLOCK = 32            # Byte je Kanal
+BLOCK = 48            # Byte je Kanal
 GLOBAL_OFF = CH * BLOCK
 KO_CH_BASE = 10       # erste KO-Nummer der Kanäle (relativ zu KoSingleOffset)
-KO_CH_SIZE = 18       # KOs je Kanal
+KO_CH_SIZE = 27       # KOs je Kanal
 
 # Funktionswerte (gleich in Firmware: SaxFunction)
-F_SWITCH, F_THERMO, F_THREE, F_SHUTTER, F_BLIND, F_DOWN, F_L2, F_UNUSED, F_L3 = 0, 1, 2, 3, 4, 5, 6, 7, 8
+F_SWITCH, F_THERMO, F_THREE, F_SHUTTER, F_BLIND, F_DOWN, F_L2, F_UNUSED, F_L3, F_MEASURE = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+SEL_MEASURE = 6   # Auswahlwert "nur messen" (3 Bit), wirksame Funktion F_MEASURE (9)
 
 # --- Parameter je Kanal: (nr, name, type, offset, bit, default, text) ------------------------------------
 P = [
@@ -58,8 +59,24 @@ P = [
     (37, "TEmergencyPwm", "SAXPercent", 29, 0, 30, "Notbetrieb Einschaltdauer"),
     (38, "TPwmCycle", "SAXMinutesPwm", 30, 0, 15, "Notbetrieb Zykluszeit"),
     (39, "TFrost", "SAXFrost", 31, 0, 7, "Frostschutz (Heizen) unter"),
+    # Zusatzfunktionen Schaltkanal (wie MDT/Gira)
+    (40, "ForceEnd", "SAXForceEnd", 32, 0, 0, "Nach Ende der Zwangsführung"),
+    (41, "LinkMode", "SAXLink", 32, 2, 0, "Verknüpfung"),
+    (42, "LinkInit", "SAXLinkInit", 32, 5, 1, "Verknüpfungsobjekt nach Neustart"),
+    (43, "CountersOn", "OnOffYesNo", 32, 6, 0, "Betriebsstunden und Schaltspiele zählen"),
+    (44, "LoadOn", "OnOffYesNo", 32, 7, 0, "Laststatus melden"),
+    (45, "ForceActive", "OnOffYesNo", 33, 0, 0, "Zwangsführung"),
+    (46, "UnderAlarm", "OnOffYesNo", 33, 1, 0, "Unterstrom melden (Last ausgefallen)"),
+    (47, "OverAlarm", "OnOffYesNo", 33, 2, 0, "Überstrom melden"),
+    (48, "OverOff", "OnOffYesNo", 33, 3, 0, "Bei Überstrom Kanal ausschalten"),
+    (49, "HoursLimit", "SAXHours", 34, 0, 0, "Wartung fällig nach Betriebsstunden (0 = nein)"),
+    (50, "CyclesLimit", "SAXCycles", 36, 0, 0, "Wartung fällig nach Schaltspielen (0 = nein)"),
+    (51, "LoadThreshold", "SAXmA", 40, 0, 5, "Last erkannt ab"),
+    (52, "UnderThreshold", "SAXmA16", 41, 0, 50, "Unterstrom, wenn eingeschaltet und unter"),
+    (53, "OverThreshold", "SAXmA16", 43, 0, 10000, "Überstrom über"),
+    (54, "AlarmDelay", "SAXDelayS", 45, 0, 5, "Verzögerung der Strommeldungen"),
 ]
-SUFFIX = {"SAXTimeS": "s", "SAXSlatS": "s", "SAXStep": "x 10 ms", "SAXPause": "x 100 ms", "SAXPercent": "%",
+SUFFIX = {"SAXHours": "h", "SAXmA16": "mA", "SAXDelayS": "s", "SAXTimeS": "s", "SAXSlatS": "s", "SAXStep": "x 10 ms", "SAXPause": "x 100 ms", "SAXPercent": "%",
           "SAXmA": "x 10 mA", "SAXTempC": "°C", "SAXHystK": "K", "SAXMinutes": "min", "SAXMinutesPwm": "min", "SAXFrost": "°C"}
 
 # --- KOs je Kanal: (index, name, text, size, dpt, flags R W T U) -------------------------------------------
@@ -86,6 +103,17 @@ K_THERMO = [
     (16, "Fault", "Fehler Ist-Temperatur (Notbetrieb)", "1 Bit", "DPST-1-5", "R-T-"),
 ]
 K_PHASE = [(17, "PhaseFault", "Drehstrom: Phasenausfall", "1 Bit", "DPST-1-5", "R-T-")]
+K_EXTRA = [
+    (18, "Force", "Zwangsführung", "2 Bit", "DPST-2-1", "-W--"),
+    (19, "Link", "Verknüpfung", "1 Bit", "DPST-1-1", "-W--"),
+    (20, "Hours", "Betriebsstunden", "2 Bytes", "DPST-7-7", "R-T-"),
+    (21, "Cycles", "Schaltspiele", "4 Bytes", "DPST-12-1", "R-T-"),
+    (22, "CounterReset", "Zähler zurücksetzen", "1 Bit", "DPST-1-15", "-W--"),
+    (23, "Maintenance", "Wartung fällig", "1 Bit", "DPST-1-5", "R-T-"),
+    (24, "Load", "Laststatus", "1 Bit", "DPST-1-2", "R-T-"),
+    (25, "Under", "Unterstrom (Last ausgefallen)", "1 Bit", "DPST-1-5", "R-T-"),
+    (26, "Over", "Überstrom", "1 Bit", "DPST-1-5", "R-T-"),
+]
 K_GLOBAL = [
     (0, "PowerL1", "Leistung L1", "4 Bytes", "DPST-14-56", "R-T-", "Phasen"),
     (1, "PowerL2", "Leistung L2", "4 Bytes", "DPST-14-56", "R-T-", "Phasen"),
@@ -122,7 +150,7 @@ for c in range(1, CH + 1):
         params.append(f'<Parameter Id="{pid(C2(c), n)}" Name="Ch{c}{name}" ParameterType="{ptype}" Offset="{base + off}" BitOffset="{bit}" Text="{text}" Value="{val}"{suf}{access} />')
         prefs.append(f'<ParameterRef Id="{rid(C2(c), n)}" RefId="{pid(C2(c), n)}" />')
     used = set()
-    for k, name, text, size, dpt, fl in K_BLIND + K_THERMO + K_PHASE:
+    for k, name, text, size, dpt, fl in K_BLIND + K_THERMO + K_PHASE + K_EXTRA:
         if k in used: continue
         used.add(k)
         kos.append(f'<ComObject Id="{oid(C2(c), k)}" Name="Ch{c}{name}" Text="{text}" Number="{ko_num(c, k)}" FunctionText="SA {c}" ObjectSize="{size}" {flags(fl)} DatapointType="{dpt}" />')
@@ -140,12 +168,12 @@ def enum(vals):
     return "".join(f'<Enumeration Text="{t}" Value="{v}" Id="%ENID%" />' for v, t in vals)
 FUNC_ALL = [(0, "Schaltkanal"), (1, "Thermostat"), (2, "Drehstrom (mit den 2 nächsten Kanälen)"),
             (3, "Rollladen (mit nächstem Kanal)"), (4, "Jalousie (mit nächstem Kanal)"), (5, "Ab-Kanal eines Behangs"),
-            (6, "Drehstrom L2"), (7, "nicht benutzt"), (8, "Drehstrom L3")]
-SEL = [f for f in FUNC_ALL if f[0] in (0, 1, 2, 3, 4, 7)]
+            (6, "Drehstrom L2"), (7, "nicht benutzt"), (8, "Drehstrom L3"), (9, "Nur messen")]
+SEL = [f for f in FUNC_ALL if f[0] in (0, 1, 2, 3, 4)] + [(SEL_MEASURE, "Nur messen (Relais dauerhaft ein)"), (7, "nicht benutzt")]
 ptypes = f"""
 <ParameterType Id="%AID%_PT-SAXFuncFull" Name="SAXFuncFull"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum(SEL)}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXFuncNoThree" Name="SAXFuncNoThree"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum([f for f in SEL if f[0] != 2])}</TypeRestriction></ParameterType>
-<ParameterType Id="%AID%_PT-SAXFuncBasic" Name="SAXFuncBasic"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum([f for f in SEL if f[0] in (0, 1, 7)])}</TypeRestriction></ParameterType>
+<ParameterType Id="%AID%_PT-SAXFuncBasic" Name="SAXFuncBasic"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum([f for f in SEL if f[0] in (0, 1, SEL_MEASURE, 7)])}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXFunc" Name="SAXFunc"><TypeRestriction Base="Value" SizeInBit="4">{enum(FUNC_ALL)}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXPhase" Name="SAXPhase"><TypeRestriction Base="Value" SizeInBit="2" UIHint="DropDown">{enum([(0, "automatisch"), (1, "L1"), (2, "L2"), (3, "L3")])}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXRuntime" Name="SAXRuntime"><TypeRestriction Base="Value" SizeInBit="1">{enum([(0, "fest eingestellt"), (1, "automatisch (Strommessung)")])}</TypeRestriction></ParameterType>
@@ -163,6 +191,13 @@ ptypes = f"""
 <ParameterType Id="%AID%_PT-SAXmA" Name="SAXmA"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="100" /></ParameterType>
 <ParameterType Id="%AID%_PT-SAXMinutes" Name="SAXMinutes"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="240" /></ParameterType>
 <ParameterType Id="%AID%_PT-SAXMinutesPwm" Name="SAXMinutesPwm"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="5" maxInclusive="60" /></ParameterType>
+<ParameterType Id="%AID%_PT-SAXForceEnd" Name="SAXForceEnd"><TypeRestriction Base="Value" SizeInBit="2" UIHint="DropDown">{enum([(0, "Zustand wie vor der Zwangsführung"), (1, "aus"), (2, "ein"), (3, "nachgeführter Zustand")])}</TypeRestriction></ParameterType>
+<ParameterType Id="%AID%_PT-SAXLink" Name="SAXLink"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum([(0, "keine"), (1, "UND"), (2, "ODER"), (3, "Exklusiv-ODER"), (4, "Tor (Schalten nur bei Verknüpfung = 1)")])}</TypeRestriction></ParameterType>
+<ParameterType Id="%AID%_PT-SAXLinkInit" Name="SAXLinkInit"><TypeRestriction Base="Value" SizeInBit="1">{enum([(0, "0"), (1, "1")])}</TypeRestriction></ParameterType>
+<ParameterType Id="%AID%_PT-SAXHours" Name="SAXHours"><TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="0" maxInclusive="65000" /></ParameterType>
+<ParameterType Id="%AID%_PT-SAXCycles" Name="SAXCycles"><TypeNumber SizeInBit="32" Type="unsignedInt" minInclusive="0" maxInclusive="100000000" /></ParameterType>
+<ParameterType Id="%AID%_PT-SAXmA16" Name="SAXmA16"><TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="10" maxInclusive="20000" /></ParameterType>
+<ParameterType Id="%AID%_PT-SAXDelayS" Name="SAXDelayS"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="120" /></ParameterType>
 <ParameterType Id="%AID%_PT-SAXFrost" Name="SAXFrost"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="15" /></ParameterType>"""
 
 NL = "\n"
@@ -213,7 +248,7 @@ def own_cells(c, values):
     # Bezeichnung nur bei Kanälen mit eigener Auswahl (bei einer Gruppe nur am ersten Kanal)
     out = [f'<ParameterRefRef RefId="{swa_name(c)}" Cell="{r},2" />', prA(c, 1, f' Cell="{r},3"'), f'<choose ParamRefId="{rid(C2(c), 1, T)}">']
     for v in values:
-        out += [f'<when test="{v}">', assign(c, v)]
+        out += [f'<when test="{v}">', assign(c, F_MEASURE if v == SEL_MEASURE else v)]
         if v != F_UNUSED:
             out.append(prA(c, 3, f' Cell="{r},4"'))
         if v == F_THREE:
@@ -226,7 +261,7 @@ grid = []
 for c in range(1, CH + 1):
     r = c + 1
     grid.append(f'<ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal {c}" Cell="{r},1" />')
-    own = [F_SWITCH, F_THERMO] + ([F_THREE] if c <= CH - 2 else []) + ([F_SHUTTER, F_BLIND] if c <= CH - 1 else []) + [F_UNUSED]
+    own = [F_SWITCH, F_THERMO] + ([F_THREE] if c <= CH - 2 else []) + ([F_SHUTTER, F_BLIND] if c <= CH - 1 else []) + [SEL_MEASURE, F_UNUSED]
     if c == 1:
         grid += own_cells(c, own)
         continue
@@ -237,7 +272,7 @@ for c in range(1, CH + 1):
     if c >= 3:
         grid.append(f'<when test="{F_L2}">'); grid += member(f"↳ Drehstrom L3 (zu Kanal {c - 2})", F_L3)
     grid.append(f'<when test="{F_SHUTTER} {F_BLIND}">'); grid += member(f"↳ Ab (zu Kanal {c - 1})", F_DOWN)
-    grid.append(f'<when test="{F_SWITCH} {F_THERMO} {F_DOWN} {F_UNUSED} {F_L3}">')
+    grid.append(f'<when test="{F_SWITCH} {F_THERMO} {F_DOWN} {F_UNUSED} {F_L3} {F_MEASURE}">')
     grid += own_cells(c, own)
     grid.append('</when></choose>')
 rows = "".join(f'<Row Id="%AID%_PB-nnn_R-{i}" Name="Row{i}" />' for i in range(1, CH + 2))
@@ -311,6 +346,24 @@ thermo = [f'<ParameterBlock Id="%AID%_PB-nnn" Name="Thermo" Text="Kanal %Z%: {{{
           ko(11), ko(12), ko(13), ko(15), ko(9),
           f'<choose ParamRefId="{ch(31)}"><when test="1">{ko(14)}</when></choose>',
           '</ParameterBlock>']
+zusatz = [f'<ParameterBlock Id="%AID%_PB-nnn" Name="Extra" Text="Erweitert" Icon="cog-outline">',
+          f'<choose ParamRefId="{ch(4)}"><when test="{F_SWITCH} {F_THREE}">',
+          headline("Zwangsführung"),
+          info("Objekt Zwangsführung (DPT 2.001): Steuerung = 1 schaltet den Kanal fest ein oder aus, unabhängig von Schalten, Sperre, Zeitfunktionen und Verknüpfung; Steuerung = 0 beendet die Zwangsführung."),
+          pr(45), f'<choose ParamRefId="{ch(45)}"><when test="1">{pr(40)}{ko(18)}</when></choose>',
+          headline("Verknüpfung"),
+          info("Das Objekt Schalten wird mit dem Objekt Verknüpfung verknüpft, das Ergebnis schaltet den Kanal. Tor: Schaltbefehle wirken nur, solange die Verknüpfung 1 ist."),
+          pr(41), f'<choose ParamRefId="{ch(41)}"><when test="!=0">{pr(42)}{ko(19)}</when></choose>',
+          '</when></choose>',
+          headline("Betriebsstunden und Schaltspiele"),
+          pr(43), f'<choose ParamRefId="{ch(43)}"><when test="1">{pr(49)}{pr(50)}{ko(20)}{ko(21)}{ko(22)}{ko(23)}</when></choose>',
+          headline("Laststrom"),
+          info("Wertet den gemessenen Strom des Kanals aus (Messung läuft dafür automatisch)."),
+          pr(44), f'<choose ParamRefId="{ch(44)}"><when test="1">{pr(51)}{ko(24)}</when></choose>',
+          pr(46), f'<choose ParamRefId="{ch(46)}"><when test="1">{pr(52)}{ko(25)}</when></choose>',
+          pr(47), f'<choose ParamRefId="{ch(47)}"><when test="1">{pr(53)}{pr(48)}{ko(26)}</when></choose>',
+          pr(54),
+          '</ParameterBlock>']
 kanal = f"""<?xml version="1.0" encoding="utf-8"?>
 <KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20">
   <!-- ERZEUGT von gen_kanalfunktionen.py. swa_einbinden.py setzt die Blöcke in die Kanalvorlage des Schaltaktors. -->
@@ -320,6 +373,9 @@ kanal = f"""<?xml version="1.0" encoding="utf-8"?>
   <Behang>
 {NL.join(blind)}
   </Behang>
+  <Zusatz>
+{NL.join(zusatz)}
+  </Zusatz>
 </KNX>
 """
 here = Path(__file__).parent

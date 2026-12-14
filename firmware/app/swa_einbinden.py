@@ -6,7 +6,8 @@ einzigen Bereich "Schaltaktor" zeigt: Allgemein, Kanalzuordnung, dann je Kanal d
 
 - SwitchActuatorModule.share.xml: Seite "Kanalzuordnung" (Kanalfunktionen.zuordnung.xml) hinter "Allgemein"
 - SwitchActuatorModule.templ.xml je Kanal, nach der wirksamen Funktion (Parameter SAX 004):
-    Schaltkanal / Drehstrom L1  -> bisherige Schaltkanal-Seite, "Kanal aktiv" = 1 (Drehstrom mit Hinweis)
+    Schaltkanal / Drehstrom L1  -> bisherige Schaltkanal-Seite + Unterseite "Erweitert", "Kanal aktiv" = 1
+    Nur messen                  -> dieselbe Seite ohne Schaltfunktionen, Treppenlicht, Szenen
     Thermostat                  -> Thermostat-Seite, Schaltkanal aus
     Rollladen / Jalousie        -> Behang-Seite, Schaltkanal aus
     Ab-Kanal, L2, L3, unbenutzt -> keine Seite, Schaltkanal aus
@@ -47,7 +48,7 @@ templ = src / "SwitchActuatorModule.templ.xml"
 t = templ.read_text(encoding="utf-8")
 if MARK not in t:
     kanal = (app / "Kanalfunktionen.kanal.xml").read_text(encoding="utf-8")
-    thermo, behang = inner(kanal, "Thermostat"), inner(kanal, "Behang")
+    thermo, behang, zusatz = inner(kanal, "Thermostat"), inner(kanal, "Behang"), inner(kanal, "Zusatz")
 
     # Kanalaktivität nicht mehr zeigen (wird zugewiesen)
     line = f'<ParameterRefRef RefId="{ACTIVE}" IndentLevel="1" HelpContext="%DOC%" />'
@@ -67,6 +68,36 @@ if MARK not in t:
     ind = L[s0][:len(L[s0]) - len(L[s0].lstrip())]
     e0 = [i for i in range(s0 + 1, len(L)) if L[i] == ind + "</ParameterBlock>"][0]
     swa_block = L[s0:e0 + 1]
+
+    # Die Seite darf nicht von Kanalaktivität und Dreiergruppe abhängen (beide nur zugewiesen):
+    # deren Abfragen immer erfüllen, den Hinweis "funktionslos" nie zeigen
+    blk = "\n".join(swa_block)
+    a1 = f'<choose ParamRefId="{ACTIVE}">'
+    i1 = blk.index(a1)
+    blk = blk[:i1] + blk[i1:].replace('<when test="2">', '<when test="3">', 1).replace('<when test="&gt;0">', '<when test="0 1 2 3">', 1).replace('<when test=">0">', '<when test="0 1 2 3">', 1)
+    a2 = '<choose ParamRefId="%AID%_P-%TT%%CC%052_R-%TT%%CC%05201">'
+    i2 = blk.index(a2)
+    blk = blk[:i2] + blk[i2:].replace('<when test="0">', '<when test="0 1">', 1)
+    swa_block = blk.split("\n")
+
+    # "Nur messen": Schaltfunktionen, Treppenlicht und Szenen ausblenden, Messungen bleiben
+    def find(pred, start=0):
+        return [i for i in range(start, len(swa_block)) if pred(swa_block[i])][0]
+    def wrap(a, b):  # Zeilen a..b-1 nur für Schaltkanal und Drehstrom
+        swa_block[b:b] = [f'</when></choose>']
+        swa_block[a:a] = [f'<choose ParamRefId="{EFF}"><when test="0 2">']
+    scen_choose = find(lambda l: '<choose ParamRefId="%AID%_UP-%TT%%CC%018_R-%TT%%CC%01801">' in l)
+    ind_c = swa_block[scen_choose][:len(swa_block[scen_choose]) - len(swa_block[scen_choose].lstrip())]
+    scen_end = find(lambda l: l == ind_c + "</choose>", scen_choose)
+    wrap(scen_choose, scen_end + 1)
+    meas_choose = find(lambda l: '<choose ParamRefId="%AID%_UP-%TT%%CC%053_R-%TT%%CC%05301">' in l)
+    scen_param = find(lambda l: '<ParameterRefRef RefId="%AID%_UP-%TT%%CC%018_R-%TT%%CC%01801"' in l)
+    wrap(scen_param, meas_choose)
+    hw = find(lambda l: "<!-- HardwareVariantCanMeasure -->" in l and "<choose" in l)
+    first = find(lambda l: 'Text="Schaltfunktionen"' in l)
+    wrap(first, hw)
+    # Seite "Erweitert" (Zwangsführung, Verknüpfung, Zähler, Laststrom) als Unterseite
+    swa_block[-1:-1] = [zusatz]
     # Hinweis für Drehstrom oben in der Schaltkanal-Seite
     swa_block.insert(1, ind + f'  <choose ParamRefId="{EFF}"><when test="2"><ParameterSeparator Id="%AID%_PS-nnn" '
                      'Text="Drehstrom: Kanal %Z% (L1) und die zwei nächsten Kanäle (L2, L3) schalten gemeinsam mit den Einstellungen dieser Seite." '
@@ -75,7 +106,7 @@ if MARK not in t:
     off = f'<Assign TargetParamRefRef="{ACTIVE}" Value="0" />'
     new = [ind + MARK,
            ind + f'<choose ParamRefId="{EFF}">',
-           ind + '  <when test="0 2">', ind + "    " + on] + swa_block + [
+           ind + '  <when test="0 2 9">', ind + "    " + on] + swa_block + [
            ind + '  </when>',
            ind + '  <when test="1">', ind + "    " + off, thermo, ind + '  </when>',
            ind + '  <when test="3 4">', ind + "    " + off, behang, ind + '  </when>',
