@@ -1,6 +1,6 @@
 #pragma once
 // Kanalfunktionen des Schaltaktors 12-fach (Modul SAX, Kanalfunktionen.share.xml):
-// Rollladen/Jalousie auf Kanalpaaren, Zweipunkt-Thermostat, Drehstrom-Folgekanäle,
+// Rollladen/Jalousie auf Kanalpaaren, Zweipunkt-Thermostat, Drehstrom auf drei nebeneinanderliegenden Kanälen,
 // Drehstrom-Überwachung und Leistung je Phase.
 // Die Relais dieser Kanäle schaltet dieses Modul direkt (SwitchActuatorChannel::driveRelay);
 // über swaExternalControl() sperrt es dort Bus-Telegramme, Zeitfunktionen und Fronttaste des Schaltkanals.
@@ -11,11 +11,13 @@ enum SaxFunction : uint8_t
 {
     SAX_SWITCH = 0,
     SAX_THERMO = 1,
-    SAX_FOLLOW = 2,
+    SAX_THREE = 2,   // Drehstrom: dieser Kanal = L1 und Leitkanal, die zwei folgenden = L2, L3
     SAX_SHUTTER = 3,
     SAX_BLIND = 4,
     SAX_DOWN = 5,
-    SAX_UNUSED = 7
+    SAX_L2 = 6,
+    SAX_UNUSED = 7,
+    SAX_L3 = 8
 };
 
 class SaxModule : public OpenKNX::Module
@@ -43,9 +45,8 @@ class SaxModule : public OpenKNX::Module
 
   private:
     static const uint8_t CH = 12;
-    static const uint8_t BLINDS = CH / 2;
 
-    // ---- Behang (Index p: Kanal 2p = Auf, 2p+1 = Ab) ----
+    // ---- Behang (Index = Auf-Kanal h, Ab-Kanal h+1) ----
     struct Blind
     {
         bool active = false;
@@ -79,7 +80,7 @@ class SaxModule : public OpenKNX::Module
         float pendingPos = -1, pendingSlat = -1; // Ziel, sobald die Lage nach einer Referenzfahrt bekannt ist
         uint32_t maxDuration = 0;                 // Fahrt in die Endlage: spätestens dann aus
     };
-    Blind _blind[BLINDS];
+    Blind _blind[CH];
 
     // ---- Thermostat ----
     struct Thermo
@@ -97,6 +98,7 @@ class SaxModule : public OpenKNX::Module
     Thermo _thermo[CH];
 
     uint8_t _func[CH] = {0};
+    uint8_t _head[CH] = {0}; // erster Kanal der Gruppe (Behang, Drehstrom), sonst der Kanal selbst
     bool _configured = false;
     bool _started = false;
     uint8_t _initStep = 0;
@@ -117,20 +119,20 @@ class SaxModule : public OpenKNX::Module
     void drive(uint8_t ch, bool on);
 
     // Behang
-    float timeUp(uint8_t p);
-    float timeDown(uint8_t p);
-    float slatTime(uint8_t p);
-    void blindCommand(uint8_t p, int8_t dir, uint32_t durationMs, bool toEnd, bool force = false);
-    void blindStop(uint8_t p, bool sendStatus = true);
-    void blindToPosition(uint8_t p, float pos, float slat);
-    void blindToSlat(uint8_t p, float slat);
-    void blindAction(uint8_t p, uint8_t action);
-    void blindTrack(uint8_t p);
-    void blindLoop(uint8_t p);
-    void blindStatus(uint8_t p, bool force);
-    bool blindBlocked(uint8_t p) { return _blind[p].lock || _blind[p].alarm; }
+    float timeUp(uint8_t h);
+    float timeDown(uint8_t h);
+    float slatTime(uint8_t h);
+    void blindCommand(uint8_t h, int8_t dir, uint32_t durationMs, bool toEnd, bool force = false);
+    void blindStop(uint8_t h, bool sendStatus = true);
+    void blindToPosition(uint8_t h, float pos, float slat);
+    void blindToSlat(uint8_t h, float slat);
+    void blindAction(uint8_t h, uint8_t action);
+    void blindTrack(uint8_t h);
+    void blindLoop(uint8_t h);
+    void blindStatus(uint8_t h, bool force);
+    bool blindBlocked(uint8_t h) { return _blind[h].lock || _blind[h].alarm; }
     void evaluateAlarms();
-    void processBlindKo(uint8_t p, uint8_t idx, GroupObject &ko);
+    void processBlindKo(uint8_t h, uint8_t idx, GroupObject &ko);
     void processKeys();
 
     // Thermostat

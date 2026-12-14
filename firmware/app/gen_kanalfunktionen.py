@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Erzeugt Kanalfunktionen.share.xml (Modul SAX) für den Schaltaktor 12-fach.
+"""Kanalfunktionen des Schaltaktors 12-fach (Modul SAX) - erzeugt drei Dateien:
 
-Seite "Kanalzuordnung": je Kanal Funktion (Schaltkanal, Schaltkanal mit Thermostat, Drehstrom-Folgekanal,
-Rollladen, Jalousie, nicht benutzt), Phase (automatisch, L1-L3) und Drehstrom-Leitkanal bzw. Phasenüberwachung.
-Rollladen/Jalousie belegen ein Kanalpaar: ungerader Kanal = Auf, folgender Kanal = Ab.
-Dazu je Funktion eine eigene Seite mit Parametern und KOs.
+  Kanalfunktionen.share.xml     Parameter, Objekte und Typen des Moduls SAX (ohne eigene ETS-Seiten)
+  Kanalfunktionen.zuordnung.xml Seite "Kanalzuordnung" (Tabelle: Funktion, Phase, Drehstrom-Überwachung)
+  Kanalfunktionen.kanal.xml     Kanalseite je Kanal als Vorlage (%CC%, %Z%): Schaltkanal / Thermostat / Behang
 
-Alle 12 Kanäle haben denselben Speicheraufbau (BLOCK Byte je Kanal), damit die Firmware mit
-SAX_Ch1<Name> + (Kanal-1) * BLOCK auf jeden Kanal zugreifen kann.
+Die beiden letzten setzt swa_einbinden.py in das Modul OFM-SwitchActuator ein: Die ETS zeigt damit
+einen einzigen Bereich "Schaltaktor" - Allgemein, Kanalzuordnung, dann je Kanal die passende Seite.
+
+Behang (Rollladen/Jalousie) belegt den gewählten und den nächsten Kanal (auf/ab), Drehstrom den gewählten
+und die zwei nächsten (L1 = Leitkanal, L2, L3). Welche Kanäle zu einer Gruppe gehören, steht in der
+versteckten "wirksamen Funktion" je Kanal (Assign, Zeile für Zeile aus der Zeile davor); die Firmware
+rechnet dasselbe aus der Auswahl (FunctionSel) nach.
+Alle 12 Kanäle haben denselben Speicheraufbau (BLOCK Byte), die Firmware rechnet SAX_Ch1<Name> + Kanal * BLOCK.
 Aufruf:  python3 gen_kanalfunktionen.py   (im Ordner app/)
 """
 from pathlib import Path
@@ -19,16 +24,14 @@ KO_CH_BASE = 10       # erste KO-Nummer der Kanäle (relativ zu KoSingleOffset)
 KO_CH_SIZE = 18       # KOs je Kanal
 
 # Funktionswerte (gleich in Firmware: SaxFunction)
-F_SWITCH, F_THERMO, F_FOLLOW, F_SHUTTER, F_BLIND, F_DOWN, F_UNUSED = 0, 1, 2, 3, 4, 5, 7
+F_SWITCH, F_THERMO, F_THREE, F_SHUTTER, F_BLIND, F_DOWN, F_L2, F_UNUSED, F_L3 = 0, 1, 2, 3, 4, 5, 6, 7, 8
 
 # --- Parameter je Kanal: (nr, name, type, offset, bit, default, text) ------------------------------------
 P = [
-    (1, "FunctionOdd", "SAXFuncOdd", 0, 0, 0, "Funktion"),
-    (2, "FunctionEven", "SAXFuncEven", 0, 3, 0, "Funktion"),
+    (1, "FunctionSel", "SAXFuncSel", 0, 0, 0, "Funktion"),
     (3, "Phase", "SAXPhase", 0, 6, 0, "Phase"),
     (4, "Function", "SAXFunc", 1, 0, 0, "Wirksame Funktion"),
-    (5, "PhaseMonitor", "OnOffYesNo", 1, 3, 0, "Drehstrom-Überwachung"),
-    (6, "Leader", "SAXLeader", 1, 4, 1, "Leitkanal"),
+    (5, "PhaseMonitor", "OnOffYesNo", 1, 4, 0, "Phasenausfall melden"),
     # Behang
     (10, "RuntimeMode", "SAXRuntime", 2, 0, 0, "Fahrzeit"),
     (11, "AlarmWind", "OnOffYesNo", 2, 1, 0, "Reagiert auf Windalarm"),
@@ -96,133 +99,55 @@ def flags(f):
     r, w, t, u = (("Enabled" if f[i] != "-" else "Disabled") for i in range(4))
     return f'ReadFlag="{r}" WriteFlag="{w}" CommunicationFlag="Enabled" TransmitFlag="{t}" UpdateFlag="{u}" ReadOnInitFlag="Disabled"'
 
-def pid(c, n): return f"%AID%_UP-%TT%{c:02d}{n:03d}"
-def rid(c, n): return f"{pid(c, n)}_R-%TT%{c:02d}{n:03d}01"
-def oid(num): return f"%AID%_O-%TT%{num:05d}"
-def orid(num): return f"{oid(num)}_R-%TT%{num:05d}01"
 def ko_num(c, k): return KO_CH_BASE + (c - 1) * KO_CH_SIZE + k
 
+# IDs: Kanal c, Nummer n -> UP-<TT><CC><nnn>; in den Vorlagen für OFM-SwitchActuator steht TT fest (40)
+def pid(cc, n, tt="%TT%"): return f"%AID%_UP-{tt}{cc}{n:03d}"
+def rid(cc, n, tt="%TT%"): return f"{pid(cc, n, tt)}_R-{tt}{cc}{n:03d}01"
+def oid(cc, k, tt="%TT%"): return f"%AID%_O-{tt}{cc}{k:03d}"
+def orid(cc, k, tt="%TT%"): return f"{oid(cc, k, tt)}_R-{tt}{cc}{k:03d}01"
+C2 = lambda c: f"{c:02d}"
+def swa_name(c): return f"%AID%_P-20{c:02d}001_R-20{c:02d}00101"   # Kanalname des Schaltaktors (OFM-SwitchActuator, TT 20)
+
+# ---------------- Statik ----------------
 params, prefs, kos, korefs = [], [], [], []
 for c in range(1, CH + 1):
     base = (c - 1) * BLOCK
     for n, name, typ, off, bit, val, text in P:
+        if typ == "SAXFuncSel":
+            typ = "SAXFuncFull" if c <= CH - 2 else ("SAXFuncNoThree" if c == CH - 1 else "SAXFuncBasic")
         ptype = "%AID%_PT-OnOffYesNo" if typ == "OnOffYesNo" else f"%AID%_PT-{typ}"
         suf = f' SuffixText="{SUFFIX[typ]}"' if typ in SUFFIX else ""
         access = ' Access="None"' if name == "Function" else ""
-        params.append(f'<Parameter Id="{pid(c, n)}" Name="Ch{c}{name}" ParameterType="{ptype}" Offset="{base + off}" BitOffset="{bit}" Text="{text}" Value="{val}"{suf}{access} />')
-        prefs.append(f'<ParameterRef Id="{rid(c, n)}" RefId="{pid(c, n)}" />')
+        params.append(f'<Parameter Id="{pid(C2(c), n)}" Name="Ch{c}{name}" ParameterType="{ptype}" Offset="{base + off}" BitOffset="{bit}" Text="{text}" Value="{val}"{suf}{access} />')
+        prefs.append(f'<ParameterRef Id="{rid(C2(c), n)}" RefId="{pid(C2(c), n)}" />')
     used = set()
-    lst = (K_BLIND if c % 2 == 1 else []) + K_THERMO + K_PHASE
-    for k, name, text, size, dpt, fl in lst:
+    for k, name, text, size, dpt, fl in K_BLIND + K_THERMO + K_PHASE:
         if k in used: continue
         used.add(k)
-        num = ko_num(c, k)
-        kos.append(f'<ComObject Id="{oid(num)}" Name="Ch{c}{name}" Text="{text}" Number="{num}" FunctionText="SA {c}" ObjectSize="{size}" {flags(fl)} DatapointType="{dpt}" />')
-        korefs.append(f'<ComObjectRef Id="{orid(num)}" RefId="{oid(num)}" />')
+        kos.append(f'<ComObject Id="{oid(C2(c), k)}" Name="Ch{c}{name}" Text="{text}" Number="{ko_num(c, k)}" FunctionText="SA {c}" ObjectSize="{size}" {flags(fl)} DatapointType="{dpt}" />')
+        korefs.append(f'<ComObjectRef Id="{orid(C2(c), k)}" RefId="{oid(C2(c), k)}" Text="{{{{0:SA {c}}}}}: {text}" TextParameterRefId="{swa_name(c)}" />')
 for k, name, text, size, dpt, fl, fn in K_GLOBAL:
-    kos.append(f'<ComObject Id="{oid(k)}" Name="{name}" Text="{text}" Number="{k}" FunctionText="{fn}" ObjectSize="{size}" {flags(fl)} DatapointType="{dpt}" />')
-    korefs.append(f'<ComObjectRef Id="{orid(k)}" RefId="{oid(k)}" />')
-# globale Parameter
+    kos.append(f'<ComObject Id="{oid("00", k)}" Name="{name}" Text="{text}" Number="{k}" FunctionText="{fn}" ObjectSize="{size}" {flags(fl)} DatapointType="{dpt}" />')
+    korefs.append(f'<ComObjectRef Id="{orid("00", k)}" RefId="{oid("00", k)}" />')
 G = [(901, "PhasePowerSend", "OnOffYesNo", GLOBAL_OFF, 0, 0, "Leistung je Phase senden"),
      (902, "PhaseAuto", "OnOffYesNo", GLOBAL_OFF, 1, 1, "Phasen automatisch erkennen")]
 for n, name, typ, off, bit, val, text in G:
-    params.append(f'<Parameter Id="%AID%_UP-%TT%00{n}" Name="{name}" ParameterType="%AID%_PT-{typ}" Offset="{off}" BitOffset="{bit}" Text="{text}" Value="{val}" />')
-    prefs.append(f'<ParameterRef Id="%AID%_UP-%TT%00{n}_R-%TT%00{n}01" RefId="%AID%_UP-%TT%00{n}" />')
-def grid_ref(n): return f"%AID%_UP-%TT%00{n}_R-%TT%00{n}01"
-
-def ko(c, k): return f'<ComObjectRefRef RefId="{orid(ko_num(c, k))}" />'
-def pr(c, n, extra=""): return f'<ParameterRefRef RefId="{rid(c, n)}"{extra} />'
-
-# --- Zuordnungstabelle ------------------------------------------------------------------------------------
-def assign(c, v): return f'<Assign TargetParamRefRef="{rid(c, 4)}" Value="{v}" />'
-
-def row_cells(c, fparam, values):
-    """Funktion in Zelle 2, Phase in 3, Leitkanal/Überwachung in 4, plus Assign der wirksamen Funktion."""
-    r = c + 1
-    out = [pr(c, fparam, f' Cell="{r},2"'), f'<choose ParamRefId="{rid(c, fparam)}">']
-    for v in values:
-        out.append(f'<when test="{v}">')
-        out.append(assign(c, v))
-        if v != F_UNUSED:
-            out.append(pr(c, 3, f' Cell="{r},3"'))
-        if v == F_SWITCH:
-            out.append(pr(c, 5, f' Cell="{r},4"'))
-            out.append(f'<choose ParamRefId="{rid(c, 5)}"><when test="1">{ko(c, 17)}</when></choose>')
-        if v == F_FOLLOW:
-            out.append(pr(c, 6, f' Cell="{r},4"'))
-        out.append('</when>')
-    out.append('</choose>')
-    return out
-
-grid = []
-for c in range(1, CH + 1):
-    r = c + 1
-    grid.append(f'<ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal {c}" Cell="{r},1" />')
-    if c % 2 == 1:
-        grid += row_cells(c, 1, [F_SWITCH, F_THERMO, F_FOLLOW, F_SHUTTER, F_BLIND, F_UNUSED])
-    else:
-        grid.append(f'<choose ParamRefId="{rid(c - 1, 1)}">')
-        grid.append(f'<when test="{F_SHUTTER} {F_BLIND}">')
-        grid.append(f'<ParameterSeparator Id="%AID%_PS-nnn" Text="Ab (gehört zu Kanal {c - 1})" Cell="{r},2" />')
-        grid.append(assign(c, F_DOWN))
-        grid.append(pr(c, 3, f' Cell="{r},3"'))
-        grid.append('</when>')
-        grid.append(f'<when test="{F_SWITCH} {F_THERMO} {F_FOLLOW} {F_UNUSED}">')
-        grid += row_cells(c, 2, [F_SWITCH, F_THERMO, F_FOLLOW, F_UNUSED])
-        grid.append('</when></choose>')
-
-rows = "".join(f'<Row Id="%AID%_PB-nnn_R-{i}" Name="Row{i}" />' for i in range(1, CH + 2))
-
-# --- Seiten je Kanal ---------------------------------------------------------------------------------------
-def headline(t): return f'<ParameterSeparator Id="%AID%_PS-nnn" Text="{t}" UIHint="Headline" />'
-def info(t): return f'<ParameterSeparator Id="%AID%_PS-nnn" Text="{t}" UIHint="Information" />'
-
-pages = []
-for c in range(1, CH + 1):
-    if c % 2 == 1:
-        b = [f'<choose ParamRefId="{rid(c, 1)}"><when test="{F_SHUTTER} {F_BLIND}">',
-             f'<ParameterBlock Id="%AID%_PB-nnn" Name="Blind{c}" Text="Kanal {c}/{c + 1}: Behang" Icon="swap-vertical" ShowInComObjectTree="true">',
-             info(f"Kanal {c} fährt auf, Kanal {c + 1} fährt ab. Die Firmware schaltet nie beide Relais zugleich ein und hält bei Richtungswechsel die Umschaltpause ein."),
-             headline("Fahrzeiten"), pr(c, 10)]
-        b.append(f'<choose ParamRefId="{rid(c, 10)}"><when test="1">')
-        b.append(info("Automatisch: Bei einer Fahrt bis in die Endlage misst der Kanal den Motorstrom. Fällt er unter die Schwelle, hat der Endschalter abgeschaltet; die gemessene Zeit wird gespeichert. Die Zeiten unten gelten bis zur ersten Messung. Eine Lernfahrt (ganz auf, ganz ab, ganz auf) startet das Objekt &quot;Fahrzeit messen&quot;."))
-        b.append(pr(c, 23))
-        b.append('</when></choose>')
-        b += [pr(c, 17), pr(c, 18), pr(c, 22), pr(c, 21)]
-        b.append(f'<choose ParamRefId="{rid(c, 1)}"><when test="{F_BLIND}">')
-        b += [headline("Lamelle"), pr(c, 19), pr(c, 20)]
-        b.append('</when></choose>')
-        b += [headline("Sicherheit"), pr(c, 15), pr(c, 11), pr(c, 12), pr(c, 13)]
-        b.append(f'<choose ParamRefId="{rid(c, 11)}"><when test="1">{pr(c, 14)}</when><when test="0"><choose ParamRefId="{rid(c, 12)}"><when test="1">{pr(c, 14)}</when><when test="0"><choose ParamRefId="{rid(c, 13)}"><when test="1">{pr(c, 14)}</when></choose></when></choose></when></choose>')
-        b.append(pr(c, 16))
-        b += [ko(c, k) for k in (0, 1, 2, 4, 6, 7, 8, 9)]
-        b.append(f'<choose ParamRefId="{rid(c, 1)}"><when test="{F_BLIND}">{ko(c, 3)}{ko(c, 5)}</when></choose>')
-        b.append(f'<choose ParamRefId="{rid(c, 10)}"><when test="1">{ko(c, 10)}</when></choose>')
-        b.append('</ParameterBlock></when></choose>')
-        pages += b
-    fp = 1 if c % 2 == 1 else 2
-    t = [f'<choose ParamRefId="{rid(c, fp)}"><when test="{F_THERMO}">',
-         f'<ParameterBlock Id="%AID%_PB-nnn" Name="Thermo{c}" Text="Kanal {c}: Thermostat" Icon="thermometer" ShowInComObjectTree="true">',
-         info("Zweipunktregler: Der Kanal schaltet seinen Stellantrieb oder seine Heizung selbst nach Ist- und Sollwert. Die Zeitfunktionen des Schaltkanals gelten nicht für den Thermostat; das Objekt &quot;Schalten&quot; des Kanals nicht belegen."),
-         headline("Regelung"), pr(c, 30), pr(c, 31), pr(c, 34), pr(c, 35), pr(c, 33),
-         f'<choose ParamRefId="{rid(c, 30)}"><when test="0">{pr(c, 39)}</when></choose>',
-         headline("Überwachung"), pr(c, 36),
-         f'<choose ParamRefId="{rid(c, 36)}"><when test="!=0">{pr(c, 32)}<choose ParamRefId="{rid(c, 32)}"><when test="2">{pr(c, 37)}{pr(c, 38)}</when></choose>{ko(c, 16)}</when></choose>',
-         ko(c, 11), ko(c, 12), ko(c, 13), ko(c, 15), ko(c, 9),
-         f'<choose ParamRefId="{rid(c, 31)}"><when test="1">{ko(c, 14)}</when></choose>',
-         '</ParameterBlock></when></choose>']
-    pages += t
+    params.append(f'<Parameter Id="{pid("00", n)}" Name="{name}" ParameterType="%AID%_PT-{typ}" Offset="{off}" BitOffset="{bit}" Text="{text}" Value="{val}" />')
+    prefs.append(f'<ParameterRef Id="{rid("00", n)}" RefId="{pid("00", n)}" />')
 
 def enum(vals):
     return "".join(f'<Enumeration Text="{t}" Value="{v}" Id="%ENID%" />' for v, t in vals)
-FUNC_ALL = [(0, "Schaltkanal"), (1, "Schaltkanal mit Thermostat"), (2, "Drehstrom-Folgekanal"), (3, "Rollladen (mit nächstem Kanal)"),
-            (4, "Jalousie (mit nächstem Kanal)"), (5, "Ab-Kanal eines Behangs"), (7, "nicht benutzt")]
-ptypes = f'''
-<ParameterType Id="%AID%_PT-SAXFuncOdd" Name="SAXFuncOdd"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum([f for f in FUNC_ALL if f[0] != 5])}</TypeRestriction></ParameterType>
-<ParameterType Id="%AID%_PT-SAXFuncEven" Name="SAXFuncEven"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum([f for f in FUNC_ALL if f[0] in (0, 1, 2, 7)])}</TypeRestriction></ParameterType>
-<ParameterType Id="%AID%_PT-SAXFunc" Name="SAXFunc"><TypeRestriction Base="Value" SizeInBit="3">{enum(FUNC_ALL)}</TypeRestriction></ParameterType>
+FUNC_ALL = [(0, "Schaltkanal"), (1, "Thermostat"), (2, "Drehstrom (mit den 2 nächsten Kanälen)"),
+            (3, "Rollladen (mit nächstem Kanal)"), (4, "Jalousie (mit nächstem Kanal)"), (5, "Ab-Kanal eines Behangs"),
+            (6, "Drehstrom L2"), (7, "nicht benutzt"), (8, "Drehstrom L3")]
+SEL = [f for f in FUNC_ALL if f[0] in (0, 1, 2, 3, 4, 7)]
+ptypes = f"""
+<ParameterType Id="%AID%_PT-SAXFuncFull" Name="SAXFuncFull"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum(SEL)}</TypeRestriction></ParameterType>
+<ParameterType Id="%AID%_PT-SAXFuncNoThree" Name="SAXFuncNoThree"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum([f for f in SEL if f[0] != 2])}</TypeRestriction></ParameterType>
+<ParameterType Id="%AID%_PT-SAXFuncBasic" Name="SAXFuncBasic"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum([f for f in SEL if f[0] in (0, 1, 7)])}</TypeRestriction></ParameterType>
+<ParameterType Id="%AID%_PT-SAXFunc" Name="SAXFunc"><TypeRestriction Base="Value" SizeInBit="4">{enum(FUNC_ALL)}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXPhase" Name="SAXPhase"><TypeRestriction Base="Value" SizeInBit="2" UIHint="DropDown">{enum([(0, "automatisch"), (1, "L1"), (2, "L2"), (3, "L3")])}</TypeRestriction></ParameterType>
-<ParameterType Id="%AID%_PT-SAXLeader" Name="SAXLeader"><TypeRestriction Base="Value" SizeInBit="4" UIHint="DropDown">{enum([(i, f"folgt Kanal {i}") for i in range(1, CH + 1)])}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXRuntime" Name="SAXRuntime"><TypeRestriction Base="Value" SizeInBit="1">{enum([(0, "fest eingestellt"), (1, "automatisch (Strommessung)")])}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXMove" Name="SAXMove"><TypeRestriction Base="Value" SizeInBit="2" UIHint="DropDown">{enum([(0, "keine Aktion"), (1, "Auf"), (2, "Ab"), (3, "Stopp")])}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXHeatCool" Name="SAXHeatCool"><TypeRestriction Base="Value" SizeInBit="1">{enum([(0, "Heizen"), (1, "Kühlen")])}</TypeRestriction></ParameterType>
@@ -238,12 +163,12 @@ ptypes = f'''
 <ParameterType Id="%AID%_PT-SAXmA" Name="SAXmA"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="1" maxInclusive="100" /></ParameterType>
 <ParameterType Id="%AID%_PT-SAXMinutes" Name="SAXMinutes"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="240" /></ParameterType>
 <ParameterType Id="%AID%_PT-SAXMinutesPwm" Name="SAXMinutesPwm"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="5" maxInclusive="60" /></ParameterType>
-<ParameterType Id="%AID%_PT-SAXFrost" Name="SAXFrost"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="15" /></ParameterType>'''
+<ParameterType Id="%AID%_PT-SAXFrost" Name="SAXFrost"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="15" /></ParameterType>"""
 
-N = "\n"
-xml = f'''<?xml version="1.0" encoding="utf-8"?>
+NL = "\n"
+share = f"""<?xml version="1.0" encoding="utf-8"?>
 <KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20">
-  <!-- ERZEUGT von gen_kanalfunktionen.py - nicht von Hand ändern. -->
+  <!-- ERZEUGT von gen_kanalfunktionen.py - nicht von Hand ändern. Die ETS-Seiten stehen im Modul OFM-SwitchActuator. -->
   <ManufacturerData>
     <Manufacturer RefId="M-00FA">
       <ApplicationPrograms>
@@ -254,58 +179,150 @@ xml = f'''<?xml version="1.0" encoding="utf-8"?>
             <Parameters>
               <Union SizeInBit="{(GLOBAL_OFF + 1) * 8}">
                 <Memory CodeSegment="%AID%_RS-04-00000" Offset="0" BitOffset="0" />
-{N.join(params)}
+{NL.join(params)}
               </Union>
             </Parameters>
             <ParameterRefs>
-{N.join(prefs)}
+{NL.join(prefs)}
             </ParameterRefs>
             <ComObjectTable>
-{N.join(kos)}
+{NL.join(kos)}
             </ComObjectTable>
             <ComObjectRefs>
-{N.join(korefs)}
+{NL.join(korefs)}
             </ComObjectRefs>
           </Static>
-          <Dynamic>
-            <Channel Name="SaxChannel" Text="Kanalfunktionen" Number="%PREFIX%" Id="%AID%_CH-%PREFIX%" HelpContext="Empty" Icon="electric-switch">
-              <ParameterBlock Id="%AID%_PB-nnn" Name="SaxAssign" Text="Kanalzuordnung" Icon="electric-switch" ShowInComObjectTree="true">
-                {headline("Funktion je Kanal")}
-                {info("Rollladen und Jalousie belegen zwei Kanäle: der gewählte (ungerade) Kanal fährt auf, der folgende ab. Ein Drehstrom-Folgekanal schaltet immer zusammen mit seinem Leitkanal (z. B. L2 und L3 eines Drehstromverbrauchers); er hat keine eigenen Objekte. Bei Kanälen mit Behang, Drehstrom-Folge oder &quot;nicht benutzt&quot; wirken die Einstellungen unter &quot;Schaltaktor&quot; nicht.")}
-                {info("Phase: Ordnet den Kanal einem Außenleiter zu (für Leistung je Phase und die Drehstrom-Überwachung). &quot;automatisch&quot; erkennt die Phase aus der Spannungsmessung des Kanals (siehe Hinweis in der Doku).")}
-                <ParameterBlock Id="%AID%_PB-nnn" Inline="true" Layout="Grid">
-                  <Rows>{rows}</Rows>
-                  <Columns>
-                    <Column Id="%AID%_PB-nnn_C-1" Name="Col1" Width="14%" />
-                    <Column Id="%AID%_PB-nnn_C-2" Name="Col2" Width="36%" />
-                    <Column Id="%AID%_PB-nnn_C-3" Name="Col3" Width="20%" />
-                    <Column Id="%AID%_PB-nnn_C-4" Name="Col4" Width="30%" />
-                  </Columns>
-                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal" Cell="1,1" UIHint="Headline" />
-                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Funktion" Cell="1,2" UIHint="Headline" />
-                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Phase" Cell="1,3" UIHint="Headline" />
-                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Leitkanal / Drehstrom-Überwachung" Cell="1,4" UIHint="Headline" />
-{N.join(grid)}
-                </ParameterBlock>
-                {headline("Phasen")}
-                <ParameterRefRef RefId="{grid_ref(902)}" />
-                <ParameterRefRef RefId="{grid_ref(901)}" />
-                <choose ParamRefId="{grid_ref(901)}"><when test="1">
-                  <ComObjectRefRef RefId="{orid(0)}" /><ComObjectRefRef RefId="{orid(1)}" /><ComObjectRefRef RefId="{orid(2)}" />
-                </when></choose>
-                {headline("Wetteralarme für Rollladen und Jalousie")}
-                {info("Die Alarme gelten für alle Behänge, bei denen &quot;Reagiert auf …&quot; eingestellt ist. Solange ein Alarm ansteht, nimmt der Behang keine Fahrbefehle an.")}
-                <ComObjectRefRef RefId="{orid(3)}" /><ComObjectRefRef RefId="{orid(4)}" /><ComObjectRefRef RefId="{orid(5)}" />
-              </ParameterBlock>
-{N.join(pages)}
-            </Channel>
-          </Dynamic>
+          <Dynamic />
         </ApplicationProgram>
       </ApplicationPrograms>
     </Manufacturer>
   </ManufacturerData>
 </KNX>
-'''
-Path(__file__).with_name("Kanalfunktionen.share.xml").write_text(xml, encoding="utf-8")
-print(f"Kanalfunktionen.share.xml geschrieben: {len(params)} Parameter, {len(kos)} KOs, "
-      f"KO {0}..{KO_CH_BASE + CH * KO_CH_SIZE - 1} (relativ), Speicher {GLOBAL_OFF + 1} Byte")
+"""
+
+# ---------------- Seite Kanalzuordnung (im Bereich Schaltaktor, TT fest 40) ----------------
+T = "40"
+def prA(c, n, extra=""): return f'<ParameterRefRef RefId="{rid(C2(c), n, T)}"{extra} />'
+def koA(c, k): return f'<ComObjectRefRef RefId="{orid(C2(c), k, T)}" />'
+def assign(c, v): return f'<Assign TargetParamRefRef="{rid(C2(c), 4, T)}" Value="{v}" />'
+def headline(t): return f'<ParameterSeparator Id="%AID%_PS-nnn" Text="{t}" UIHint="Headline" />'
+def info(t): return f'<ParameterSeparator Id="%AID%_PS-nnn" Text="{t}" UIHint="Information" />'
+
+def own_cells(c, values):
+    r = c + 1
+    out = [prA(c, 1, f' Cell="{r},3"'), f'<choose ParamRefId="{rid(C2(c), 1, T)}">']
+    for v in values:
+        out += [f'<when test="{v}">', assign(c, v)]
+        if v != F_UNUSED:
+            out.append(prA(c, 3, f' Cell="{r},4"'))
+        if v == F_THREE:
+            out.append(prA(c, 5, f' Cell="{r},5"'))
+            out.append(f'<choose ParamRefId="{rid(C2(c), 5, T)}"><when test="1">{koA(c, 17)}</when></choose>')
+        out.append('</when>')
+    return out + ['</choose>']
+
+grid = []
+for c in range(1, CH + 1):
+    r = c + 1
+    grid.append(f'<ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal {c}" Cell="{r},1" />')
+    grid.append(f'<ParameterRefRef RefId="{swa_name(c)}" Cell="{r},2" />')
+    own = [F_SWITCH, F_THERMO] + ([F_THREE] if c <= CH - 2 else []) + ([F_SHUTTER, F_BLIND] if c <= CH - 1 else []) + [F_UNUSED]
+    if c == 1:
+        grid += own_cells(c, own)
+        continue
+    def member(text, v):
+        return [f'<ParameterSeparator Id="%AID%_PS-nnn" Text="{text}" Cell="{r},3" />', assign(c, v), prA(c, 3, f' Cell="{r},4"'), '</when>']
+    grid.append(f'<choose ParamRefId="{rid(C2(c - 1), 4, T)}">')
+    grid.append(f'<when test="{F_THREE}">'); grid += member(f"↳ Drehstrom L2 (zu Kanal {c - 1})", F_L2)
+    grid.append(f'<when test="{F_L2}">'); grid += member(f"↳ Drehstrom L3 (zu Kanal {c - 2})", F_L3)
+    grid.append(f'<when test="{F_SHUTTER} {F_BLIND}">'); grid += member(f"↳ Ab (zu Kanal {c - 1})", F_DOWN)
+    grid.append(f'<when test="{F_SWITCH} {F_THERMO} {F_DOWN} {F_UNUSED} {F_L3}">')
+    grid += own_cells(c, own)
+    grid.append('</when></choose>')
+rows = "".join(f'<Row Id="%AID%_PB-nnn_R-{i}" Name="Row{i}" />' for i in range(1, CH + 2))
+gref = lambda n: rid("00", n, T)
+zuordnung = f"""<?xml version="1.0" encoding="utf-8"?>
+<KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20">
+  <!-- ERZEUGT von gen_kanalfunktionen.py. Wird von swa_einbinden.py hinter die Seite "Allgemein" des Schaltaktors gesetzt. -->
+  <ManufacturerData><Manufacturer><ApplicationPrograms><ApplicationProgram><Dynamic><ChannelIndependentBlock>
+              <ParameterBlock Id="%AID%_PB-nnn" Name="SaxAssign" Text="Kanalzuordnung" Icon="format-list-bulleted" ShowInComObjectTree="true">
+                {headline("Funktion je Kanal")}
+                {info("Aus der Funktion ergeben sich die Kanalseiten. Rollladen und Jalousie belegen zwei Kanäle (gewählter Kanal fährt auf, der nächste ab), Drehstrom drei (gewählter Kanal = L1, wird wie ein Schaltkanal eingestellt; die zwei nächsten schalten immer mit). Thermostat: Zweipunktregler, der Kanal schaltet selbst nach Ist- und Sollwert.")}
+                <ParameterBlock Id="%AID%_PB-nnn" Inline="true" Layout="Grid">
+                  <Rows>{rows}</Rows>
+                  <Columns>
+                    <Column Id="%AID%_PB-nnn_C-1" Name="Col1" Width="9%" />
+                    <Column Id="%AID%_PB-nnn_C-2" Name="Col2" Width="25%" />
+                    <Column Id="%AID%_PB-nnn_C-3" Name="Col3" Width="33%" />
+                    <Column Id="%AID%_PB-nnn_C-4" Name="Col4" Width="14%" />
+                    <Column Id="%AID%_PB-nnn_C-5" Name="Col5" Width="19%" />
+                  </Columns>
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal" Cell="1,1" UIHint="Headline" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Bezeichnung" Cell="1,2" UIHint="Headline" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Funktion" Cell="1,3" UIHint="Headline" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Phase" Cell="1,4" UIHint="Headline" />
+                  <ParameterSeparator Id="%AID%_PS-nnn" Text="Phasenausfall melden" Cell="1,5" UIHint="Headline" />
+{NL.join(grid)}
+                </ParameterBlock>
+                {headline("Phasen")}
+                {info("Phase: ordnet den Kanal einem Außenleiter zu (Leistung je Phase). &quot;automatisch&quot; ist vorbereitet, aber noch nicht in der Firmware: diese Kanäle zählen bis dahin nicht mit.")}
+                <ParameterRefRef RefId="{gref(901)}" />
+                <choose ParamRefId="{gref(901)}"><when test="1">
+                  <ComObjectRefRef RefId="{orid('00', 0, T)}" /><ComObjectRefRef RefId="{orid('00', 1, T)}" /><ComObjectRefRef RefId="{orid('00', 2, T)}" />
+                </when></choose>
+                {headline("Wetteralarme für Rollladen und Jalousie")}
+                {info("Gelten für alle Behänge, bei denen &quot;Reagiert auf …&quot; eingestellt ist. Solange ein Alarm ansteht, nimmt der Behang keine Fahrbefehle an.")}
+                <ComObjectRefRef RefId="{orid('00', 3, T)}" /><ComObjectRefRef RefId="{orid('00', 4, T)}" /><ComObjectRefRef RefId="{orid('00', 5, T)}" />
+              </ParameterBlock>
+  </ChannelIndependentBlock></Dynamic></ApplicationProgram></ApplicationPrograms></Manufacturer></ManufacturerData>
+</KNX>
+"""
+
+# ---------------- Kanalseiten als Vorlage (%CC%, %Z%) im Template des Schaltaktors ----------------
+def pr(n): return f'<ParameterRefRef RefId="{rid("%CC%", n, T)}" />'
+def ko(k): return f'<ComObjectRefRef RefId="{orid("%CC%", k, T)}" />'
+def ch(n): return rid("%CC%", n, T)
+NAME = '<ParameterRefRef RefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" IndentLevel="1" />'
+TITLE = 'TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101"'
+blind = [f'<ParameterBlock Id="%AID%_PB-nnn" Name="Blind" Text="Kanal %Z%: {{{{0: Behang}}}}" {TITLE} Icon="swap-vertical" ShowInComObjectTree="true">',
+         headline("Kanaldefinition"), NAME,
+         f'<choose ParamRefId="{ch(4)}"><when test="{F_SHUTTER}">{info("Rollladen: Kanal %Z% fährt auf, der nächste Kanal fährt ab. Nie beide Relais zugleich, Umschaltpause bei Richtungswechsel.")}</when>'
+         f'<when test="{F_BLIND}">{info("Jalousie: Kanal %Z% fährt auf, der nächste Kanal fährt ab. Nie beide Relais zugleich, Umschaltpause bei Richtungswechsel.")}</when></choose>',
+         headline("Fahrzeiten"), pr(10),
+         f'<choose ParamRefId="{ch(10)}"><when test="1">',
+         info("Automatisch: Bei jeder Fahrt bis in die Endlage misst der Kanal den Motorstrom. Fällt er unter die Schwelle, hat der Endschalter abgeschaltet; begann die Fahrt in der anderen Endlage, wird die Zeit gespeichert. Die Zeiten unten gelten bis zur ersten Messung. Das Objekt &quot;Fahrzeit messen&quot; startet eine Lernfahrt (ganz auf, ganz ab, ganz auf)."),
+         pr(23), '</when></choose>',
+         pr(17), pr(18), pr(22), pr(21),
+         f'<choose ParamRefId="{ch(4)}"><when test="{F_BLIND}">', headline("Lamelle"), pr(19), pr(20), '</when></choose>',
+         headline("Sicherheit"), pr(15), pr(11), pr(12), pr(13),
+         f'<choose ParamRefId="{ch(11)}"><when test="1">{pr(14)}</when><when test="0"><choose ParamRefId="{ch(12)}"><when test="1">{pr(14)}</when><when test="0"><choose ParamRefId="{ch(13)}"><when test="1">{pr(14)}</when></choose></when></choose></when></choose>',
+         pr(16)] + [ko(k) for k in (0, 1, 2, 4, 6, 7, 8, 9)] + [
+         f'<choose ParamRefId="{ch(4)}"><when test="{F_BLIND}">{ko(3)}{ko(5)}</when></choose>',
+         f'<choose ParamRefId="{ch(10)}"><when test="1">{ko(10)}</when></choose>',
+         '</ParameterBlock>']
+thermo = [f'<ParameterBlock Id="%AID%_PB-nnn" Name="Thermo" Text="Kanal %Z%: {{{{0: Thermostat}}}}" {TITLE} Icon="thermometer" ShowInComObjectTree="true">',
+          headline("Kanaldefinition"), NAME,
+          info("Zweipunktregler: Der Kanal schaltet seinen Stellantrieb oder seine Heizung selbst nach Ist- und Sollwert."),
+          headline("Regelung"), pr(30), pr(31), pr(34), pr(35), pr(33),
+          f'<choose ParamRefId="{ch(30)}"><when test="0">{pr(39)}</when></choose>',
+          headline("Überwachung"), pr(36),
+          f'<choose ParamRefId="{ch(36)}"><when test="!=0">{pr(32)}<choose ParamRefId="{ch(32)}"><when test="2">{pr(37)}{pr(38)}</when></choose>{ko(16)}</when></choose>',
+          ko(11), ko(12), ko(13), ko(15), ko(9),
+          f'<choose ParamRefId="{ch(31)}"><when test="1">{ko(14)}</when></choose>',
+          '</ParameterBlock>']
+kanal = f"""<?xml version="1.0" encoding="utf-8"?>
+<KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20">
+  <!-- ERZEUGT von gen_kanalfunktionen.py. swa_einbinden.py setzt die Blöcke in die Kanalvorlage des Schaltaktors. -->
+  <Thermostat>
+{NL.join(thermo)}
+  </Thermostat>
+  <Behang>
+{NL.join(blind)}
+  </Behang>
+</KNX>
+"""
+here = Path(__file__).parent
+(here / "Kanalfunktionen.share.xml").write_text(share, encoding="utf-8")
+(here / "Kanalfunktionen.zuordnung.xml").write_text(zuordnung, encoding="utf-8")
+(here / "Kanalfunktionen.kanal.xml").write_text(kanal, encoding="utf-8")
+print(f"geschrieben: {len(params)} Parameter, {len(kos)} KOs, Speicher {GLOBAL_OFF + 1} Byte")

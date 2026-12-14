@@ -19,6 +19,8 @@ tail -n +2 OAM-SwitchActuator/dependencies.txt | tr -d '\r' | while read -r hash
 done
 # feste Hardware mit Messung (ohne Auswahl in der ETS)
 grep -q SWA_FixedCanMeasure OFM-SwitchActuator/src/SwitchActuatorModule.share.xml || git -C OFM-SwitchActuator apply "$HERE/patches/OFM-SwitchActuator.patch"
+# Kanalfunktionen (Tabelle und Kanalseiten) in den Bereich "Schaltaktor" einsetzen
+python3 "$HERE/app/swa_einbinden.py" OFM-SwitchActuator/src "$HERE/app"
 # GPIO-Manager: Erweiterungstyp für die eigene Hardwareschicht
 grep -q OPENKNX_GPIO_T_CUSTOM OGM-Common/src/OpenKNX/GPIO/GPIO.h || git -C OGM-Common apply "$HERE/patches/OGM-Common.patch"
 # Platine, Umgebung und Hardwaremodul in der Applikation

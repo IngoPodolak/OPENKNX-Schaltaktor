@@ -1,5 +1,12 @@
 # Änderungen
 
+## Firmware und ETS-Applikation 0.4 – 14.12.2026 (ein Bereich „Schaltaktor“)
+- Schaltaktor und Kanalfunktionen sind **ein Bereich**: Allgemein → Kanalzuordnung → je Kanal die Seite, die sich aus der Funktion ergibt (Schaltkanal, Thermostat, Behang). Gruppenmitglieder und unbenutzte Kanäle haben keine Seite. „Kanalaktivität“ und die festen Dreiergruppen des Schaltkanals entfallen.
+- **Drehstrom** wie Rollladen: Funktion „Drehstrom“ am ersten Kanal, die zwei nächsten Kanäle gehören dazu (L2, L3). Ersetzt den Drehstrom-Folgekanal mit wählbarem Leitkanal. Rollladen/Jalousie und Drehstrom können an jedem Kanal beginnen.
+- Tabelle mit Spalte **Bezeichnung** (Kanalname); der Name steht auch im Seitentitel und in den Objekttexten. Kanalnummern überall 1–12 (vorher in den Schaltkanal-Seiten A–L).
+- Firmware: Gruppen werden aus der Auswahl der Reihe nach berechnet (`SaxModule::loadConfig`). Gespeicherte Lage der Behänge im neuen Format, nach dem Update einmal unbekannt (erste Fahrt referenziert oben).
+- `firmware/release/Schaltaktor12-0.4.uf2` (ersetzt 0.3), knxprod-Bausatz neu. Version 0.4 ersetzt 0.3, 0.2, 0.1.
+
 ## Firmware und ETS-Applikation 0.3 – 14.12.2026 (Kanalfunktionen)
 - Neue Seite **Kanalfunktionen → Kanalzuordnung**: je Kanal Schaltkanal, Schaltkanal mit Thermostat, Drehstrom-Folgekanal (frei wählbarer Leitkanal), Rollladen oder Jalousie (Kanalpaar: ungerader Kanal auf, folgender ab), nicht benutzt; dazu Phase (automatisch, L1–L3) und Drehstrom-Überwachung. Erzeugt von `firmware/app/gen_kanalfunktionen.py`.
 - **Rollladen/Jalousie:** Auf/Ab, Stopp/Lamelle, Position Höhe und Lamelle, Status, Endlagen, Sperre, Wind-/Regen-/Frostalarm, Aktion nach Busspannungswiederkehr, Fronttasten. **Fahrzeit fest oder automatisch über die Strommessung** (Endschalter erkannt, Lernfahrt über Objekt); Relais nie zugleich ein, Umschaltpause bei Richtungswechsel, Lage und gelernte Zeiten bleiben bei Busspannungsausfall erhalten.

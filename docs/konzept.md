@@ -55,7 +55,7 @@ Geräte-LEDs: NETZ grün, HAND gelb, PROG rot.
 
 ## Drehstromgruppen (400 V)
 
-> Umgesetzt ab Applikation 0.3: Folgekanäle mit frei wählbarem Leitkanal, Phasenausfall aus der Überwachung der Vorsicherung, Leistung je Phase. Noch offen: Schalten im Nulldurchgang, Drehfeld, automatische Phasenzuordnung. Siehe [kanalfunktionen.md](kanalfunktionen.md).
+> Umgesetzt ab Applikation 0.4: Drehstrom über drei nebeneinanderliegende Kanäle (beliebiger Startkanal), Phasenausfall aus der Überwachung der Vorsicherung, Leistung je Phase. Noch offen: Schalten im Nulldurchgang, Drehfeld, automatische Phasenzuordnung. Siehe [kanalfunktionen.md](kanalfunktionen.md).
 
 - Drei beliebige Kanäle lassen sich zu einer Gruppe koppeln, bis zu 4 Gruppen.
 - Jede Phase schaltet in ihrem Nulldurchgang, also um 3,3 ms versetzt.

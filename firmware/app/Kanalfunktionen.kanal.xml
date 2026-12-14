@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20">
+  <!-- ERZEUGT von gen_kanalfunktionen.py. swa_einbinden.py setzt die Blöcke in die Kanalvorlage des Schaltaktors. -->
+  <Thermostat>
+<ParameterBlock Id="%AID%_PB-nnn" Name="Thermo" Text="Kanal %Z%: {{0: Thermostat}}" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" Icon="thermometer" ShowInComObjectTree="true">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Kanaldefinition" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" IndentLevel="1" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Zweipunktregler: Der Kanal schaltet seinen Stellantrieb oder seine Heizung selbst nach Ist- und Sollwert." UIHint="Information" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Regelung" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%030_R-40%CC%03001" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%031_R-40%CC%03101" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%034_R-40%CC%03401" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%035_R-40%CC%03501" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%033_R-40%CC%03301" />
+<choose ParamRefId="%AID%_UP-40%CC%030_R-40%CC%03001"><when test="0"><ParameterRefRef RefId="%AID%_UP-40%CC%039_R-40%CC%03901" /></when></choose>
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Überwachung" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%036_R-40%CC%03601" />
+<choose ParamRefId="%AID%_UP-40%CC%036_R-40%CC%03601"><when test="!=0"><ParameterRefRef RefId="%AID%_UP-40%CC%032_R-40%CC%03201" /><choose ParamRefId="%AID%_UP-40%CC%032_R-40%CC%03201"><when test="2"><ParameterRefRef RefId="%AID%_UP-40%CC%037_R-40%CC%03701" /><ParameterRefRef RefId="%AID%_UP-40%CC%038_R-40%CC%03801" /></when></choose><ComObjectRefRef RefId="%AID%_O-40%CC%016_R-40%CC%01601" /></when></choose>
+<ComObjectRefRef RefId="%AID%_O-40%CC%011_R-40%CC%01101" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%012_R-40%CC%01201" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%013_R-40%CC%01301" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%015_R-40%CC%01501" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%009_R-40%CC%00901" />
+<choose ParamRefId="%AID%_UP-40%CC%031_R-40%CC%03101"><when test="1"><ComObjectRefRef RefId="%AID%_O-40%CC%014_R-40%CC%01401" /></when></choose>
+</ParameterBlock>
+  </Thermostat>
+  <Behang>
+<ParameterBlock Id="%AID%_PB-nnn" Name="Blind" Text="Kanal %Z%: {{0: Behang}}" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" Icon="swap-vertical" ShowInComObjectTree="true">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Kanaldefinition" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" IndentLevel="1" />
+<choose ParamRefId="%AID%_UP-40%CC%004_R-40%CC%00401"><when test="3"><ParameterSeparator Id="%AID%_PS-nnn" Text="Rollladen: Kanal %Z% fährt auf, der nächste Kanal fährt ab. Nie beide Relais zugleich, Umschaltpause bei Richtungswechsel." UIHint="Information" /></when><when test="4"><ParameterSeparator Id="%AID%_PS-nnn" Text="Jalousie: Kanal %Z% fährt auf, der nächste Kanal fährt ab. Nie beide Relais zugleich, Umschaltpause bei Richtungswechsel." UIHint="Information" /></when></choose>
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Fahrzeiten" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%010_R-40%CC%01001" />
+<choose ParamRefId="%AID%_UP-40%CC%010_R-40%CC%01001"><when test="1">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Automatisch: Bei jeder Fahrt bis in die Endlage misst der Kanal den Motorstrom. Fällt er unter die Schwelle, hat der Endschalter abgeschaltet; begann die Fahrt in der anderen Endlage, wird die Zeit gespeichert. Die Zeiten unten gelten bis zur ersten Messung. Das Objekt &quot;Fahrzeit messen&quot; startet eine Lernfahrt (ganz auf, ganz ab, ganz auf)." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%023_R-40%CC%02301" />
+</when></choose>
+<ParameterRefRef RefId="%AID%_UP-40%CC%017_R-40%CC%01701" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%018_R-40%CC%01801" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%022_R-40%CC%02201" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%021_R-40%CC%02101" />
+<choose ParamRefId="%AID%_UP-40%CC%004_R-40%CC%00401"><when test="4">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Lamelle" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%019_R-40%CC%01901" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%020_R-40%CC%02001" />
+</when></choose>
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Sicherheit" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%015_R-40%CC%01501" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%011_R-40%CC%01101" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%012_R-40%CC%01201" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%013_R-40%CC%01301" />
+<choose ParamRefId="%AID%_UP-40%CC%011_R-40%CC%01101"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when><when test="0"><choose ParamRefId="%AID%_UP-40%CC%012_R-40%CC%01201"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when><when test="0"><choose ParamRefId="%AID%_UP-40%CC%013_R-40%CC%01301"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when></choose></when></choose></when></choose>
+<ParameterRefRef RefId="%AID%_UP-40%CC%016_R-40%CC%01601" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%000_R-40%CC%00001" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%001_R-40%CC%00101" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%002_R-40%CC%00201" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%004_R-40%CC%00401" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%006_R-40%CC%00601" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%007_R-40%CC%00701" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%008_R-40%CC%00801" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%009_R-40%CC%00901" />
+<choose ParamRefId="%AID%_UP-40%CC%004_R-40%CC%00401"><when test="4"><ComObjectRefRef RefId="%AID%_O-40%CC%003_R-40%CC%00301" /><ComObjectRefRef RefId="%AID%_O-40%CC%005_R-40%CC%00501" /></when></choose>
+<choose ParamRefId="%AID%_UP-40%CC%010_R-40%CC%01001"><when test="1"><ComObjectRefRef RefId="%AID%_O-40%CC%010_R-40%CC%01001" /></when></choose>
+</ParameterBlock>
+  </Behang>
+</KNX>

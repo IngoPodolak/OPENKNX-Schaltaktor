@@ -1,16 +1,24 @@
-# Kanalfunktionen (ab Applikation 0.3)
+# Kanalfunktionen (ab Applikation 0.3, Aufbau seit 0.4)
 
-Unter **„Kanalfunktionen → Kanalzuordnung“** bekommt jeder der 12 Kanäle eine Funktion, eine Phase und bei Drehstrom einen Leitkanal. Die Tabelle ist die zentrale Stelle; die Seiten unter „Schaltaktor“ gelten nur noch für Kanäle mit der Funktion **Schaltkanal**. Bei allen anderen Funktionen zeigt die Schaltkanal-Seite nur einen Hinweis.
+In der ETS gibt es **einen** Bereich „Schaltaktor“:
 
-| Funktion | was der Kanal macht | eigene Seite |
+1. **Allgemein** – wie bisher (Gesamtleistung, Frontbedienung …)
+2. **Kanalzuordnung** – eine Tabelle mit einer Zeile je Kanal: **Bezeichnung** (Kanalname), **Funktion**, **Phase**, bei Drehstrom „Phasenausfall melden“
+3. danach je Kanal **die Seite, die sich aus der Funktion ergibt** – Kanäle, die zu einer Gruppe gehören oder nicht benutzt sind, haben keine eigene Seite
+
+| Funktion | belegt | Seite |
 | --- | --- | --- |
-| **Schaltkanal** (Standard) | wie bisher: Schalten, Ein-/Ausschaltverzögerung, Treppenlicht mit Vorwarnung und Nachtriggern, Sperre, Szenen, Zentral, Öffner/Schließer, Messwerte, Vorsicherung. Optional mit **Drehstrom-Überwachung** (siehe unten) | Schaltaktor → Kanal n |
-| **Schaltkanal mit Thermostat** | Zweipunktregler, schaltet den Kanal selbst nach Ist- und Sollwert (Heizen oder Kühlen) | Kanal n: Thermostat |
-| **Drehstrom-Folgekanal** | schaltet immer mit seinem Leitkanal (frei wählbar, Kanal 1–12), hat keine eigenen Objekte | – |
-| **Rollladen** / **Jalousie** | nur auf ungeraden Kanälen 1, 3, 5, 7, 9, 11: dieser Kanal fährt **auf**, der folgende **ab** | Kanal n/n+1: Behang |
-| **nicht benutzt** | Relais bleibt aus, keine Objekte | – |
+| **Schaltkanal** (Standard) | 1 Kanal | „Kanal n“: Schalten, Ein-/Ausschaltverzögerung, Treppenlicht mit Vorwarnung und Nachtriggern, Sperre, Szenen, Zentral, Öffner/Schließer, Messwerte, Vorsicherung |
+| **Thermostat** | 1 Kanal | „Kanal n: Thermostat“ (Zweipunktregler, schaltet den Kanal selbst) |
+| **Drehstrom** | 3 nebeneinanderliegende Kanäle: gewählter Kanal = L1, die zwei nächsten = L2, L3 | „Kanal n“ wie ein Schaltkanal (alle Zeitfunktionen); L2 und L3 schalten immer mit |
+| **Rollladen** / **Jalousie** | 2 Kanäle: gewählter Kanal fährt auf, der nächste ab | „Kanal n: Behang“ |
+| **nicht benutzt** | 1 Kanal | keine (Relais bleibt aus) |
 
-Die früheren festen Dreiergruppen des Schaltkanals für Drehstrom (Kanal 1 mit 2 und 3 usw.) gibt es weiterhin. Mit dem Drehstrom-Folgekanal ist die Zuordnung aber frei, zum Beispiel Kanal 5 als Leitkanal mit 9 und 12 als Folgekanälen.
+Gruppen können an **jedem** Kanal beginnen (Drehstrom bis Kanal 10, Behang bis Kanal 11). Sobald eine Zeile eine Gruppe beginnt, zeigen die folgenden Zeilen „↳ Ab (zu Kanal n)“ bzw. „↳ Drehstrom L2/L3 (zu Kanal n)“ statt einer Auswahl.
+
+**Bezeichnung:** Der Kanalname aus der Tabelle steht auch im Seitentitel (z. B. „Kanal 3: Küche“) und in den Objekttexten („Küche: Auf/Ab“).
+
+Entfallen sind die Auswahl „Kanalaktivität“ und die festen Dreiergruppen (1–3, 4–6 …) des Schaltkanals. Beides ergibt sich jetzt aus der Tabelle.
 
 ## Phase
 
@@ -36,8 +44,8 @@ Offen ist, ob die SPI-Rate (höchstens 900 kHz) und die Abtastung von V_WAVE ohn
 
 ## Drehstrom
 
-- **Folgekanal:** Ein Kanal mit „Drehstrom-Folgekanal“ folgt dem gewählten Leitkanal (der Schaltkanal oder Thermostat sein muss). Zeitfunktionen, Treppenlicht, Sperre und Szenen des Leitkanals wirken damit auf die ganze Gruppe.
-- **Drehstrom-Überwachung** (Haken beim Leitkanal in der Tabelle): Das Objekt **„Drehstrom: Phasenausfall“** (DPT 1.005) meldet eine 1, sobald die Vorsicherung des Leitkanals oder eines seiner Folgekanäle ausgelöst hat (keine Spannung am Kanaleingang). Bei einem Motor kann man es zum Abschalten verwenden.
+- Der gewählte Kanal (L1) ist der Leitkanal und wird wie ein Schaltkanal eingestellt. Zeitfunktionen, Treppenlicht, Sperre und Szenen wirken auf alle drei Kanäle; L2 und L3 haben keine eigenen Objekte.
+- **Phasenausfall melden** (Spalte in der Tabelle): Das Objekt **„Drehstrom: Phasenausfall“** (DPT 1.005) meldet eine 1, sobald an einem der drei Kanäle die Vorsicherung ausgelöst hat (keine Spannung am Kanaleingang). Bei einem Motor kann man es zum Abschalten verwenden.
 
 ## Rollladen und Jalousie
 
@@ -85,13 +93,14 @@ Zweipunktregler mit Hysterese um den Sollwert (z. B. 21 °C, Hysterese 0,5 K: ei
 - **Überwachung:** Kommt länger als die eingestellte Zeit keine Ist-Temperatur, meldet „Fehler“ eine 1 und der Kanal geht in den Notbetrieb: Ausgang aus, Ausgang ein oder **Takten** (z. B. 30 % von 15 min).
 - **Frostschutz** (nur Heizen): Unter der Frostgrenze (Standard 7 °C) heizt der Kanal auch bei Sperre.
 - Sollwert und Betriebsart werden bei Busspannungsausfall gespeichert.
-- Die Zeitfunktionen und das Objekt „Schalten“ des Schaltkanals wirken auf einem Thermostat-Kanal nicht. Messwerte und Vorsicherung des Kanals bleiben.
+- Ein Thermostat-Kanal hat nur die Thermostat-Seite. Zeitfunktionen, Messwerte und die Meldung der Vorsicherung des Schaltkanals gibt es dort nicht.
 
 ## Firmware
 
 | Teil | Datei |
 | --- | --- |
-| ETS-Seiten und Objekte | `firmware/app/Kanalfunktionen.share.xml`, erzeugt von `firmware/app/gen_kanalfunktionen.py` |
+| ETS: Parameter und Objekte | `firmware/app/Kanalfunktionen.share.xml` (Modul SAX) |
+| ETS: Tabelle und Kanalseiten | `firmware/app/Kanalfunktionen.zuordnung.xml`, `Kanalfunktionen.kanal.xml`; `firmware/app/swa_einbinden.py` setzt sie in den Bereich „Schaltaktor“ ein (ruft `setup.sh` auf). Alle drei Dateien erzeugt `firmware/app/gen_kanalfunktionen.py` |
 | Steuerung | `firmware/app/SaxModule.h/.cpp` (Behang, Thermostat, Drehstrom, Leistung je Phase), Konsolenbefehl `sax` |
 | Anpassung OFM-SwitchActuator | `firmware/patches/OFM-SwitchActuator.patch`: Kanäle mit anderer Funktion nehmen keine Schaltbefehle an. Sie werden über `driveRelay()` geschaltet und messen auch ohne die Einstellung „Messung“. Messwerte und Zustand der Vorsicherung sind abfragbar |
 
