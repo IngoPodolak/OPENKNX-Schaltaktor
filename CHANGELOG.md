@@ -1,5 +1,10 @@
 # Änderungen
 
+## ETS-Applikation und Firmware 0.15 – 14.12.2026
+- **Objektnummern neu geordnet** (noch nichts verbunden): Kanal n = n00–n99 (n00–n09 Schaltkanal, n10–n53 Antrieb/Heizen/Drehstrom/Zusatz, Rest Puffer); zentrale Objekte 20–35; Klimasteuerung 1300 und Raum r ab 1300 + 100·r; Beschattung 2000 und Kanal k ab 2000 + 100·k; Logik 3000–3296; Funktionsblöcke 3400–3499. Tabelle in `docs/kanalfunktionen.md`.
+- Blockgröße 100 über ein unsichtbares Reserve-Objekt (%K99%) in den Vorlagen von OFM-SwitchActuator, OFM-ClimateControl und OFM-ShutterControllerModule (`swa_einbinden.py`, `setup.sh`).
+- `release/Schaltaktor12-0.15.uf2`, knxprod-Bausatz neu. Nicht am Gerät erprobt.
+
 ## ETS-Applikation und Firmware 0.14 – 14.12.2026
 - **Objektnamen nach Funktion:** Jedes Objekt nennt Art, Nummer des (ersten) Kanals, Namen und Bedeutung, z. B. „Jalousie 1: Wohnzimmer Auf/Ab“, „Rollladen 2: Küche Position Höhe“, „Schalt 3: Büro Wirkleistung“, „Drehstrom 1: Pumpe Wirkleistung L2“, „Heizen/Kühlen 5: Bad Status Stellgröße“. Spalte „Funktion“ ebenso („Jalousie 1“). Kein „SA n“ mehr.
 - Seiten „Kanal n Schalten: Name“ bzw. „Kanal n Drehstrom: Name“. Bei Drehstrom entfallen die Einzel-Messobjekte des ersten Kanals (dafür L1/L2/L3/gesamt).

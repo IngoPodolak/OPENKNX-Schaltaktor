@@ -33,6 +33,10 @@ for m in OFM-ClimateControl:0b1b82a OFM-ShutterControllerModule:e3f37c0; do
   ln -sfn "../../$name" "OAM-SwitchActuator/lib/$name"
   echo "ok  $name @ $rev"
 done
+# Objektblock 100 je Raum bzw. Beschattungskanal (übersichtliche Nummern): unsichtbares Reserve-Objekt %K99%
+for t in OFM-ClimateControl/src/ClimateControl.templ.xml OFM-ShutterControllerModule/src/ShutterControllerModule.templ.xml; do
+  grep -q '%CC%999' "$t" || sed -i '0,/<ComObjectTable>/s//<ComObjectTable>\n<ComObject Id="%AID%_O-%TT%%CC%999" Name="C%C%Reserve" Number="%K99%" ObjectSize="1 Bit" Text="Reserve" FunctionText="Reserve" ReadFlag="Disabled" WriteFlag="Disabled" CommunicationFlag="Disabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" \/>/' "$t"
+done
 # Objekte des Beschattungscontrollers "Beschattung n" statt "Jalousie n" (sonst verwechselbar mit Aktorkanälen)
 sed -i 's/Jalousie %C%/Beschattung %C%/g' OFM-ShutterControllerModule/src/ShutterControllerModule.*.xml
 cp "$HERE"/hw/Sa12*.h "$HERE"/hw/Sa12*.cpp OAM-SwitchActuator/src/

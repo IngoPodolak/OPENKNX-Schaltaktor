@@ -148,3 +148,27 @@ Am Rechner übersetzt; ETS-Applikation ohne Fehler (OpenKNXproducer). **An einem
 - Spulenimpulse, wenn mehrere Behänge gleichzeitig starten (die Hardwareschicht lässt höchstens 4 Spulen zugleich zu).
 - Abgleich der Positionen bei Jalousien (Wendezeit, Lamellenschritt).
 - Automatische Phasenerkennung (noch nicht programmiert, siehe oben).
+
+## Objektnummern (ab 0.15)
+
+Jeder Kanal hat einen eigenen Hunderter-Block, alle Objekte eines Kanals stehen beieinander; dazwischen ist Platz für spätere Erweiterungen. Räume der Klimasteuerung und Beschattungskanäle sind genauso aufgebaut.
+
+| Nummern | Inhalt |
+|---|---|
+| 1–19 | Allgemein (Heartbeat, Zeit, Diagnose …) |
+| 20–22 | Schaltaktor zentral (Zentralfunktion, Gesamtleistung, Gesamtstrom) |
+| 30–35 | Kanalfunktionen zentral (Leistung L1–L3, Wind-, Regen-, Frostalarm) |
+| **n00–n99** | **Kanal n (1–12)**, z. B. Kanal 3 = 300–399 |
+| n00–n09 | Schalten, Status, invertierter Status, Sperren, Sperrstatus, Szene, Wirkleistung, Strom, Spannung, Vorsicherung |
+| n10–n20 | Antrieb: Auf/Ab, Stopp/Lamelle, Position Höhe/Lamelle, Status Höhe/Lamelle, Status Fahrt, obere/untere Endlage, Sperre, Lernfahrt |
+| n25 | Heizen/Kühlen: Status Stellgröße |
+| n27 | Drehstrom: Phasenausfall |
+| n28–n38 | Zwangsführung, Verknüpfung, Betriebsstunden, Schaltspiele, Zähler zurücksetzen, Wartung, Neustart, Neustart läuft |
+| n43–n53 | Drehstrom: Wirkleistung L1–L3/gesamt, Strom L1–L3/gesamt, Spannung L1–L3 |
+| n54–n99 | frei (Puffer) |
+| 1300–1303 | Klimasteuerung zentral |
+| r00–r42 ab 1400 | Raum r (1–6): Raum 1 = 1400–1499 … Raum 6 = 1900–1999 |
+| 2000–2012 | Beschattung zentral |
+| k00–k48 ab 2100 | Beschattung k (1–6): 2100–2199 … 2600–2699 |
+| 3000–3296 | Logik (3 je Kanal) |
+| 3400–3499 | Funktionsblöcke (10 je Block) |

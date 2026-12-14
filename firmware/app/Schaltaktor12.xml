@@ -35,8 +35,8 @@
     template="../lib/OFM-SwitchActuator/src/SwitchActuatorModule.templ.xml"
     NumChannels="12"
     KoSingleOffset="20"
-    KoOffset="450"
-    ModuleType="20">
+    KoOffset="100"
+    ModuleType="20"> <!-- Kanal n: n00-n09 (Block 100 je Kanal, siehe Reserve-Objekt im Template) -->
     <op:verify File="../lib/OFM-SwitchActuator/library.json" ModuleVersion="%SWA_VerifyVersion%" />
   </op:define>
 
@@ -44,24 +44,24 @@
     share="../lib/OFM-LogicModule/src/Logikmodul.share.xml"
     template="../lib/OFM-LogicModule/src/Logikmodul.templ.xml"
     NumChannels="99"
-    KoOffset="50"
+    KoOffset="3000"
     ModuleType="10">
     <op:verify File="../lib/OFM-LogicModule/library.json" ModuleVersion="%LOG_VerifyVersion%" />
-  </op:define> <!-- 3 KOs/Ch = 297 -->
+  </op:define> <!-- 3 KOs/Ch = 3000..3296 -->
 
   <op:define prefix="FCB"
     share="../lib/OFM-FunctionBlocks/src/FunctionBlocks.share.xml"
     template="../lib/OFM-FunctionBlocks/src/FunctionBlocks.templ.xml"
     NumChannels="10"
-    KoOffset="350"
+    KoOffset="3400"
     ModuleType="30">
     <op:verify File="../lib/OFM-FunctionBlocks/library.json" ModuleVersion="%FCB_VerifyVersion%" /> 
-  </op:define> <!-- 10 KOs/Ch = 100 -->
+  </op:define> <!-- 10 KOs/Ch = 3400..3499 -->
 
   <!-- Kanalfunktionen: Zuordnung Schaltkanal / Thermostat / Drehstrom / Rollladen / Jalousie, Phase -->
   <op:define prefix="SAX" ModuleType="40"
     share="Kanalfunktionen.share.xml"
-    KoSingleOffset="580" /> <!-- 10 + 44 KOs/Ch x 12 = 580..1117 -->
+    KoSingleOffset="30" /> <!-- zentral 30..35, Kanal n: n10..n53 -->
 
   <!-- Raumtemperaturregelung von OpenKNX (OFM-ClimateControl): 6 Räume, je 2 Heiz-/Kühlsysteme.
        Thermostat-Kanäle schalten ihr Relais nach dem PWM-Ausgang eines Raums (Kopplung in SaxModule). -->
@@ -69,10 +69,10 @@
     share="../lib/OFM-ClimateControl/src/ClimateControl.share.xml"
     template="../lib/OFM-ClimateControl/src/ClimateControl.templ.xml"
     NumChannels="6"
-    KoSingleOffset="1120"
-    KoOffset="1130">
+    KoSingleOffset="1300"
+    KoOffset="1400">
     <op:verify File="../lib/OFM-ClimateControl/library.json" ModuleVersion="%CLI_VerifyVersion%" />
-  </op:define> <!-- 4 + 43 KOs/Ch x 6 = 1120..1387 -->
+  </op:define> <!-- zentral 1300..1303, Raum r: 1300 + 100 r (r00..r42) -->
 
   <!-- Beschattungscontroller von OpenKNX (OFM-ShutterControllerModule): 6 Kanäle (höchstens 6 Behänge bei 12 Relais).
        Ein Behang übernimmt die Positionsausgänge seines Beschattungskanals und meldet seine Lage zurück (SaxModule). -->
@@ -80,10 +80,10 @@
     share="../lib/OFM-ShutterControllerModule/src/ShutterControllerModule.share.xml"
     template="../lib/OFM-ShutterControllerModule/src/ShutterControllerModule.templ.xml"
     NumChannels="6"
-    KoSingleOffset="1390"
-    KoOffset="1410">
+    KoSingleOffset="2000"
+    KoOffset="2100">
     <op:verify File="../lib/OFM-ShutterControllerModule/library.json" ModuleVersion="%SHC_VerifyVersion%" />
-  </op:define> <!-- 13 + 49 KOs/Ch x 6 = 1390..1703 -->
+  </op:define> <!-- zentral 2000..2012, Beschattung k: 2000 + 100 k (k00..k48) -->
 
   <generate />
 </KNX>

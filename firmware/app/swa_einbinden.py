@@ -169,6 +169,10 @@ if MARK not in t:
         out.append(f'{sp}<ComObjectRef Id="{oid}_R-%TT%%CC%{n}02" RefId="{ref}" Text="Drehstrom %Z%: {{{{0:}}}} {txt}" FunctionText="Drehstrom %Z%" {tp} />')
     assert sum('Text="Schalt %Z%:' in l for l in out) >= 9
     L = out
+    # Objektblock 100 je Kanal (Kanal n = n00..n99): unsichtbares Reserve-Objekt %K99% legt die Blockgröße fest
+    ct = [i for i, l in enumerate(L) if l.strip() == "<ComObjectTable>"]
+    assert len(ct) == 1
+    L.insert(ct[0] + 1, '              <ComObject Id="%AID%_O-%TT%%CC%099" Name="Ch%C%Reserve" Number="%K99%" ObjectSize="1 Bit" Text="Reserve" FunctionText="Reserve" ReadFlag="Disabled" WriteFlag="Disabled" CommunicationFlag="Disabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />')
     # Kanäle überall mit Zahlen 1-12 benennen (wie Tabelle, Front und Doku), nicht mit Buchstaben
     templ.write_text("\n".join(L).replace("%Z%", "%C%"), encoding="utf-8")
 print("Kanalfunktionen in OFM-SwitchActuator eingesetzt")

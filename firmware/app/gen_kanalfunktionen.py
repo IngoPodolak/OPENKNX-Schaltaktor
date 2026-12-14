@@ -20,7 +20,10 @@ from pathlib import Path
 CH = 12
 BLOCK = 64            # Byte je Kanal
 GLOBAL_OFF = CH * BLOCK
-KO_CH_BASE = 10       # erste KO-Nummer der Kanäle (relativ zu KoSingleOffset)
+# Objektnummern: Kanal n hat den Block n00-n99 (n00-n09 Schaltkanal OFM-SwitchActuator, n10-n53 Kanalfunktionen, Rest frei)
+KO_SINGLE = 30        # KoSingleOffset des Moduls SAX: zentrale Objekte 30-35
+KO_CH_STRIDE = 100
+KO_CH_BASE = 10       # Lage im Kanalblock
 KO_CH_SIZE = 44       # KOs je Kanal
 
 # Funktionswerte (gleich in Firmware: SaxFunction)
@@ -143,7 +146,7 @@ def flags(f):
     r, w, t, u = (("Enabled" if f[i] != "-" else "Disabled") for i in range(4))
     return f'ReadFlag="{r}" WriteFlag="{w}" CommunicationFlag="Enabled" TransmitFlag="{t}" UpdateFlag="{u}" ReadOnInitFlag="Disabled"'
 
-def ko_num(c, k): return KO_CH_BASE + (c - 1) * KO_CH_SIZE + k
+def ko_num(c, k): return c * KO_CH_STRIDE + KO_CH_BASE + k - KO_SINGLE   # relativ zu KoSingleOffset
 
 # IDs: Kanal c, Nummer n -> UP-<TT><CC><nnn>; in den Vorlagen für OFM-SwitchActuator steht TT fest (40)
 def pid(cc, n, tt="%TT%"): return f"%AID%_UP-{tt}{cc}{n:03d}"

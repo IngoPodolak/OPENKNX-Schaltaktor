@@ -1092,6 +1092,8 @@ void SaxModule::processInputKo(GroupObject &k)
         return;
     const uint8_t ch = (asap - SAX_KoCh1UpDown) / SAX_KOS;
     const uint8_t idx = (asap - SAX_KoCh1UpDown) % SAX_KOS;
+    if (idx >= 44) // Objektblock je Kanal ist 100 groß (n00-n09 Schaltkanal, n10-n53 hier, Rest frei)
+        return;
     if (!_started)
         return;
     if ((_func[ch] == SAX_SHUTTER || _func[ch] == SAX_BLIND) && idx <= K_LEARN)
