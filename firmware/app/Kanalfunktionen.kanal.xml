@@ -2,7 +2,7 @@
 <KNX xmlns:op="http://github.com/OpenKNX/OpenKNXproducer" xmlns="http://knx.org/xml/project/20">
   <!-- ERZEUGT von gen_kanalfunktionen.py. swa_einbinden.py setzt die Blöcke in die Kanalvorlage des Schaltaktors. -->
   <Thermostat>
-<ParameterBlock Id="%AID%_PB-nnn" Name="Thermo" Text="Kanal %Z%: {{0: Heizen/Kühlen}}" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" Icon="thermometer" ShowInComObjectTree="true">
+<ParameterBlock Id="%AID%_PB-nnn" Name="Thermo" Text="Kanal %Z% Heizen/Kühlen: {{0:...}}" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" Icon="thermometer" ShowInComObjectTree="true">
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanaldefinition" UIHint="Headline" />
 <ParameterRefRef RefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" IndentLevel="1" />
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Regelung (Sollwerte, PI-Regler, PWM, Fenster offen, Sommer/Winter) übernimmt die OpenKNX-Raumtemperaturregelung im Bereich &quot;Klimasteuerung (HVAC)&quot;. Dieser Kanal schaltet sein Relais nach dem Objekt &quot;Pulsweitenmodulation&quot; des gewählten Raums und Systems; dort &quot;Temperaturregelung über&quot; auf Pulsweitenmodulation stellen." UIHint="Information" />
@@ -14,27 +14,24 @@
 </ParameterBlock>
   </Thermostat>
   <Behang>
-<ParameterBlock Id="%AID%_PB-nnn" Name="Blind" Text="Kanal %Z%: {{0: Behang}}" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" Icon="swap-vertical" ShowInComObjectTree="true">
+<choose ParamRefId="%AID%_UP-40%CC%004_R-40%CC%00401">
+<when test="3">
+<ParameterBlock Id="%AID%_PB-nnn" Name="Blind3" Text="Kanal %Z% Rollladen: {{0:...}}" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" Icon="swap-vertical" ShowInComObjectTree="true">
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanaldefinition" UIHint="Headline" />
 <ParameterRefRef RefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" IndentLevel="1" />
-<choose ParamRefId="%AID%_UP-40%CC%004_R-40%CC%00401"><when test="3"><ParameterSeparator Id="%AID%_PS-nnn" Text="Rollladen: Kanal %Z% fährt auf, der nächste Kanal fährt ab. Nie beide Relais zugleich, Umschaltpause bei Richtungswechsel." UIHint="Information" /></when><when test="4"><ParameterSeparator Id="%AID%_PS-nnn" Text="Jalousie: Kanal %Z% fährt auf, der nächste Kanal fährt ab. Nie beide Relais zugleich, Umschaltpause bei Richtungswechsel." UIHint="Information" /></when></choose>
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Rollladen: Kanal %Z% = Auf, der nächste Kanal = Ab. Nie beide Relais zugleich, Umschaltpause bei Richtungswechsel. Am Bus gilt wie bei allen Antrieben: Auf/0 % = Auf, Ab/100 % = Ab." UIHint="Information" />
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Fahrzeiten" UIHint="Headline" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%010_R-40%CC%01001" />
 <choose ParamRefId="%AID%_UP-40%CC%010_R-40%CC%01001"><when test="1">
-<ParameterSeparator Id="%AID%_PS-nnn" Text="Automatisch: Bei jeder Fahrt bis in die Endlage misst der Kanal den Motorstrom. Fällt er unter die Schwelle, hat der Endschalter abgeschaltet; begann die Fahrt in der anderen Endlage, wird die Zeit gespeichert. Die Zeiten unten gelten bis zur ersten Messung. Das Objekt &quot;Fahrzeit messen&quot; startet eine Lernfahrt (ganz auf, ganz ab, ganz auf)." UIHint="Information" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Automatisch: Bei jeder Fahrt bis in die Endlage misst der Kanal den Motorstrom. Fällt er unter die Schwelle, hat der Endschalter abgeschaltet; begann die Fahrt in der anderen Endlage, wird die Zeit gespeichert. Die Zeiten unten gelten bis zur ersten Messung. Das Objekt &quot;Fahrzeit messen&quot; startet eine Lernfahrt (Auf, Ab, Auf)." UIHint="Information" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%023_R-40%CC%02301" />
 </when></choose>
 <ParameterRefRef RefId="%AID%_UP-40%CC%017_R-40%CC%01701" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%018_R-40%CC%01801" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%022_R-40%CC%02201" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%021_R-40%CC%02101" />
-<choose ParamRefId="%AID%_UP-40%CC%004_R-40%CC%00401"><when test="4">
-<ParameterSeparator Id="%AID%_PS-nnn" Text="Lamelle" UIHint="Headline" />
-<ParameterRefRef RefId="%AID%_UP-40%CC%019_R-40%CC%01901" />
-<ParameterRefRef RefId="%AID%_UP-40%CC%020_R-40%CC%02001" />
-</when></choose>
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Jalousiensteuerung" UIHint="Headline" />
-<ParameterSeparator Id="%AID%_PS-nnn" Text="Beschattung nach Sonnenstand und Helligkeit, Nachtbetrieb, Fenster offen/gekippt mit Aussperrschutz und manuelle Bedienung übernimmt der OpenKNX-Beschattungscontroller (Bereich &quot;Jalousiensteuerung&quot;). Mit einem Kanal verbunden, fährt dieser Behang dessen Höhe, Lamelle und Auf/Ab und meldet seine Lage zurück; Taster dann an die Objekte &quot;Manuell …&quot; des Beschattungskanals legen." UIHint="Information" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Beschattung nach Sonnenstand und Helligkeit, Nachtbetrieb, Fenster offen/gekippt mit Aussperrschutz und manuelle Bedienung übernimmt der OpenKNX-Beschattungscontroller (Bereich &quot;Jalousiensteuerung&quot;). Mit einem Kanal verbunden, fährt dieser Antrieb dessen Höhe und Auf/Ab und meldet seine Lage zurück; Taster dann an die Objekte &quot;Manuell …&quot; des Beschattungskanals legen." UIHint="Information" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%059_R-40%CC%05901" />
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Sicherheit" UIHint="Headline" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%015_R-40%CC%01501" />
@@ -51,9 +48,236 @@
 <ComObjectRefRef RefId="%AID%_O-40%CC%007_R-40%CC%00701" />
 <ComObjectRefRef RefId="%AID%_O-40%CC%008_R-40%CC%00801" />
 <ComObjectRefRef RefId="%AID%_O-40%CC%009_R-40%CC%00901" />
-<choose ParamRefId="%AID%_UP-40%CC%004_R-40%CC%00401"><when test="4"><ComObjectRefRef RefId="%AID%_O-40%CC%003_R-40%CC%00301" /><ComObjectRefRef RefId="%AID%_O-40%CC%005_R-40%CC%00501" /></when></choose>
 <choose ParamRefId="%AID%_UP-40%CC%010_R-40%CC%01001"><when test="1"><ComObjectRefRef RefId="%AID%_O-40%CC%010_R-40%CC%01001" /></when></choose>
 </ParameterBlock>
+</when>
+<when test="4">
+<ParameterBlock Id="%AID%_PB-nnn" Name="Blind4" Text="Kanal %Z% Jalousie: {{0:...}}" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" Icon="swap-vertical" ShowInComObjectTree="true">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Kanaldefinition" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" IndentLevel="1" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Jalousie: Kanal %Z% = Auf, der nächste Kanal = Ab. Nie beide Relais zugleich, Umschaltpause bei Richtungswechsel. Am Bus gilt wie bei allen Antrieben: Auf/0 % = Auf, Ab/100 % = Ab." UIHint="Information" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Fahrzeiten" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%010_R-40%CC%01001" />
+<choose ParamRefId="%AID%_UP-40%CC%010_R-40%CC%01001"><when test="1">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Automatisch: Bei jeder Fahrt bis in die Endlage misst der Kanal den Motorstrom. Fällt er unter die Schwelle, hat der Endschalter abgeschaltet; begann die Fahrt in der anderen Endlage, wird die Zeit gespeichert. Die Zeiten unten gelten bis zur ersten Messung. Das Objekt &quot;Fahrzeit messen&quot; startet eine Lernfahrt (Auf, Ab, Auf)." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%023_R-40%CC%02301" />
+</when></choose>
+<ParameterRefRef RefId="%AID%_UP-40%CC%017_R-40%CC%01701" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%018_R-40%CC%01801" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%022_R-40%CC%02201" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%021_R-40%CC%02101" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Lamelle" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%019_R-40%CC%01901" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%020_R-40%CC%02001" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Jalousiensteuerung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Beschattung nach Sonnenstand und Helligkeit, Nachtbetrieb, Fenster offen/gekippt mit Aussperrschutz und manuelle Bedienung übernimmt der OpenKNX-Beschattungscontroller (Bereich &quot;Jalousiensteuerung&quot;). Mit einem Kanal verbunden, fährt dieser Antrieb dessen Höhe, Lamelle und Auf/Ab und meldet seine Lage zurück; Taster dann an die Objekte &quot;Manuell …&quot; des Beschattungskanals legen." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%059_R-40%CC%05901" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Sicherheit" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%015_R-40%CC%01501" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%011_R-40%CC%01101" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%012_R-40%CC%01201" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%013_R-40%CC%01301" />
+<choose ParamRefId="%AID%_UP-40%CC%011_R-40%CC%01101"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when><when test="0"><choose ParamRefId="%AID%_UP-40%CC%012_R-40%CC%01201"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when><when test="0"><choose ParamRefId="%AID%_UP-40%CC%013_R-40%CC%01301"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when></choose></when></choose></when></choose>
+<ParameterRefRef RefId="%AID%_UP-40%CC%016_R-40%CC%01601" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%000_R-40%CC%00001" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%001_R-40%CC%00101" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%002_R-40%CC%00201" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%004_R-40%CC%00401" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%006_R-40%CC%00601" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%007_R-40%CC%00701" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%008_R-40%CC%00801" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%009_R-40%CC%00901" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%003_R-40%CC%00301" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%005_R-40%CC%00501" />
+<choose ParamRefId="%AID%_UP-40%CC%010_R-40%CC%01001"><when test="1"><ComObjectRefRef RefId="%AID%_O-40%CC%010_R-40%CC%01001" /></when></choose>
+</ParameterBlock>
+</when>
+<when test="10">
+<ParameterBlock Id="%AID%_PB-nnn" Name="Blind10" Text="Kanal %Z% Raffstore: {{0:...}}" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" Icon="swap-vertical" ShowInComObjectTree="true">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Kanaldefinition" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" IndentLevel="1" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Raffstore: Kanal %Z% = Auf, der nächste Kanal = Ab. Nie beide Relais zugleich, Umschaltpause bei Richtungswechsel. Am Bus gilt wie bei allen Antrieben: Auf/0 % = Auf, Ab/100 % = Ab." UIHint="Information" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Fahrzeiten" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%010_R-40%CC%01001" />
+<choose ParamRefId="%AID%_UP-40%CC%010_R-40%CC%01001"><when test="1">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Automatisch: Bei jeder Fahrt bis in die Endlage misst der Kanal den Motorstrom. Fällt er unter die Schwelle, hat der Endschalter abgeschaltet; begann die Fahrt in der anderen Endlage, wird die Zeit gespeichert. Die Zeiten unten gelten bis zur ersten Messung. Das Objekt &quot;Fahrzeit messen&quot; startet eine Lernfahrt (Auf, Ab, Auf)." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%023_R-40%CC%02301" />
+</when></choose>
+<ParameterRefRef RefId="%AID%_UP-40%CC%017_R-40%CC%01701" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%018_R-40%CC%01801" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%022_R-40%CC%02201" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%021_R-40%CC%02101" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Lamelle" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%019_R-40%CC%01901" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%020_R-40%CC%02001" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Jalousiensteuerung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Beschattung nach Sonnenstand und Helligkeit, Nachtbetrieb, Fenster offen/gekippt mit Aussperrschutz und manuelle Bedienung übernimmt der OpenKNX-Beschattungscontroller (Bereich &quot;Jalousiensteuerung&quot;). Mit einem Kanal verbunden, fährt dieser Antrieb dessen Höhe, Lamelle und Auf/Ab und meldet seine Lage zurück; Taster dann an die Objekte &quot;Manuell …&quot; des Beschattungskanals legen." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%059_R-40%CC%05901" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Sicherheit" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%015_R-40%CC%01501" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%011_R-40%CC%01101" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%012_R-40%CC%01201" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%013_R-40%CC%01301" />
+<choose ParamRefId="%AID%_UP-40%CC%011_R-40%CC%01101"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when><when test="0"><choose ParamRefId="%AID%_UP-40%CC%012_R-40%CC%01201"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when><when test="0"><choose ParamRefId="%AID%_UP-40%CC%013_R-40%CC%01301"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when></choose></when></choose></when></choose>
+<ParameterRefRef RefId="%AID%_UP-40%CC%016_R-40%CC%01601" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%000_R-40%CC%00001" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%001_R-40%CC%00101" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%002_R-40%CC%00201" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%004_R-40%CC%00401" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%006_R-40%CC%00601" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%007_R-40%CC%00701" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%008_R-40%CC%00801" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%009_R-40%CC%00901" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%003_R-40%CC%00301" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%005_R-40%CC%00501" />
+<choose ParamRefId="%AID%_UP-40%CC%010_R-40%CC%01001"><when test="1"><ComObjectRefRef RefId="%AID%_O-40%CC%010_R-40%CC%01001" /></when></choose>
+</ParameterBlock>
+</when>
+<when test="11">
+<ParameterBlock Id="%AID%_PB-nnn" Name="Blind11" Text="Kanal %Z% Markise: {{0:...}}" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" Icon="swap-vertical" ShowInComObjectTree="true">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Kanaldefinition" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" IndentLevel="1" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Markise: Kanal %Z% = Einfahren, der nächste Kanal = Ausfahren. Nie beide Relais zugleich, Umschaltpause bei Richtungswechsel. Am Bus gilt wie bei allen Antrieben: Auf/0 % = Einfahren, Ab/100 % = Ausfahren." UIHint="Information" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Fahrzeiten" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%010_R-40%CC%01001" />
+<choose ParamRefId="%AID%_UP-40%CC%010_R-40%CC%01001"><when test="1">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Automatisch: Bei jeder Fahrt bis in die Endlage misst der Kanal den Motorstrom. Fällt er unter die Schwelle, hat der Endschalter abgeschaltet; begann die Fahrt in der anderen Endlage, wird die Zeit gespeichert. Die Zeiten unten gelten bis zur ersten Messung. Das Objekt &quot;Fahrzeit messen&quot; startet eine Lernfahrt (Einfahren, Ausfahren, Einfahren)." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%023_R-40%CC%02301" />
+</when></choose>
+<ParameterRefRef RefId="%AID%_UP-40%CC%017_R-40%CC%01701" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%018_R-40%CC%01801" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%022_R-40%CC%02201" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%021_R-40%CC%02101" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Jalousiensteuerung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Beschattung nach Sonnenstand und Helligkeit, Nachtbetrieb, Fenster offen/gekippt mit Aussperrschutz und manuelle Bedienung übernimmt der OpenKNX-Beschattungscontroller (Bereich &quot;Jalousiensteuerung&quot;). Mit einem Kanal verbunden, fährt dieser Antrieb dessen Höhe und Auf/Ab und meldet seine Lage zurück; Taster dann an die Objekte &quot;Manuell …&quot; des Beschattungskanals legen." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%059_R-40%CC%05901" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Sicherheit" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%015_R-40%CC%01501" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%011_R-40%CC%01101" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%012_R-40%CC%01201" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%013_R-40%CC%01301" />
+<choose ParamRefId="%AID%_UP-40%CC%011_R-40%CC%01101"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when><when test="0"><choose ParamRefId="%AID%_UP-40%CC%012_R-40%CC%01201"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when><when test="0"><choose ParamRefId="%AID%_UP-40%CC%013_R-40%CC%01301"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when></choose></when></choose></when></choose>
+<ParameterRefRef RefId="%AID%_UP-40%CC%016_R-40%CC%01601" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%000_R-40%CC%00001" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%001_R-40%CC%00101" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%002_R-40%CC%00201" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%004_R-40%CC%00401" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%006_R-40%CC%00601" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%007_R-40%CC%00701" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%008_R-40%CC%00801" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%009_R-40%CC%00901" />
+<choose ParamRefId="%AID%_UP-40%CC%010_R-40%CC%01001"><when test="1"><ComObjectRefRef RefId="%AID%_O-40%CC%010_R-40%CC%01001" /></when></choose>
+</ParameterBlock>
+</when>
+<when test="12">
+<ParameterBlock Id="%AID%_PB-nnn" Name="Blind12" Text="Kanal %Z% Vorhang: {{0:...}}" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" Icon="swap-vertical" ShowInComObjectTree="true">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Kanaldefinition" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" IndentLevel="1" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Vorhang: Kanal %Z% = Öffnen, der nächste Kanal = Schließen. Nie beide Relais zugleich, Umschaltpause bei Richtungswechsel. Am Bus gilt wie bei allen Antrieben: Auf/0 % = Öffnen, Ab/100 % = Schließen." UIHint="Information" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Fahrzeiten" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%010_R-40%CC%01001" />
+<choose ParamRefId="%AID%_UP-40%CC%010_R-40%CC%01001"><when test="1">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Automatisch: Bei jeder Fahrt bis in die Endlage misst der Kanal den Motorstrom. Fällt er unter die Schwelle, hat der Endschalter abgeschaltet; begann die Fahrt in der anderen Endlage, wird die Zeit gespeichert. Die Zeiten unten gelten bis zur ersten Messung. Das Objekt &quot;Fahrzeit messen&quot; startet eine Lernfahrt (Öffnen, Schließen, Öffnen)." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%023_R-40%CC%02301" />
+</when></choose>
+<ParameterRefRef RefId="%AID%_UP-40%CC%017_R-40%CC%01701" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%018_R-40%CC%01801" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%022_R-40%CC%02201" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%021_R-40%CC%02101" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Jalousiensteuerung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Beschattung nach Sonnenstand und Helligkeit, Nachtbetrieb, Fenster offen/gekippt mit Aussperrschutz und manuelle Bedienung übernimmt der OpenKNX-Beschattungscontroller (Bereich &quot;Jalousiensteuerung&quot;). Mit einem Kanal verbunden, fährt dieser Antrieb dessen Höhe und Auf/Ab und meldet seine Lage zurück; Taster dann an die Objekte &quot;Manuell …&quot; des Beschattungskanals legen." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%059_R-40%CC%05901" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Sicherheit" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%015_R-40%CC%01501" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%011_R-40%CC%01101" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%012_R-40%CC%01201" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%013_R-40%CC%01301" />
+<choose ParamRefId="%AID%_UP-40%CC%011_R-40%CC%01101"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when><when test="0"><choose ParamRefId="%AID%_UP-40%CC%012_R-40%CC%01201"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when><when test="0"><choose ParamRefId="%AID%_UP-40%CC%013_R-40%CC%01301"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when></choose></when></choose></when></choose>
+<ParameterRefRef RefId="%AID%_UP-40%CC%016_R-40%CC%01601" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%000_R-40%CC%00001" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%001_R-40%CC%00101" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%002_R-40%CC%00201" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%004_R-40%CC%00401" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%006_R-40%CC%00601" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%007_R-40%CC%00701" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%008_R-40%CC%00801" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%009_R-40%CC%00901" />
+<choose ParamRefId="%AID%_UP-40%CC%010_R-40%CC%01001"><when test="1"><ComObjectRefRef RefId="%AID%_O-40%CC%010_R-40%CC%01001" /></when></choose>
+</ParameterBlock>
+</when>
+<when test="13">
+<ParameterBlock Id="%AID%_PB-nnn" Name="Blind13" Text="Kanal %Z% Leinwand: {{0:...}}" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" Icon="swap-vertical" ShowInComObjectTree="true">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Kanaldefinition" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" IndentLevel="1" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Leinwand: Kanal %Z% = Einfahren, der nächste Kanal = Ausfahren. Nie beide Relais zugleich, Umschaltpause bei Richtungswechsel. Am Bus gilt wie bei allen Antrieben: Auf/0 % = Einfahren, Ab/100 % = Ausfahren." UIHint="Information" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Fahrzeiten" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%010_R-40%CC%01001" />
+<choose ParamRefId="%AID%_UP-40%CC%010_R-40%CC%01001"><when test="1">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Automatisch: Bei jeder Fahrt bis in die Endlage misst der Kanal den Motorstrom. Fällt er unter die Schwelle, hat der Endschalter abgeschaltet; begann die Fahrt in der anderen Endlage, wird die Zeit gespeichert. Die Zeiten unten gelten bis zur ersten Messung. Das Objekt &quot;Fahrzeit messen&quot; startet eine Lernfahrt (Einfahren, Ausfahren, Einfahren)." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%023_R-40%CC%02301" />
+</when></choose>
+<ParameterRefRef RefId="%AID%_UP-40%CC%017_R-40%CC%01701" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%018_R-40%CC%01801" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%022_R-40%CC%02201" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%021_R-40%CC%02101" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Jalousiensteuerung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Beschattung nach Sonnenstand und Helligkeit, Nachtbetrieb, Fenster offen/gekippt mit Aussperrschutz und manuelle Bedienung übernimmt der OpenKNX-Beschattungscontroller (Bereich &quot;Jalousiensteuerung&quot;). Mit einem Kanal verbunden, fährt dieser Antrieb dessen Höhe und Auf/Ab und meldet seine Lage zurück; Taster dann an die Objekte &quot;Manuell …&quot; des Beschattungskanals legen." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%059_R-40%CC%05901" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Sicherheit" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%015_R-40%CC%01501" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%011_R-40%CC%01101" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%012_R-40%CC%01201" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%013_R-40%CC%01301" />
+<choose ParamRefId="%AID%_UP-40%CC%011_R-40%CC%01101"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when><when test="0"><choose ParamRefId="%AID%_UP-40%CC%012_R-40%CC%01201"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when><when test="0"><choose ParamRefId="%AID%_UP-40%CC%013_R-40%CC%01301"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when></choose></when></choose></when></choose>
+<ParameterRefRef RefId="%AID%_UP-40%CC%016_R-40%CC%01601" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%000_R-40%CC%00001" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%001_R-40%CC%00101" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%002_R-40%CC%00201" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%004_R-40%CC%00401" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%006_R-40%CC%00601" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%007_R-40%CC%00701" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%008_R-40%CC%00801" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%009_R-40%CC%00901" />
+<choose ParamRefId="%AID%_UP-40%CC%010_R-40%CC%01001"><when test="1"><ComObjectRefRef RefId="%AID%_O-40%CC%010_R-40%CC%01001" /></when></choose>
+</ParameterBlock>
+</when>
+<when test="14">
+<ParameterBlock Id="%AID%_PB-nnn" Name="Blind14" Text="Kanal %Z% Fenster / Dachfenster: {{0:...}}" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" Icon="swap-vertical" ShowInComObjectTree="true">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Kanaldefinition" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" IndentLevel="1" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Fenster / Dachfenster: Kanal %Z% = Öffnen, der nächste Kanal = Schließen. Nie beide Relais zugleich, Umschaltpause bei Richtungswechsel. Am Bus gilt wie bei allen Antrieben: Auf/0 % = Öffnen, Ab/100 % = Schließen." UIHint="Information" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Fahrzeiten" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%010_R-40%CC%01001" />
+<choose ParamRefId="%AID%_UP-40%CC%010_R-40%CC%01001"><when test="1">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Automatisch: Bei jeder Fahrt bis in die Endlage misst der Kanal den Motorstrom. Fällt er unter die Schwelle, hat der Endschalter abgeschaltet; begann die Fahrt in der anderen Endlage, wird die Zeit gespeichert. Die Zeiten unten gelten bis zur ersten Messung. Das Objekt &quot;Fahrzeit messen&quot; startet eine Lernfahrt (Öffnen, Schließen, Öffnen)." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%023_R-40%CC%02301" />
+</when></choose>
+<ParameterRefRef RefId="%AID%_UP-40%CC%017_R-40%CC%01701" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%018_R-40%CC%01801" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%022_R-40%CC%02201" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%021_R-40%CC%02101" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Jalousiensteuerung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Beschattung nach Sonnenstand und Helligkeit, Nachtbetrieb, Fenster offen/gekippt mit Aussperrschutz und manuelle Bedienung übernimmt der OpenKNX-Beschattungscontroller (Bereich &quot;Jalousiensteuerung&quot;). Mit einem Kanal verbunden, fährt dieser Antrieb dessen Höhe und Auf/Ab und meldet seine Lage zurück; Taster dann an die Objekte &quot;Manuell …&quot; des Beschattungskanals legen." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%059_R-40%CC%05901" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Sicherheit" UIHint="Headline" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%015_R-40%CC%01501" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%011_R-40%CC%01101" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%012_R-40%CC%01201" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%013_R-40%CC%01301" />
+<choose ParamRefId="%AID%_UP-40%CC%011_R-40%CC%01101"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when><when test="0"><choose ParamRefId="%AID%_UP-40%CC%012_R-40%CC%01201"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when><when test="0"><choose ParamRefId="%AID%_UP-40%CC%013_R-40%CC%01301"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%014_R-40%CC%01401" /></when></choose></when></choose></when></choose>
+<ParameterRefRef RefId="%AID%_UP-40%CC%016_R-40%CC%01601" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%000_R-40%CC%00001" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%001_R-40%CC%00101" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%002_R-40%CC%00201" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%004_R-40%CC%00401" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%006_R-40%CC%00601" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%007_R-40%CC%00701" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%008_R-40%CC%00801" />
+<ComObjectRefRef RefId="%AID%_O-40%CC%009_R-40%CC%00901" />
+<choose ParamRefId="%AID%_UP-40%CC%010_R-40%CC%01001"><when test="1"><ComObjectRefRef RefId="%AID%_O-40%CC%010_R-40%CC%01001" /></when></choose>
+</ParameterBlock>
+</when>
+</choose>
   </Behang>
   <Zusatz>
 <ParameterBlock Id="%AID%_PB-nnn" Name="Extra" Text="Erweitert" Icon="cog-outline">

@@ -1,5 +1,10 @@
 # Änderungen
 
+## ETS-Applikation und Firmware 0.12 – 14.12.2026
+- Weitere **Antriebsarten** in der Kanalzuordnung: Raffstore (mit Lamelle), Markise, Vorhang, Leinwand, Fenster / Dachfenster – zusätzlich zu Rollladen und Jalousie. Folgezeilen heißen passend „↳ Ab / Ausfahren / Schließen“.
+- Seitentitel zeigen Art und Namen, z. B. „Kanal 1 Rollladen: Küche“ (statt „Kanal 1: Behang“); ebenso „Kanal n Heizen/Kühlen: Name“.
+- Funktionsauswahl 4 Bit. `release/Schaltaktor12-0.12.uf2`, knxprod-Bausatz neu. Nicht am Gerät erprobt.
+
 ## ETS-Applikation und Firmware 0.11 – 14.12.2026 (OpenKNX-Module statt Eigenbau)
 - **Raumtemperaturregelung:** OpenKNX **OFM-ClimateControl** (6 Räume, je 2 Systeme: PI/PWM, Heizen/Kühlen, Fenster offen, Sommer/Winter). Der eigene Zweipunkt-Thermostat entfällt; die Funktion heißt „Heizen/Kühlen (Raumregelung)“ und koppelt das Relais an den PWM-Ausgang von Raum/System.
 - **Beschattung:** OpenKNX **OFM-ShutterControllerModule** (6 Kanäle: Sonnenstand, Helligkeit, Nacht, Fenster offen/gekippt, Aussperrschutz, manuell). Der eigene Fensterkontakt beim Behang entfällt; der Behang wird über „Jalousiensteuerung: Kanal n“ intern gekoppelt (Ausgänge → Behang, Lage → Eingänge).

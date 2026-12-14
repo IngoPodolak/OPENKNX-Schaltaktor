@@ -20,7 +20,7 @@
 #define MAIN_FirmwareName "Schaltaktor REG 12CH (OpenKNX)"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 83
-#define MAIN_ApplicationVersion 11
+#define MAIN_ApplicationVersion 12
 #define MAIN_ApplicationEncoding iso-8859-15
 #define MAIN_ParameterSize 15677
 #define MAIN_MaxKoNumber 1703
@@ -4150,9 +4150,9 @@
 // 
 #define KoFCB_CHKO9                               (knx.getGroupObject(FCB_KoCalcNumber(FCB_KoCHKO9)))
 
-#define SAX_Ch1FunctionSel                      13650      // 3 Bits, Bit 7-5
-#define     SAX_Ch1FunctionSelMask 0xE0
-#define     SAX_Ch1FunctionSelShift 5
+#define SAX_Ch1FunctionSel                      13650      // 4 Bits, Bit 7-4
+#define     SAX_Ch1FunctionSelMask 0xF0
+#define     SAX_Ch1FunctionSelShift 4
 #define SAX_Ch1Phase                            13650      // 2 Bits, Bit 1-0
 #define     SAX_Ch1PhaseMask 0x03
 #define     SAX_Ch1PhaseShift 0
@@ -4234,9 +4234,9 @@
 #define     SAX_Ch1DsSendShift 7
 #define SAX_Ch1DsChangePct                      13709      // uint8_t
 #define SAX_Ch1DsCyclic                         13710      // uint16_t
-#define SAX_Ch2FunctionSel                      13714      // 3 Bits, Bit 7-5
-#define     SAX_Ch2FunctionSelMask 0xE0
-#define     SAX_Ch2FunctionSelShift 5
+#define SAX_Ch2FunctionSel                      13714      // 4 Bits, Bit 7-4
+#define     SAX_Ch2FunctionSelMask 0xF0
+#define     SAX_Ch2FunctionSelShift 4
 #define SAX_Ch2Phase                            13714      // 2 Bits, Bit 1-0
 #define     SAX_Ch2PhaseMask 0x03
 #define     SAX_Ch2PhaseShift 0
@@ -4318,9 +4318,9 @@
 #define     SAX_Ch2DsSendShift 7
 #define SAX_Ch2DsChangePct                      13773      // uint8_t
 #define SAX_Ch2DsCyclic                         13774      // uint16_t
-#define SAX_Ch3FunctionSel                      13778      // 3 Bits, Bit 7-5
-#define     SAX_Ch3FunctionSelMask 0xE0
-#define     SAX_Ch3FunctionSelShift 5
+#define SAX_Ch3FunctionSel                      13778      // 4 Bits, Bit 7-4
+#define     SAX_Ch3FunctionSelMask 0xF0
+#define     SAX_Ch3FunctionSelShift 4
 #define SAX_Ch3Phase                            13778      // 2 Bits, Bit 1-0
 #define     SAX_Ch3PhaseMask 0x03
 #define     SAX_Ch3PhaseShift 0
@@ -4402,9 +4402,9 @@
 #define     SAX_Ch3DsSendShift 7
 #define SAX_Ch3DsChangePct                      13837      // uint8_t
 #define SAX_Ch3DsCyclic                         13838      // uint16_t
-#define SAX_Ch4FunctionSel                      13842      // 3 Bits, Bit 7-5
-#define     SAX_Ch4FunctionSelMask 0xE0
-#define     SAX_Ch4FunctionSelShift 5
+#define SAX_Ch4FunctionSel                      13842      // 4 Bits, Bit 7-4
+#define     SAX_Ch4FunctionSelMask 0xF0
+#define     SAX_Ch4FunctionSelShift 4
 #define SAX_Ch4Phase                            13842      // 2 Bits, Bit 1-0
 #define     SAX_Ch4PhaseMask 0x03
 #define     SAX_Ch4PhaseShift 0
@@ -4486,9 +4486,9 @@
 #define     SAX_Ch4DsSendShift 7
 #define SAX_Ch4DsChangePct                      13901      // uint8_t
 #define SAX_Ch4DsCyclic                         13902      // uint16_t
-#define SAX_Ch5FunctionSel                      13906      // 3 Bits, Bit 7-5
-#define     SAX_Ch5FunctionSelMask 0xE0
-#define     SAX_Ch5FunctionSelShift 5
+#define SAX_Ch5FunctionSel                      13906      // 4 Bits, Bit 7-4
+#define     SAX_Ch5FunctionSelMask 0xF0
+#define     SAX_Ch5FunctionSelShift 4
 #define SAX_Ch5Phase                            13906      // 2 Bits, Bit 1-0
 #define     SAX_Ch5PhaseMask 0x03
 #define     SAX_Ch5PhaseShift 0
@@ -4570,9 +4570,9 @@
 #define     SAX_Ch5DsSendShift 7
 #define SAX_Ch5DsChangePct                      13965      // uint8_t
 #define SAX_Ch5DsCyclic                         13966      // uint16_t
-#define SAX_Ch6FunctionSel                      13970      // 3 Bits, Bit 7-5
-#define     SAX_Ch6FunctionSelMask 0xE0
-#define     SAX_Ch6FunctionSelShift 5
+#define SAX_Ch6FunctionSel                      13970      // 4 Bits, Bit 7-4
+#define     SAX_Ch6FunctionSelMask 0xF0
+#define     SAX_Ch6FunctionSelShift 4
 #define SAX_Ch6Phase                            13970      // 2 Bits, Bit 1-0
 #define     SAX_Ch6PhaseMask 0x03
 #define     SAX_Ch6PhaseShift 0
@@ -4654,9 +4654,9 @@
 #define     SAX_Ch6DsSendShift 7
 #define SAX_Ch6DsChangePct                      14029      // uint8_t
 #define SAX_Ch6DsCyclic                         14030      // uint16_t
-#define SAX_Ch7FunctionSel                      14034      // 3 Bits, Bit 7-5
-#define     SAX_Ch7FunctionSelMask 0xE0
-#define     SAX_Ch7FunctionSelShift 5
+#define SAX_Ch7FunctionSel                      14034      // 4 Bits, Bit 7-4
+#define     SAX_Ch7FunctionSelMask 0xF0
+#define     SAX_Ch7FunctionSelShift 4
 #define SAX_Ch7Phase                            14034      // 2 Bits, Bit 1-0
 #define     SAX_Ch7PhaseMask 0x03
 #define     SAX_Ch7PhaseShift 0
@@ -4738,9 +4738,9 @@
 #define     SAX_Ch7DsSendShift 7
 #define SAX_Ch7DsChangePct                      14093      // uint8_t
 #define SAX_Ch7DsCyclic                         14094      // uint16_t
-#define SAX_Ch8FunctionSel                      14098      // 3 Bits, Bit 7-5
-#define     SAX_Ch8FunctionSelMask 0xE0
-#define     SAX_Ch8FunctionSelShift 5
+#define SAX_Ch8FunctionSel                      14098      // 4 Bits, Bit 7-4
+#define     SAX_Ch8FunctionSelMask 0xF0
+#define     SAX_Ch8FunctionSelShift 4
 #define SAX_Ch8Phase                            14098      // 2 Bits, Bit 1-0
 #define     SAX_Ch8PhaseMask 0x03
 #define     SAX_Ch8PhaseShift 0
@@ -4822,9 +4822,9 @@
 #define     SAX_Ch8DsSendShift 7
 #define SAX_Ch8DsChangePct                      14157      // uint8_t
 #define SAX_Ch8DsCyclic                         14158      // uint16_t
-#define SAX_Ch9FunctionSel                      14162      // 3 Bits, Bit 7-5
-#define     SAX_Ch9FunctionSelMask 0xE0
-#define     SAX_Ch9FunctionSelShift 5
+#define SAX_Ch9FunctionSel                      14162      // 4 Bits, Bit 7-4
+#define     SAX_Ch9FunctionSelMask 0xF0
+#define     SAX_Ch9FunctionSelShift 4
 #define SAX_Ch9Phase                            14162      // 2 Bits, Bit 1-0
 #define     SAX_Ch9PhaseMask 0x03
 #define     SAX_Ch9PhaseShift 0
@@ -4906,9 +4906,9 @@
 #define     SAX_Ch9DsSendShift 7
 #define SAX_Ch9DsChangePct                      14221      // uint8_t
 #define SAX_Ch9DsCyclic                         14222      // uint16_t
-#define SAX_Ch10FunctionSel                     14226      // 3 Bits, Bit 7-5
-#define     SAX_Ch10FunctionSelMask 0xE0
-#define     SAX_Ch10FunctionSelShift 5
+#define SAX_Ch10FunctionSel                     14226      // 4 Bits, Bit 7-4
+#define     SAX_Ch10FunctionSelMask 0xF0
+#define     SAX_Ch10FunctionSelShift 4
 #define SAX_Ch10Phase                           14226      // 2 Bits, Bit 1-0
 #define     SAX_Ch10PhaseMask 0x03
 #define     SAX_Ch10PhaseShift 0
@@ -4990,9 +4990,9 @@
 #define     SAX_Ch10DsSendShift 7
 #define SAX_Ch10DsChangePct                     14285      // uint8_t
 #define SAX_Ch10DsCyclic                        14286      // uint16_t
-#define SAX_Ch11FunctionSel                     14290      // 3 Bits, Bit 7-5
-#define     SAX_Ch11FunctionSelMask 0xE0
-#define     SAX_Ch11FunctionSelShift 5
+#define SAX_Ch11FunctionSel                     14290      // 4 Bits, Bit 7-4
+#define     SAX_Ch11FunctionSelMask 0xF0
+#define     SAX_Ch11FunctionSelShift 4
 #define SAX_Ch11Phase                           14290      // 2 Bits, Bit 1-0
 #define     SAX_Ch11PhaseMask 0x03
 #define     SAX_Ch11PhaseShift 0
@@ -5074,9 +5074,9 @@
 #define     SAX_Ch11DsSendShift 7
 #define SAX_Ch11DsChangePct                     14349      // uint8_t
 #define SAX_Ch11DsCyclic                        14350      // uint16_t
-#define SAX_Ch12FunctionSel                     14354      // 3 Bits, Bit 7-5
-#define     SAX_Ch12FunctionSelMask 0xE0
-#define     SAX_Ch12FunctionSelShift 5
+#define SAX_Ch12FunctionSel                     14354      // 4 Bits, Bit 7-4
+#define     SAX_Ch12FunctionSelMask 0xF0
+#define     SAX_Ch12FunctionSelShift 4
 #define SAX_Ch12Phase                           14354      // 2 Bits, Bit 1-0
 #define     SAX_Ch12PhaseMask 0x03
 #define     SAX_Ch12PhaseShift 0

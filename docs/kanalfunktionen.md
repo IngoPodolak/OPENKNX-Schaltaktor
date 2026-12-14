@@ -11,12 +11,14 @@ In der ETS gibt es **einen** Bereich „Schaltaktor“:
 | **Schalten** | 1 Kanal | „Kanal n“: Schalten, Ein-/Ausschaltverzögerung, Treppenlicht mit Vorwarnung und Nachtriggern, Sperre, Szenen, Zentral, Öffner/Schließer, Messwerte, Vorsicherung |
 | **Heizen/Kühlen (Raumregelung)** | 1 Kanal | „Kanal n: Heizen/Kühlen“: Kopplung an einen Raum der OpenKNX-Raumtemperaturregelung |
 | **Drehstrom** | 3 nebeneinanderliegende Kanäle: gewählter Kanal = L1, die zwei nächsten = L2, L3 | „Kanal n“ wie ein Schaltkanal (alle Zeitfunktionen); L2 und L3 schalten immer mit |
-| **Rollladen** / **Jalousie** | 2 Kanäle: gewählter Kanal fährt auf, der nächste ab | „Kanal n: Behang“ |
+| **Rollladen**, **Jalousie**, **Raffstore** | 2 Kanäle: gewählter Kanal fährt auf, der nächste ab (Jalousie/Raffstore mit Lamelle) | „Kanal n Rollladen: Name“ |
+| **Markise**, **Leinwand** | 2 Kanäle: gewählter Kanal fährt ein, der nächste aus | „Kanal n Markise: Name“ |
+| **Vorhang**, **Fenster / Dachfenster** | 2 Kanäle: gewählter Kanal öffnet, der nächste schließt | „Kanal n Vorhang: Name“ |
 | **nicht benutzt** (Standard) | 1 Kanal | keine (Relais bleibt aus) |
 
-Gruppen können an **jedem** Kanal beginnen (Drehstrom bis Kanal 10, Behang bis Kanal 11). Sobald eine Zeile eine Gruppe beginnt, zeigen die folgenden Zeilen „↳ Ab (zu Kanal n)“ bzw. „↳ Drehstrom L2/L3 (zu Kanal n)“ statt einer Auswahl.
+Gruppen können an **jedem** Kanal beginnen (Drehstrom bis Kanal 10, Antriebe bis Kanal 11). Sobald eine Zeile eine Gruppe beginnt, zeigen die folgenden Zeilen „↳ Ab / Ausfahren / Schließen (zu Kanal n)“ bzw. „↳ Drehstrom L2/L3 (zu Kanal n)“ statt einer Auswahl.
 
-**Bezeichnung:** Ein Name je Kanal bzw. je Gruppe: Bei Rollladen, Jalousie und Drehstrom gibt es das Namensfeld nur am ersten Kanal. Der Name steht auch im Seitentitel (z. B. „Kanal 3: Küche“) und in den Objekttexten („Küche: Auf/Ab“).
+**Bezeichnung:** Ein Name je Kanal bzw. je Gruppe: Bei Rollladen, Jalousie und Drehstrom gibt es das Namensfeld nur am ersten Kanal. Der Name steht auch im Seitentitel zusammen mit der Art (z. B. „Kanal 3 Rollladen: Küche“, ohne Namen „Kanal 3 Rollladen: ...“) und in den Objekttexten („Küche: Auf/Ab“).
 
 In der Tabelle zeigt die ETS Werte, die vom Standard abweichen, blau (ETS-Standard). „nicht benutzt“ ist der Standard und bleibt deshalb weiß.
 
@@ -76,7 +78,9 @@ Offen ist, ob die SPI-Rate (höchstens 900 kHz) und die Abtastung von V_WAVE ohn
 - Der gewählte Kanal (L1) ist der Leitkanal und wird wie ein Schaltkanal eingestellt. Zeitfunktionen, Treppenlicht, Sperre und Szenen wirken auf alle drei Kanäle; L2 und L3 haben keine eigenen Objekte.
 - **Phasenausfall melden** (Spalte in der Tabelle): Das Objekt **„Drehstrom: Phasenausfall“** (DPT 1.005) meldet eine 1, sobald an einem der drei Kanäle die Vorsicherung ausgelöst hat (keine Spannung am Kanaleingang). Bei einem Motor kann man es zum Abschalten verwenden.
 
-## Rollladen und Jalousie
+## Antriebe (Rollladen, Jalousie, Raffstore, Markise, Vorhang, Leinwand, Fenster)
+
+Alle Antriebe arbeiten gleich; die Art bestimmt Seitentitel, Texte und ob es eine Lamelle gibt (Jalousie, Raffstore). Am Bus gilt für alle: Auf bzw. 0 % = erster Kanal (auf / einfahren / öffnen), Ab bzw. 100 % = Folgekanal (ab / ausfahren / schließen).
 
 Das Kanalpaar wird als Einheit gesteuert. **Die Firmware schaltet nie beide Relais zugleich ein.** Bei einem Richtungswechsel hält sie an, wartet die Umschaltpause ab und fährt dann in die neue Richtung. Eine mechanische Verriegelung gibt es nicht. Deshalb nur Motoren mit eingebauten Endschaltern anschließen, wie es bei Rohrmotoren üblich ist.
 
@@ -92,27 +96,27 @@ Das Kanalpaar wird als Einheit gesteuert. **Die Firmware schaltet nie beide Rela
 | Windalarm, Regenalarm, Frostalarm (für alle Behänge gemeinsam) | 1.005 |
 
 **Fahrzeit:**
-- **fest eingestellt:** Fahrzeit auf und ab in Sekunden. Fahrten in die Endlage laufen um den „Nachlauf“ länger, damit der Behang sicher anschlägt.
-- **automatisch (Strommessung):** Bei jeder Fahrt bis in die Endlage misst der Messchip den Motorstrom. Fällt er für 0,8 s unter die Schwelle (Standard 50 mA), hat der Endschalter abgeschaltet: Das Relais geht sofort aus. Begann die Fahrt in der anderen Endlage, ist die Zeit gemessen und wird gespeichert (bleibt auch bei Busspannungsausfall erhalten). Fließt nach dem Start 3 s lang gar kein Strom, stand der Behang schon in der Endlage. Das Objekt „Fahrzeit messen“ startet eine **Lernfahrt**: ganz auf, ganz ab (Zeit ab), ganz auf (Zeit auf). Die eingestellten Zeiten gelten bis zur ersten Messung und als Höchstdauer (× 1,3).
+- **fest eingestellt:** Fahrzeit auf und ab in Sekunden. Fahrten in die Endlage laufen um den „Nachlauf“ länger, damit der Antrieb sicher anschlägt.
+- **automatisch (Strommessung):** Bei jeder Fahrt bis in die Endlage misst der Messchip den Motorstrom. Fällt er für 0,8 s unter die Schwelle (Standard 50 mA), hat der Endschalter abgeschaltet: Das Relais geht sofort aus. Begann die Fahrt in der anderen Endlage, ist die Zeit gemessen und wird gespeichert (bleibt auch bei Busspannungsausfall erhalten). Fließt nach dem Start 3 s lang gar kein Strom, stand der Antrieb schon in der Endlage. Das Objekt „Fahrzeit messen“ startet eine **Lernfahrt**: ganz auf, ganz ab (Zeit ab), ganz auf (Zeit auf). Die eingestellten Zeiten gelten bis zur ersten Messung und als Höchstdauer (× 1,3).
 
-**Jalousie:** Bei jeder Fahrt drehen sich zuerst die Lamellen: in der „Wendezeit“ von ganz offen auf ganz zu. Erst danach bewegt sich der Behang. Nach einer Positionsfahrt stellt die Firmware die Lamellen wieder auf den vorherigen Wert. „Stopp/Lamelle“ im Stillstand dreht um einen Lamellenschritt (Standard 200 ms).
+**Jalousie:** Bei jeder Fahrt drehen sich zuerst die Lamellen: in der „Wendezeit“ von ganz offen auf ganz zu. Erst danach bewegt sich der Antrieb. Nach einer Positionsfahrt stellt die Firmware die Lamellen wieder auf den vorherigen Wert. „Stopp/Lamelle“ im Stillstand dreht um einen Lamellenschritt (Standard 200 ms).
 
 **Lage unbekannt** (nach dem ersten Einschalten): Ein Positionsbefehl fährt zuerst ganz nach oben und dann auf das Ziel. Die Lage wird bei Busspannungsausfall gespeichert.
 
-**Sicherheit:** Sperre und Wetteralarme lösen die eingestellte Aktion aus (Auf, Ab, Stopp oder keine). Solange sie anstehen, nimmt der Behang keine Fahrbefehle an, auch nicht von der Fronttaste. Bei Busspannungsausfall hält ein fahrender Behang an (die Relais sind bistabil und würden sonst eingeschaltet bleiben). Nach Busspannungswiederkehr folgt die eingestellte Aktion.
+**Sicherheit:** Sperre und Wetteralarme lösen die eingestellte Aktion aus (Auf, Ab, Stopp oder keine). Solange sie anstehen, nimmt der Antrieb keine Fahrbefehle an, auch nicht von der Fronttaste. Bei Busspannungsausfall hält ein fahrender Antrieb an (die Relais sind bistabil und würden sonst eingeschaltet bleiben). Nach Busspannungswiederkehr folgt die eingestellte Aktion.
 
 **Notabschaltung:** Fließt bei „automatisch“ auf beiden Kanälen des Paars Strom (z. B. verschweißtes Relais), schaltet die Firmware beide aus und vergisst die Lage. Bisher steht das nur im Protokoll, ein Alarmobjekt fehlt noch.
 
 **Fronttasten:** Die Taste des Auf-Kanals fährt auf, die des Ab-Kanals ab. Während der Fahrt hält jede der beiden Tasten an.
 
-### Beschattung, Nacht, Fensterkontakt (Behang)
+### Beschattung, Nacht, Fensterkontakt (Antrieb)
 
 Dafür ist der **OpenKNX-Beschattungscontroller** (OFM-ShutterControllerModule 0.9.1) eingebaut, Bereich **„Jalousiensteuerung“**, 6 Kanäle:
 - Beschattung nach Sonnenstand (Azimut/Elevation aus Uhrzeit und Standort), Helligkeit, Temperatur, Wetter-Prognose
 - Nachtbetrieb, manueller Betrieb mit Sperre, Szenen
 - Fenster **offen / gekippt** mit Position, Lamelle und **Aussperrschutz**
 
-Auf der Behang-Seite wählt **„Jalousiensteuerung“** den Beschattungskanal (keine / Kanal 1–6). Der Behang fährt dann dessen Ausgänge Höhe, Lamelle, Auf/Ab und Stopp/Schritt, und er meldet Höhe und Lamelle an dessen Eingänge zurück. Die Kopplung läuft intern, Gruppenadressen sind dafür nicht nötig. Taster gehören dann an die Objekte **„Manuell …“** des Beschattungskanals, damit der Controller die Bedienung kennt. Die Objekte des Behangs selbst wirken weiterhin direkt.
+Auf der Antrieb-Seite wählt **„Jalousiensteuerung“** den Beschattungskanal (keine / Kanal 1–6). Der Antrieb fährt dann dessen Ausgänge Höhe, Lamelle, Auf/Ab und Stopp/Schritt, und er meldet Höhe und Lamelle an dessen Eingänge zurück. Die Kopplung läuft intern, Gruppenadressen sind dafür nicht nötig. Taster gehören dann an die Objekte **„Manuell …“** des Beschattungskanals, damit der Controller die Bedienung kennt. Die Objekte des Antriebs selbst wirken weiterhin direkt.
 
 ## Heizen/Kühlen (Raumregelung)
 
@@ -134,7 +138,7 @@ Dafür werden die vorhandenen **Funktionsblöcke** genutzt (Bereich „Funktions
 | --- | --- |
 | ETS: Parameter und Objekte | `firmware/app/Kanalfunktionen.share.xml` (Modul SAX) |
 | ETS: Tabelle und Kanalseiten | `firmware/app/Kanalfunktionen.zuordnung.xml`, `Kanalfunktionen.kanal.xml`; `firmware/app/swa_einbinden.py` setzt sie in den Bereich „Schaltaktor“ ein (ruft `setup.sh` auf). Alle drei Dateien erzeugt `firmware/app/gen_kanalfunktionen.py` |
-| Steuerung | `firmware/app/SaxModule.h/.cpp` (Behang, Thermostat, Drehstrom, Leistung je Phase), Konsolenbefehl `sax` |
+| Steuerung | `firmware/app/SaxModule.h/.cpp` (Antrieb, Thermostat, Drehstrom, Leistung je Phase), Konsolenbefehl `sax` |
 | Anpassung OFM-SwitchActuator | `firmware/patches/OFM-SwitchActuator.patch`: Kanäle mit anderer Funktion nehmen keine Schaltbefehle an. Sie werden über `driveRelay()` geschaltet und messen auch ohne die Einstellung „Messung“. Messwerte und Zustand der Vorsicherung sind abfragbar |
 
 Am Rechner übersetzt; ETS-Applikation ohne Fehler (OpenKNXproducer). **An einem Gerät noch nicht erprobt.** Was vor dem Einsatz am Muster geprüft werden muss:

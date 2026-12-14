@@ -9,7 +9,7 @@ einzigen Bereich "Schaltaktor" zeigt: Allgemein, Kanalzuordnung, dann je Kanal d
     Schaltkanal / Drehstrom L1  -> bisherige Schaltkanal-Seite + Unterseite "Erweitert", "Kanal aktiv" = 1
     Option "Nur messen" (Schalten, Drehstrom): Schaltfunktionen, Status, Verhalten, Treppenlicht, Szenen ausgegraut
     Thermostat                  -> Thermostat-Seite, Schaltkanal aus
-    Rollladen / Jalousie        -> Behang-Seite, Schaltkanal aus
+    Antriebe (Rollladen, Jalousie, Raffstore, Markise, Vorhang, Leinwand, Fenster) -> Antriebsseite, Schaltkanal aus
     Ab-Kanal, L2, L3, unbenutzt -> keine Seite, Schaltkanal aus
   Die Auswahl "Kanalaktivität" und die festen Dreiergruppen des Schaltkanals entfallen (ergibt sich aus der Tabelle).
   Kanalnummern als Zahl (%C%) statt Buchstabe (%Z%).
@@ -139,7 +139,7 @@ if MARK not in t:
            ind + '  <when test="0 2 9">', ind + "    " + on] + swa_block + [
            ind + '  </when>',
            ind + '  <when test="1">', ind + "    " + off, thermo, ind + '  </when>',
-           ind + '  <when test="3 4">', ind + "    " + off, behang, ind + '  </when>',
+           ind + '  <when test="3 4 10 11 12 13 14">', ind + "    " + off, behang, ind + '  </when>',
            ind + '  <when test="5 6 7 8">', ind + "    " + off, ind + '  </when>',
            ind + '</choose>']
     L = L[:s0] + new + L[e0 + 1:]

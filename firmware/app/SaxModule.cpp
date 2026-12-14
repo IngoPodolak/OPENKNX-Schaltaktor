@@ -46,9 +46,11 @@ void SaxModule::loadConfig()
     {
         uint8_t sel = PBITS(FunctionSel, ch);
         _head[ch] = ch;
-        if ((sel == SAX_SHUTTER || sel == SAX_BLIND) && ch + 1 < CH)
+        const bool slat = (sel == SAX_BLIND || sel == SAX_RAFFSTORE);
+        const bool drive = slat || sel == SAX_SHUTTER || (sel >= SAX_AWNING && sel <= SAX_WINDOW);
+        if (drive && ch + 1 < CH)
         {
-            _func[ch] = sel;
+            _func[ch] = slat ? SAX_BLIND : SAX_SHUTTER;
             _func[ch + 1] = SAX_DOWN;
             _head[ch + 1] = ch;
             ch += 2;
@@ -511,7 +513,7 @@ void SaxModule::blindLoop(uint8_t h)
         const float thr = PBYTE(CurrentThreshold, up) * 0.01f;
         if (swa(up)->getCurrent() >= thr && swa(up + 1)->getCurrent() >= thr)
         {
-            logErrorP("Behang %u/%u: Strom auf beiden Richtungen, Notabschaltung", up + 1, up + 2);
+            logErrorP("Antrieb %u/%u: Strom auf beiden Richtungen, Notabschaltung", up + 1, up + 2);
             b.learnStep = 0;
             b.pendingPos = -1;
             b.slatAfter = -1;
@@ -551,7 +553,7 @@ void SaxModule::blindLoop(uint8_t h)
                                 b.learnedDown = t;
                             else
                                 b.learnedUp = t;
-                            logInfoP("Behang %u/%u: Fahrzeit %s %.1f s gemessen", up + 1, up + 2, b.dir > 0 ? "ab" : "auf", t);
+                            logInfoP("Antrieb %u/%u: Fahrzeit %s %.1f s gemessen", up + 1, up + 2, b.dir > 0 ? "ab" : "auf", t);
                         }
                     }
                 }
@@ -594,7 +596,7 @@ void SaxModule::blindLoop(uint8_t h)
             return;
         }
         b.learnStep = 0;
-        logInfoP("Behang %u/%u: Lernfahrt fertig, auf %.1f s, ab %.1f s", up + 1, up + 2, b.learnedUp, b.learnedDown);
+        logInfoP("Antrieb %u/%u: Lernfahrt fertig, auf %.1f s, ab %.1f s", up + 1, up + 2, b.learnedUp, b.learnedDown);
     }
 
     // nach Referenzfahrt das eigentliche Ziel anfahren
@@ -685,7 +687,7 @@ void SaxModule::evaluateAlarms()
         if (a == b.alarm)
             continue;
         b.alarm = a;
-        logInfoP("Behang %u/%u: Wetteralarm %s", ch + 1, ch + 2, a ? "ein" : "aus");
+        logInfoP("Antrieb %u/%u: Wetteralarm %s", ch + 1, ch + 2, a ? "ein" : "aus");
         if (a)
             blindAction(h, PBITS(AlarmAction, ch));
     }

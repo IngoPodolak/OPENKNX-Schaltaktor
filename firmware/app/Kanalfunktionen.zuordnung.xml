@@ -4,7 +4,7 @@
   <ManufacturerData><Manufacturer><ApplicationPrograms><ApplicationProgram><Dynamic><ChannelIndependentBlock>
               <ParameterBlock Id="%AID%_PB-nnn" Name="SaxAssign" Text="Kanalzuordnung" Icon="format-list-bulleted" ShowInComObjectTree="true">
                 <ParameterSeparator Id="%AID%_PS-nnn" Text="Funktion je Kanal" UIHint="Headline" />
-                <ParameterSeparator Id="%AID%_PS-nnn" Text="Aus der Funktion ergeben sich die Kanalseiten. Rollladen und Jalousie belegen zwei Kanäle (gewählter Kanal fährt auf, der nächste ab), Drehstrom drei (gewählter Kanal = L1, wird wie Schalten eingestellt; die zwei nächsten schalten immer mit). Thermostat: Zweipunktregler, der Kanal schaltet selbst nach Ist- und Sollwert." UIHint="Information" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Aus der Funktion ergeben sich die Kanalseiten. Antriebe (Rollladen, Jalousie, Raffstore, Markise, Vorhang, Leinwand, Fenster) belegen zwei Kanäle (gewählter Kanal fährt auf bzw. ein/öffnet, der nächste ab bzw. aus/schließt), Drehstrom drei (gewählter Kanal = L1, wird wie Schalten eingestellt; die zwei nächsten schalten immer mit). Thermostat: Zweipunktregler, der Kanal schaltet selbst nach Ist- und Sollwert." UIHint="Information" />
                 <ParameterBlock Id="%AID%_PB-nnn" Inline="true" Layout="Grid">
                   <Rows><Row Id="%AID%_PB-nnn_R-1" Name="Row1" /><Row Id="%AID%_PB-nnn_R-2" Name="Row2" /><Row Id="%AID%_PB-nnn_R-3" Name="Row3" /><Row Id="%AID%_PB-nnn_R-4" Name="Row4" /><Row Id="%AID%_PB-nnn_R-5" Name="Row5" /><Row Id="%AID%_PB-nnn_R-6" Name="Row6" /><Row Id="%AID%_PB-nnn_R-7" Name="Row7" /><Row Id="%AID%_PB-nnn_R-8" Name="Row8" /><Row Id="%AID%_PB-nnn_R-9" Name="Row9" /><Row Id="%AID%_PB-nnn_R-10" Name="Row10" /><Row Id="%AID%_PB-nnn_R-11" Name="Row11" /><Row Id="%AID%_PB-nnn_R-12" Name="Row12" /><Row Id="%AID%_PB-nnn_R-13" Name="Row13" /></Rows>
                   <Columns>
@@ -48,6 +48,26 @@
 <Assign TargetParamRefRef="%AID%_UP-4001004_R-400100401" Value="4" />
 <ParameterRefRef RefId="%AID%_UP-4001003_R-400100301" Cell="2,4" />
 </when>
+<when test="10">
+<Assign TargetParamRefRef="%AID%_UP-4001004_R-400100401" Value="10" />
+<ParameterRefRef RefId="%AID%_UP-4001003_R-400100301" Cell="2,4" />
+</when>
+<when test="11">
+<Assign TargetParamRefRef="%AID%_UP-4001004_R-400100401" Value="11" />
+<ParameterRefRef RefId="%AID%_UP-4001003_R-400100301" Cell="2,4" />
+</when>
+<when test="12">
+<Assign TargetParamRefRef="%AID%_UP-4001004_R-400100401" Value="12" />
+<ParameterRefRef RefId="%AID%_UP-4001003_R-400100301" Cell="2,4" />
+</when>
+<when test="13">
+<Assign TargetParamRefRef="%AID%_UP-4001004_R-400100401" Value="13" />
+<ParameterRefRef RefId="%AID%_UP-4001003_R-400100301" Cell="2,4" />
+</when>
+<when test="14">
+<Assign TargetParamRefRef="%AID%_UP-4001004_R-400100401" Value="14" />
+<ParameterRefRef RefId="%AID%_UP-4001003_R-400100301" Cell="2,4" />
+</when>
 </choose>
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal 2" Cell="3,1" />
 <choose ParamRefId="%AID%_UP-4001004_R-400100401">
@@ -56,8 +76,38 @@
 <Assign TargetParamRefRef="%AID%_UP-4002004_R-400200401" Value="6" />
 <ParameterRefRef RefId="%AID%_UP-4002003_R-400200301" Cell="3,4" />
 </when>
-<when test="3 4">
+<when test="3">
 <ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 1)" Cell="3,3" />
+<Assign TargetParamRefRef="%AID%_UP-4002004_R-400200401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4002003_R-400200301" Cell="3,4" />
+</when>
+<when test="4">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 1)" Cell="3,3" />
+<Assign TargetParamRefRef="%AID%_UP-4002004_R-400200401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4002003_R-400200301" Cell="3,4" />
+</when>
+<when test="10">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 1)" Cell="3,3" />
+<Assign TargetParamRefRef="%AID%_UP-4002004_R-400200401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4002003_R-400200301" Cell="3,4" />
+</when>
+<when test="11">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 1)" Cell="3,3" />
+<Assign TargetParamRefRef="%AID%_UP-4002004_R-400200401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4002003_R-400200301" Cell="3,4" />
+</when>
+<when test="12">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 1)" Cell="3,3" />
+<Assign TargetParamRefRef="%AID%_UP-4002004_R-400200401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4002003_R-400200301" Cell="3,4" />
+</when>
+<when test="13">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 1)" Cell="3,3" />
+<Assign TargetParamRefRef="%AID%_UP-4002004_R-400200401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4002003_R-400200301" Cell="3,4" />
+</when>
+<when test="14">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 1)" Cell="3,3" />
 <Assign TargetParamRefRef="%AID%_UP-4002004_R-400200401" Value="5" />
 <ParameterRefRef RefId="%AID%_UP-4002003_R-400200301" Cell="3,4" />
 </when>
@@ -90,6 +140,26 @@
 <Assign TargetParamRefRef="%AID%_UP-4002004_R-400200401" Value="4" />
 <ParameterRefRef RefId="%AID%_UP-4002003_R-400200301" Cell="3,4" />
 </when>
+<when test="10">
+<Assign TargetParamRefRef="%AID%_UP-4002004_R-400200401" Value="10" />
+<ParameterRefRef RefId="%AID%_UP-4002003_R-400200301" Cell="3,4" />
+</when>
+<when test="11">
+<Assign TargetParamRefRef="%AID%_UP-4002004_R-400200401" Value="11" />
+<ParameterRefRef RefId="%AID%_UP-4002003_R-400200301" Cell="3,4" />
+</when>
+<when test="12">
+<Assign TargetParamRefRef="%AID%_UP-4002004_R-400200401" Value="12" />
+<ParameterRefRef RefId="%AID%_UP-4002003_R-400200301" Cell="3,4" />
+</when>
+<when test="13">
+<Assign TargetParamRefRef="%AID%_UP-4002004_R-400200401" Value="13" />
+<ParameterRefRef RefId="%AID%_UP-4002003_R-400200301" Cell="3,4" />
+</when>
+<when test="14">
+<Assign TargetParamRefRef="%AID%_UP-4002004_R-400200401" Value="14" />
+<ParameterRefRef RefId="%AID%_UP-4002003_R-400200301" Cell="3,4" />
+</when>
 </choose>
 </when></choose>
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal 3" Cell="4,1" />
@@ -104,8 +174,38 @@
 <Assign TargetParamRefRef="%AID%_UP-4003004_R-400300401" Value="8" />
 <ParameterRefRef RefId="%AID%_UP-4003003_R-400300301" Cell="4,4" />
 </when>
-<when test="3 4">
+<when test="3">
 <ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 2)" Cell="4,3" />
+<Assign TargetParamRefRef="%AID%_UP-4003004_R-400300401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4003003_R-400300301" Cell="4,4" />
+</when>
+<when test="4">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 2)" Cell="4,3" />
+<Assign TargetParamRefRef="%AID%_UP-4003004_R-400300401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4003003_R-400300301" Cell="4,4" />
+</when>
+<when test="10">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 2)" Cell="4,3" />
+<Assign TargetParamRefRef="%AID%_UP-4003004_R-400300401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4003003_R-400300301" Cell="4,4" />
+</when>
+<when test="11">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 2)" Cell="4,3" />
+<Assign TargetParamRefRef="%AID%_UP-4003004_R-400300401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4003003_R-400300301" Cell="4,4" />
+</when>
+<when test="12">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 2)" Cell="4,3" />
+<Assign TargetParamRefRef="%AID%_UP-4003004_R-400300401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4003003_R-400300301" Cell="4,4" />
+</when>
+<when test="13">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 2)" Cell="4,3" />
+<Assign TargetParamRefRef="%AID%_UP-4003004_R-400300401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4003003_R-400300301" Cell="4,4" />
+</when>
+<when test="14">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 2)" Cell="4,3" />
 <Assign TargetParamRefRef="%AID%_UP-4003004_R-400300401" Value="5" />
 <ParameterRefRef RefId="%AID%_UP-4003003_R-400300301" Cell="4,4" />
 </when>
@@ -138,6 +238,26 @@
 <Assign TargetParamRefRef="%AID%_UP-4003004_R-400300401" Value="4" />
 <ParameterRefRef RefId="%AID%_UP-4003003_R-400300301" Cell="4,4" />
 </when>
+<when test="10">
+<Assign TargetParamRefRef="%AID%_UP-4003004_R-400300401" Value="10" />
+<ParameterRefRef RefId="%AID%_UP-4003003_R-400300301" Cell="4,4" />
+</when>
+<when test="11">
+<Assign TargetParamRefRef="%AID%_UP-4003004_R-400300401" Value="11" />
+<ParameterRefRef RefId="%AID%_UP-4003003_R-400300301" Cell="4,4" />
+</when>
+<when test="12">
+<Assign TargetParamRefRef="%AID%_UP-4003004_R-400300401" Value="12" />
+<ParameterRefRef RefId="%AID%_UP-4003003_R-400300301" Cell="4,4" />
+</when>
+<when test="13">
+<Assign TargetParamRefRef="%AID%_UP-4003004_R-400300401" Value="13" />
+<ParameterRefRef RefId="%AID%_UP-4003003_R-400300301" Cell="4,4" />
+</when>
+<when test="14">
+<Assign TargetParamRefRef="%AID%_UP-4003004_R-400300401" Value="14" />
+<ParameterRefRef RefId="%AID%_UP-4003003_R-400300301" Cell="4,4" />
+</when>
 </choose>
 </when></choose>
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal 4" Cell="5,1" />
@@ -152,8 +272,38 @@
 <Assign TargetParamRefRef="%AID%_UP-4004004_R-400400401" Value="8" />
 <ParameterRefRef RefId="%AID%_UP-4004003_R-400400301" Cell="5,4" />
 </when>
-<when test="3 4">
+<when test="3">
 <ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 3)" Cell="5,3" />
+<Assign TargetParamRefRef="%AID%_UP-4004004_R-400400401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4004003_R-400400301" Cell="5,4" />
+</when>
+<when test="4">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 3)" Cell="5,3" />
+<Assign TargetParamRefRef="%AID%_UP-4004004_R-400400401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4004003_R-400400301" Cell="5,4" />
+</when>
+<when test="10">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 3)" Cell="5,3" />
+<Assign TargetParamRefRef="%AID%_UP-4004004_R-400400401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4004003_R-400400301" Cell="5,4" />
+</when>
+<when test="11">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 3)" Cell="5,3" />
+<Assign TargetParamRefRef="%AID%_UP-4004004_R-400400401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4004003_R-400400301" Cell="5,4" />
+</when>
+<when test="12">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 3)" Cell="5,3" />
+<Assign TargetParamRefRef="%AID%_UP-4004004_R-400400401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4004003_R-400400301" Cell="5,4" />
+</when>
+<when test="13">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 3)" Cell="5,3" />
+<Assign TargetParamRefRef="%AID%_UP-4004004_R-400400401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4004003_R-400400301" Cell="5,4" />
+</when>
+<when test="14">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 3)" Cell="5,3" />
 <Assign TargetParamRefRef="%AID%_UP-4004004_R-400400401" Value="5" />
 <ParameterRefRef RefId="%AID%_UP-4004003_R-400400301" Cell="5,4" />
 </when>
@@ -186,6 +336,26 @@
 <Assign TargetParamRefRef="%AID%_UP-4004004_R-400400401" Value="4" />
 <ParameterRefRef RefId="%AID%_UP-4004003_R-400400301" Cell="5,4" />
 </when>
+<when test="10">
+<Assign TargetParamRefRef="%AID%_UP-4004004_R-400400401" Value="10" />
+<ParameterRefRef RefId="%AID%_UP-4004003_R-400400301" Cell="5,4" />
+</when>
+<when test="11">
+<Assign TargetParamRefRef="%AID%_UP-4004004_R-400400401" Value="11" />
+<ParameterRefRef RefId="%AID%_UP-4004003_R-400400301" Cell="5,4" />
+</when>
+<when test="12">
+<Assign TargetParamRefRef="%AID%_UP-4004004_R-400400401" Value="12" />
+<ParameterRefRef RefId="%AID%_UP-4004003_R-400400301" Cell="5,4" />
+</when>
+<when test="13">
+<Assign TargetParamRefRef="%AID%_UP-4004004_R-400400401" Value="13" />
+<ParameterRefRef RefId="%AID%_UP-4004003_R-400400301" Cell="5,4" />
+</when>
+<when test="14">
+<Assign TargetParamRefRef="%AID%_UP-4004004_R-400400401" Value="14" />
+<ParameterRefRef RefId="%AID%_UP-4004003_R-400400301" Cell="5,4" />
+</when>
 </choose>
 </when></choose>
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal 5" Cell="6,1" />
@@ -200,8 +370,38 @@
 <Assign TargetParamRefRef="%AID%_UP-4005004_R-400500401" Value="8" />
 <ParameterRefRef RefId="%AID%_UP-4005003_R-400500301" Cell="6,4" />
 </when>
-<when test="3 4">
+<when test="3">
 <ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 4)" Cell="6,3" />
+<Assign TargetParamRefRef="%AID%_UP-4005004_R-400500401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4005003_R-400500301" Cell="6,4" />
+</when>
+<when test="4">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 4)" Cell="6,3" />
+<Assign TargetParamRefRef="%AID%_UP-4005004_R-400500401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4005003_R-400500301" Cell="6,4" />
+</when>
+<when test="10">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 4)" Cell="6,3" />
+<Assign TargetParamRefRef="%AID%_UP-4005004_R-400500401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4005003_R-400500301" Cell="6,4" />
+</when>
+<when test="11">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 4)" Cell="6,3" />
+<Assign TargetParamRefRef="%AID%_UP-4005004_R-400500401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4005003_R-400500301" Cell="6,4" />
+</when>
+<when test="12">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 4)" Cell="6,3" />
+<Assign TargetParamRefRef="%AID%_UP-4005004_R-400500401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4005003_R-400500301" Cell="6,4" />
+</when>
+<when test="13">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 4)" Cell="6,3" />
+<Assign TargetParamRefRef="%AID%_UP-4005004_R-400500401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4005003_R-400500301" Cell="6,4" />
+</when>
+<when test="14">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 4)" Cell="6,3" />
 <Assign TargetParamRefRef="%AID%_UP-4005004_R-400500401" Value="5" />
 <ParameterRefRef RefId="%AID%_UP-4005003_R-400500301" Cell="6,4" />
 </when>
@@ -234,6 +434,26 @@
 <Assign TargetParamRefRef="%AID%_UP-4005004_R-400500401" Value="4" />
 <ParameterRefRef RefId="%AID%_UP-4005003_R-400500301" Cell="6,4" />
 </when>
+<when test="10">
+<Assign TargetParamRefRef="%AID%_UP-4005004_R-400500401" Value="10" />
+<ParameterRefRef RefId="%AID%_UP-4005003_R-400500301" Cell="6,4" />
+</when>
+<when test="11">
+<Assign TargetParamRefRef="%AID%_UP-4005004_R-400500401" Value="11" />
+<ParameterRefRef RefId="%AID%_UP-4005003_R-400500301" Cell="6,4" />
+</when>
+<when test="12">
+<Assign TargetParamRefRef="%AID%_UP-4005004_R-400500401" Value="12" />
+<ParameterRefRef RefId="%AID%_UP-4005003_R-400500301" Cell="6,4" />
+</when>
+<when test="13">
+<Assign TargetParamRefRef="%AID%_UP-4005004_R-400500401" Value="13" />
+<ParameterRefRef RefId="%AID%_UP-4005003_R-400500301" Cell="6,4" />
+</when>
+<when test="14">
+<Assign TargetParamRefRef="%AID%_UP-4005004_R-400500401" Value="14" />
+<ParameterRefRef RefId="%AID%_UP-4005003_R-400500301" Cell="6,4" />
+</when>
 </choose>
 </when></choose>
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal 6" Cell="7,1" />
@@ -248,8 +468,38 @@
 <Assign TargetParamRefRef="%AID%_UP-4006004_R-400600401" Value="8" />
 <ParameterRefRef RefId="%AID%_UP-4006003_R-400600301" Cell="7,4" />
 </when>
-<when test="3 4">
+<when test="3">
 <ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 5)" Cell="7,3" />
+<Assign TargetParamRefRef="%AID%_UP-4006004_R-400600401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4006003_R-400600301" Cell="7,4" />
+</when>
+<when test="4">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 5)" Cell="7,3" />
+<Assign TargetParamRefRef="%AID%_UP-4006004_R-400600401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4006003_R-400600301" Cell="7,4" />
+</when>
+<when test="10">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 5)" Cell="7,3" />
+<Assign TargetParamRefRef="%AID%_UP-4006004_R-400600401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4006003_R-400600301" Cell="7,4" />
+</when>
+<when test="11">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 5)" Cell="7,3" />
+<Assign TargetParamRefRef="%AID%_UP-4006004_R-400600401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4006003_R-400600301" Cell="7,4" />
+</when>
+<when test="12">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 5)" Cell="7,3" />
+<Assign TargetParamRefRef="%AID%_UP-4006004_R-400600401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4006003_R-400600301" Cell="7,4" />
+</when>
+<when test="13">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 5)" Cell="7,3" />
+<Assign TargetParamRefRef="%AID%_UP-4006004_R-400600401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4006003_R-400600301" Cell="7,4" />
+</when>
+<when test="14">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 5)" Cell="7,3" />
 <Assign TargetParamRefRef="%AID%_UP-4006004_R-400600401" Value="5" />
 <ParameterRefRef RefId="%AID%_UP-4006003_R-400600301" Cell="7,4" />
 </when>
@@ -282,6 +532,26 @@
 <Assign TargetParamRefRef="%AID%_UP-4006004_R-400600401" Value="4" />
 <ParameterRefRef RefId="%AID%_UP-4006003_R-400600301" Cell="7,4" />
 </when>
+<when test="10">
+<Assign TargetParamRefRef="%AID%_UP-4006004_R-400600401" Value="10" />
+<ParameterRefRef RefId="%AID%_UP-4006003_R-400600301" Cell="7,4" />
+</when>
+<when test="11">
+<Assign TargetParamRefRef="%AID%_UP-4006004_R-400600401" Value="11" />
+<ParameterRefRef RefId="%AID%_UP-4006003_R-400600301" Cell="7,4" />
+</when>
+<when test="12">
+<Assign TargetParamRefRef="%AID%_UP-4006004_R-400600401" Value="12" />
+<ParameterRefRef RefId="%AID%_UP-4006003_R-400600301" Cell="7,4" />
+</when>
+<when test="13">
+<Assign TargetParamRefRef="%AID%_UP-4006004_R-400600401" Value="13" />
+<ParameterRefRef RefId="%AID%_UP-4006003_R-400600301" Cell="7,4" />
+</when>
+<when test="14">
+<Assign TargetParamRefRef="%AID%_UP-4006004_R-400600401" Value="14" />
+<ParameterRefRef RefId="%AID%_UP-4006003_R-400600301" Cell="7,4" />
+</when>
 </choose>
 </when></choose>
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal 7" Cell="8,1" />
@@ -296,8 +566,38 @@
 <Assign TargetParamRefRef="%AID%_UP-4007004_R-400700401" Value="8" />
 <ParameterRefRef RefId="%AID%_UP-4007003_R-400700301" Cell="8,4" />
 </when>
-<when test="3 4">
+<when test="3">
 <ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 6)" Cell="8,3" />
+<Assign TargetParamRefRef="%AID%_UP-4007004_R-400700401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4007003_R-400700301" Cell="8,4" />
+</when>
+<when test="4">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 6)" Cell="8,3" />
+<Assign TargetParamRefRef="%AID%_UP-4007004_R-400700401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4007003_R-400700301" Cell="8,4" />
+</when>
+<when test="10">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 6)" Cell="8,3" />
+<Assign TargetParamRefRef="%AID%_UP-4007004_R-400700401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4007003_R-400700301" Cell="8,4" />
+</when>
+<when test="11">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 6)" Cell="8,3" />
+<Assign TargetParamRefRef="%AID%_UP-4007004_R-400700401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4007003_R-400700301" Cell="8,4" />
+</when>
+<when test="12">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 6)" Cell="8,3" />
+<Assign TargetParamRefRef="%AID%_UP-4007004_R-400700401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4007003_R-400700301" Cell="8,4" />
+</when>
+<when test="13">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 6)" Cell="8,3" />
+<Assign TargetParamRefRef="%AID%_UP-4007004_R-400700401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4007003_R-400700301" Cell="8,4" />
+</when>
+<when test="14">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 6)" Cell="8,3" />
 <Assign TargetParamRefRef="%AID%_UP-4007004_R-400700401" Value="5" />
 <ParameterRefRef RefId="%AID%_UP-4007003_R-400700301" Cell="8,4" />
 </when>
@@ -330,6 +630,26 @@
 <Assign TargetParamRefRef="%AID%_UP-4007004_R-400700401" Value="4" />
 <ParameterRefRef RefId="%AID%_UP-4007003_R-400700301" Cell="8,4" />
 </when>
+<when test="10">
+<Assign TargetParamRefRef="%AID%_UP-4007004_R-400700401" Value="10" />
+<ParameterRefRef RefId="%AID%_UP-4007003_R-400700301" Cell="8,4" />
+</when>
+<when test="11">
+<Assign TargetParamRefRef="%AID%_UP-4007004_R-400700401" Value="11" />
+<ParameterRefRef RefId="%AID%_UP-4007003_R-400700301" Cell="8,4" />
+</when>
+<when test="12">
+<Assign TargetParamRefRef="%AID%_UP-4007004_R-400700401" Value="12" />
+<ParameterRefRef RefId="%AID%_UP-4007003_R-400700301" Cell="8,4" />
+</when>
+<when test="13">
+<Assign TargetParamRefRef="%AID%_UP-4007004_R-400700401" Value="13" />
+<ParameterRefRef RefId="%AID%_UP-4007003_R-400700301" Cell="8,4" />
+</when>
+<when test="14">
+<Assign TargetParamRefRef="%AID%_UP-4007004_R-400700401" Value="14" />
+<ParameterRefRef RefId="%AID%_UP-4007003_R-400700301" Cell="8,4" />
+</when>
 </choose>
 </when></choose>
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal 8" Cell="9,1" />
@@ -344,8 +664,38 @@
 <Assign TargetParamRefRef="%AID%_UP-4008004_R-400800401" Value="8" />
 <ParameterRefRef RefId="%AID%_UP-4008003_R-400800301" Cell="9,4" />
 </when>
-<when test="3 4">
+<when test="3">
 <ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 7)" Cell="9,3" />
+<Assign TargetParamRefRef="%AID%_UP-4008004_R-400800401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4008003_R-400800301" Cell="9,4" />
+</when>
+<when test="4">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 7)" Cell="9,3" />
+<Assign TargetParamRefRef="%AID%_UP-4008004_R-400800401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4008003_R-400800301" Cell="9,4" />
+</when>
+<when test="10">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 7)" Cell="9,3" />
+<Assign TargetParamRefRef="%AID%_UP-4008004_R-400800401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4008003_R-400800301" Cell="9,4" />
+</when>
+<when test="11">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 7)" Cell="9,3" />
+<Assign TargetParamRefRef="%AID%_UP-4008004_R-400800401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4008003_R-400800301" Cell="9,4" />
+</when>
+<when test="12">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 7)" Cell="9,3" />
+<Assign TargetParamRefRef="%AID%_UP-4008004_R-400800401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4008003_R-400800301" Cell="9,4" />
+</when>
+<when test="13">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 7)" Cell="9,3" />
+<Assign TargetParamRefRef="%AID%_UP-4008004_R-400800401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4008003_R-400800301" Cell="9,4" />
+</when>
+<when test="14">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 7)" Cell="9,3" />
 <Assign TargetParamRefRef="%AID%_UP-4008004_R-400800401" Value="5" />
 <ParameterRefRef RefId="%AID%_UP-4008003_R-400800301" Cell="9,4" />
 </when>
@@ -378,6 +728,26 @@
 <Assign TargetParamRefRef="%AID%_UP-4008004_R-400800401" Value="4" />
 <ParameterRefRef RefId="%AID%_UP-4008003_R-400800301" Cell="9,4" />
 </when>
+<when test="10">
+<Assign TargetParamRefRef="%AID%_UP-4008004_R-400800401" Value="10" />
+<ParameterRefRef RefId="%AID%_UP-4008003_R-400800301" Cell="9,4" />
+</when>
+<when test="11">
+<Assign TargetParamRefRef="%AID%_UP-4008004_R-400800401" Value="11" />
+<ParameterRefRef RefId="%AID%_UP-4008003_R-400800301" Cell="9,4" />
+</when>
+<when test="12">
+<Assign TargetParamRefRef="%AID%_UP-4008004_R-400800401" Value="12" />
+<ParameterRefRef RefId="%AID%_UP-4008003_R-400800301" Cell="9,4" />
+</when>
+<when test="13">
+<Assign TargetParamRefRef="%AID%_UP-4008004_R-400800401" Value="13" />
+<ParameterRefRef RefId="%AID%_UP-4008003_R-400800301" Cell="9,4" />
+</when>
+<when test="14">
+<Assign TargetParamRefRef="%AID%_UP-4008004_R-400800401" Value="14" />
+<ParameterRefRef RefId="%AID%_UP-4008003_R-400800301" Cell="9,4" />
+</when>
 </choose>
 </when></choose>
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal 9" Cell="10,1" />
@@ -392,8 +762,38 @@
 <Assign TargetParamRefRef="%AID%_UP-4009004_R-400900401" Value="8" />
 <ParameterRefRef RefId="%AID%_UP-4009003_R-400900301" Cell="10,4" />
 </when>
-<when test="3 4">
+<when test="3">
 <ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 8)" Cell="10,3" />
+<Assign TargetParamRefRef="%AID%_UP-4009004_R-400900401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4009003_R-400900301" Cell="10,4" />
+</when>
+<when test="4">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 8)" Cell="10,3" />
+<Assign TargetParamRefRef="%AID%_UP-4009004_R-400900401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4009003_R-400900301" Cell="10,4" />
+</when>
+<when test="10">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 8)" Cell="10,3" />
+<Assign TargetParamRefRef="%AID%_UP-4009004_R-400900401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4009003_R-400900301" Cell="10,4" />
+</when>
+<when test="11">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 8)" Cell="10,3" />
+<Assign TargetParamRefRef="%AID%_UP-4009004_R-400900401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4009003_R-400900301" Cell="10,4" />
+</when>
+<when test="12">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 8)" Cell="10,3" />
+<Assign TargetParamRefRef="%AID%_UP-4009004_R-400900401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4009003_R-400900301" Cell="10,4" />
+</when>
+<when test="13">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 8)" Cell="10,3" />
+<Assign TargetParamRefRef="%AID%_UP-4009004_R-400900401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4009003_R-400900301" Cell="10,4" />
+</when>
+<when test="14">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 8)" Cell="10,3" />
 <Assign TargetParamRefRef="%AID%_UP-4009004_R-400900401" Value="5" />
 <ParameterRefRef RefId="%AID%_UP-4009003_R-400900301" Cell="10,4" />
 </when>
@@ -426,6 +826,26 @@
 <Assign TargetParamRefRef="%AID%_UP-4009004_R-400900401" Value="4" />
 <ParameterRefRef RefId="%AID%_UP-4009003_R-400900301" Cell="10,4" />
 </when>
+<when test="10">
+<Assign TargetParamRefRef="%AID%_UP-4009004_R-400900401" Value="10" />
+<ParameterRefRef RefId="%AID%_UP-4009003_R-400900301" Cell="10,4" />
+</when>
+<when test="11">
+<Assign TargetParamRefRef="%AID%_UP-4009004_R-400900401" Value="11" />
+<ParameterRefRef RefId="%AID%_UP-4009003_R-400900301" Cell="10,4" />
+</when>
+<when test="12">
+<Assign TargetParamRefRef="%AID%_UP-4009004_R-400900401" Value="12" />
+<ParameterRefRef RefId="%AID%_UP-4009003_R-400900301" Cell="10,4" />
+</when>
+<when test="13">
+<Assign TargetParamRefRef="%AID%_UP-4009004_R-400900401" Value="13" />
+<ParameterRefRef RefId="%AID%_UP-4009003_R-400900301" Cell="10,4" />
+</when>
+<when test="14">
+<Assign TargetParamRefRef="%AID%_UP-4009004_R-400900401" Value="14" />
+<ParameterRefRef RefId="%AID%_UP-4009003_R-400900301" Cell="10,4" />
+</when>
 </choose>
 </when></choose>
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal 10" Cell="11,1" />
@@ -440,8 +860,38 @@
 <Assign TargetParamRefRef="%AID%_UP-4010004_R-401000401" Value="8" />
 <ParameterRefRef RefId="%AID%_UP-4010003_R-401000301" Cell="11,4" />
 </when>
-<when test="3 4">
+<when test="3">
 <ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 9)" Cell="11,3" />
+<Assign TargetParamRefRef="%AID%_UP-4010004_R-401000401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4010003_R-401000301" Cell="11,4" />
+</when>
+<when test="4">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 9)" Cell="11,3" />
+<Assign TargetParamRefRef="%AID%_UP-4010004_R-401000401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4010003_R-401000301" Cell="11,4" />
+</when>
+<when test="10">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 9)" Cell="11,3" />
+<Assign TargetParamRefRef="%AID%_UP-4010004_R-401000401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4010003_R-401000301" Cell="11,4" />
+</when>
+<when test="11">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 9)" Cell="11,3" />
+<Assign TargetParamRefRef="%AID%_UP-4010004_R-401000401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4010003_R-401000301" Cell="11,4" />
+</when>
+<when test="12">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 9)" Cell="11,3" />
+<Assign TargetParamRefRef="%AID%_UP-4010004_R-401000401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4010003_R-401000301" Cell="11,4" />
+</when>
+<when test="13">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 9)" Cell="11,3" />
+<Assign TargetParamRefRef="%AID%_UP-4010004_R-401000401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4010003_R-401000301" Cell="11,4" />
+</when>
+<when test="14">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 9)" Cell="11,3" />
 <Assign TargetParamRefRef="%AID%_UP-4010004_R-401000401" Value="5" />
 <ParameterRefRef RefId="%AID%_UP-4010003_R-401000301" Cell="11,4" />
 </when>
@@ -474,6 +924,26 @@
 <Assign TargetParamRefRef="%AID%_UP-4010004_R-401000401" Value="4" />
 <ParameterRefRef RefId="%AID%_UP-4010003_R-401000301" Cell="11,4" />
 </when>
+<when test="10">
+<Assign TargetParamRefRef="%AID%_UP-4010004_R-401000401" Value="10" />
+<ParameterRefRef RefId="%AID%_UP-4010003_R-401000301" Cell="11,4" />
+</when>
+<when test="11">
+<Assign TargetParamRefRef="%AID%_UP-4010004_R-401000401" Value="11" />
+<ParameterRefRef RefId="%AID%_UP-4010003_R-401000301" Cell="11,4" />
+</when>
+<when test="12">
+<Assign TargetParamRefRef="%AID%_UP-4010004_R-401000401" Value="12" />
+<ParameterRefRef RefId="%AID%_UP-4010003_R-401000301" Cell="11,4" />
+</when>
+<when test="13">
+<Assign TargetParamRefRef="%AID%_UP-4010004_R-401000401" Value="13" />
+<ParameterRefRef RefId="%AID%_UP-4010003_R-401000301" Cell="11,4" />
+</when>
+<when test="14">
+<Assign TargetParamRefRef="%AID%_UP-4010004_R-401000401" Value="14" />
+<ParameterRefRef RefId="%AID%_UP-4010003_R-401000301" Cell="11,4" />
+</when>
 </choose>
 </when></choose>
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal 11" Cell="12,1" />
@@ -488,8 +958,38 @@
 <Assign TargetParamRefRef="%AID%_UP-4011004_R-401100401" Value="8" />
 <ParameterRefRef RefId="%AID%_UP-4011003_R-401100301" Cell="12,4" />
 </when>
-<when test="3 4">
+<when test="3">
 <ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 10)" Cell="12,3" />
+<Assign TargetParamRefRef="%AID%_UP-4011004_R-401100401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4011003_R-401100301" Cell="12,4" />
+</when>
+<when test="4">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 10)" Cell="12,3" />
+<Assign TargetParamRefRef="%AID%_UP-4011004_R-401100401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4011003_R-401100301" Cell="12,4" />
+</when>
+<when test="10">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 10)" Cell="12,3" />
+<Assign TargetParamRefRef="%AID%_UP-4011004_R-401100401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4011003_R-401100301" Cell="12,4" />
+</when>
+<when test="11">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 10)" Cell="12,3" />
+<Assign TargetParamRefRef="%AID%_UP-4011004_R-401100401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4011003_R-401100301" Cell="12,4" />
+</when>
+<when test="12">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 10)" Cell="12,3" />
+<Assign TargetParamRefRef="%AID%_UP-4011004_R-401100401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4011003_R-401100301" Cell="12,4" />
+</when>
+<when test="13">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 10)" Cell="12,3" />
+<Assign TargetParamRefRef="%AID%_UP-4011004_R-401100401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4011003_R-401100301" Cell="12,4" />
+</when>
+<when test="14">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 10)" Cell="12,3" />
 <Assign TargetParamRefRef="%AID%_UP-4011004_R-401100401" Value="5" />
 <ParameterRefRef RefId="%AID%_UP-4011003_R-401100301" Cell="12,4" />
 </when>
@@ -516,6 +1016,26 @@
 <Assign TargetParamRefRef="%AID%_UP-4011004_R-401100401" Value="4" />
 <ParameterRefRef RefId="%AID%_UP-4011003_R-401100301" Cell="12,4" />
 </when>
+<when test="10">
+<Assign TargetParamRefRef="%AID%_UP-4011004_R-401100401" Value="10" />
+<ParameterRefRef RefId="%AID%_UP-4011003_R-401100301" Cell="12,4" />
+</when>
+<when test="11">
+<Assign TargetParamRefRef="%AID%_UP-4011004_R-401100401" Value="11" />
+<ParameterRefRef RefId="%AID%_UP-4011003_R-401100301" Cell="12,4" />
+</when>
+<when test="12">
+<Assign TargetParamRefRef="%AID%_UP-4011004_R-401100401" Value="12" />
+<ParameterRefRef RefId="%AID%_UP-4011003_R-401100301" Cell="12,4" />
+</when>
+<when test="13">
+<Assign TargetParamRefRef="%AID%_UP-4011004_R-401100401" Value="13" />
+<ParameterRefRef RefId="%AID%_UP-4011003_R-401100301" Cell="12,4" />
+</when>
+<when test="14">
+<Assign TargetParamRefRef="%AID%_UP-4011004_R-401100401" Value="14" />
+<ParameterRefRef RefId="%AID%_UP-4011003_R-401100301" Cell="12,4" />
+</when>
 </choose>
 </when></choose>
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal 12" Cell="13,1" />
@@ -530,8 +1050,38 @@
 <Assign TargetParamRefRef="%AID%_UP-4012004_R-401200401" Value="8" />
 <ParameterRefRef RefId="%AID%_UP-4012003_R-401200301" Cell="13,4" />
 </when>
-<when test="3 4">
+<when test="3">
 <ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 11)" Cell="13,3" />
+<Assign TargetParamRefRef="%AID%_UP-4012004_R-401200401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4012003_R-401200301" Cell="13,4" />
+</when>
+<when test="4">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 11)" Cell="13,3" />
+<Assign TargetParamRefRef="%AID%_UP-4012004_R-401200401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4012003_R-401200301" Cell="13,4" />
+</when>
+<when test="10">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ab (zu Kanal 11)" Cell="13,3" />
+<Assign TargetParamRefRef="%AID%_UP-4012004_R-401200401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4012003_R-401200301" Cell="13,4" />
+</when>
+<when test="11">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 11)" Cell="13,3" />
+<Assign TargetParamRefRef="%AID%_UP-4012004_R-401200401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4012003_R-401200301" Cell="13,4" />
+</when>
+<when test="12">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 11)" Cell="13,3" />
+<Assign TargetParamRefRef="%AID%_UP-4012004_R-401200401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4012003_R-401200301" Cell="13,4" />
+</when>
+<when test="13">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Ausfahren (zu Kanal 11)" Cell="13,3" />
+<Assign TargetParamRefRef="%AID%_UP-4012004_R-401200401" Value="5" />
+<ParameterRefRef RefId="%AID%_UP-4012003_R-401200301" Cell="13,4" />
+</when>
+<when test="14">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="↳ Schließen (zu Kanal 11)" Cell="13,3" />
 <Assign TargetParamRefRef="%AID%_UP-4012004_R-401200401" Value="5" />
 <ParameterRefRef RefId="%AID%_UP-4012003_R-401200301" Cell="13,4" />
 </when>
@@ -559,8 +1109,8 @@
                 <choose ParamRefId="%AID%_UP-4000901_R-400090101"><when test="1">
                   <ComObjectRefRef RefId="%AID%_O-4000000_R-400000001" /><ComObjectRefRef RefId="%AID%_O-4000001_R-400000101" /><ComObjectRefRef RefId="%AID%_O-4000002_R-400000201" />
                 </when></choose>
-                <ParameterSeparator Id="%AID%_PS-nnn" Text="Wetteralarme für Rollladen und Jalousie" UIHint="Headline" />
-                <ParameterSeparator Id="%AID%_PS-nnn" Text="Gelten für alle Behänge, bei denen &quot;Reagiert auf …&quot; eingestellt ist. Solange ein Alarm ansteht, nimmt der Behang keine Fahrbefehle an." UIHint="Information" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Wetteralarme für Antriebe" UIHint="Headline" />
+                <ParameterSeparator Id="%AID%_PS-nnn" Text="Gelten für alle Antriebe (Rollladen, Jalousie, Markise …), bei denen &quot;Reagiert auf …&quot; eingestellt ist. Solange ein Alarm ansteht, nimmt der Antrieb keine Fahrbefehle an." UIHint="Information" />
                 <ComObjectRefRef RefId="%AID%_O-4000003_R-400000301" /><ComObjectRefRef RefId="%AID%_O-4000004_R-400000401" /><ComObjectRefRef RefId="%AID%_O-4000005_R-400000501" />
               </ParameterBlock>
   </ChannelIndependentBlock></Dynamic></ApplicationProgram></ApplicationPrograms></Manufacturer></ManufacturerData>

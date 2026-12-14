@@ -19,7 +19,13 @@ enum SaxFunction : uint8_t
     SAX_L2 = 6,
     SAX_UNUSED = 7,
     SAX_L3 = 8,
-    SAX_MEASURE = 9 // nur messen: Relais dauerhaft ein, keine Schaltbefehle
+    SAX_MEASURE = 9, // nur messen: Relais dauerhaft ein, keine Schaltbefehle
+    // weitere Antriebsarten in der Auswahl; wirken wie Rollladen (ohne Lamelle) bzw. Jalousie (mit Lamelle)
+    SAX_RAFFSTORE = 10,
+    SAX_AWNING = 11,
+    SAX_CURTAIN = 12,
+    SAX_SCREEN = 13,
+    SAX_WINDOW = 14
 };
 
 class SaxModule : public OpenKNX::Module

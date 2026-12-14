@@ -3,12 +3,12 @@
 
   Kanalfunktionen.share.xml     Parameter, Objekte und Typen des Moduls SAX (ohne eigene ETS-Seiten)
   Kanalfunktionen.zuordnung.xml Seite "Kanalzuordnung" (Tabelle: Funktion, Phase, Drehstrom-Überwachung)
-  Kanalfunktionen.kanal.xml     Kanalseite je Kanal als Vorlage (%CC%, %Z%): Schaltkanal / Thermostat / Behang
+  Kanalfunktionen.kanal.xml     Kanalseite je Kanal als Vorlage (%CC%, %Z%): Schaltkanal / Thermostat / Antrieb
 
 Die beiden letzten setzt swa_einbinden.py in das Modul OFM-SwitchActuator ein: Die ETS zeigt damit
 einen einzigen Bereich "Schaltaktor" - Allgemein, Kanalzuordnung, dann je Kanal die passende Seite.
 
-Behang (Rollladen/Jalousie) belegt den gewählten und den nächsten Kanal (auf/ab), Drehstrom den gewählten
+Antriebe (Rollladen, Jalousie, Markise …) belegt den gewählten und den nächsten Kanal (auf/ab), Drehstrom den gewählten
 und die zwei nächsten (L1 = Leitkanal, L2, L3). Welche Kanäle zu einer Gruppe gehören, steht in der
 versteckten "wirksamen Funktion" je Kanal (Assign, Zeile für Zeile aus der Zeile davor); die Firmware
 rechnet dasselbe aus der Auswahl (FunctionSel) nach.
@@ -25,7 +25,18 @@ KO_CH_SIZE = 44       # KOs je Kanal
 
 # Funktionswerte (gleich in Firmware: SaxFunction)
 F_SWITCH, F_THERMO, F_THREE, F_SHUTTER, F_BLIND, F_DOWN, F_L2, F_UNUSED, F_L3, F_MEASURE = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
-SEL_MEASURE = 6   # Auswahlwert "nur messen" (3 Bit), wirksame Funktion F_MEASURE (9)
+SEL_MEASURE = 6   # Auswahlwert "nur messen" (alt), wirksame Funktion F_MEASURE (9)
+# Weitere Antriebsarten (belegen wie Rollladen/Jalousie zwei Kanäle; Auswahl = wirksame Funktion)
+F_RAFF, F_AWNING, F_CURTAIN, F_SCREEN, F_WINDOW = 10, 11, 12, 13, 14
+# Antriebe: (Wert, Name, Text Richtung Kanal 1, Text Richtung Folgekanal, Lamelle)
+DRIVES = [(F_SHUTTER, "Rollladen", "Auf", "Ab", False), (F_BLIND, "Jalousie", "Auf", "Ab", True),
+          (F_RAFF, "Raffstore", "Auf", "Ab", True), (F_AWNING, "Markise", "Einfahren", "Ausfahren", False),
+          (F_CURTAIN, "Vorhang", "Öffnen", "Schließen", False), (F_SCREEN, "Leinwand", "Einfahren", "Ausfahren", False),
+          (F_WINDOW, "Fenster / Dachfenster", "Öffnen", "Schließen", False)]
+DRIVE_VALS = [d[0] for d in DRIVES]
+SLAT_VALS = [d[0] for d in DRIVES if d[4]]
+T_DRIVES = " ".join(str(v) for v in DRIVE_VALS)
+T_SLAT = " ".join(str(v) for v in SLAT_VALS)
 
 # --- Parameter je Kanal: (nr, name, type, offset, bit, default, text) ------------------------------------
 P = [
@@ -171,13 +182,15 @@ for n, name, typ, off, bit, val, text in G:
 def enum(vals):
     return "".join(f'<Enumeration Text="{t}" Value="{v}" Id="%ENID%" />' for v, t in vals)
 FUNC_ALL = [(0, "Schalten"), (1, "Heizen/Kühlen (Raumregelung)"), (2, "Drehstrom (mit den 2 nächsten Kanälen)"),
-            (3, "Rollladen (mit nächstem Kanal)"), (4, "Jalousie (mit nächstem Kanal)"), (5, "Ab-Kanal eines Behangs"),
-            (6, "Drehstrom L2"), (7, "nicht benutzt"), (8, "Drehstrom L3"), (9, "Nur messen")]
-SEL = [(7, "nicht benutzt")] + [f for f in FUNC_ALL if f[0] in (0, 1, 2, 3, 4)]
+            (3, "Rollladen (mit nächstem Kanal)"), (4, "Jalousie (mit nächstem Kanal)"), (5, "Folgekanal eines Antriebs"),
+            (6, "Drehstrom L2"), (7, "nicht benutzt"), (8, "Drehstrom L3"), (9, "Nur messen"),
+            (10, "Raffstore (mit nächstem Kanal)"), (11, "Markise (mit nächstem Kanal)"), (12, "Vorhang (mit nächstem Kanal)"),
+            (13, "Leinwand (mit nächstem Kanal)"), (14, "Fenster / Dachfenster (mit nächstem Kanal)")]
+SEL = [(7, "nicht benutzt")] + [f for f in FUNC_ALL if f[0] in (0, 1, 2)] + [f for f in FUNC_ALL if f[0] in DRIVE_VALS]
 ptypes = f"""
-<ParameterType Id="%AID%_PT-SAXFuncFull" Name="SAXFuncFull"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum(SEL)}</TypeRestriction></ParameterType>
-<ParameterType Id="%AID%_PT-SAXFuncNoThree" Name="SAXFuncNoThree"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum([f for f in SEL if f[0] != 2])}</TypeRestriction></ParameterType>
-<ParameterType Id="%AID%_PT-SAXFuncBasic" Name="SAXFuncBasic"><TypeRestriction Base="Value" SizeInBit="3" UIHint="DropDown">{enum([f for f in SEL if f[0] in (0, 1, 7)])}</TypeRestriction></ParameterType>
+<ParameterType Id="%AID%_PT-SAXFuncFull" Name="SAXFuncFull"><TypeRestriction Base="Value" SizeInBit="4" UIHint="DropDown">{enum(SEL)}</TypeRestriction></ParameterType>
+<ParameterType Id="%AID%_PT-SAXFuncNoThree" Name="SAXFuncNoThree"><TypeRestriction Base="Value" SizeInBit="4" UIHint="DropDown">{enum([f for f in SEL if f[0] != 2])}</TypeRestriction></ParameterType>
+<ParameterType Id="%AID%_PT-SAXFuncBasic" Name="SAXFuncBasic"><TypeRestriction Base="Value" SizeInBit="4" UIHint="DropDown">{enum([f for f in SEL if f[0] in (0, 1, 7)])}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXFunc" Name="SAXFunc"><TypeRestriction Base="Value" SizeInBit="4">{enum(FUNC_ALL)}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXPhase" Name="SAXPhase"><TypeRestriction Base="Value" SizeInBit="2" UIHint="DropDown">{enum([(0, "automatisch"), (1, "L1"), (2, "L2"), (3, "L3")])}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXRuntime" Name="SAXRuntime"><TypeRestriction Base="Value" SizeInBit="1">{enum([(0, "fest eingestellt"), (1, "automatisch (Strommessung)")])}</TypeRestriction></ParameterType>
@@ -275,7 +288,7 @@ grid = []
 for c in range(1, CH + 1):
     r = c + 1
     grid.append(f'<ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal {c}" Cell="{r},1" />')
-    own = [F_UNUSED, F_SWITCH, F_THERMO] + ([F_THREE] if c <= CH - 2 else []) + ([F_SHUTTER, F_BLIND] if c <= CH - 1 else [])
+    own = [F_UNUSED, F_SWITCH, F_THERMO] + ([F_THREE] if c <= CH - 2 else []) + (DRIVE_VALS if c <= CH - 1 else [])
     if c == 1:
         grid += own_cells(c, own)
         continue
@@ -285,7 +298,8 @@ for c in range(1, CH + 1):
     grid.append(f'<when test="{F_THREE}">'); grid += member(f"↳ Drehstrom L2 (zu Kanal {c - 1})", F_L2)
     if c >= 3:
         grid.append(f'<when test="{F_L2}">'); grid += member(f"↳ Drehstrom L3 (zu Kanal {c - 2})", F_L3)
-    grid.append(f'<when test="{F_SHUTTER} {F_BLIND}">'); grid += member(f"↳ Ab (zu Kanal {c - 1})", F_DOWN)
+    for v, nm, up, down, _ in DRIVES:
+        grid.append(f'<when test="{v}">'); grid += member(f"↳ {down} (zu Kanal {c - 1})", F_DOWN)
     grid.append(f'<when test="{F_SWITCH} {F_THERMO} {F_DOWN} {F_UNUSED} {F_L3} {F_MEASURE}">')
     grid += own_cells(c, own)
     grid.append('</when></choose>')
@@ -297,7 +311,7 @@ zuordnung = f"""<?xml version="1.0" encoding="utf-8"?>
   <ManufacturerData><Manufacturer><ApplicationPrograms><ApplicationProgram><Dynamic><ChannelIndependentBlock>
               <ParameterBlock Id="%AID%_PB-nnn" Name="SaxAssign" Text="Kanalzuordnung" Icon="format-list-bulleted" ShowInComObjectTree="true">
                 {headline("Funktion je Kanal")}
-                {info("Aus der Funktion ergeben sich die Kanalseiten. Rollladen und Jalousie belegen zwei Kanäle (gewählter Kanal fährt auf, der nächste ab), Drehstrom drei (gewählter Kanal = L1, wird wie Schalten eingestellt; die zwei nächsten schalten immer mit). Thermostat: Zweipunktregler, der Kanal schaltet selbst nach Ist- und Sollwert.")}
+                {info("Aus der Funktion ergeben sich die Kanalseiten. Antriebe (Rollladen, Jalousie, Raffstore, Markise, Vorhang, Leinwand, Fenster) belegen zwei Kanäle (gewählter Kanal fährt auf bzw. ein/öffnet, der nächste ab bzw. aus/schließt), Drehstrom drei (gewählter Kanal = L1, wird wie Schalten eingestellt; die zwei nächsten schalten immer mit). Thermostat: Zweipunktregler, der Kanal schaltet selbst nach Ist- und Sollwert.")}
                 <ParameterBlock Id="%AID%_PB-nnn" Inline="true" Layout="Grid">
                   <Rows>{rows}</Rows>
                   <Columns>
@@ -320,8 +334,8 @@ zuordnung = f"""<?xml version="1.0" encoding="utf-8"?>
                 <choose ParamRefId="{gref(901)}"><when test="1">
                   <ComObjectRefRef RefId="{orid('00', 0, T)}" /><ComObjectRefRef RefId="{orid('00', 1, T)}" /><ComObjectRefRef RefId="{orid('00', 2, T)}" />
                 </when></choose>
-                {headline("Wetteralarme für Rollladen und Jalousie")}
-                {info("Gelten für alle Behänge, bei denen &quot;Reagiert auf …&quot; eingestellt ist. Solange ein Alarm ansteht, nimmt der Behang keine Fahrbefehle an.")}
+                {headline("Wetteralarme für Antriebe")}
+                {info("Gelten für alle Antriebe (Rollladen, Jalousie, Markise …), bei denen &quot;Reagiert auf …&quot; eingestellt ist. Solange ein Alarm ansteht, nimmt der Antrieb keine Fahrbefehle an.")}
                 <ComObjectRefRef RefId="{orid('00', 3, T)}" /><ComObjectRefRef RefId="{orid('00', 4, T)}" /><ComObjectRefRef RefId="{orid('00', 5, T)}" />
               </ParameterBlock>
   </ChannelIndependentBlock></Dynamic></ApplicationProgram></ApplicationPrograms></Manufacturer></ManufacturerData>
@@ -334,26 +348,28 @@ def ko(k): return f'<ComObjectRefRef RefId="{orid("%CC%", k, T)}" />'
 def ch(n): return rid("%CC%", n, T)
 NAME = '<ParameterRefRef RefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" IndentLevel="1" />'
 TITLE = 'TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101"'
-blind = [f'<ParameterBlock Id="%AID%_PB-nnn" Name="Blind" Text="Kanal %Z%: {{{{0: Behang}}}}" {TITLE} Icon="swap-vertical" ShowInComObjectTree="true">',
+def blind_page(v, nm, up, down, slat):
+    return [f'<ParameterBlock Id="%AID%_PB-nnn" Name="Blind{v}" Text="Kanal %Z% {nm}: {{{{0:...}}}}" {TITLE} Icon="swap-vertical" ShowInComObjectTree="true">',
          headline("Kanaldefinition"), NAME,
-         f'<choose ParamRefId="{ch(4)}"><when test="{F_SHUTTER}">{info("Rollladen: Kanal %Z% fährt auf, der nächste Kanal fährt ab. Nie beide Relais zugleich, Umschaltpause bei Richtungswechsel.")}</when>'
-         f'<when test="{F_BLIND}">{info("Jalousie: Kanal %Z% fährt auf, der nächste Kanal fährt ab. Nie beide Relais zugleich, Umschaltpause bei Richtungswechsel.")}</when></choose>',
+         info(f"{nm}: Kanal %Z% = {up}, der nächste Kanal = {down}. Nie beide Relais zugleich, Umschaltpause bei Richtungswechsel. Am Bus gilt wie bei allen Antrieben: Auf/0 % = {up}, Ab/100 % = {down}."),
          headline("Fahrzeiten"), pr(10),
          f'<choose ParamRefId="{ch(10)}"><when test="1">',
-         info("Automatisch: Bei jeder Fahrt bis in die Endlage misst der Kanal den Motorstrom. Fällt er unter die Schwelle, hat der Endschalter abgeschaltet; begann die Fahrt in der anderen Endlage, wird die Zeit gespeichert. Die Zeiten unten gelten bis zur ersten Messung. Das Objekt &quot;Fahrzeit messen&quot; startet eine Lernfahrt (ganz auf, ganz ab, ganz auf)."),
+         info(f"Automatisch: Bei jeder Fahrt bis in die Endlage misst der Kanal den Motorstrom. Fällt er unter die Schwelle, hat der Endschalter abgeschaltet; begann die Fahrt in der anderen Endlage, wird die Zeit gespeichert. Die Zeiten unten gelten bis zur ersten Messung. Das Objekt &quot;Fahrzeit messen&quot; startet eine Lernfahrt ({up}, {down}, {up})."),
          pr(23), '</when></choose>',
-         pr(17), pr(18), pr(22), pr(21),
-         f'<choose ParamRefId="{ch(4)}"><when test="{F_BLIND}">', headline("Lamelle"), pr(19), pr(20), '</when></choose>',
+         pr(17), pr(18), pr(22), pr(21)] + ([headline("Lamelle"), pr(19), pr(20)] if slat else []) + [
          headline("Jalousiensteuerung"),
-         info("Beschattung nach Sonnenstand und Helligkeit, Nachtbetrieb, Fenster offen/gekippt mit Aussperrschutz und manuelle Bedienung übernimmt der OpenKNX-Beschattungscontroller (Bereich &quot;Jalousiensteuerung&quot;). Mit einem Kanal verbunden, fährt dieser Behang dessen Höhe, Lamelle und Auf/Ab und meldet seine Lage zurück; Taster dann an die Objekte &quot;Manuell …&quot; des Beschattungskanals legen."),
+         info("Beschattung nach Sonnenstand und Helligkeit, Nachtbetrieb, Fenster offen/gekippt mit Aussperrschutz und manuelle Bedienung übernimmt der OpenKNX-Beschattungscontroller (Bereich &quot;Jalousiensteuerung&quot;). Mit einem Kanal verbunden, fährt dieser Antrieb dessen Höhe" + (", Lamelle" if slat else "") + " und Auf/Ab und meldet seine Lage zurück; Taster dann an die Objekte &quot;Manuell …&quot; des Beschattungskanals legen."),
          pr(59),
          headline("Sicherheit"), pr(15), pr(11), pr(12), pr(13),
          f'<choose ParamRefId="{ch(11)}"><when test="1">{pr(14)}</when><when test="0"><choose ParamRefId="{ch(12)}"><when test="1">{pr(14)}</when><when test="0"><choose ParamRefId="{ch(13)}"><when test="1">{pr(14)}</when></choose></when></choose></when></choose>',
-         pr(16)] + [ko(k) for k in (0, 1, 2, 4, 6, 7, 8, 9)] + [
-         f'<choose ParamRefId="{ch(4)}"><when test="{F_BLIND}">{ko(3)}{ko(5)}</when></choose>',
+         pr(16)] + [ko(k) for k in (0, 1, 2, 4, 6, 7, 8, 9)] + ([ko(3), ko(5)] if slat else []) + [
          f'<choose ParamRefId="{ch(10)}"><when test="1">{ko(10)}</when></choose>',
          '</ParameterBlock>']
-thermo = [f'<ParameterBlock Id="%AID%_PB-nnn" Name="Thermo" Text="Kanal %Z%: {{{{0: Heizen/Kühlen}}}}" {TITLE} Icon="thermometer" ShowInComObjectTree="true">',
+blind = [f'<choose ParamRefId="{ch(4)}">']
+for d in DRIVES:
+    blind += [f'<when test="{d[0]}">'] + blind_page(*d) + ['</when>']
+blind += ['</choose>']
+thermo = [f'<ParameterBlock Id="%AID%_PB-nnn" Name="Thermo" Text="Kanal %Z% Heizen/Kühlen: {{{{0:...}}}}" {TITLE} Icon="thermometer" ShowInComObjectTree="true">',
           headline("Kanaldefinition"), NAME,
           info("Regelung (Sollwerte, PI-Regler, PWM, Fenster offen, Sommer/Winter) übernimmt die OpenKNX-Raumtemperaturregelung im Bereich &quot;Klimasteuerung (HVAC)&quot;. Dieser Kanal schaltet sein Relais nach dem Objekt &quot;Pulsweitenmodulation&quot; des gewählten Raums und Systems; dort &quot;Temperaturregelung über&quot; auf Pulsweitenmodulation stellen."),
           headline("Kopplung"), pr(30), pr(31), pr(33), ko(15),
