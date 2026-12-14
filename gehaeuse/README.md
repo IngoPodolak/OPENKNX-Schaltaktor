@@ -19,7 +19,7 @@ Oben die Abgänge, unten die Eingänge (Netz, KNX und weitere Klemmen). Die Plat
 | Frontkappe | Wanne über der Controllerfront, rastet seitlich ein; Lichtfenster, Tasten, USB-C, BOOT und RESET |
 | Tasten | runde Stößel mit Kragen, in der Kappe geführt, drücken direkt auf die Taster der Front; PROG rot |
 
-- **KNX-Stecker:** Pole nebeneinander (rot +, schwarz −), Leitung von unten. Der Stecker wird von vorne aufgesteckt; die Öffnung ist nur 0,3 mm größer. Zum Lösen mit einem kleinen Schraubendreher über den Schlitz anheben.
+- **KNX-Stecker:** Pole nebeneinander (rot +, schwarz −), die Leitungen werden wie bei den WAGO-Klemmen von außen eingesteckt. Die Öffnung ist nur 0,3 mm größer als der Stecker und reicht durch die Außenwand, damit der Stecker samt eingesteckter Leitungen nach vorne abgezogen werden kann. Zum Lösen mit einem kleinen Schraubendreher über den Schlitz anheben.
 - Breite 210 mm: Unterteil, Blenden und Kappe brauchen ein Druckbett ab etwa 220 mm. Zwei Riegel.
 - Rechte Hälfte der Kappe ohne Beschriftung (vorgesehen für später).
 - Montage: Basis ins Unterteil legen, Klemmenblenden einrasten, Front auf X1 stecken, Tasten in die Kappe legen, Kappe aufrasten. Riegel vorher von unten einschieben.
