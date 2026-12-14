@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Holt OAM-SwitchActuator mit seinen Abhängigkeiten nach build/ und legt die eigene Applikation Schaltaktor12 hinein.
+# Holt OAM-SwitchActuator mit seinen Abhängigkeiten nach build/, legt die eigene Applikation Schaltaktor12
+# und die Hardwareschicht (hw/) hinein. Danach lässt sich die Firmware mit PlatformIO bauen.
 # Aufruf im Ordner firmware/:  ./setup.sh
 # ETS-Applikation prüfen/auflösen:  cd build/OAM-SwitchActuator/src && OpenKNXproducer create --Debug Schaltaktor12
 set -euo pipefail
@@ -18,6 +19,23 @@ tail -n +2 OAM-SwitchActuator/dependencies.txt | tr -d '\r' | while read -r hash
 done
 # feste Hardware mit Messung (ohne Auswahl in der ETS)
 grep -q SWA_FixedCanMeasure OFM-SwitchActuator/src/SwitchActuatorModule.share.xml || git -C OFM-SwitchActuator apply "$HERE/patches/OFM-SwitchActuator.patch"
+# GPIO-Manager: Erweiterungstyp für die eigene Hardwareschicht
+grep -q OPENKNX_GPIO_T_CUSTOM OGM-Common/src/OpenKNX/GPIO/GPIO.h || git -C OGM-Common apply "$HERE/patches/OGM-Common.patch"
+# Platine, Umgebung und Hardwaremodul in der Applikation
+grep -q BOARD_OPENKNX_SCHALTAKTOR12 OAM-SwitchActuator/include/hardware.h || git -C OAM-SwitchActuator apply "$HERE/patches/OAM-SwitchActuator.patch"
+cp "$HERE"/hw/Sa12*.h "$HERE"/hw/Sa12*.cpp OAM-SwitchActuator/src/
 cp "$HERE"/app/Schaltaktor12*.xml OAM-SwitchActuator/src/
 cp "$HERE/app/knxprod.h" OAM-SwitchActuator/include/knxprod.h
-echo "Fertig. Applikation: build/OAM-SwitchActuator/src/Schaltaktor12.xml"
+# Messchip-Bibliothek in festem Stand. Sie bindet "bl0942.h" klein geschrieben ein, die Datei heißt BL0942.h:
+# unter Windows egal, unter Linux/macOS fehlt sie sonst -> Kopie mit kleinem Namen dazulegen.
+BL_REV="31546b6"
+[ -d BL0942/.git ] || git clone --branch spi-support https://github.com/ab-tools/BL0942.git BL0942
+git -C BL0942 checkout -q "$BL_REV"
+rm -rf OAM-SwitchActuator/lib/BL0942; mkdir -p OAM-SwitchActuator/lib/BL0942
+cp -r BL0942/src BL0942/library.properties OAM-SwitchActuator/lib/BL0942/
+[ -f OAM-SwitchActuator/lib/BL0942/src/bl0942.h ] || cp BL0942/src/BL0942.h OAM-SwitchActuator/lib/BL0942/src/bl0942.h
+printf '{"type": "library", "name": "BL0942", "version": "1.0.1", "spec": {"owner": null, "id": null, "name": "BL0942", "requirements": null, "uri": "git+https://github.com/ab-tools/BL0942#spi-support"}}' > OAM-SwitchActuator/lib/BL0942/.piopm
+echo "Fertig."
+echo "  ETS-Applikation: build/OAM-SwitchActuator/src/Schaltaktor12.xml"
+echo "  Firmware bauen:  cd build/OAM-SwitchActuator && pio run -e release_OpenKNX_Schaltaktor12"
+echo "  Ergebnis:        .pio/build/release_OpenKNX_Schaltaktor12/firmware.uf2"

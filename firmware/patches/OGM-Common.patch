@@ -1,0 +1,42 @@
+diff --git a/src/OpenKNX/GPIO/GPIO.h b/src/OpenKNX/GPIO/GPIO.h
+index 77da710..9e826c6 100644
+--- a/src/OpenKNX/GPIO/GPIO.h
++++ b/src/OpenKNX/GPIO/GPIO.h
+@@ -23,7 +23,8 @@ namespace OpenKNX
+             OPENKNX_GPIO_T_TCA9555 = 1,
+             OPENKNX_GPIO_T_TCA6408 = 2,
+             OPENKNX_GPIO_T_PCA9557 = 3,
+-            OPENKNX_GPIO_T_PCA9554 = 4
++            OPENKNX_GPIO_T_PCA9554 = 4,
++            OPENKNX_GPIO_T_CUSTOM = 100 // driver supplied by the firmware: openknxCustomGpioDriver()
+         };
+     } // namespace GPIO
+ } // namespace OpenKNX
+\ No newline at end of file
+diff --git a/src/OpenKNX/GPIO/Manager.cpp b/src/OpenKNX/GPIO/Manager.cpp
+index 34888c9..77a8c5c 100644
+--- a/src/OpenKNX/GPIO/Manager.cpp
++++ b/src/OpenKNX/GPIO/Manager.cpp
+@@ -6,6 +6,9 @@
+ #include "DriverTCA9555.h"
+ #include "OpenKNX.h"
+ 
++// supplied by the firmware when an expander of type OPENKNX_GPIO_T_CUSTOM is configured
++extern OpenKNX::GPIO::Base *openknxCustomGpioDriver(uint8_t index);
++
+ namespace OpenKNX
+ {
+     namespace GPIO
+@@ -71,6 +74,12 @@ namespace OpenKNX
+                         GPIOExpanders[i]->init();
+                     }
+                     break;
++                    case OPENKNX_GPIO_T_CUSTOM:
++                    {
++                        GPIOExpanders[i] = openknxCustomGpioDriver(i);
++                        GPIOExpanders[i]->init();
++                    }
++                    break;
+                     default:
+                         GPIOExpanders[i]->setInitState(GPIOInitState::TypeUnknown);
+ #endif

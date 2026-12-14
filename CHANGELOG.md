@@ -1,5 +1,10 @@
 # Änderungen
 
+## Firmware 0.1 und Stückliste – 14.12.2026
+- **Firmware:** Hardwareschicht für die Universal-Controllerfront geschrieben (`firmware/hw/`): Schieberegister und Spulenimpulse (75 ms, höchstens 4 Spulen zugleich), Wächter, Auswahl der 12 Messchips, Tasten und Lichtpunkte. Das Modul `OFM-SwitchActuator` bleibt unverändert. Übersetzt mit PlatformIO, `firmware/release/Schaltaktor12-0.1.uf2`. Rechnertest der Logik bestanden; **noch nicht auf einem Gerät erprobt**.
+- **Stückliste:** alle 27 Zeilen mit LCSC-Nummer, Spalte „Hinweis“ mit Ersatztypen. Messteiler unten jetzt **511 Ω 0,1 %** (510 Ω gibt es in 0,1 % nicht), 33 nF als X7R.
+- **Lieferbarkeit:** `docs/lieferbarkeit.md` – der Messchip BL0942 (TSSOP-14) war zuletzt nicht lagernd und muss vorbestellt werden.
+
 ## 2026-12-14 (Stapelabstand 24 mm)
 - **Stapelabstand Basis → Controllerfront für alle drei Geräte von 22 auf 24 mm**, Frontfläche damit 60,8 statt 58,8 mm; Basis (22 mm) und Schulter (44 mm) bleiben. Grund: Das KNX-Modul der Universal-Front liegt über Relais K2 (15,7 mm). Mit 22 mm blieben 6,3 mm; eine NanoBCU mit Stiftleiste misst rund 8,3 mm bis zur Stiftspitze (am Modul gemessen). Jetzt bleiben 8,3 mm, mit bündig gekürzten Stiften rund 1,5–2 mm Luft.
 - Stiftleiste X1 der Basis: Stiftenden 19–22 mm über der Platine (vorher 17–20).

@@ -1,0 +1,116 @@
+diff --git a/include/hardware.h b/include/hardware.h
+index db757a0..2b00bb4 100644
+--- a/include/hardware.h
++++ b/include/hardware.h
+@@ -97,4 +97,63 @@
+     #define OPENKNX_GPIO_SDA 6
+     #define OPENKNX_GPIO_SCL 7
+     #define OPENKNX_GPIO_CLOCK 400000
+-#endif
+\ No newline at end of file
++#endif
++
++// OpenKNX-Schaltaktor 12-fach mit Strommessung: Universal-Controllerfront (RP2040) + Grundplatine ohne Controller
++#ifdef BOARD_OPENKNX_SCHALTAKTOR12
++    #define DEVICE_ID "OKNX-SA12"
++    #define HARDWARE_NAME "OKNX-SA12"
++    #define DEVICE_NAME "OpenKNX Schaltaktor 12-fach mit Strommessung, 12 TE"
++
++    #define PROG_LED_PIN 9
++    #define PROG_LED_PIN_ACTIVE_ON HIGH
++    #define PROG_BUTTON_PIN 10
++    #define PROG_BUTTON_PIN_INTERRUPT_ON FALLING
++
++    #define KNX_UART_NUM 0
++    #define KNX_UART_TX_PIN 0
++    #define KNX_UART_RX_PIN 1
++    #define SAVE_INTERRUPT_PIN 2
++
++    // virtuelle Pins der Hardwareschicht (src/Sa12Hardware.*), GPIO-Erweiterung Nr. 1
++    #define OPENKNX_SWA_CHANNEL_COUNT 12
++    #define OPENKNX_SWA_SET_PINS 0x0100, 0x0101, 0x0102, 0x0103, 0x0104, 0x0105, 0x0106, 0x0107, 0x0108, 0x0109, 0x010A, 0x010B
++    #define OPENKNX_SWA_RESET_PINS 0x0110, 0x0111, 0x0112, 0x0113, 0x0114, 0x0115, 0x0116, 0x0117, 0x0118, 0x0119, 0x011A, 0x011B
++    #define OPENKNX_SWA_MEASURE_CS_PINS 0x0120, 0x0121, 0x0122, 0x0123, 0x0124, 0x0125, 0x0126, 0x0127, 0x0128, 0x0129, 0x012A, 0x012B
++    #define OPENKNX_SWA_MEASURE_EN_PINS 0x0130, 0x0131, 0x0132, 0x0133, 0x0134, 0x0135, 0x0136, 0x0137, 0x0138, 0x0139, 0x013A, 0x013B
++    #define OPENKNX_SWA_SET_ACTIVE_ON HIGH
++    #define OPENKNX_SWA_RESET_ACTIVE_ON HIGH
++    #define OPENKNX_SWA_MEASURE_EN_ACTIVE_ON HIGH
++    #define OPENKNX_SWA_MEASURE_CS_ACTIVE_ON LOW
++    #define OPENKNX_SWA_BISTABLE_IMPULSE_LENGTH 75 // die Hardwareschicht erzeugt den Impuls selbst (75 ms, höchstens 4 Spulen zugleich)
++
++    #define OPENKNX_SWA_STATUS_PINS 0x0140, 0x0141, 0x0142, 0x0143, 0x0144, 0x0145, 0x0146, 0x0147, 0x0148, 0x0149, 0x014A, 0x014B
++    #define OPENKNX_SWA_STATUS_ACTIVE_ON HIGH
++    #define OPENKNX_SWA_SWITCH_PINS 0x0150, 0x0151, 0x0152, 0x0153, 0x0154, 0x0155, 0x0156, 0x0157, 0x0158, 0x0159, 0x015A, 0x015B
++    #define OPENKNX_SWA_SWITCH_ACTIVE_ON LOW
++
++    // 12 x BL0942 am SPI der Front (hinter dem Isolator)
++    #define OPENKNX_SWA_BL0942_SPI SPI
++    #define OPENKNX_SWA_BL0942_SPI_SCK_PIN 6
++    #define OPENKNX_SWA_BL0942_SPI_TX_PIN 7
++    #define OPENKNX_SWA_BL0942_SPI_RX_PIN 4
++    // Umrechnung nach Datenblatt (Vref 1,218 V), siehe firmware/README.md "Messwerte":
++    //   Spannung: Teiler 4 x 560 kOhm / 511 Ohm            -> 0,22807 mV je V  -> 73989 * 0,22807 / 1,218
++    //   Strom:    CC6920BSO-30A 44 mV/A, Teiler 33k / 1k   -> 1,2941 mV je A   -> 305978 * 1,2941 / 1,218
++    //   Leistung: 3537 * 1,2941 * 0,22807 / 1,218^2;  Energie: Impulse je kWh = 3,6e6 * PREF / (1638,4 * 256)
++    #define OPENKNX_SWA_BL0942_UREF 13854.4
++    #define OPENKNX_SWA_BL0942_IREF 325097.0
++    #define OPENKNX_SWA_BL0942_PREF 703.7
++    #define OPENKNX_SWA_BL0942_EREF 6040.0
++    #define OPENKNX_SWA_BL0942_INVERT_DIRECTION false // am Muster prüfen: Bezug muss positive Leistung ergeben
++
++    #define OPENKNX_GPIO_NUM 1
++    #define OPENKNX_GPIO_TYPES OPENKNX_GPIO_T_CUSTOM
++    #define OPENKNX_GPIO_ADDRS 0x00
++    #define OPENKNX_GPIO_INTS 0x00
++    // I2C der Front (DS2484 für 1-Wire); der GPIO-Manager richtet den Bus ein
++    #define OPENKNX_GPIO_WIRE Wire
++    #define OPENKNX_GPIO_SDA 16
++    #define OPENKNX_GPIO_SCL 17
++    #define OPENKNX_GPIO_CLOCK 100000
++#endif
+diff --git a/platformio.custom.ini b/platformio.custom.ini
+index 4816623..6fdc2d4 100644
+--- a/platformio.custom.ini
++++ b/platformio.custom.ini
+@@ -68,3 +68,17 @@ extends = RP2040_custom_releases
+ build_flags = 
+   ${RP2040_custom_releases.build_flags}
+   -D BOARD_AB_SMARTHOUSE_SA_REG6_6CH_CS
++
++
++; OpenKNX-Schaltaktor 12-fach (Universal-Controllerfront, 16 MB Flash)
++[env:develop_OpenKNX_Schaltaktor12]
++extends = RP2040_custom_develop, RP2040_16MB, upload_USB_RP2040
++build_flags =
++   ${RP2040_custom_develop.build_flags}
++  -D BOARD_OPENKNX_SCHALTAKTOR12
++
++[env:release_OpenKNX_Schaltaktor12]
++extends = RP2040_custom_releases
++build_flags =
++  ${RP2040_custom_releases.build_flags}
++  -D BOARD_OPENKNX_SCHALTAKTOR12
+diff --git a/src/main.cpp b/src/main.cpp
+index d33c48a..26a01bd 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -4,6 +4,9 @@
+ #include "FunctionBlocksModule.h"
+ #include "OpenKNX.h"
+ #include "hardware.h"
++#ifdef BOARD_OPENKNX_SCHALTAKTOR12
++    #include "Sa12Hardware.h"
++#endif
+ 
+ void setup()
+ {
+@@ -14,6 +17,9 @@ void setup()
+     openknx.addModule(2, openknxSwitchActuatorModule);
+     openknx.addModule(3, openknxFileTransferModule);
+     openknx.addModule(4, openknxFunctionBlocksModule);
++#ifdef BOARD_OPENKNX_SCHALTAKTOR12
++    openknx.addModule(5, openknxSa12HardwareModule); // Wächter, Spulenimpulse, Tasten, Lichtpunkte
++#endif
+     openknx.setup();
+ }
+ 

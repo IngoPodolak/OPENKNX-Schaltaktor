@@ -5,3 +5,4 @@ __pycache__/
 logs/
 fp-info-cache
 *.lck
+firmware/build/
