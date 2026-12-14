@@ -20,7 +20,7 @@
 #define MAIN_FirmwareName "Schaltaktor REG 12CH (OpenKNX)"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 83
-#define MAIN_ApplicationVersion 12
+#define MAIN_ApplicationVersion 13
 #define MAIN_ApplicationEncoding iso-8859-15
 #define MAIN_ParameterSize 15677
 #define MAIN_MaxKoNumber 1703
@@ -4202,6 +4202,12 @@
 #define SAX_Ch1ShcChannel                       13704      // 3 Bits, Bit 7-5
 #define     SAX_Ch1ShcChannelMask 0xE0
 #define     SAX_Ch1ShcChannelShift 5
+#define SAX_Ch1SwapRelays                       13704      // 1 Bit, Bit 4
+#define     SAX_Ch1SwapRelaysMask 0x10
+#define     SAX_Ch1SwapRelaysShift 4
+#define SAX_Ch1InvertUpDown                     13704      // 1 Bit, Bit 3
+#define     SAX_Ch1InvertUpDownMask 0x08
+#define     SAX_Ch1InvertUpDownShift 3
 #define SAX_Ch1ForceEnd                         13682      // 2 Bits, Bit 7-6
 #define     SAX_Ch1ForceEndMask 0xC0
 #define     SAX_Ch1ForceEndShift 6
@@ -4286,6 +4292,12 @@
 #define SAX_Ch2ShcChannel                       13768      // 3 Bits, Bit 7-5
 #define     SAX_Ch2ShcChannelMask 0xE0
 #define     SAX_Ch2ShcChannelShift 5
+#define SAX_Ch2SwapRelays                       13768      // 1 Bit, Bit 4
+#define     SAX_Ch2SwapRelaysMask 0x10
+#define     SAX_Ch2SwapRelaysShift 4
+#define SAX_Ch2InvertUpDown                     13768      // 1 Bit, Bit 3
+#define     SAX_Ch2InvertUpDownMask 0x08
+#define     SAX_Ch2InvertUpDownShift 3
 #define SAX_Ch2ForceEnd                         13746      // 2 Bits, Bit 7-6
 #define     SAX_Ch2ForceEndMask 0xC0
 #define     SAX_Ch2ForceEndShift 6
@@ -4370,6 +4382,12 @@
 #define SAX_Ch3ShcChannel                       13832      // 3 Bits, Bit 7-5
 #define     SAX_Ch3ShcChannelMask 0xE0
 #define     SAX_Ch3ShcChannelShift 5
+#define SAX_Ch3SwapRelays                       13832      // 1 Bit, Bit 4
+#define     SAX_Ch3SwapRelaysMask 0x10
+#define     SAX_Ch3SwapRelaysShift 4
+#define SAX_Ch3InvertUpDown                     13832      // 1 Bit, Bit 3
+#define     SAX_Ch3InvertUpDownMask 0x08
+#define     SAX_Ch3InvertUpDownShift 3
 #define SAX_Ch3ForceEnd                         13810      // 2 Bits, Bit 7-6
 #define     SAX_Ch3ForceEndMask 0xC0
 #define     SAX_Ch3ForceEndShift 6
@@ -4454,6 +4472,12 @@
 #define SAX_Ch4ShcChannel                       13896      // 3 Bits, Bit 7-5
 #define     SAX_Ch4ShcChannelMask 0xE0
 #define     SAX_Ch4ShcChannelShift 5
+#define SAX_Ch4SwapRelays                       13896      // 1 Bit, Bit 4
+#define     SAX_Ch4SwapRelaysMask 0x10
+#define     SAX_Ch4SwapRelaysShift 4
+#define SAX_Ch4InvertUpDown                     13896      // 1 Bit, Bit 3
+#define     SAX_Ch4InvertUpDownMask 0x08
+#define     SAX_Ch4InvertUpDownShift 3
 #define SAX_Ch4ForceEnd                         13874      // 2 Bits, Bit 7-6
 #define     SAX_Ch4ForceEndMask 0xC0
 #define     SAX_Ch4ForceEndShift 6
@@ -4538,6 +4562,12 @@
 #define SAX_Ch5ShcChannel                       13960      // 3 Bits, Bit 7-5
 #define     SAX_Ch5ShcChannelMask 0xE0
 #define     SAX_Ch5ShcChannelShift 5
+#define SAX_Ch5SwapRelays                       13960      // 1 Bit, Bit 4
+#define     SAX_Ch5SwapRelaysMask 0x10
+#define     SAX_Ch5SwapRelaysShift 4
+#define SAX_Ch5InvertUpDown                     13960      // 1 Bit, Bit 3
+#define     SAX_Ch5InvertUpDownMask 0x08
+#define     SAX_Ch5InvertUpDownShift 3
 #define SAX_Ch5ForceEnd                         13938      // 2 Bits, Bit 7-6
 #define     SAX_Ch5ForceEndMask 0xC0
 #define     SAX_Ch5ForceEndShift 6
@@ -4622,6 +4652,12 @@
 #define SAX_Ch6ShcChannel                       14024      // 3 Bits, Bit 7-5
 #define     SAX_Ch6ShcChannelMask 0xE0
 #define     SAX_Ch6ShcChannelShift 5
+#define SAX_Ch6SwapRelays                       14024      // 1 Bit, Bit 4
+#define     SAX_Ch6SwapRelaysMask 0x10
+#define     SAX_Ch6SwapRelaysShift 4
+#define SAX_Ch6InvertUpDown                     14024      // 1 Bit, Bit 3
+#define     SAX_Ch6InvertUpDownMask 0x08
+#define     SAX_Ch6InvertUpDownShift 3
 #define SAX_Ch6ForceEnd                         14002      // 2 Bits, Bit 7-6
 #define     SAX_Ch6ForceEndMask 0xC0
 #define     SAX_Ch6ForceEndShift 6
@@ -4706,6 +4742,12 @@
 #define SAX_Ch7ShcChannel                       14088      // 3 Bits, Bit 7-5
 #define     SAX_Ch7ShcChannelMask 0xE0
 #define     SAX_Ch7ShcChannelShift 5
+#define SAX_Ch7SwapRelays                       14088      // 1 Bit, Bit 4
+#define     SAX_Ch7SwapRelaysMask 0x10
+#define     SAX_Ch7SwapRelaysShift 4
+#define SAX_Ch7InvertUpDown                     14088      // 1 Bit, Bit 3
+#define     SAX_Ch7InvertUpDownMask 0x08
+#define     SAX_Ch7InvertUpDownShift 3
 #define SAX_Ch7ForceEnd                         14066      // 2 Bits, Bit 7-6
 #define     SAX_Ch7ForceEndMask 0xC0
 #define     SAX_Ch7ForceEndShift 6
@@ -4790,6 +4832,12 @@
 #define SAX_Ch8ShcChannel                       14152      // 3 Bits, Bit 7-5
 #define     SAX_Ch8ShcChannelMask 0xE0
 #define     SAX_Ch8ShcChannelShift 5
+#define SAX_Ch8SwapRelays                       14152      // 1 Bit, Bit 4
+#define     SAX_Ch8SwapRelaysMask 0x10
+#define     SAX_Ch8SwapRelaysShift 4
+#define SAX_Ch8InvertUpDown                     14152      // 1 Bit, Bit 3
+#define     SAX_Ch8InvertUpDownMask 0x08
+#define     SAX_Ch8InvertUpDownShift 3
 #define SAX_Ch8ForceEnd                         14130      // 2 Bits, Bit 7-6
 #define     SAX_Ch8ForceEndMask 0xC0
 #define     SAX_Ch8ForceEndShift 6
@@ -4874,6 +4922,12 @@
 #define SAX_Ch9ShcChannel                       14216      // 3 Bits, Bit 7-5
 #define     SAX_Ch9ShcChannelMask 0xE0
 #define     SAX_Ch9ShcChannelShift 5
+#define SAX_Ch9SwapRelays                       14216      // 1 Bit, Bit 4
+#define     SAX_Ch9SwapRelaysMask 0x10
+#define     SAX_Ch9SwapRelaysShift 4
+#define SAX_Ch9InvertUpDown                     14216      // 1 Bit, Bit 3
+#define     SAX_Ch9InvertUpDownMask 0x08
+#define     SAX_Ch9InvertUpDownShift 3
 #define SAX_Ch9ForceEnd                         14194      // 2 Bits, Bit 7-6
 #define     SAX_Ch9ForceEndMask 0xC0
 #define     SAX_Ch9ForceEndShift 6
@@ -4958,6 +5012,12 @@
 #define SAX_Ch10ShcChannel                      14280      // 3 Bits, Bit 7-5
 #define     SAX_Ch10ShcChannelMask 0xE0
 #define     SAX_Ch10ShcChannelShift 5
+#define SAX_Ch10SwapRelays                      14280      // 1 Bit, Bit 4
+#define     SAX_Ch10SwapRelaysMask 0x10
+#define     SAX_Ch10SwapRelaysShift 4
+#define SAX_Ch10InvertUpDown                    14280      // 1 Bit, Bit 3
+#define     SAX_Ch10InvertUpDownMask 0x08
+#define     SAX_Ch10InvertUpDownShift 3
 #define SAX_Ch10ForceEnd                        14258      // 2 Bits, Bit 7-6
 #define     SAX_Ch10ForceEndMask 0xC0
 #define     SAX_Ch10ForceEndShift 6
@@ -5042,6 +5102,12 @@
 #define SAX_Ch11ShcChannel                      14344      // 3 Bits, Bit 7-5
 #define     SAX_Ch11ShcChannelMask 0xE0
 #define     SAX_Ch11ShcChannelShift 5
+#define SAX_Ch11SwapRelays                      14344      // 1 Bit, Bit 4
+#define     SAX_Ch11SwapRelaysMask 0x10
+#define     SAX_Ch11SwapRelaysShift 4
+#define SAX_Ch11InvertUpDown                    14344      // 1 Bit, Bit 3
+#define     SAX_Ch11InvertUpDownMask 0x08
+#define     SAX_Ch11InvertUpDownShift 3
 #define SAX_Ch11ForceEnd                        14322      // 2 Bits, Bit 7-6
 #define     SAX_Ch11ForceEndMask 0xC0
 #define     SAX_Ch11ForceEndShift 6
@@ -5126,6 +5192,12 @@
 #define SAX_Ch12ShcChannel                      14408      // 3 Bits, Bit 7-5
 #define     SAX_Ch12ShcChannelMask 0xE0
 #define     SAX_Ch12ShcChannelShift 5
+#define SAX_Ch12SwapRelays                      14408      // 1 Bit, Bit 4
+#define     SAX_Ch12SwapRelaysMask 0x10
+#define     SAX_Ch12SwapRelaysShift 4
+#define SAX_Ch12InvertUpDown                    14408      // 1 Bit, Bit 3
+#define     SAX_Ch12InvertUpDownMask 0x08
+#define     SAX_Ch12InvertUpDownShift 3
 #define SAX_Ch12ForceEnd                        14386      // 2 Bits, Bit 7-6
 #define     SAX_Ch12ForceEndMask 0xC0
 #define     SAX_Ch12ForceEndShift 6
@@ -5209,6 +5281,10 @@
 #define ParamSAX_Ch1TContact                         ((bool)(knx.paramByte(SAX_Ch1TContact) & SAX_Ch1TContactMask))
 // Jalousiensteuerung (Beschattung, Nacht, Fenster)
 #define ParamSAX_Ch1ShcChannel                       ((knx.paramByte(SAX_Ch1ShcChannel) & SAX_Ch1ShcChannelMask) >> SAX_Ch1ShcChannelShift)
+// Relais tauschen (Motor andersherum angeschlossen)
+#define ParamSAX_Ch1SwapRelays                       ((bool)(knx.paramByte(SAX_Ch1SwapRelays) & SAX_Ch1SwapRelaysMask))
+// Objekt Auf/Ab umkehren (0 = Ab, 1 = Auf)
+#define ParamSAX_Ch1InvertUpDown                     ((bool)(knx.paramByte(SAX_Ch1InvertUpDown) & SAX_Ch1InvertUpDownMask))
 // Nach Ende der Zwangsführung
 #define ParamSAX_Ch1ForceEnd                         ((knx.paramByte(SAX_Ch1ForceEnd) & SAX_Ch1ForceEndMask) >> SAX_Ch1ForceEndShift)
 // Verknüpfung
@@ -5281,6 +5357,10 @@
 #define ParamSAX_Ch2TContact                         ((bool)(knx.paramByte(SAX_Ch2TContact) & SAX_Ch2TContactMask))
 // Jalousiensteuerung (Beschattung, Nacht, Fenster)
 #define ParamSAX_Ch2ShcChannel                       ((knx.paramByte(SAX_Ch2ShcChannel) & SAX_Ch2ShcChannelMask) >> SAX_Ch2ShcChannelShift)
+// Relais tauschen (Motor andersherum angeschlossen)
+#define ParamSAX_Ch2SwapRelays                       ((bool)(knx.paramByte(SAX_Ch2SwapRelays) & SAX_Ch2SwapRelaysMask))
+// Objekt Auf/Ab umkehren (0 = Ab, 1 = Auf)
+#define ParamSAX_Ch2InvertUpDown                     ((bool)(knx.paramByte(SAX_Ch2InvertUpDown) & SAX_Ch2InvertUpDownMask))
 // Nach Ende der Zwangsführung
 #define ParamSAX_Ch2ForceEnd                         ((knx.paramByte(SAX_Ch2ForceEnd) & SAX_Ch2ForceEndMask) >> SAX_Ch2ForceEndShift)
 // Verknüpfung
@@ -5353,6 +5433,10 @@
 #define ParamSAX_Ch3TContact                         ((bool)(knx.paramByte(SAX_Ch3TContact) & SAX_Ch3TContactMask))
 // Jalousiensteuerung (Beschattung, Nacht, Fenster)
 #define ParamSAX_Ch3ShcChannel                       ((knx.paramByte(SAX_Ch3ShcChannel) & SAX_Ch3ShcChannelMask) >> SAX_Ch3ShcChannelShift)
+// Relais tauschen (Motor andersherum angeschlossen)
+#define ParamSAX_Ch3SwapRelays                       ((bool)(knx.paramByte(SAX_Ch3SwapRelays) & SAX_Ch3SwapRelaysMask))
+// Objekt Auf/Ab umkehren (0 = Ab, 1 = Auf)
+#define ParamSAX_Ch3InvertUpDown                     ((bool)(knx.paramByte(SAX_Ch3InvertUpDown) & SAX_Ch3InvertUpDownMask))
 // Nach Ende der Zwangsführung
 #define ParamSAX_Ch3ForceEnd                         ((knx.paramByte(SAX_Ch3ForceEnd) & SAX_Ch3ForceEndMask) >> SAX_Ch3ForceEndShift)
 // Verknüpfung
@@ -5425,6 +5509,10 @@
 #define ParamSAX_Ch4TContact                         ((bool)(knx.paramByte(SAX_Ch4TContact) & SAX_Ch4TContactMask))
 // Jalousiensteuerung (Beschattung, Nacht, Fenster)
 #define ParamSAX_Ch4ShcChannel                       ((knx.paramByte(SAX_Ch4ShcChannel) & SAX_Ch4ShcChannelMask) >> SAX_Ch4ShcChannelShift)
+// Relais tauschen (Motor andersherum angeschlossen)
+#define ParamSAX_Ch4SwapRelays                       ((bool)(knx.paramByte(SAX_Ch4SwapRelays) & SAX_Ch4SwapRelaysMask))
+// Objekt Auf/Ab umkehren (0 = Ab, 1 = Auf)
+#define ParamSAX_Ch4InvertUpDown                     ((bool)(knx.paramByte(SAX_Ch4InvertUpDown) & SAX_Ch4InvertUpDownMask))
 // Nach Ende der Zwangsführung
 #define ParamSAX_Ch4ForceEnd                         ((knx.paramByte(SAX_Ch4ForceEnd) & SAX_Ch4ForceEndMask) >> SAX_Ch4ForceEndShift)
 // Verknüpfung
@@ -5497,6 +5585,10 @@
 #define ParamSAX_Ch5TContact                         ((bool)(knx.paramByte(SAX_Ch5TContact) & SAX_Ch5TContactMask))
 // Jalousiensteuerung (Beschattung, Nacht, Fenster)
 #define ParamSAX_Ch5ShcChannel                       ((knx.paramByte(SAX_Ch5ShcChannel) & SAX_Ch5ShcChannelMask) >> SAX_Ch5ShcChannelShift)
+// Relais tauschen (Motor andersherum angeschlossen)
+#define ParamSAX_Ch5SwapRelays                       ((bool)(knx.paramByte(SAX_Ch5SwapRelays) & SAX_Ch5SwapRelaysMask))
+// Objekt Auf/Ab umkehren (0 = Ab, 1 = Auf)
+#define ParamSAX_Ch5InvertUpDown                     ((bool)(knx.paramByte(SAX_Ch5InvertUpDown) & SAX_Ch5InvertUpDownMask))
 // Nach Ende der Zwangsführung
 #define ParamSAX_Ch5ForceEnd                         ((knx.paramByte(SAX_Ch5ForceEnd) & SAX_Ch5ForceEndMask) >> SAX_Ch5ForceEndShift)
 // Verknüpfung
@@ -5569,6 +5661,10 @@
 #define ParamSAX_Ch6TContact                         ((bool)(knx.paramByte(SAX_Ch6TContact) & SAX_Ch6TContactMask))
 // Jalousiensteuerung (Beschattung, Nacht, Fenster)
 #define ParamSAX_Ch6ShcChannel                       ((knx.paramByte(SAX_Ch6ShcChannel) & SAX_Ch6ShcChannelMask) >> SAX_Ch6ShcChannelShift)
+// Relais tauschen (Motor andersherum angeschlossen)
+#define ParamSAX_Ch6SwapRelays                       ((bool)(knx.paramByte(SAX_Ch6SwapRelays) & SAX_Ch6SwapRelaysMask))
+// Objekt Auf/Ab umkehren (0 = Ab, 1 = Auf)
+#define ParamSAX_Ch6InvertUpDown                     ((bool)(knx.paramByte(SAX_Ch6InvertUpDown) & SAX_Ch6InvertUpDownMask))
 // Nach Ende der Zwangsführung
 #define ParamSAX_Ch6ForceEnd                         ((knx.paramByte(SAX_Ch6ForceEnd) & SAX_Ch6ForceEndMask) >> SAX_Ch6ForceEndShift)
 // Verknüpfung
@@ -5641,6 +5737,10 @@
 #define ParamSAX_Ch7TContact                         ((bool)(knx.paramByte(SAX_Ch7TContact) & SAX_Ch7TContactMask))
 // Jalousiensteuerung (Beschattung, Nacht, Fenster)
 #define ParamSAX_Ch7ShcChannel                       ((knx.paramByte(SAX_Ch7ShcChannel) & SAX_Ch7ShcChannelMask) >> SAX_Ch7ShcChannelShift)
+// Relais tauschen (Motor andersherum angeschlossen)
+#define ParamSAX_Ch7SwapRelays                       ((bool)(knx.paramByte(SAX_Ch7SwapRelays) & SAX_Ch7SwapRelaysMask))
+// Objekt Auf/Ab umkehren (0 = Ab, 1 = Auf)
+#define ParamSAX_Ch7InvertUpDown                     ((bool)(knx.paramByte(SAX_Ch7InvertUpDown) & SAX_Ch7InvertUpDownMask))
 // Nach Ende der Zwangsführung
 #define ParamSAX_Ch7ForceEnd                         ((knx.paramByte(SAX_Ch7ForceEnd) & SAX_Ch7ForceEndMask) >> SAX_Ch7ForceEndShift)
 // Verknüpfung
@@ -5713,6 +5813,10 @@
 #define ParamSAX_Ch8TContact                         ((bool)(knx.paramByte(SAX_Ch8TContact) & SAX_Ch8TContactMask))
 // Jalousiensteuerung (Beschattung, Nacht, Fenster)
 #define ParamSAX_Ch8ShcChannel                       ((knx.paramByte(SAX_Ch8ShcChannel) & SAX_Ch8ShcChannelMask) >> SAX_Ch8ShcChannelShift)
+// Relais tauschen (Motor andersherum angeschlossen)
+#define ParamSAX_Ch8SwapRelays                       ((bool)(knx.paramByte(SAX_Ch8SwapRelays) & SAX_Ch8SwapRelaysMask))
+// Objekt Auf/Ab umkehren (0 = Ab, 1 = Auf)
+#define ParamSAX_Ch8InvertUpDown                     ((bool)(knx.paramByte(SAX_Ch8InvertUpDown) & SAX_Ch8InvertUpDownMask))
 // Nach Ende der Zwangsführung
 #define ParamSAX_Ch8ForceEnd                         ((knx.paramByte(SAX_Ch8ForceEnd) & SAX_Ch8ForceEndMask) >> SAX_Ch8ForceEndShift)
 // Verknüpfung
@@ -5785,6 +5889,10 @@
 #define ParamSAX_Ch9TContact                         ((bool)(knx.paramByte(SAX_Ch9TContact) & SAX_Ch9TContactMask))
 // Jalousiensteuerung (Beschattung, Nacht, Fenster)
 #define ParamSAX_Ch9ShcChannel                       ((knx.paramByte(SAX_Ch9ShcChannel) & SAX_Ch9ShcChannelMask) >> SAX_Ch9ShcChannelShift)
+// Relais tauschen (Motor andersherum angeschlossen)
+#define ParamSAX_Ch9SwapRelays                       ((bool)(knx.paramByte(SAX_Ch9SwapRelays) & SAX_Ch9SwapRelaysMask))
+// Objekt Auf/Ab umkehren (0 = Ab, 1 = Auf)
+#define ParamSAX_Ch9InvertUpDown                     ((bool)(knx.paramByte(SAX_Ch9InvertUpDown) & SAX_Ch9InvertUpDownMask))
 // Nach Ende der Zwangsführung
 #define ParamSAX_Ch9ForceEnd                         ((knx.paramByte(SAX_Ch9ForceEnd) & SAX_Ch9ForceEndMask) >> SAX_Ch9ForceEndShift)
 // Verknüpfung
@@ -5857,6 +5965,10 @@
 #define ParamSAX_Ch10TContact                        ((bool)(knx.paramByte(SAX_Ch10TContact) & SAX_Ch10TContactMask))
 // Jalousiensteuerung (Beschattung, Nacht, Fenster)
 #define ParamSAX_Ch10ShcChannel                      ((knx.paramByte(SAX_Ch10ShcChannel) & SAX_Ch10ShcChannelMask) >> SAX_Ch10ShcChannelShift)
+// Relais tauschen (Motor andersherum angeschlossen)
+#define ParamSAX_Ch10SwapRelays                      ((bool)(knx.paramByte(SAX_Ch10SwapRelays) & SAX_Ch10SwapRelaysMask))
+// Objekt Auf/Ab umkehren (0 = Ab, 1 = Auf)
+#define ParamSAX_Ch10InvertUpDown                    ((bool)(knx.paramByte(SAX_Ch10InvertUpDown) & SAX_Ch10InvertUpDownMask))
 // Nach Ende der Zwangsführung
 #define ParamSAX_Ch10ForceEnd                        ((knx.paramByte(SAX_Ch10ForceEnd) & SAX_Ch10ForceEndMask) >> SAX_Ch10ForceEndShift)
 // Verknüpfung
@@ -5929,6 +6041,10 @@
 #define ParamSAX_Ch11TContact                        ((bool)(knx.paramByte(SAX_Ch11TContact) & SAX_Ch11TContactMask))
 // Jalousiensteuerung (Beschattung, Nacht, Fenster)
 #define ParamSAX_Ch11ShcChannel                      ((knx.paramByte(SAX_Ch11ShcChannel) & SAX_Ch11ShcChannelMask) >> SAX_Ch11ShcChannelShift)
+// Relais tauschen (Motor andersherum angeschlossen)
+#define ParamSAX_Ch11SwapRelays                      ((bool)(knx.paramByte(SAX_Ch11SwapRelays) & SAX_Ch11SwapRelaysMask))
+// Objekt Auf/Ab umkehren (0 = Ab, 1 = Auf)
+#define ParamSAX_Ch11InvertUpDown                    ((bool)(knx.paramByte(SAX_Ch11InvertUpDown) & SAX_Ch11InvertUpDownMask))
 // Nach Ende der Zwangsführung
 #define ParamSAX_Ch11ForceEnd                        ((knx.paramByte(SAX_Ch11ForceEnd) & SAX_Ch11ForceEndMask) >> SAX_Ch11ForceEndShift)
 // Verknüpfung
@@ -6001,6 +6117,10 @@
 #define ParamSAX_Ch12TContact                        ((bool)(knx.paramByte(SAX_Ch12TContact) & SAX_Ch12TContactMask))
 // Jalousiensteuerung (Beschattung, Nacht, Fenster)
 #define ParamSAX_Ch12ShcChannel                      ((knx.paramByte(SAX_Ch12ShcChannel) & SAX_Ch12ShcChannelMask) >> SAX_Ch12ShcChannelShift)
+// Relais tauschen (Motor andersherum angeschlossen)
+#define ParamSAX_Ch12SwapRelays                      ((bool)(knx.paramByte(SAX_Ch12SwapRelays) & SAX_Ch12SwapRelaysMask))
+// Objekt Auf/Ab umkehren (0 = Ab, 1 = Auf)
+#define ParamSAX_Ch12InvertUpDown                    ((bool)(knx.paramByte(SAX_Ch12InvertUpDown) & SAX_Ch12InvertUpDownMask))
 // Nach Ende der Zwangsführung
 #define ParamSAX_Ch12ForceEnd                        ((knx.paramByte(SAX_Ch12ForceEnd) & SAX_Ch12ForceEndMask) >> SAX_Ch12ForceEndShift)
 // Verknüpfung

@@ -322,7 +322,9 @@ void SaxModule::blindCommand(uint8_t h, int8_t dir, uint32_t durationMs, bool to
         b.nextToEnd = toEnd;
         return;
     }
-    const uint8_t up = h, down = h + 1;
+    // "Relais tauschen": Motor andersherum angeschlossen, Kanal n fährt ab, Kanal n+1 auf
+    const bool sw = PBITS(SwapRelays, h);
+    const uint8_t up = sw ? h + 1 : h, down = sw ? h : h + 1;
     // Verriegelung: zuerst die Gegenrichtung sicher aus
     drive(dir > 0 ? up : down, false);
     drive(dir > 0 ? down : up, true);
@@ -526,7 +528,7 @@ void SaxModule::blindLoop(uint8_t h)
     if (b.toEnd)
     {
         // Endlage über den Motorstrom erkennen (Fahrzeit automatisch)
-        SwitchActuatorChannel *m = swa(b.dir > 0 ? up + 1 : up);
+        SwitchActuatorChannel *m = swa((b.dir > 0) != (bool)PBITS(SwapRelays, up) ? up + 1 : up);
         if (PBITS(RuntimeMode, up) && m && m->measureReady() && elapsed > START_IGNORE_MS)
         {
             const float thr = PBYTE(CurrentThreshold, up) * 0.01f;
@@ -702,7 +704,7 @@ void SaxModule::processBlindKo(uint8_t h, uint8_t idx, GroupObject &k)
             b.learnStep = 0;
             b.pendingPos = -1;
             b.slatAfter = -1;
-            userMove(h, (bool)k.value(DPT_UpDown) ? 1 : -1);
+            userMove(h, ((bool)k.value(DPT_UpDown) != (bool)PBITS(InvertUpDown, h)) ? 1 : -1);
             break;
         case K_STOPSTEP:
             if (blindBlocked(h))

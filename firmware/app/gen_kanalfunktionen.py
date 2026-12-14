@@ -65,6 +65,9 @@ P = [
     (33, "TContact", "SAXContact", 3, 6, 0, "Stellantrieb"),
     # Behang: Kopplung an den Beschattungscontroller (OFM-ShutterControllerModule)
     (59, "ShcChannel", "SAXShc", 54, 0, 0, "Jalousiensteuerung (Beschattung, Nacht, Fenster)"),
+    # Richtung umkehren
+    (60, "SwapRelays", "OnOffYesNo", 54, 3, 0, "Relais tauschen (Motor andersherum angeschlossen)"),
+    (61, "InvertUpDown", "OnOffYesNo", 54, 4, 0, "Objekt Auf/Ab umkehren (0 = Ab, 1 = Auf)"),
     # Zusatzfunktionen Schaltkanal (wie MDT/Gira)
     (40, "ForceEnd", "SAXForceEnd", 32, 0, 0, "Nach Ende der Zwangsführung"),
     (41, "LinkMode", "SAXLink", 32, 2, 0, "Verknüpfung"),
@@ -356,7 +359,10 @@ def blind_page(v, nm, up, down, slat):
          f'<choose ParamRefId="{ch(10)}"><when test="1">',
          info(f"Automatisch: Bei jeder Fahrt bis in die Endlage misst der Kanal den Motorstrom. Fällt er unter die Schwelle, hat der Endschalter abgeschaltet; begann die Fahrt in der anderen Endlage, wird die Zeit gespeichert. Die Zeiten unten gelten bis zur ersten Messung. Das Objekt &quot;Fahrzeit messen&quot; startet eine Lernfahrt ({up}, {down}, {up})."),
          pr(23), '</when></choose>',
-         pr(17), pr(18), pr(22), pr(21)] + ([headline("Lamelle"), pr(19), pr(20)] if slat else []) + [
+         pr(17), pr(18), pr(22), pr(21),
+         headline("Richtung"),
+         info(f"Relais tauschen: wenn der Antrieb bei &quot;{up}&quot; in die falsche Richtung fährt, statt umzuklemmen. Objekt Auf/Ab umkehren: dreht nur die Bedeutung des Objekts &quot;Auf/Ab&quot; um (0 = {down}, 1 = {up}); Positionen, Status und Beschattungscontroller bleiben unverändert."),
+         pr(60), pr(61)] + ([headline("Lamelle"), pr(19), pr(20)] if slat else []) + [
          headline("Jalousiensteuerung"),
          info("Beschattung nach Sonnenstand und Helligkeit, Nachtbetrieb, Fenster offen/gekippt mit Aussperrschutz und manuelle Bedienung übernimmt der OpenKNX-Beschattungscontroller (Bereich &quot;Jalousiensteuerung&quot;). Mit einem Kanal verbunden, fährt dieser Antrieb dessen Höhe" + (", Lamelle" if slat else "") + " und Auf/Ab und meldet seine Lage zurück; Taster dann an die Objekte &quot;Manuell …&quot; des Beschattungskanals legen."),
          pr(59),

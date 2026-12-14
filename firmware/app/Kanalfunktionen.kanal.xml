@@ -30,6 +30,10 @@
 <ParameterRefRef RefId="%AID%_UP-40%CC%018_R-40%CC%01801" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%022_R-40%CC%02201" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%021_R-40%CC%02101" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Richtung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Relais tauschen: wenn der Antrieb bei &quot;Auf&quot; in die falsche Richtung fährt, statt umzuklemmen. Objekt Auf/Ab umkehren: dreht nur die Bedeutung des Objekts &quot;Auf/Ab&quot; um (0 = Ab, 1 = Auf); Positionen, Status und Beschattungscontroller bleiben unverändert." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%060_R-40%CC%06001" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%061_R-40%CC%06101" />
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Jalousiensteuerung" UIHint="Headline" />
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Beschattung nach Sonnenstand und Helligkeit, Nachtbetrieb, Fenster offen/gekippt mit Aussperrschutz und manuelle Bedienung übernimmt der OpenKNX-Beschattungscontroller (Bereich &quot;Jalousiensteuerung&quot;). Mit einem Kanal verbunden, fährt dieser Antrieb dessen Höhe und Auf/Ab und meldet seine Lage zurück; Taster dann an die Objekte &quot;Manuell …&quot; des Beschattungskanals legen." UIHint="Information" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%059_R-40%CC%05901" />
@@ -66,6 +70,10 @@
 <ParameterRefRef RefId="%AID%_UP-40%CC%018_R-40%CC%01801" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%022_R-40%CC%02201" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%021_R-40%CC%02101" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Richtung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Relais tauschen: wenn der Antrieb bei &quot;Auf&quot; in die falsche Richtung fährt, statt umzuklemmen. Objekt Auf/Ab umkehren: dreht nur die Bedeutung des Objekts &quot;Auf/Ab&quot; um (0 = Ab, 1 = Auf); Positionen, Status und Beschattungscontroller bleiben unverändert." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%060_R-40%CC%06001" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%061_R-40%CC%06101" />
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Lamelle" UIHint="Headline" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%019_R-40%CC%01901" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%020_R-40%CC%02001" />
@@ -107,6 +115,10 @@
 <ParameterRefRef RefId="%AID%_UP-40%CC%018_R-40%CC%01801" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%022_R-40%CC%02201" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%021_R-40%CC%02101" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Richtung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Relais tauschen: wenn der Antrieb bei &quot;Auf&quot; in die falsche Richtung fährt, statt umzuklemmen. Objekt Auf/Ab umkehren: dreht nur die Bedeutung des Objekts &quot;Auf/Ab&quot; um (0 = Ab, 1 = Auf); Positionen, Status und Beschattungscontroller bleiben unverändert." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%060_R-40%CC%06001" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%061_R-40%CC%06101" />
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Lamelle" UIHint="Headline" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%019_R-40%CC%01901" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%020_R-40%CC%02001" />
@@ -148,6 +160,10 @@
 <ParameterRefRef RefId="%AID%_UP-40%CC%018_R-40%CC%01801" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%022_R-40%CC%02201" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%021_R-40%CC%02101" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Richtung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Relais tauschen: wenn der Antrieb bei &quot;Einfahren&quot; in die falsche Richtung fährt, statt umzuklemmen. Objekt Auf/Ab umkehren: dreht nur die Bedeutung des Objekts &quot;Auf/Ab&quot; um (0 = Ausfahren, 1 = Einfahren); Positionen, Status und Beschattungscontroller bleiben unverändert." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%060_R-40%CC%06001" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%061_R-40%CC%06101" />
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Jalousiensteuerung" UIHint="Headline" />
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Beschattung nach Sonnenstand und Helligkeit, Nachtbetrieb, Fenster offen/gekippt mit Aussperrschutz und manuelle Bedienung übernimmt der OpenKNX-Beschattungscontroller (Bereich &quot;Jalousiensteuerung&quot;). Mit einem Kanal verbunden, fährt dieser Antrieb dessen Höhe und Auf/Ab und meldet seine Lage zurück; Taster dann an die Objekte &quot;Manuell …&quot; des Beschattungskanals legen." UIHint="Information" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%059_R-40%CC%05901" />
@@ -184,6 +200,10 @@
 <ParameterRefRef RefId="%AID%_UP-40%CC%018_R-40%CC%01801" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%022_R-40%CC%02201" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%021_R-40%CC%02101" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Richtung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Relais tauschen: wenn der Antrieb bei &quot;Öffnen&quot; in die falsche Richtung fährt, statt umzuklemmen. Objekt Auf/Ab umkehren: dreht nur die Bedeutung des Objekts &quot;Auf/Ab&quot; um (0 = Schließen, 1 = Öffnen); Positionen, Status und Beschattungscontroller bleiben unverändert." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%060_R-40%CC%06001" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%061_R-40%CC%06101" />
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Jalousiensteuerung" UIHint="Headline" />
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Beschattung nach Sonnenstand und Helligkeit, Nachtbetrieb, Fenster offen/gekippt mit Aussperrschutz und manuelle Bedienung übernimmt der OpenKNX-Beschattungscontroller (Bereich &quot;Jalousiensteuerung&quot;). Mit einem Kanal verbunden, fährt dieser Antrieb dessen Höhe und Auf/Ab und meldet seine Lage zurück; Taster dann an die Objekte &quot;Manuell …&quot; des Beschattungskanals legen." UIHint="Information" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%059_R-40%CC%05901" />
@@ -220,6 +240,10 @@
 <ParameterRefRef RefId="%AID%_UP-40%CC%018_R-40%CC%01801" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%022_R-40%CC%02201" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%021_R-40%CC%02101" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Richtung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Relais tauschen: wenn der Antrieb bei &quot;Einfahren&quot; in die falsche Richtung fährt, statt umzuklemmen. Objekt Auf/Ab umkehren: dreht nur die Bedeutung des Objekts &quot;Auf/Ab&quot; um (0 = Ausfahren, 1 = Einfahren); Positionen, Status und Beschattungscontroller bleiben unverändert." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%060_R-40%CC%06001" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%061_R-40%CC%06101" />
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Jalousiensteuerung" UIHint="Headline" />
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Beschattung nach Sonnenstand und Helligkeit, Nachtbetrieb, Fenster offen/gekippt mit Aussperrschutz und manuelle Bedienung übernimmt der OpenKNX-Beschattungscontroller (Bereich &quot;Jalousiensteuerung&quot;). Mit einem Kanal verbunden, fährt dieser Antrieb dessen Höhe und Auf/Ab und meldet seine Lage zurück; Taster dann an die Objekte &quot;Manuell …&quot; des Beschattungskanals legen." UIHint="Information" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%059_R-40%CC%05901" />
@@ -256,6 +280,10 @@
 <ParameterRefRef RefId="%AID%_UP-40%CC%018_R-40%CC%01801" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%022_R-40%CC%02201" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%021_R-40%CC%02101" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Richtung" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Relais tauschen: wenn der Antrieb bei &quot;Öffnen&quot; in die falsche Richtung fährt, statt umzuklemmen. Objekt Auf/Ab umkehren: dreht nur die Bedeutung des Objekts &quot;Auf/Ab&quot; um (0 = Schließen, 1 = Öffnen); Positionen, Status und Beschattungscontroller bleiben unverändert." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%060_R-40%CC%06001" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%061_R-40%CC%06101" />
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Jalousiensteuerung" UIHint="Headline" />
 <ParameterSeparator Id="%AID%_PS-nnn" Text="Beschattung nach Sonnenstand und Helligkeit, Nachtbetrieb, Fenster offen/gekippt mit Aussperrschutz und manuelle Bedienung übernimmt der OpenKNX-Beschattungscontroller (Bereich &quot;Jalousiensteuerung&quot;). Mit einem Kanal verbunden, fährt dieser Antrieb dessen Höhe und Auf/Ab und meldet seine Lage zurück; Taster dann an die Objekte &quot;Manuell …&quot; des Beschattungskanals legen." UIHint="Information" />
 <ParameterRefRef RefId="%AID%_UP-40%CC%059_R-40%CC%05901" />

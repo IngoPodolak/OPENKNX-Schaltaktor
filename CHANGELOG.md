@@ -1,5 +1,9 @@
 # Änderungen
 
+## ETS-Applikation und Firmware 0.13 – 14.12.2026
+- Antriebe, Abschnitt **Richtung**: „Relais tauschen“ (Motor andersherum angeschlossen, statt umzuklemmen; gilt auch für die Endlagenerkennung über den Strom) und „Objekt Auf/Ab umkehren“ (0 = Ab, 1 = Auf; Positionen, Status und Beschattungscontroller unverändert).
+- `release/Schaltaktor12-0.13.uf2`, knxprod-Bausatz neu. Nicht am Gerät erprobt.
+
 ## ETS-Applikation und Firmware 0.12 – 14.12.2026
 - Weitere **Antriebsarten** in der Kanalzuordnung: Raffstore (mit Lamelle), Markise, Vorhang, Leinwand, Fenster / Dachfenster – zusätzlich zu Rollladen und Jalousie. Folgezeilen heißen passend „↳ Ab / Ausfahren / Schließen“.
 - Seitentitel zeigen Art und Namen, z. B. „Kanal 1 Rollladen: Küche“ (statt „Kanal 1: Behang“); ebenso „Kanal n Heizen/Kühlen: Name“.

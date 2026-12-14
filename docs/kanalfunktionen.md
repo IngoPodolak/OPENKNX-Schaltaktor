@@ -99,6 +99,8 @@ Das Kanalpaar wird als Einheit gesteuert. **Die Firmware schaltet nie beide Rela
 - **fest eingestellt:** Fahrzeit auf und ab in Sekunden. Fahrten in die Endlage laufen um den „Nachlauf“ länger, damit der Antrieb sicher anschlägt.
 - **automatisch (Strommessung):** Bei jeder Fahrt bis in die Endlage misst der Messchip den Motorstrom. Fällt er für 0,8 s unter die Schwelle (Standard 50 mA), hat der Endschalter abgeschaltet: Das Relais geht sofort aus. Begann die Fahrt in der anderen Endlage, ist die Zeit gemessen und wird gespeichert (bleibt auch bei Busspannungsausfall erhalten). Fließt nach dem Start 3 s lang gar kein Strom, stand der Antrieb schon in der Endlage. Das Objekt „Fahrzeit messen“ startet eine **Lernfahrt**: ganz auf, ganz ab (Zeit ab), ganz auf (Zeit auf). Die eingestellten Zeiten gelten bis zur ersten Messung und als Höchstdauer (× 1,3).
 
+**Richtung:** „Relais tauschen“ hilft, wenn der Motor andersherum angeschlossen ist: Der erste Kanal fährt dann ab, der Folgekanal auf, ohne umzuklemmen (auch die Endlagenerkennung über den Strom). „Objekt Auf/Ab umkehren“ dreht nur das Objekt „Auf/Ab“ um (0 = Ab, 1 = Auf), z. B. für Taster oder Visualisierungen, die es so senden; Positionen, Status und der Beschattungscontroller bleiben wie im KNX-Standard.
+
 **Jalousie:** Bei jeder Fahrt drehen sich zuerst die Lamellen: in der „Wendezeit“ von ganz offen auf ganz zu. Erst danach bewegt sich der Antrieb. Nach einer Positionsfahrt stellt die Firmware die Lamellen wieder auf den vorherigen Wert. „Stopp/Lamelle“ im Stillstand dreht um einen Lamellenschritt (Standard 200 ms).
 
 **Lage unbekannt** (nach dem ersten Einschalten): Ein Positionsbefehl fährt zuerst ganz nach oben und dann auf das Ziel. Die Lage wird bei Busspannungsausfall gespeichert.
