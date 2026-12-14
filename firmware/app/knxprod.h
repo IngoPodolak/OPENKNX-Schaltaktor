@@ -18,10 +18,10 @@
 #define MAIN_FirmwareName "Schaltaktor REG 12CH (OpenKNX)"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 83
-#define MAIN_ApplicationVersion 9
+#define MAIN_ApplicationVersion 10
 #define MAIN_ApplicationEncoding iso-8859-15
 #define MAIN_ParameterSize 14419
-#define MAIN_MaxKoNumber 985
+#define MAIN_MaxKoNumber 1117
 #define MAIN_OrderNumber "OpenKnxSchaltaktor12"
 #define BASE_ModuleVersion 24
 #define UCT_ModuleVersion 5
@@ -4273,6 +4273,11 @@
 #define SAX_Ch1WinAfter                         13705      // 2 Bits, Bit 5-4
 #define     SAX_Ch1WinAfterMask 0x30
 #define     SAX_Ch1WinAfterShift 4
+#define SAX_Ch1DsSend                           13708      // 1 Bit, Bit 7
+#define     SAX_Ch1DsSendMask 0x80
+#define     SAX_Ch1DsSendShift 7
+#define SAX_Ch1DsChangePct                      13709      // uint8_t
+#define SAX_Ch1DsCyclic                         13710      // uint16_t
 #define SAX_Ch1TWinOn                           13706      // 1 Bit, Bit 7
 #define     SAX_Ch1TWinOnMask 0x80
 #define     SAX_Ch1TWinOnShift 7
@@ -4420,6 +4425,11 @@
 #define SAX_Ch2WinAfter                         13769      // 2 Bits, Bit 5-4
 #define     SAX_Ch2WinAfterMask 0x30
 #define     SAX_Ch2WinAfterShift 4
+#define SAX_Ch2DsSend                           13772      // 1 Bit, Bit 7
+#define     SAX_Ch2DsSendMask 0x80
+#define     SAX_Ch2DsSendShift 7
+#define SAX_Ch2DsChangePct                      13773      // uint8_t
+#define SAX_Ch2DsCyclic                         13774      // uint16_t
 #define SAX_Ch2TWinOn                           13770      // 1 Bit, Bit 7
 #define     SAX_Ch2TWinOnMask 0x80
 #define     SAX_Ch2TWinOnShift 7
@@ -4567,6 +4577,11 @@
 #define SAX_Ch3WinAfter                         13833      // 2 Bits, Bit 5-4
 #define     SAX_Ch3WinAfterMask 0x30
 #define     SAX_Ch3WinAfterShift 4
+#define SAX_Ch3DsSend                           13836      // 1 Bit, Bit 7
+#define     SAX_Ch3DsSendMask 0x80
+#define     SAX_Ch3DsSendShift 7
+#define SAX_Ch3DsChangePct                      13837      // uint8_t
+#define SAX_Ch3DsCyclic                         13838      // uint16_t
 #define SAX_Ch3TWinOn                           13834      // 1 Bit, Bit 7
 #define     SAX_Ch3TWinOnMask 0x80
 #define     SAX_Ch3TWinOnShift 7
@@ -4714,6 +4729,11 @@
 #define SAX_Ch4WinAfter                         13897      // 2 Bits, Bit 5-4
 #define     SAX_Ch4WinAfterMask 0x30
 #define     SAX_Ch4WinAfterShift 4
+#define SAX_Ch4DsSend                           13900      // 1 Bit, Bit 7
+#define     SAX_Ch4DsSendMask 0x80
+#define     SAX_Ch4DsSendShift 7
+#define SAX_Ch4DsChangePct                      13901      // uint8_t
+#define SAX_Ch4DsCyclic                         13902      // uint16_t
 #define SAX_Ch4TWinOn                           13898      // 1 Bit, Bit 7
 #define     SAX_Ch4TWinOnMask 0x80
 #define     SAX_Ch4TWinOnShift 7
@@ -4861,6 +4881,11 @@
 #define SAX_Ch5WinAfter                         13961      // 2 Bits, Bit 5-4
 #define     SAX_Ch5WinAfterMask 0x30
 #define     SAX_Ch5WinAfterShift 4
+#define SAX_Ch5DsSend                           13964      // 1 Bit, Bit 7
+#define     SAX_Ch5DsSendMask 0x80
+#define     SAX_Ch5DsSendShift 7
+#define SAX_Ch5DsChangePct                      13965      // uint8_t
+#define SAX_Ch5DsCyclic                         13966      // uint16_t
 #define SAX_Ch5TWinOn                           13962      // 1 Bit, Bit 7
 #define     SAX_Ch5TWinOnMask 0x80
 #define     SAX_Ch5TWinOnShift 7
@@ -5008,6 +5033,11 @@
 #define SAX_Ch6WinAfter                         14025      // 2 Bits, Bit 5-4
 #define     SAX_Ch6WinAfterMask 0x30
 #define     SAX_Ch6WinAfterShift 4
+#define SAX_Ch6DsSend                           14028      // 1 Bit, Bit 7
+#define     SAX_Ch6DsSendMask 0x80
+#define     SAX_Ch6DsSendShift 7
+#define SAX_Ch6DsChangePct                      14029      // uint8_t
+#define SAX_Ch6DsCyclic                         14030      // uint16_t
 #define SAX_Ch6TWinOn                           14026      // 1 Bit, Bit 7
 #define     SAX_Ch6TWinOnMask 0x80
 #define     SAX_Ch6TWinOnShift 7
@@ -5155,6 +5185,11 @@
 #define SAX_Ch7WinAfter                         14089      // 2 Bits, Bit 5-4
 #define     SAX_Ch7WinAfterMask 0x30
 #define     SAX_Ch7WinAfterShift 4
+#define SAX_Ch7DsSend                           14092      // 1 Bit, Bit 7
+#define     SAX_Ch7DsSendMask 0x80
+#define     SAX_Ch7DsSendShift 7
+#define SAX_Ch7DsChangePct                      14093      // uint8_t
+#define SAX_Ch7DsCyclic                         14094      // uint16_t
 #define SAX_Ch7TWinOn                           14090      // 1 Bit, Bit 7
 #define     SAX_Ch7TWinOnMask 0x80
 #define     SAX_Ch7TWinOnShift 7
@@ -5302,6 +5337,11 @@
 #define SAX_Ch8WinAfter                         14153      // 2 Bits, Bit 5-4
 #define     SAX_Ch8WinAfterMask 0x30
 #define     SAX_Ch8WinAfterShift 4
+#define SAX_Ch8DsSend                           14156      // 1 Bit, Bit 7
+#define     SAX_Ch8DsSendMask 0x80
+#define     SAX_Ch8DsSendShift 7
+#define SAX_Ch8DsChangePct                      14157      // uint8_t
+#define SAX_Ch8DsCyclic                         14158      // uint16_t
 #define SAX_Ch8TWinOn                           14154      // 1 Bit, Bit 7
 #define     SAX_Ch8TWinOnMask 0x80
 #define     SAX_Ch8TWinOnShift 7
@@ -5449,6 +5489,11 @@
 #define SAX_Ch9WinAfter                         14217      // 2 Bits, Bit 5-4
 #define     SAX_Ch9WinAfterMask 0x30
 #define     SAX_Ch9WinAfterShift 4
+#define SAX_Ch9DsSend                           14220      // 1 Bit, Bit 7
+#define     SAX_Ch9DsSendMask 0x80
+#define     SAX_Ch9DsSendShift 7
+#define SAX_Ch9DsChangePct                      14221      // uint8_t
+#define SAX_Ch9DsCyclic                         14222      // uint16_t
 #define SAX_Ch9TWinOn                           14218      // 1 Bit, Bit 7
 #define     SAX_Ch9TWinOnMask 0x80
 #define     SAX_Ch9TWinOnShift 7
@@ -5596,6 +5641,11 @@
 #define SAX_Ch10WinAfter                        14281      // 2 Bits, Bit 5-4
 #define     SAX_Ch10WinAfterMask 0x30
 #define     SAX_Ch10WinAfterShift 4
+#define SAX_Ch10DsSend                          14284      // 1 Bit, Bit 7
+#define     SAX_Ch10DsSendMask 0x80
+#define     SAX_Ch10DsSendShift 7
+#define SAX_Ch10DsChangePct                     14285      // uint8_t
+#define SAX_Ch10DsCyclic                        14286      // uint16_t
 #define SAX_Ch10TWinOn                          14282      // 1 Bit, Bit 7
 #define     SAX_Ch10TWinOnMask 0x80
 #define     SAX_Ch10TWinOnShift 7
@@ -5743,6 +5793,11 @@
 #define SAX_Ch11WinAfter                        14345      // 2 Bits, Bit 5-4
 #define     SAX_Ch11WinAfterMask 0x30
 #define     SAX_Ch11WinAfterShift 4
+#define SAX_Ch11DsSend                          14348      // 1 Bit, Bit 7
+#define     SAX_Ch11DsSendMask 0x80
+#define     SAX_Ch11DsSendShift 7
+#define SAX_Ch11DsChangePct                     14349      // uint8_t
+#define SAX_Ch11DsCyclic                        14350      // uint16_t
 #define SAX_Ch11TWinOn                          14346      // 1 Bit, Bit 7
 #define     SAX_Ch11TWinOnMask 0x80
 #define     SAX_Ch11TWinOnShift 7
@@ -5890,6 +5945,11 @@
 #define SAX_Ch12WinAfter                        14409      // 2 Bits, Bit 5-4
 #define     SAX_Ch12WinAfterMask 0x30
 #define     SAX_Ch12WinAfterShift 4
+#define SAX_Ch12DsSend                          14412      // 1 Bit, Bit 7
+#define     SAX_Ch12DsSendMask 0x80
+#define     SAX_Ch12DsSendShift 7
+#define SAX_Ch12DsChangePct                     14413      // uint8_t
+#define SAX_Ch12DsCyclic                        14414      // uint16_t
 #define SAX_Ch12TWinOn                          14410      // 1 Bit, Bit 7
 #define     SAX_Ch12TWinOnMask 0x80
 #define     SAX_Ch12TWinOnShift 7
@@ -6033,6 +6093,12 @@
 #define ParamSAX_Ch1WinWait                          (knx.paramByte(SAX_Ch1WinWait))
 // Nach dem Schließen
 #define ParamSAX_Ch1WinAfter                         ((knx.paramByte(SAX_Ch1WinAfter) & SAX_Ch1WinAfterMask) >> SAX_Ch1WinAfterShift)
+// Messwerte je Phase und gesamt senden
+#define ParamSAX_Ch1DsSend                           ((bool)(knx.paramByte(SAX_Ch1DsSend) & SAX_Ch1DsSendMask))
+// Bei Änderung um
+#define ParamSAX_Ch1DsChangePct                      (knx.paramByte(SAX_Ch1DsChangePct))
+// Zyklisch senden (0 = nicht)
+#define ParamSAX_Ch1DsCyclic                         (knx.paramWord(SAX_Ch1DsCyclic))
 // Fensterkontakt
 #define ParamSAX_Ch1TWinOn                           ((bool)(knx.paramByte(SAX_Ch1TWinOn) & SAX_Ch1TWinOnMask))
 // Objekt Fensterkontakt
@@ -6167,6 +6233,12 @@
 #define ParamSAX_Ch2WinWait                          (knx.paramByte(SAX_Ch2WinWait))
 // Nach dem Schließen
 #define ParamSAX_Ch2WinAfter                         ((knx.paramByte(SAX_Ch2WinAfter) & SAX_Ch2WinAfterMask) >> SAX_Ch2WinAfterShift)
+// Messwerte je Phase und gesamt senden
+#define ParamSAX_Ch2DsSend                           ((bool)(knx.paramByte(SAX_Ch2DsSend) & SAX_Ch2DsSendMask))
+// Bei Änderung um
+#define ParamSAX_Ch2DsChangePct                      (knx.paramByte(SAX_Ch2DsChangePct))
+// Zyklisch senden (0 = nicht)
+#define ParamSAX_Ch2DsCyclic                         (knx.paramWord(SAX_Ch2DsCyclic))
 // Fensterkontakt
 #define ParamSAX_Ch2TWinOn                           ((bool)(knx.paramByte(SAX_Ch2TWinOn) & SAX_Ch2TWinOnMask))
 // Objekt Fensterkontakt
@@ -6301,6 +6373,12 @@
 #define ParamSAX_Ch3WinWait                          (knx.paramByte(SAX_Ch3WinWait))
 // Nach dem Schließen
 #define ParamSAX_Ch3WinAfter                         ((knx.paramByte(SAX_Ch3WinAfter) & SAX_Ch3WinAfterMask) >> SAX_Ch3WinAfterShift)
+// Messwerte je Phase und gesamt senden
+#define ParamSAX_Ch3DsSend                           ((bool)(knx.paramByte(SAX_Ch3DsSend) & SAX_Ch3DsSendMask))
+// Bei Änderung um
+#define ParamSAX_Ch3DsChangePct                      (knx.paramByte(SAX_Ch3DsChangePct))
+// Zyklisch senden (0 = nicht)
+#define ParamSAX_Ch3DsCyclic                         (knx.paramWord(SAX_Ch3DsCyclic))
 // Fensterkontakt
 #define ParamSAX_Ch3TWinOn                           ((bool)(knx.paramByte(SAX_Ch3TWinOn) & SAX_Ch3TWinOnMask))
 // Objekt Fensterkontakt
@@ -6435,6 +6513,12 @@
 #define ParamSAX_Ch4WinWait                          (knx.paramByte(SAX_Ch4WinWait))
 // Nach dem Schließen
 #define ParamSAX_Ch4WinAfter                         ((knx.paramByte(SAX_Ch4WinAfter) & SAX_Ch4WinAfterMask) >> SAX_Ch4WinAfterShift)
+// Messwerte je Phase und gesamt senden
+#define ParamSAX_Ch4DsSend                           ((bool)(knx.paramByte(SAX_Ch4DsSend) & SAX_Ch4DsSendMask))
+// Bei Änderung um
+#define ParamSAX_Ch4DsChangePct                      (knx.paramByte(SAX_Ch4DsChangePct))
+// Zyklisch senden (0 = nicht)
+#define ParamSAX_Ch4DsCyclic                         (knx.paramWord(SAX_Ch4DsCyclic))
 // Fensterkontakt
 #define ParamSAX_Ch4TWinOn                           ((bool)(knx.paramByte(SAX_Ch4TWinOn) & SAX_Ch4TWinOnMask))
 // Objekt Fensterkontakt
@@ -6569,6 +6653,12 @@
 #define ParamSAX_Ch5WinWait                          (knx.paramByte(SAX_Ch5WinWait))
 // Nach dem Schließen
 #define ParamSAX_Ch5WinAfter                         ((knx.paramByte(SAX_Ch5WinAfter) & SAX_Ch5WinAfterMask) >> SAX_Ch5WinAfterShift)
+// Messwerte je Phase und gesamt senden
+#define ParamSAX_Ch5DsSend                           ((bool)(knx.paramByte(SAX_Ch5DsSend) & SAX_Ch5DsSendMask))
+// Bei Änderung um
+#define ParamSAX_Ch5DsChangePct                      (knx.paramByte(SAX_Ch5DsChangePct))
+// Zyklisch senden (0 = nicht)
+#define ParamSAX_Ch5DsCyclic                         (knx.paramWord(SAX_Ch5DsCyclic))
 // Fensterkontakt
 #define ParamSAX_Ch5TWinOn                           ((bool)(knx.paramByte(SAX_Ch5TWinOn) & SAX_Ch5TWinOnMask))
 // Objekt Fensterkontakt
@@ -6703,6 +6793,12 @@
 #define ParamSAX_Ch6WinWait                          (knx.paramByte(SAX_Ch6WinWait))
 // Nach dem Schließen
 #define ParamSAX_Ch6WinAfter                         ((knx.paramByte(SAX_Ch6WinAfter) & SAX_Ch6WinAfterMask) >> SAX_Ch6WinAfterShift)
+// Messwerte je Phase und gesamt senden
+#define ParamSAX_Ch6DsSend                           ((bool)(knx.paramByte(SAX_Ch6DsSend) & SAX_Ch6DsSendMask))
+// Bei Änderung um
+#define ParamSAX_Ch6DsChangePct                      (knx.paramByte(SAX_Ch6DsChangePct))
+// Zyklisch senden (0 = nicht)
+#define ParamSAX_Ch6DsCyclic                         (knx.paramWord(SAX_Ch6DsCyclic))
 // Fensterkontakt
 #define ParamSAX_Ch6TWinOn                           ((bool)(knx.paramByte(SAX_Ch6TWinOn) & SAX_Ch6TWinOnMask))
 // Objekt Fensterkontakt
@@ -6837,6 +6933,12 @@
 #define ParamSAX_Ch7WinWait                          (knx.paramByte(SAX_Ch7WinWait))
 // Nach dem Schließen
 #define ParamSAX_Ch7WinAfter                         ((knx.paramByte(SAX_Ch7WinAfter) & SAX_Ch7WinAfterMask) >> SAX_Ch7WinAfterShift)
+// Messwerte je Phase und gesamt senden
+#define ParamSAX_Ch7DsSend                           ((bool)(knx.paramByte(SAX_Ch7DsSend) & SAX_Ch7DsSendMask))
+// Bei Änderung um
+#define ParamSAX_Ch7DsChangePct                      (knx.paramByte(SAX_Ch7DsChangePct))
+// Zyklisch senden (0 = nicht)
+#define ParamSAX_Ch7DsCyclic                         (knx.paramWord(SAX_Ch7DsCyclic))
 // Fensterkontakt
 #define ParamSAX_Ch7TWinOn                           ((bool)(knx.paramByte(SAX_Ch7TWinOn) & SAX_Ch7TWinOnMask))
 // Objekt Fensterkontakt
@@ -6971,6 +7073,12 @@
 #define ParamSAX_Ch8WinWait                          (knx.paramByte(SAX_Ch8WinWait))
 // Nach dem Schließen
 #define ParamSAX_Ch8WinAfter                         ((knx.paramByte(SAX_Ch8WinAfter) & SAX_Ch8WinAfterMask) >> SAX_Ch8WinAfterShift)
+// Messwerte je Phase und gesamt senden
+#define ParamSAX_Ch8DsSend                           ((bool)(knx.paramByte(SAX_Ch8DsSend) & SAX_Ch8DsSendMask))
+// Bei Änderung um
+#define ParamSAX_Ch8DsChangePct                      (knx.paramByte(SAX_Ch8DsChangePct))
+// Zyklisch senden (0 = nicht)
+#define ParamSAX_Ch8DsCyclic                         (knx.paramWord(SAX_Ch8DsCyclic))
 // Fensterkontakt
 #define ParamSAX_Ch8TWinOn                           ((bool)(knx.paramByte(SAX_Ch8TWinOn) & SAX_Ch8TWinOnMask))
 // Objekt Fensterkontakt
@@ -7105,6 +7213,12 @@
 #define ParamSAX_Ch9WinWait                          (knx.paramByte(SAX_Ch9WinWait))
 // Nach dem Schließen
 #define ParamSAX_Ch9WinAfter                         ((knx.paramByte(SAX_Ch9WinAfter) & SAX_Ch9WinAfterMask) >> SAX_Ch9WinAfterShift)
+// Messwerte je Phase und gesamt senden
+#define ParamSAX_Ch9DsSend                           ((bool)(knx.paramByte(SAX_Ch9DsSend) & SAX_Ch9DsSendMask))
+// Bei Änderung um
+#define ParamSAX_Ch9DsChangePct                      (knx.paramByte(SAX_Ch9DsChangePct))
+// Zyklisch senden (0 = nicht)
+#define ParamSAX_Ch9DsCyclic                         (knx.paramWord(SAX_Ch9DsCyclic))
 // Fensterkontakt
 #define ParamSAX_Ch9TWinOn                           ((bool)(knx.paramByte(SAX_Ch9TWinOn) & SAX_Ch9TWinOnMask))
 // Objekt Fensterkontakt
@@ -7239,6 +7353,12 @@
 #define ParamSAX_Ch10WinWait                         (knx.paramByte(SAX_Ch10WinWait))
 // Nach dem Schließen
 #define ParamSAX_Ch10WinAfter                        ((knx.paramByte(SAX_Ch10WinAfter) & SAX_Ch10WinAfterMask) >> SAX_Ch10WinAfterShift)
+// Messwerte je Phase und gesamt senden
+#define ParamSAX_Ch10DsSend                          ((bool)(knx.paramByte(SAX_Ch10DsSend) & SAX_Ch10DsSendMask))
+// Bei Änderung um
+#define ParamSAX_Ch10DsChangePct                     (knx.paramByte(SAX_Ch10DsChangePct))
+// Zyklisch senden (0 = nicht)
+#define ParamSAX_Ch10DsCyclic                        (knx.paramWord(SAX_Ch10DsCyclic))
 // Fensterkontakt
 #define ParamSAX_Ch10TWinOn                          ((bool)(knx.paramByte(SAX_Ch10TWinOn) & SAX_Ch10TWinOnMask))
 // Objekt Fensterkontakt
@@ -7373,6 +7493,12 @@
 #define ParamSAX_Ch11WinWait                         (knx.paramByte(SAX_Ch11WinWait))
 // Nach dem Schließen
 #define ParamSAX_Ch11WinAfter                        ((knx.paramByte(SAX_Ch11WinAfter) & SAX_Ch11WinAfterMask) >> SAX_Ch11WinAfterShift)
+// Messwerte je Phase und gesamt senden
+#define ParamSAX_Ch11DsSend                          ((bool)(knx.paramByte(SAX_Ch11DsSend) & SAX_Ch11DsSendMask))
+// Bei Änderung um
+#define ParamSAX_Ch11DsChangePct                     (knx.paramByte(SAX_Ch11DsChangePct))
+// Zyklisch senden (0 = nicht)
+#define ParamSAX_Ch11DsCyclic                        (knx.paramWord(SAX_Ch11DsCyclic))
 // Fensterkontakt
 #define ParamSAX_Ch11TWinOn                          ((bool)(knx.paramByte(SAX_Ch11TWinOn) & SAX_Ch11TWinOnMask))
 // Objekt Fensterkontakt
@@ -7507,6 +7633,12 @@
 #define ParamSAX_Ch12WinWait                         (knx.paramByte(SAX_Ch12WinWait))
 // Nach dem Schließen
 #define ParamSAX_Ch12WinAfter                        ((knx.paramByte(SAX_Ch12WinAfter) & SAX_Ch12WinAfterMask) >> SAX_Ch12WinAfterShift)
+// Messwerte je Phase und gesamt senden
+#define ParamSAX_Ch12DsSend                          ((bool)(knx.paramByte(SAX_Ch12DsSend) & SAX_Ch12DsSendMask))
+// Bei Änderung um
+#define ParamSAX_Ch12DsChangePct                     (knx.paramByte(SAX_Ch12DsChangePct))
+// Zyklisch senden (0 = nicht)
+#define ParamSAX_Ch12DsCyclic                        (knx.paramWord(SAX_Ch12DsCyclic))
 // Fensterkontakt
 #define ParamSAX_Ch12TWinOn                          ((bool)(knx.paramByte(SAX_Ch12TWinOn) & SAX_Ch12TWinOnMask))
 // Objekt Fensterkontakt
@@ -7553,369 +7685,501 @@
 #define SAX_KoCh1WinTilt 620
 #define SAX_KoCh1WinLock 621
 #define SAX_KoCh1WinActive 622
-#define SAX_KoCh2UpDown 623
-#define SAX_KoCh2StopStep 624
-#define SAX_KoCh2Position 625
-#define SAX_KoCh2SlatPosition 626
-#define SAX_KoCh2PositionStatus 627
-#define SAX_KoCh2SlatStatus 628
-#define SAX_KoCh2Moving 629
-#define SAX_KoCh2TopEnd 630
-#define SAX_KoCh2BottomEnd 631
-#define SAX_KoCh2Lock 632
-#define SAX_KoCh2Learn 633
-#define SAX_KoCh2Actual 634
-#define SAX_KoCh2Setpoint 635
-#define SAX_KoCh2SetpointStatus 636
-#define SAX_KoCh2HeatCool 637
-#define SAX_KoCh2Output 638
-#define SAX_KoCh2Fault 639
-#define SAX_KoCh2PhaseFault 640
-#define SAX_KoCh2Force 641
-#define SAX_KoCh2Link 642
-#define SAX_KoCh2Hours 643
-#define SAX_KoCh2Cycles 644
-#define SAX_KoCh2CounterReset 645
-#define SAX_KoCh2Maintenance 646
-#define SAX_KoCh2Load 647
-#define SAX_KoCh2Under 648
-#define SAX_KoCh2Over 649
-#define SAX_KoCh2Restart 650
-#define SAX_KoCh2Restarting 651
-#define SAX_KoCh2WinOpen 652
-#define SAX_KoCh2WinTilt 653
-#define SAX_KoCh2WinLock 654
-#define SAX_KoCh2WinActive 655
-#define SAX_KoCh3UpDown 656
-#define SAX_KoCh3StopStep 657
-#define SAX_KoCh3Position 658
-#define SAX_KoCh3SlatPosition 659
-#define SAX_KoCh3PositionStatus 660
-#define SAX_KoCh3SlatStatus 661
-#define SAX_KoCh3Moving 662
-#define SAX_KoCh3TopEnd 663
-#define SAX_KoCh3BottomEnd 664
-#define SAX_KoCh3Lock 665
-#define SAX_KoCh3Learn 666
-#define SAX_KoCh3Actual 667
-#define SAX_KoCh3Setpoint 668
-#define SAX_KoCh3SetpointStatus 669
-#define SAX_KoCh3HeatCool 670
-#define SAX_KoCh3Output 671
-#define SAX_KoCh3Fault 672
-#define SAX_KoCh3PhaseFault 673
-#define SAX_KoCh3Force 674
-#define SAX_KoCh3Link 675
-#define SAX_KoCh3Hours 676
-#define SAX_KoCh3Cycles 677
-#define SAX_KoCh3CounterReset 678
-#define SAX_KoCh3Maintenance 679
-#define SAX_KoCh3Load 680
-#define SAX_KoCh3Under 681
-#define SAX_KoCh3Over 682
-#define SAX_KoCh3Restart 683
-#define SAX_KoCh3Restarting 684
-#define SAX_KoCh3WinOpen 685
-#define SAX_KoCh3WinTilt 686
-#define SAX_KoCh3WinLock 687
-#define SAX_KoCh3WinActive 688
-#define SAX_KoCh4UpDown 689
-#define SAX_KoCh4StopStep 690
-#define SAX_KoCh4Position 691
-#define SAX_KoCh4SlatPosition 692
-#define SAX_KoCh4PositionStatus 693
-#define SAX_KoCh4SlatStatus 694
-#define SAX_KoCh4Moving 695
-#define SAX_KoCh4TopEnd 696
-#define SAX_KoCh4BottomEnd 697
-#define SAX_KoCh4Lock 698
-#define SAX_KoCh4Learn 699
-#define SAX_KoCh4Actual 700
-#define SAX_KoCh4Setpoint 701
-#define SAX_KoCh4SetpointStatus 702
-#define SAX_KoCh4HeatCool 703
-#define SAX_KoCh4Output 704
-#define SAX_KoCh4Fault 705
-#define SAX_KoCh4PhaseFault 706
-#define SAX_KoCh4Force 707
-#define SAX_KoCh4Link 708
-#define SAX_KoCh4Hours 709
-#define SAX_KoCh4Cycles 710
-#define SAX_KoCh4CounterReset 711
-#define SAX_KoCh4Maintenance 712
-#define SAX_KoCh4Load 713
-#define SAX_KoCh4Under 714
-#define SAX_KoCh4Over 715
-#define SAX_KoCh4Restart 716
-#define SAX_KoCh4Restarting 717
-#define SAX_KoCh4WinOpen 718
-#define SAX_KoCh4WinTilt 719
-#define SAX_KoCh4WinLock 720
-#define SAX_KoCh4WinActive 721
-#define SAX_KoCh5UpDown 722
-#define SAX_KoCh5StopStep 723
-#define SAX_KoCh5Position 724
-#define SAX_KoCh5SlatPosition 725
-#define SAX_KoCh5PositionStatus 726
-#define SAX_KoCh5SlatStatus 727
-#define SAX_KoCh5Moving 728
-#define SAX_KoCh5TopEnd 729
-#define SAX_KoCh5BottomEnd 730
-#define SAX_KoCh5Lock 731
-#define SAX_KoCh5Learn 732
-#define SAX_KoCh5Actual 733
-#define SAX_KoCh5Setpoint 734
-#define SAX_KoCh5SetpointStatus 735
-#define SAX_KoCh5HeatCool 736
-#define SAX_KoCh5Output 737
-#define SAX_KoCh5Fault 738
-#define SAX_KoCh5PhaseFault 739
-#define SAX_KoCh5Force 740
-#define SAX_KoCh5Link 741
-#define SAX_KoCh5Hours 742
-#define SAX_KoCh5Cycles 743
-#define SAX_KoCh5CounterReset 744
-#define SAX_KoCh5Maintenance 745
-#define SAX_KoCh5Load 746
-#define SAX_KoCh5Under 747
-#define SAX_KoCh5Over 748
-#define SAX_KoCh5Restart 749
-#define SAX_KoCh5Restarting 750
-#define SAX_KoCh5WinOpen 751
-#define SAX_KoCh5WinTilt 752
-#define SAX_KoCh5WinLock 753
-#define SAX_KoCh5WinActive 754
-#define SAX_KoCh6UpDown 755
-#define SAX_KoCh6StopStep 756
-#define SAX_KoCh6Position 757
-#define SAX_KoCh6SlatPosition 758
-#define SAX_KoCh6PositionStatus 759
-#define SAX_KoCh6SlatStatus 760
-#define SAX_KoCh6Moving 761
-#define SAX_KoCh6TopEnd 762
-#define SAX_KoCh6BottomEnd 763
-#define SAX_KoCh6Lock 764
-#define SAX_KoCh6Learn 765
-#define SAX_KoCh6Actual 766
-#define SAX_KoCh6Setpoint 767
-#define SAX_KoCh6SetpointStatus 768
-#define SAX_KoCh6HeatCool 769
-#define SAX_KoCh6Output 770
-#define SAX_KoCh6Fault 771
-#define SAX_KoCh6PhaseFault 772
-#define SAX_KoCh6Force 773
-#define SAX_KoCh6Link 774
-#define SAX_KoCh6Hours 775
-#define SAX_KoCh6Cycles 776
-#define SAX_KoCh6CounterReset 777
-#define SAX_KoCh6Maintenance 778
-#define SAX_KoCh6Load 779
-#define SAX_KoCh6Under 780
-#define SAX_KoCh6Over 781
-#define SAX_KoCh6Restart 782
-#define SAX_KoCh6Restarting 783
-#define SAX_KoCh6WinOpen 784
-#define SAX_KoCh6WinTilt 785
-#define SAX_KoCh6WinLock 786
-#define SAX_KoCh6WinActive 787
-#define SAX_KoCh7UpDown 788
-#define SAX_KoCh7StopStep 789
-#define SAX_KoCh7Position 790
-#define SAX_KoCh7SlatPosition 791
-#define SAX_KoCh7PositionStatus 792
-#define SAX_KoCh7SlatStatus 793
-#define SAX_KoCh7Moving 794
-#define SAX_KoCh7TopEnd 795
-#define SAX_KoCh7BottomEnd 796
-#define SAX_KoCh7Lock 797
-#define SAX_KoCh7Learn 798
-#define SAX_KoCh7Actual 799
-#define SAX_KoCh7Setpoint 800
-#define SAX_KoCh7SetpointStatus 801
-#define SAX_KoCh7HeatCool 802
-#define SAX_KoCh7Output 803
-#define SAX_KoCh7Fault 804
-#define SAX_KoCh7PhaseFault 805
-#define SAX_KoCh7Force 806
-#define SAX_KoCh7Link 807
-#define SAX_KoCh7Hours 808
-#define SAX_KoCh7Cycles 809
-#define SAX_KoCh7CounterReset 810
-#define SAX_KoCh7Maintenance 811
-#define SAX_KoCh7Load 812
-#define SAX_KoCh7Under 813
-#define SAX_KoCh7Over 814
-#define SAX_KoCh7Restart 815
-#define SAX_KoCh7Restarting 816
-#define SAX_KoCh7WinOpen 817
-#define SAX_KoCh7WinTilt 818
-#define SAX_KoCh7WinLock 819
-#define SAX_KoCh7WinActive 820
-#define SAX_KoCh8UpDown 821
-#define SAX_KoCh8StopStep 822
-#define SAX_KoCh8Position 823
-#define SAX_KoCh8SlatPosition 824
-#define SAX_KoCh8PositionStatus 825
-#define SAX_KoCh8SlatStatus 826
-#define SAX_KoCh8Moving 827
-#define SAX_KoCh8TopEnd 828
-#define SAX_KoCh8BottomEnd 829
-#define SAX_KoCh8Lock 830
-#define SAX_KoCh8Learn 831
-#define SAX_KoCh8Actual 832
-#define SAX_KoCh8Setpoint 833
-#define SAX_KoCh8SetpointStatus 834
-#define SAX_KoCh8HeatCool 835
-#define SAX_KoCh8Output 836
-#define SAX_KoCh8Fault 837
-#define SAX_KoCh8PhaseFault 838
-#define SAX_KoCh8Force 839
-#define SAX_KoCh8Link 840
-#define SAX_KoCh8Hours 841
-#define SAX_KoCh8Cycles 842
-#define SAX_KoCh8CounterReset 843
-#define SAX_KoCh8Maintenance 844
-#define SAX_KoCh8Load 845
-#define SAX_KoCh8Under 846
-#define SAX_KoCh8Over 847
-#define SAX_KoCh8Restart 848
-#define SAX_KoCh8Restarting 849
-#define SAX_KoCh8WinOpen 850
-#define SAX_KoCh8WinTilt 851
-#define SAX_KoCh8WinLock 852
-#define SAX_KoCh8WinActive 853
-#define SAX_KoCh9UpDown 854
-#define SAX_KoCh9StopStep 855
-#define SAX_KoCh9Position 856
-#define SAX_KoCh9SlatPosition 857
-#define SAX_KoCh9PositionStatus 858
-#define SAX_KoCh9SlatStatus 859
-#define SAX_KoCh9Moving 860
-#define SAX_KoCh9TopEnd 861
-#define SAX_KoCh9BottomEnd 862
-#define SAX_KoCh9Lock 863
-#define SAX_KoCh9Learn 864
-#define SAX_KoCh9Actual 865
-#define SAX_KoCh9Setpoint 866
-#define SAX_KoCh9SetpointStatus 867
-#define SAX_KoCh9HeatCool 868
-#define SAX_KoCh9Output 869
-#define SAX_KoCh9Fault 870
-#define SAX_KoCh9PhaseFault 871
-#define SAX_KoCh9Force 872
-#define SAX_KoCh9Link 873
-#define SAX_KoCh9Hours 874
-#define SAX_KoCh9Cycles 875
-#define SAX_KoCh9CounterReset 876
-#define SAX_KoCh9Maintenance 877
-#define SAX_KoCh9Load 878
-#define SAX_KoCh9Under 879
-#define SAX_KoCh9Over 880
-#define SAX_KoCh9Restart 881
-#define SAX_KoCh9Restarting 882
-#define SAX_KoCh9WinOpen 883
-#define SAX_KoCh9WinTilt 884
-#define SAX_KoCh9WinLock 885
-#define SAX_KoCh9WinActive 886
-#define SAX_KoCh10UpDown 887
-#define SAX_KoCh10StopStep 888
-#define SAX_KoCh10Position 889
-#define SAX_KoCh10SlatPosition 890
-#define SAX_KoCh10PositionStatus 891
-#define SAX_KoCh10SlatStatus 892
-#define SAX_KoCh10Moving 893
-#define SAX_KoCh10TopEnd 894
-#define SAX_KoCh10BottomEnd 895
-#define SAX_KoCh10Lock 896
-#define SAX_KoCh10Learn 897
-#define SAX_KoCh10Actual 898
-#define SAX_KoCh10Setpoint 899
-#define SAX_KoCh10SetpointStatus 900
-#define SAX_KoCh10HeatCool 901
-#define SAX_KoCh10Output 902
-#define SAX_KoCh10Fault 903
-#define SAX_KoCh10PhaseFault 904
-#define SAX_KoCh10Force 905
-#define SAX_KoCh10Link 906
-#define SAX_KoCh10Hours 907
-#define SAX_KoCh10Cycles 908
-#define SAX_KoCh10CounterReset 909
-#define SAX_KoCh10Maintenance 910
-#define SAX_KoCh10Load 911
-#define SAX_KoCh10Under 912
-#define SAX_KoCh10Over 913
-#define SAX_KoCh10Restart 914
-#define SAX_KoCh10Restarting 915
-#define SAX_KoCh10WinOpen 916
-#define SAX_KoCh10WinTilt 917
-#define SAX_KoCh10WinLock 918
-#define SAX_KoCh10WinActive 919
-#define SAX_KoCh11UpDown 920
-#define SAX_KoCh11StopStep 921
-#define SAX_KoCh11Position 922
-#define SAX_KoCh11SlatPosition 923
-#define SAX_KoCh11PositionStatus 924
-#define SAX_KoCh11SlatStatus 925
-#define SAX_KoCh11Moving 926
-#define SAX_KoCh11TopEnd 927
-#define SAX_KoCh11BottomEnd 928
-#define SAX_KoCh11Lock 929
-#define SAX_KoCh11Learn 930
-#define SAX_KoCh11Actual 931
-#define SAX_KoCh11Setpoint 932
-#define SAX_KoCh11SetpointStatus 933
-#define SAX_KoCh11HeatCool 934
-#define SAX_KoCh11Output 935
-#define SAX_KoCh11Fault 936
-#define SAX_KoCh11PhaseFault 937
-#define SAX_KoCh11Force 938
-#define SAX_KoCh11Link 939
-#define SAX_KoCh11Hours 940
-#define SAX_KoCh11Cycles 941
-#define SAX_KoCh11CounterReset 942
-#define SAX_KoCh11Maintenance 943
-#define SAX_KoCh11Load 944
-#define SAX_KoCh11Under 945
-#define SAX_KoCh11Over 946
-#define SAX_KoCh11Restart 947
-#define SAX_KoCh11Restarting 948
-#define SAX_KoCh11WinOpen 949
-#define SAX_KoCh11WinTilt 950
-#define SAX_KoCh11WinLock 951
-#define SAX_KoCh11WinActive 952
-#define SAX_KoCh12UpDown 953
-#define SAX_KoCh12StopStep 954
-#define SAX_KoCh12Position 955
-#define SAX_KoCh12SlatPosition 956
-#define SAX_KoCh12PositionStatus 957
-#define SAX_KoCh12SlatStatus 958
-#define SAX_KoCh12Moving 959
-#define SAX_KoCh12TopEnd 960
-#define SAX_KoCh12BottomEnd 961
-#define SAX_KoCh12Lock 962
-#define SAX_KoCh12Learn 963
-#define SAX_KoCh12Actual 964
-#define SAX_KoCh12Setpoint 965
-#define SAX_KoCh12SetpointStatus 966
-#define SAX_KoCh12HeatCool 967
-#define SAX_KoCh12Output 968
-#define SAX_KoCh12Fault 969
-#define SAX_KoCh12PhaseFault 970
-#define SAX_KoCh12Force 971
-#define SAX_KoCh12Link 972
-#define SAX_KoCh12Hours 973
-#define SAX_KoCh12Cycles 974
-#define SAX_KoCh12CounterReset 975
-#define SAX_KoCh12Maintenance 976
-#define SAX_KoCh12Load 977
-#define SAX_KoCh12Under 978
-#define SAX_KoCh12Over 979
-#define SAX_KoCh12Restart 980
-#define SAX_KoCh12Restarting 981
-#define SAX_KoCh12WinOpen 982
-#define SAX_KoCh12WinTilt 983
-#define SAX_KoCh12WinLock 984
-#define SAX_KoCh12WinActive 985
+#define SAX_KoCh1PowerL1 623
+#define SAX_KoCh1PowerL2 624
+#define SAX_KoCh1PowerL3 625
+#define SAX_KoCh1PowerSum 626
+#define SAX_KoCh1CurrentL1 627
+#define SAX_KoCh1CurrentL2 628
+#define SAX_KoCh1CurrentL3 629
+#define SAX_KoCh1CurrentSum 630
+#define SAX_KoCh1VoltageL1 631
+#define SAX_KoCh1VoltageL2 632
+#define SAX_KoCh1VoltageL3 633
+#define SAX_KoCh2UpDown 634
+#define SAX_KoCh2StopStep 635
+#define SAX_KoCh2Position 636
+#define SAX_KoCh2SlatPosition 637
+#define SAX_KoCh2PositionStatus 638
+#define SAX_KoCh2SlatStatus 639
+#define SAX_KoCh2Moving 640
+#define SAX_KoCh2TopEnd 641
+#define SAX_KoCh2BottomEnd 642
+#define SAX_KoCh2Lock 643
+#define SAX_KoCh2Learn 644
+#define SAX_KoCh2Actual 645
+#define SAX_KoCh2Setpoint 646
+#define SAX_KoCh2SetpointStatus 647
+#define SAX_KoCh2HeatCool 648
+#define SAX_KoCh2Output 649
+#define SAX_KoCh2Fault 650
+#define SAX_KoCh2PhaseFault 651
+#define SAX_KoCh2Force 652
+#define SAX_KoCh2Link 653
+#define SAX_KoCh2Hours 654
+#define SAX_KoCh2Cycles 655
+#define SAX_KoCh2CounterReset 656
+#define SAX_KoCh2Maintenance 657
+#define SAX_KoCh2Load 658
+#define SAX_KoCh2Under 659
+#define SAX_KoCh2Over 660
+#define SAX_KoCh2Restart 661
+#define SAX_KoCh2Restarting 662
+#define SAX_KoCh2WinOpen 663
+#define SAX_KoCh2WinTilt 664
+#define SAX_KoCh2WinLock 665
+#define SAX_KoCh2WinActive 666
+#define SAX_KoCh2PowerL1 667
+#define SAX_KoCh2PowerL2 668
+#define SAX_KoCh2PowerL3 669
+#define SAX_KoCh2PowerSum 670
+#define SAX_KoCh2CurrentL1 671
+#define SAX_KoCh2CurrentL2 672
+#define SAX_KoCh2CurrentL3 673
+#define SAX_KoCh2CurrentSum 674
+#define SAX_KoCh2VoltageL1 675
+#define SAX_KoCh2VoltageL2 676
+#define SAX_KoCh2VoltageL3 677
+#define SAX_KoCh3UpDown 678
+#define SAX_KoCh3StopStep 679
+#define SAX_KoCh3Position 680
+#define SAX_KoCh3SlatPosition 681
+#define SAX_KoCh3PositionStatus 682
+#define SAX_KoCh3SlatStatus 683
+#define SAX_KoCh3Moving 684
+#define SAX_KoCh3TopEnd 685
+#define SAX_KoCh3BottomEnd 686
+#define SAX_KoCh3Lock 687
+#define SAX_KoCh3Learn 688
+#define SAX_KoCh3Actual 689
+#define SAX_KoCh3Setpoint 690
+#define SAX_KoCh3SetpointStatus 691
+#define SAX_KoCh3HeatCool 692
+#define SAX_KoCh3Output 693
+#define SAX_KoCh3Fault 694
+#define SAX_KoCh3PhaseFault 695
+#define SAX_KoCh3Force 696
+#define SAX_KoCh3Link 697
+#define SAX_KoCh3Hours 698
+#define SAX_KoCh3Cycles 699
+#define SAX_KoCh3CounterReset 700
+#define SAX_KoCh3Maintenance 701
+#define SAX_KoCh3Load 702
+#define SAX_KoCh3Under 703
+#define SAX_KoCh3Over 704
+#define SAX_KoCh3Restart 705
+#define SAX_KoCh3Restarting 706
+#define SAX_KoCh3WinOpen 707
+#define SAX_KoCh3WinTilt 708
+#define SAX_KoCh3WinLock 709
+#define SAX_KoCh3WinActive 710
+#define SAX_KoCh3PowerL1 711
+#define SAX_KoCh3PowerL2 712
+#define SAX_KoCh3PowerL3 713
+#define SAX_KoCh3PowerSum 714
+#define SAX_KoCh3CurrentL1 715
+#define SAX_KoCh3CurrentL2 716
+#define SAX_KoCh3CurrentL3 717
+#define SAX_KoCh3CurrentSum 718
+#define SAX_KoCh3VoltageL1 719
+#define SAX_KoCh3VoltageL2 720
+#define SAX_KoCh3VoltageL3 721
+#define SAX_KoCh4UpDown 722
+#define SAX_KoCh4StopStep 723
+#define SAX_KoCh4Position 724
+#define SAX_KoCh4SlatPosition 725
+#define SAX_KoCh4PositionStatus 726
+#define SAX_KoCh4SlatStatus 727
+#define SAX_KoCh4Moving 728
+#define SAX_KoCh4TopEnd 729
+#define SAX_KoCh4BottomEnd 730
+#define SAX_KoCh4Lock 731
+#define SAX_KoCh4Learn 732
+#define SAX_KoCh4Actual 733
+#define SAX_KoCh4Setpoint 734
+#define SAX_KoCh4SetpointStatus 735
+#define SAX_KoCh4HeatCool 736
+#define SAX_KoCh4Output 737
+#define SAX_KoCh4Fault 738
+#define SAX_KoCh4PhaseFault 739
+#define SAX_KoCh4Force 740
+#define SAX_KoCh4Link 741
+#define SAX_KoCh4Hours 742
+#define SAX_KoCh4Cycles 743
+#define SAX_KoCh4CounterReset 744
+#define SAX_KoCh4Maintenance 745
+#define SAX_KoCh4Load 746
+#define SAX_KoCh4Under 747
+#define SAX_KoCh4Over 748
+#define SAX_KoCh4Restart 749
+#define SAX_KoCh4Restarting 750
+#define SAX_KoCh4WinOpen 751
+#define SAX_KoCh4WinTilt 752
+#define SAX_KoCh4WinLock 753
+#define SAX_KoCh4WinActive 754
+#define SAX_KoCh4PowerL1 755
+#define SAX_KoCh4PowerL2 756
+#define SAX_KoCh4PowerL3 757
+#define SAX_KoCh4PowerSum 758
+#define SAX_KoCh4CurrentL1 759
+#define SAX_KoCh4CurrentL2 760
+#define SAX_KoCh4CurrentL3 761
+#define SAX_KoCh4CurrentSum 762
+#define SAX_KoCh4VoltageL1 763
+#define SAX_KoCh4VoltageL2 764
+#define SAX_KoCh4VoltageL3 765
+#define SAX_KoCh5UpDown 766
+#define SAX_KoCh5StopStep 767
+#define SAX_KoCh5Position 768
+#define SAX_KoCh5SlatPosition 769
+#define SAX_KoCh5PositionStatus 770
+#define SAX_KoCh5SlatStatus 771
+#define SAX_KoCh5Moving 772
+#define SAX_KoCh5TopEnd 773
+#define SAX_KoCh5BottomEnd 774
+#define SAX_KoCh5Lock 775
+#define SAX_KoCh5Learn 776
+#define SAX_KoCh5Actual 777
+#define SAX_KoCh5Setpoint 778
+#define SAX_KoCh5SetpointStatus 779
+#define SAX_KoCh5HeatCool 780
+#define SAX_KoCh5Output 781
+#define SAX_KoCh5Fault 782
+#define SAX_KoCh5PhaseFault 783
+#define SAX_KoCh5Force 784
+#define SAX_KoCh5Link 785
+#define SAX_KoCh5Hours 786
+#define SAX_KoCh5Cycles 787
+#define SAX_KoCh5CounterReset 788
+#define SAX_KoCh5Maintenance 789
+#define SAX_KoCh5Load 790
+#define SAX_KoCh5Under 791
+#define SAX_KoCh5Over 792
+#define SAX_KoCh5Restart 793
+#define SAX_KoCh5Restarting 794
+#define SAX_KoCh5WinOpen 795
+#define SAX_KoCh5WinTilt 796
+#define SAX_KoCh5WinLock 797
+#define SAX_KoCh5WinActive 798
+#define SAX_KoCh5PowerL1 799
+#define SAX_KoCh5PowerL2 800
+#define SAX_KoCh5PowerL3 801
+#define SAX_KoCh5PowerSum 802
+#define SAX_KoCh5CurrentL1 803
+#define SAX_KoCh5CurrentL2 804
+#define SAX_KoCh5CurrentL3 805
+#define SAX_KoCh5CurrentSum 806
+#define SAX_KoCh5VoltageL1 807
+#define SAX_KoCh5VoltageL2 808
+#define SAX_KoCh5VoltageL3 809
+#define SAX_KoCh6UpDown 810
+#define SAX_KoCh6StopStep 811
+#define SAX_KoCh6Position 812
+#define SAX_KoCh6SlatPosition 813
+#define SAX_KoCh6PositionStatus 814
+#define SAX_KoCh6SlatStatus 815
+#define SAX_KoCh6Moving 816
+#define SAX_KoCh6TopEnd 817
+#define SAX_KoCh6BottomEnd 818
+#define SAX_KoCh6Lock 819
+#define SAX_KoCh6Learn 820
+#define SAX_KoCh6Actual 821
+#define SAX_KoCh6Setpoint 822
+#define SAX_KoCh6SetpointStatus 823
+#define SAX_KoCh6HeatCool 824
+#define SAX_KoCh6Output 825
+#define SAX_KoCh6Fault 826
+#define SAX_KoCh6PhaseFault 827
+#define SAX_KoCh6Force 828
+#define SAX_KoCh6Link 829
+#define SAX_KoCh6Hours 830
+#define SAX_KoCh6Cycles 831
+#define SAX_KoCh6CounterReset 832
+#define SAX_KoCh6Maintenance 833
+#define SAX_KoCh6Load 834
+#define SAX_KoCh6Under 835
+#define SAX_KoCh6Over 836
+#define SAX_KoCh6Restart 837
+#define SAX_KoCh6Restarting 838
+#define SAX_KoCh6WinOpen 839
+#define SAX_KoCh6WinTilt 840
+#define SAX_KoCh6WinLock 841
+#define SAX_KoCh6WinActive 842
+#define SAX_KoCh6PowerL1 843
+#define SAX_KoCh6PowerL2 844
+#define SAX_KoCh6PowerL3 845
+#define SAX_KoCh6PowerSum 846
+#define SAX_KoCh6CurrentL1 847
+#define SAX_KoCh6CurrentL2 848
+#define SAX_KoCh6CurrentL3 849
+#define SAX_KoCh6CurrentSum 850
+#define SAX_KoCh6VoltageL1 851
+#define SAX_KoCh6VoltageL2 852
+#define SAX_KoCh6VoltageL3 853
+#define SAX_KoCh7UpDown 854
+#define SAX_KoCh7StopStep 855
+#define SAX_KoCh7Position 856
+#define SAX_KoCh7SlatPosition 857
+#define SAX_KoCh7PositionStatus 858
+#define SAX_KoCh7SlatStatus 859
+#define SAX_KoCh7Moving 860
+#define SAX_KoCh7TopEnd 861
+#define SAX_KoCh7BottomEnd 862
+#define SAX_KoCh7Lock 863
+#define SAX_KoCh7Learn 864
+#define SAX_KoCh7Actual 865
+#define SAX_KoCh7Setpoint 866
+#define SAX_KoCh7SetpointStatus 867
+#define SAX_KoCh7HeatCool 868
+#define SAX_KoCh7Output 869
+#define SAX_KoCh7Fault 870
+#define SAX_KoCh7PhaseFault 871
+#define SAX_KoCh7Force 872
+#define SAX_KoCh7Link 873
+#define SAX_KoCh7Hours 874
+#define SAX_KoCh7Cycles 875
+#define SAX_KoCh7CounterReset 876
+#define SAX_KoCh7Maintenance 877
+#define SAX_KoCh7Load 878
+#define SAX_KoCh7Under 879
+#define SAX_KoCh7Over 880
+#define SAX_KoCh7Restart 881
+#define SAX_KoCh7Restarting 882
+#define SAX_KoCh7WinOpen 883
+#define SAX_KoCh7WinTilt 884
+#define SAX_KoCh7WinLock 885
+#define SAX_KoCh7WinActive 886
+#define SAX_KoCh7PowerL1 887
+#define SAX_KoCh7PowerL2 888
+#define SAX_KoCh7PowerL3 889
+#define SAX_KoCh7PowerSum 890
+#define SAX_KoCh7CurrentL1 891
+#define SAX_KoCh7CurrentL2 892
+#define SAX_KoCh7CurrentL3 893
+#define SAX_KoCh7CurrentSum 894
+#define SAX_KoCh7VoltageL1 895
+#define SAX_KoCh7VoltageL2 896
+#define SAX_KoCh7VoltageL3 897
+#define SAX_KoCh8UpDown 898
+#define SAX_KoCh8StopStep 899
+#define SAX_KoCh8Position 900
+#define SAX_KoCh8SlatPosition 901
+#define SAX_KoCh8PositionStatus 902
+#define SAX_KoCh8SlatStatus 903
+#define SAX_KoCh8Moving 904
+#define SAX_KoCh8TopEnd 905
+#define SAX_KoCh8BottomEnd 906
+#define SAX_KoCh8Lock 907
+#define SAX_KoCh8Learn 908
+#define SAX_KoCh8Actual 909
+#define SAX_KoCh8Setpoint 910
+#define SAX_KoCh8SetpointStatus 911
+#define SAX_KoCh8HeatCool 912
+#define SAX_KoCh8Output 913
+#define SAX_KoCh8Fault 914
+#define SAX_KoCh8PhaseFault 915
+#define SAX_KoCh8Force 916
+#define SAX_KoCh8Link 917
+#define SAX_KoCh8Hours 918
+#define SAX_KoCh8Cycles 919
+#define SAX_KoCh8CounterReset 920
+#define SAX_KoCh8Maintenance 921
+#define SAX_KoCh8Load 922
+#define SAX_KoCh8Under 923
+#define SAX_KoCh8Over 924
+#define SAX_KoCh8Restart 925
+#define SAX_KoCh8Restarting 926
+#define SAX_KoCh8WinOpen 927
+#define SAX_KoCh8WinTilt 928
+#define SAX_KoCh8WinLock 929
+#define SAX_KoCh8WinActive 930
+#define SAX_KoCh8PowerL1 931
+#define SAX_KoCh8PowerL2 932
+#define SAX_KoCh8PowerL3 933
+#define SAX_KoCh8PowerSum 934
+#define SAX_KoCh8CurrentL1 935
+#define SAX_KoCh8CurrentL2 936
+#define SAX_KoCh8CurrentL3 937
+#define SAX_KoCh8CurrentSum 938
+#define SAX_KoCh8VoltageL1 939
+#define SAX_KoCh8VoltageL2 940
+#define SAX_KoCh8VoltageL3 941
+#define SAX_KoCh9UpDown 942
+#define SAX_KoCh9StopStep 943
+#define SAX_KoCh9Position 944
+#define SAX_KoCh9SlatPosition 945
+#define SAX_KoCh9PositionStatus 946
+#define SAX_KoCh9SlatStatus 947
+#define SAX_KoCh9Moving 948
+#define SAX_KoCh9TopEnd 949
+#define SAX_KoCh9BottomEnd 950
+#define SAX_KoCh9Lock 951
+#define SAX_KoCh9Learn 952
+#define SAX_KoCh9Actual 953
+#define SAX_KoCh9Setpoint 954
+#define SAX_KoCh9SetpointStatus 955
+#define SAX_KoCh9HeatCool 956
+#define SAX_KoCh9Output 957
+#define SAX_KoCh9Fault 958
+#define SAX_KoCh9PhaseFault 959
+#define SAX_KoCh9Force 960
+#define SAX_KoCh9Link 961
+#define SAX_KoCh9Hours 962
+#define SAX_KoCh9Cycles 963
+#define SAX_KoCh9CounterReset 964
+#define SAX_KoCh9Maintenance 965
+#define SAX_KoCh9Load 966
+#define SAX_KoCh9Under 967
+#define SAX_KoCh9Over 968
+#define SAX_KoCh9Restart 969
+#define SAX_KoCh9Restarting 970
+#define SAX_KoCh9WinOpen 971
+#define SAX_KoCh9WinTilt 972
+#define SAX_KoCh9WinLock 973
+#define SAX_KoCh9WinActive 974
+#define SAX_KoCh9PowerL1 975
+#define SAX_KoCh9PowerL2 976
+#define SAX_KoCh9PowerL3 977
+#define SAX_KoCh9PowerSum 978
+#define SAX_KoCh9CurrentL1 979
+#define SAX_KoCh9CurrentL2 980
+#define SAX_KoCh9CurrentL3 981
+#define SAX_KoCh9CurrentSum 982
+#define SAX_KoCh9VoltageL1 983
+#define SAX_KoCh9VoltageL2 984
+#define SAX_KoCh9VoltageL3 985
+#define SAX_KoCh10UpDown 986
+#define SAX_KoCh10StopStep 987
+#define SAX_KoCh10Position 988
+#define SAX_KoCh10SlatPosition 989
+#define SAX_KoCh10PositionStatus 990
+#define SAX_KoCh10SlatStatus 991
+#define SAX_KoCh10Moving 992
+#define SAX_KoCh10TopEnd 993
+#define SAX_KoCh10BottomEnd 994
+#define SAX_KoCh10Lock 995
+#define SAX_KoCh10Learn 996
+#define SAX_KoCh10Actual 997
+#define SAX_KoCh10Setpoint 998
+#define SAX_KoCh10SetpointStatus 999
+#define SAX_KoCh10HeatCool 1000
+#define SAX_KoCh10Output 1001
+#define SAX_KoCh10Fault 1002
+#define SAX_KoCh10PhaseFault 1003
+#define SAX_KoCh10Force 1004
+#define SAX_KoCh10Link 1005
+#define SAX_KoCh10Hours 1006
+#define SAX_KoCh10Cycles 1007
+#define SAX_KoCh10CounterReset 1008
+#define SAX_KoCh10Maintenance 1009
+#define SAX_KoCh10Load 1010
+#define SAX_KoCh10Under 1011
+#define SAX_KoCh10Over 1012
+#define SAX_KoCh10Restart 1013
+#define SAX_KoCh10Restarting 1014
+#define SAX_KoCh10WinOpen 1015
+#define SAX_KoCh10WinTilt 1016
+#define SAX_KoCh10WinLock 1017
+#define SAX_KoCh10WinActive 1018
+#define SAX_KoCh10PowerL1 1019
+#define SAX_KoCh10PowerL2 1020
+#define SAX_KoCh10PowerL3 1021
+#define SAX_KoCh10PowerSum 1022
+#define SAX_KoCh10CurrentL1 1023
+#define SAX_KoCh10CurrentL2 1024
+#define SAX_KoCh10CurrentL3 1025
+#define SAX_KoCh10CurrentSum 1026
+#define SAX_KoCh10VoltageL1 1027
+#define SAX_KoCh10VoltageL2 1028
+#define SAX_KoCh10VoltageL3 1029
+#define SAX_KoCh11UpDown 1030
+#define SAX_KoCh11StopStep 1031
+#define SAX_KoCh11Position 1032
+#define SAX_KoCh11SlatPosition 1033
+#define SAX_KoCh11PositionStatus 1034
+#define SAX_KoCh11SlatStatus 1035
+#define SAX_KoCh11Moving 1036
+#define SAX_KoCh11TopEnd 1037
+#define SAX_KoCh11BottomEnd 1038
+#define SAX_KoCh11Lock 1039
+#define SAX_KoCh11Learn 1040
+#define SAX_KoCh11Actual 1041
+#define SAX_KoCh11Setpoint 1042
+#define SAX_KoCh11SetpointStatus 1043
+#define SAX_KoCh11HeatCool 1044
+#define SAX_KoCh11Output 1045
+#define SAX_KoCh11Fault 1046
+#define SAX_KoCh11PhaseFault 1047
+#define SAX_KoCh11Force 1048
+#define SAX_KoCh11Link 1049
+#define SAX_KoCh11Hours 1050
+#define SAX_KoCh11Cycles 1051
+#define SAX_KoCh11CounterReset 1052
+#define SAX_KoCh11Maintenance 1053
+#define SAX_KoCh11Load 1054
+#define SAX_KoCh11Under 1055
+#define SAX_KoCh11Over 1056
+#define SAX_KoCh11Restart 1057
+#define SAX_KoCh11Restarting 1058
+#define SAX_KoCh11WinOpen 1059
+#define SAX_KoCh11WinTilt 1060
+#define SAX_KoCh11WinLock 1061
+#define SAX_KoCh11WinActive 1062
+#define SAX_KoCh11PowerL1 1063
+#define SAX_KoCh11PowerL2 1064
+#define SAX_KoCh11PowerL3 1065
+#define SAX_KoCh11PowerSum 1066
+#define SAX_KoCh11CurrentL1 1067
+#define SAX_KoCh11CurrentL2 1068
+#define SAX_KoCh11CurrentL3 1069
+#define SAX_KoCh11CurrentSum 1070
+#define SAX_KoCh11VoltageL1 1071
+#define SAX_KoCh11VoltageL2 1072
+#define SAX_KoCh11VoltageL3 1073
+#define SAX_KoCh12UpDown 1074
+#define SAX_KoCh12StopStep 1075
+#define SAX_KoCh12Position 1076
+#define SAX_KoCh12SlatPosition 1077
+#define SAX_KoCh12PositionStatus 1078
+#define SAX_KoCh12SlatStatus 1079
+#define SAX_KoCh12Moving 1080
+#define SAX_KoCh12TopEnd 1081
+#define SAX_KoCh12BottomEnd 1082
+#define SAX_KoCh12Lock 1083
+#define SAX_KoCh12Learn 1084
+#define SAX_KoCh12Actual 1085
+#define SAX_KoCh12Setpoint 1086
+#define SAX_KoCh12SetpointStatus 1087
+#define SAX_KoCh12HeatCool 1088
+#define SAX_KoCh12Output 1089
+#define SAX_KoCh12Fault 1090
+#define SAX_KoCh12PhaseFault 1091
+#define SAX_KoCh12Force 1092
+#define SAX_KoCh12Link 1093
+#define SAX_KoCh12Hours 1094
+#define SAX_KoCh12Cycles 1095
+#define SAX_KoCh12CounterReset 1096
+#define SAX_KoCh12Maintenance 1097
+#define SAX_KoCh12Load 1098
+#define SAX_KoCh12Under 1099
+#define SAX_KoCh12Over 1100
+#define SAX_KoCh12Restart 1101
+#define SAX_KoCh12Restarting 1102
+#define SAX_KoCh12WinOpen 1103
+#define SAX_KoCh12WinTilt 1104
+#define SAX_KoCh12WinLock 1105
+#define SAX_KoCh12WinActive 1106
+#define SAX_KoCh12PowerL1 1107
+#define SAX_KoCh12PowerL2 1108
+#define SAX_KoCh12PowerL3 1109
+#define SAX_KoCh12PowerSum 1110
+#define SAX_KoCh12CurrentL1 1111
+#define SAX_KoCh12CurrentL2 1112
+#define SAX_KoCh12CurrentL3 1113
+#define SAX_KoCh12CurrentSum 1114
+#define SAX_KoCh12VoltageL1 1115
+#define SAX_KoCh12VoltageL2 1116
+#define SAX_KoCh12VoltageL3 1117
 #define SAX_KoPowerL1 580
 #define SAX_KoPowerL2 581
 #define SAX_KoPowerL3 582
@@ -7989,6 +8253,28 @@
 #define KoSAX_Ch1WinLock                          (knx.getGroupObject(SAX_KoCh1WinLock))
 // Fensterfunktion aktiv
 #define KoSAX_Ch1WinActive                        (knx.getGroupObject(SAX_KoCh1WinActive))
+// Wirkleistung L1
+#define KoSAX_Ch1PowerL1                          (knx.getGroupObject(SAX_KoCh1PowerL1))
+// Wirkleistung L2
+#define KoSAX_Ch1PowerL2                          (knx.getGroupObject(SAX_KoCh1PowerL2))
+// Wirkleistung L3
+#define KoSAX_Ch1PowerL3                          (knx.getGroupObject(SAX_KoCh1PowerL3))
+// Wirkleistung gesamt
+#define KoSAX_Ch1PowerSum                         (knx.getGroupObject(SAX_KoCh1PowerSum))
+// Strom L1
+#define KoSAX_Ch1CurrentL1                        (knx.getGroupObject(SAX_KoCh1CurrentL1))
+// Strom L2
+#define KoSAX_Ch1CurrentL2                        (knx.getGroupObject(SAX_KoCh1CurrentL2))
+// Strom L3
+#define KoSAX_Ch1CurrentL3                        (knx.getGroupObject(SAX_KoCh1CurrentL3))
+// Strom gesamt
+#define KoSAX_Ch1CurrentSum                       (knx.getGroupObject(SAX_KoCh1CurrentSum))
+// Spannung L1
+#define KoSAX_Ch1VoltageL1                        (knx.getGroupObject(SAX_KoCh1VoltageL1))
+// Spannung L2
+#define KoSAX_Ch1VoltageL2                        (knx.getGroupObject(SAX_KoCh1VoltageL2))
+// Spannung L3
+#define KoSAX_Ch1VoltageL3                        (knx.getGroupObject(SAX_KoCh1VoltageL3))
 // Auf/Ab
 #define KoSAX_Ch2UpDown                           (knx.getGroupObject(SAX_KoCh2UpDown))
 // Stopp/Lamelle
@@ -8055,6 +8341,28 @@
 #define KoSAX_Ch2WinLock                          (knx.getGroupObject(SAX_KoCh2WinLock))
 // Fensterfunktion aktiv
 #define KoSAX_Ch2WinActive                        (knx.getGroupObject(SAX_KoCh2WinActive))
+// Wirkleistung L1
+#define KoSAX_Ch2PowerL1                          (knx.getGroupObject(SAX_KoCh2PowerL1))
+// Wirkleistung L2
+#define KoSAX_Ch2PowerL2                          (knx.getGroupObject(SAX_KoCh2PowerL2))
+// Wirkleistung L3
+#define KoSAX_Ch2PowerL3                          (knx.getGroupObject(SAX_KoCh2PowerL3))
+// Wirkleistung gesamt
+#define KoSAX_Ch2PowerSum                         (knx.getGroupObject(SAX_KoCh2PowerSum))
+// Strom L1
+#define KoSAX_Ch2CurrentL1                        (knx.getGroupObject(SAX_KoCh2CurrentL1))
+// Strom L2
+#define KoSAX_Ch2CurrentL2                        (knx.getGroupObject(SAX_KoCh2CurrentL2))
+// Strom L3
+#define KoSAX_Ch2CurrentL3                        (knx.getGroupObject(SAX_KoCh2CurrentL3))
+// Strom gesamt
+#define KoSAX_Ch2CurrentSum                       (knx.getGroupObject(SAX_KoCh2CurrentSum))
+// Spannung L1
+#define KoSAX_Ch2VoltageL1                        (knx.getGroupObject(SAX_KoCh2VoltageL1))
+// Spannung L2
+#define KoSAX_Ch2VoltageL2                        (knx.getGroupObject(SAX_KoCh2VoltageL2))
+// Spannung L3
+#define KoSAX_Ch2VoltageL3                        (knx.getGroupObject(SAX_KoCh2VoltageL3))
 // Auf/Ab
 #define KoSAX_Ch3UpDown                           (knx.getGroupObject(SAX_KoCh3UpDown))
 // Stopp/Lamelle
@@ -8121,6 +8429,28 @@
 #define KoSAX_Ch3WinLock                          (knx.getGroupObject(SAX_KoCh3WinLock))
 // Fensterfunktion aktiv
 #define KoSAX_Ch3WinActive                        (knx.getGroupObject(SAX_KoCh3WinActive))
+// Wirkleistung L1
+#define KoSAX_Ch3PowerL1                          (knx.getGroupObject(SAX_KoCh3PowerL1))
+// Wirkleistung L2
+#define KoSAX_Ch3PowerL2                          (knx.getGroupObject(SAX_KoCh3PowerL2))
+// Wirkleistung L3
+#define KoSAX_Ch3PowerL3                          (knx.getGroupObject(SAX_KoCh3PowerL3))
+// Wirkleistung gesamt
+#define KoSAX_Ch3PowerSum                         (knx.getGroupObject(SAX_KoCh3PowerSum))
+// Strom L1
+#define KoSAX_Ch3CurrentL1                        (knx.getGroupObject(SAX_KoCh3CurrentL1))
+// Strom L2
+#define KoSAX_Ch3CurrentL2                        (knx.getGroupObject(SAX_KoCh3CurrentL2))
+// Strom L3
+#define KoSAX_Ch3CurrentL3                        (knx.getGroupObject(SAX_KoCh3CurrentL3))
+// Strom gesamt
+#define KoSAX_Ch3CurrentSum                       (knx.getGroupObject(SAX_KoCh3CurrentSum))
+// Spannung L1
+#define KoSAX_Ch3VoltageL1                        (knx.getGroupObject(SAX_KoCh3VoltageL1))
+// Spannung L2
+#define KoSAX_Ch3VoltageL2                        (knx.getGroupObject(SAX_KoCh3VoltageL2))
+// Spannung L3
+#define KoSAX_Ch3VoltageL3                        (knx.getGroupObject(SAX_KoCh3VoltageL3))
 // Auf/Ab
 #define KoSAX_Ch4UpDown                           (knx.getGroupObject(SAX_KoCh4UpDown))
 // Stopp/Lamelle
@@ -8187,6 +8517,28 @@
 #define KoSAX_Ch4WinLock                          (knx.getGroupObject(SAX_KoCh4WinLock))
 // Fensterfunktion aktiv
 #define KoSAX_Ch4WinActive                        (knx.getGroupObject(SAX_KoCh4WinActive))
+// Wirkleistung L1
+#define KoSAX_Ch4PowerL1                          (knx.getGroupObject(SAX_KoCh4PowerL1))
+// Wirkleistung L2
+#define KoSAX_Ch4PowerL2                          (knx.getGroupObject(SAX_KoCh4PowerL2))
+// Wirkleistung L3
+#define KoSAX_Ch4PowerL3                          (knx.getGroupObject(SAX_KoCh4PowerL3))
+// Wirkleistung gesamt
+#define KoSAX_Ch4PowerSum                         (knx.getGroupObject(SAX_KoCh4PowerSum))
+// Strom L1
+#define KoSAX_Ch4CurrentL1                        (knx.getGroupObject(SAX_KoCh4CurrentL1))
+// Strom L2
+#define KoSAX_Ch4CurrentL2                        (knx.getGroupObject(SAX_KoCh4CurrentL2))
+// Strom L3
+#define KoSAX_Ch4CurrentL3                        (knx.getGroupObject(SAX_KoCh4CurrentL3))
+// Strom gesamt
+#define KoSAX_Ch4CurrentSum                       (knx.getGroupObject(SAX_KoCh4CurrentSum))
+// Spannung L1
+#define KoSAX_Ch4VoltageL1                        (knx.getGroupObject(SAX_KoCh4VoltageL1))
+// Spannung L2
+#define KoSAX_Ch4VoltageL2                        (knx.getGroupObject(SAX_KoCh4VoltageL2))
+// Spannung L3
+#define KoSAX_Ch4VoltageL3                        (knx.getGroupObject(SAX_KoCh4VoltageL3))
 // Auf/Ab
 #define KoSAX_Ch5UpDown                           (knx.getGroupObject(SAX_KoCh5UpDown))
 // Stopp/Lamelle
@@ -8253,6 +8605,28 @@
 #define KoSAX_Ch5WinLock                          (knx.getGroupObject(SAX_KoCh5WinLock))
 // Fensterfunktion aktiv
 #define KoSAX_Ch5WinActive                        (knx.getGroupObject(SAX_KoCh5WinActive))
+// Wirkleistung L1
+#define KoSAX_Ch5PowerL1                          (knx.getGroupObject(SAX_KoCh5PowerL1))
+// Wirkleistung L2
+#define KoSAX_Ch5PowerL2                          (knx.getGroupObject(SAX_KoCh5PowerL2))
+// Wirkleistung L3
+#define KoSAX_Ch5PowerL3                          (knx.getGroupObject(SAX_KoCh5PowerL3))
+// Wirkleistung gesamt
+#define KoSAX_Ch5PowerSum                         (knx.getGroupObject(SAX_KoCh5PowerSum))
+// Strom L1
+#define KoSAX_Ch5CurrentL1                        (knx.getGroupObject(SAX_KoCh5CurrentL1))
+// Strom L2
+#define KoSAX_Ch5CurrentL2                        (knx.getGroupObject(SAX_KoCh5CurrentL2))
+// Strom L3
+#define KoSAX_Ch5CurrentL3                        (knx.getGroupObject(SAX_KoCh5CurrentL3))
+// Strom gesamt
+#define KoSAX_Ch5CurrentSum                       (knx.getGroupObject(SAX_KoCh5CurrentSum))
+// Spannung L1
+#define KoSAX_Ch5VoltageL1                        (knx.getGroupObject(SAX_KoCh5VoltageL1))
+// Spannung L2
+#define KoSAX_Ch5VoltageL2                        (knx.getGroupObject(SAX_KoCh5VoltageL2))
+// Spannung L3
+#define KoSAX_Ch5VoltageL3                        (knx.getGroupObject(SAX_KoCh5VoltageL3))
 // Auf/Ab
 #define KoSAX_Ch6UpDown                           (knx.getGroupObject(SAX_KoCh6UpDown))
 // Stopp/Lamelle
@@ -8319,6 +8693,28 @@
 #define KoSAX_Ch6WinLock                          (knx.getGroupObject(SAX_KoCh6WinLock))
 // Fensterfunktion aktiv
 #define KoSAX_Ch6WinActive                        (knx.getGroupObject(SAX_KoCh6WinActive))
+// Wirkleistung L1
+#define KoSAX_Ch6PowerL1                          (knx.getGroupObject(SAX_KoCh6PowerL1))
+// Wirkleistung L2
+#define KoSAX_Ch6PowerL2                          (knx.getGroupObject(SAX_KoCh6PowerL2))
+// Wirkleistung L3
+#define KoSAX_Ch6PowerL3                          (knx.getGroupObject(SAX_KoCh6PowerL3))
+// Wirkleistung gesamt
+#define KoSAX_Ch6PowerSum                         (knx.getGroupObject(SAX_KoCh6PowerSum))
+// Strom L1
+#define KoSAX_Ch6CurrentL1                        (knx.getGroupObject(SAX_KoCh6CurrentL1))
+// Strom L2
+#define KoSAX_Ch6CurrentL2                        (knx.getGroupObject(SAX_KoCh6CurrentL2))
+// Strom L3
+#define KoSAX_Ch6CurrentL3                        (knx.getGroupObject(SAX_KoCh6CurrentL3))
+// Strom gesamt
+#define KoSAX_Ch6CurrentSum                       (knx.getGroupObject(SAX_KoCh6CurrentSum))
+// Spannung L1
+#define KoSAX_Ch6VoltageL1                        (knx.getGroupObject(SAX_KoCh6VoltageL1))
+// Spannung L2
+#define KoSAX_Ch6VoltageL2                        (knx.getGroupObject(SAX_KoCh6VoltageL2))
+// Spannung L3
+#define KoSAX_Ch6VoltageL3                        (knx.getGroupObject(SAX_KoCh6VoltageL3))
 // Auf/Ab
 #define KoSAX_Ch7UpDown                           (knx.getGroupObject(SAX_KoCh7UpDown))
 // Stopp/Lamelle
@@ -8385,6 +8781,28 @@
 #define KoSAX_Ch7WinLock                          (knx.getGroupObject(SAX_KoCh7WinLock))
 // Fensterfunktion aktiv
 #define KoSAX_Ch7WinActive                        (knx.getGroupObject(SAX_KoCh7WinActive))
+// Wirkleistung L1
+#define KoSAX_Ch7PowerL1                          (knx.getGroupObject(SAX_KoCh7PowerL1))
+// Wirkleistung L2
+#define KoSAX_Ch7PowerL2                          (knx.getGroupObject(SAX_KoCh7PowerL2))
+// Wirkleistung L3
+#define KoSAX_Ch7PowerL3                          (knx.getGroupObject(SAX_KoCh7PowerL3))
+// Wirkleistung gesamt
+#define KoSAX_Ch7PowerSum                         (knx.getGroupObject(SAX_KoCh7PowerSum))
+// Strom L1
+#define KoSAX_Ch7CurrentL1                        (knx.getGroupObject(SAX_KoCh7CurrentL1))
+// Strom L2
+#define KoSAX_Ch7CurrentL2                        (knx.getGroupObject(SAX_KoCh7CurrentL2))
+// Strom L3
+#define KoSAX_Ch7CurrentL3                        (knx.getGroupObject(SAX_KoCh7CurrentL3))
+// Strom gesamt
+#define KoSAX_Ch7CurrentSum                       (knx.getGroupObject(SAX_KoCh7CurrentSum))
+// Spannung L1
+#define KoSAX_Ch7VoltageL1                        (knx.getGroupObject(SAX_KoCh7VoltageL1))
+// Spannung L2
+#define KoSAX_Ch7VoltageL2                        (knx.getGroupObject(SAX_KoCh7VoltageL2))
+// Spannung L3
+#define KoSAX_Ch7VoltageL3                        (knx.getGroupObject(SAX_KoCh7VoltageL3))
 // Auf/Ab
 #define KoSAX_Ch8UpDown                           (knx.getGroupObject(SAX_KoCh8UpDown))
 // Stopp/Lamelle
@@ -8451,6 +8869,28 @@
 #define KoSAX_Ch8WinLock                          (knx.getGroupObject(SAX_KoCh8WinLock))
 // Fensterfunktion aktiv
 #define KoSAX_Ch8WinActive                        (knx.getGroupObject(SAX_KoCh8WinActive))
+// Wirkleistung L1
+#define KoSAX_Ch8PowerL1                          (knx.getGroupObject(SAX_KoCh8PowerL1))
+// Wirkleistung L2
+#define KoSAX_Ch8PowerL2                          (knx.getGroupObject(SAX_KoCh8PowerL2))
+// Wirkleistung L3
+#define KoSAX_Ch8PowerL3                          (knx.getGroupObject(SAX_KoCh8PowerL3))
+// Wirkleistung gesamt
+#define KoSAX_Ch8PowerSum                         (knx.getGroupObject(SAX_KoCh8PowerSum))
+// Strom L1
+#define KoSAX_Ch8CurrentL1                        (knx.getGroupObject(SAX_KoCh8CurrentL1))
+// Strom L2
+#define KoSAX_Ch8CurrentL2                        (knx.getGroupObject(SAX_KoCh8CurrentL2))
+// Strom L3
+#define KoSAX_Ch8CurrentL3                        (knx.getGroupObject(SAX_KoCh8CurrentL3))
+// Strom gesamt
+#define KoSAX_Ch8CurrentSum                       (knx.getGroupObject(SAX_KoCh8CurrentSum))
+// Spannung L1
+#define KoSAX_Ch8VoltageL1                        (knx.getGroupObject(SAX_KoCh8VoltageL1))
+// Spannung L2
+#define KoSAX_Ch8VoltageL2                        (knx.getGroupObject(SAX_KoCh8VoltageL2))
+// Spannung L3
+#define KoSAX_Ch8VoltageL3                        (knx.getGroupObject(SAX_KoCh8VoltageL3))
 // Auf/Ab
 #define KoSAX_Ch9UpDown                           (knx.getGroupObject(SAX_KoCh9UpDown))
 // Stopp/Lamelle
@@ -8517,6 +8957,28 @@
 #define KoSAX_Ch9WinLock                          (knx.getGroupObject(SAX_KoCh9WinLock))
 // Fensterfunktion aktiv
 #define KoSAX_Ch9WinActive                        (knx.getGroupObject(SAX_KoCh9WinActive))
+// Wirkleistung L1
+#define KoSAX_Ch9PowerL1                          (knx.getGroupObject(SAX_KoCh9PowerL1))
+// Wirkleistung L2
+#define KoSAX_Ch9PowerL2                          (knx.getGroupObject(SAX_KoCh9PowerL2))
+// Wirkleistung L3
+#define KoSAX_Ch9PowerL3                          (knx.getGroupObject(SAX_KoCh9PowerL3))
+// Wirkleistung gesamt
+#define KoSAX_Ch9PowerSum                         (knx.getGroupObject(SAX_KoCh9PowerSum))
+// Strom L1
+#define KoSAX_Ch9CurrentL1                        (knx.getGroupObject(SAX_KoCh9CurrentL1))
+// Strom L2
+#define KoSAX_Ch9CurrentL2                        (knx.getGroupObject(SAX_KoCh9CurrentL2))
+// Strom L3
+#define KoSAX_Ch9CurrentL3                        (knx.getGroupObject(SAX_KoCh9CurrentL3))
+// Strom gesamt
+#define KoSAX_Ch9CurrentSum                       (knx.getGroupObject(SAX_KoCh9CurrentSum))
+// Spannung L1
+#define KoSAX_Ch9VoltageL1                        (knx.getGroupObject(SAX_KoCh9VoltageL1))
+// Spannung L2
+#define KoSAX_Ch9VoltageL2                        (knx.getGroupObject(SAX_KoCh9VoltageL2))
+// Spannung L3
+#define KoSAX_Ch9VoltageL3                        (knx.getGroupObject(SAX_KoCh9VoltageL3))
 // Auf/Ab
 #define KoSAX_Ch10UpDown                          (knx.getGroupObject(SAX_KoCh10UpDown))
 // Stopp/Lamelle
@@ -8583,6 +9045,28 @@
 #define KoSAX_Ch10WinLock                         (knx.getGroupObject(SAX_KoCh10WinLock))
 // Fensterfunktion aktiv
 #define KoSAX_Ch10WinActive                       (knx.getGroupObject(SAX_KoCh10WinActive))
+// Wirkleistung L1
+#define KoSAX_Ch10PowerL1                         (knx.getGroupObject(SAX_KoCh10PowerL1))
+// Wirkleistung L2
+#define KoSAX_Ch10PowerL2                         (knx.getGroupObject(SAX_KoCh10PowerL2))
+// Wirkleistung L3
+#define KoSAX_Ch10PowerL3                         (knx.getGroupObject(SAX_KoCh10PowerL3))
+// Wirkleistung gesamt
+#define KoSAX_Ch10PowerSum                        (knx.getGroupObject(SAX_KoCh10PowerSum))
+// Strom L1
+#define KoSAX_Ch10CurrentL1                       (knx.getGroupObject(SAX_KoCh10CurrentL1))
+// Strom L2
+#define KoSAX_Ch10CurrentL2                       (knx.getGroupObject(SAX_KoCh10CurrentL2))
+// Strom L3
+#define KoSAX_Ch10CurrentL3                       (knx.getGroupObject(SAX_KoCh10CurrentL3))
+// Strom gesamt
+#define KoSAX_Ch10CurrentSum                      (knx.getGroupObject(SAX_KoCh10CurrentSum))
+// Spannung L1
+#define KoSAX_Ch10VoltageL1                       (knx.getGroupObject(SAX_KoCh10VoltageL1))
+// Spannung L2
+#define KoSAX_Ch10VoltageL2                       (knx.getGroupObject(SAX_KoCh10VoltageL2))
+// Spannung L3
+#define KoSAX_Ch10VoltageL3                       (knx.getGroupObject(SAX_KoCh10VoltageL3))
 // Auf/Ab
 #define KoSAX_Ch11UpDown                          (knx.getGroupObject(SAX_KoCh11UpDown))
 // Stopp/Lamelle
@@ -8649,6 +9133,28 @@
 #define KoSAX_Ch11WinLock                         (knx.getGroupObject(SAX_KoCh11WinLock))
 // Fensterfunktion aktiv
 #define KoSAX_Ch11WinActive                       (knx.getGroupObject(SAX_KoCh11WinActive))
+// Wirkleistung L1
+#define KoSAX_Ch11PowerL1                         (knx.getGroupObject(SAX_KoCh11PowerL1))
+// Wirkleistung L2
+#define KoSAX_Ch11PowerL2                         (knx.getGroupObject(SAX_KoCh11PowerL2))
+// Wirkleistung L3
+#define KoSAX_Ch11PowerL3                         (knx.getGroupObject(SAX_KoCh11PowerL3))
+// Wirkleistung gesamt
+#define KoSAX_Ch11PowerSum                        (knx.getGroupObject(SAX_KoCh11PowerSum))
+// Strom L1
+#define KoSAX_Ch11CurrentL1                       (knx.getGroupObject(SAX_KoCh11CurrentL1))
+// Strom L2
+#define KoSAX_Ch11CurrentL2                       (knx.getGroupObject(SAX_KoCh11CurrentL2))
+// Strom L3
+#define KoSAX_Ch11CurrentL3                       (knx.getGroupObject(SAX_KoCh11CurrentL3))
+// Strom gesamt
+#define KoSAX_Ch11CurrentSum                      (knx.getGroupObject(SAX_KoCh11CurrentSum))
+// Spannung L1
+#define KoSAX_Ch11VoltageL1                       (knx.getGroupObject(SAX_KoCh11VoltageL1))
+// Spannung L2
+#define KoSAX_Ch11VoltageL2                       (knx.getGroupObject(SAX_KoCh11VoltageL2))
+// Spannung L3
+#define KoSAX_Ch11VoltageL3                       (knx.getGroupObject(SAX_KoCh11VoltageL3))
 // Auf/Ab
 #define KoSAX_Ch12UpDown                          (knx.getGroupObject(SAX_KoCh12UpDown))
 // Stopp/Lamelle
@@ -8715,6 +9221,28 @@
 #define KoSAX_Ch12WinLock                         (knx.getGroupObject(SAX_KoCh12WinLock))
 // Fensterfunktion aktiv
 #define KoSAX_Ch12WinActive                       (knx.getGroupObject(SAX_KoCh12WinActive))
+// Wirkleistung L1
+#define KoSAX_Ch12PowerL1                         (knx.getGroupObject(SAX_KoCh12PowerL1))
+// Wirkleistung L2
+#define KoSAX_Ch12PowerL2                         (knx.getGroupObject(SAX_KoCh12PowerL2))
+// Wirkleistung L3
+#define KoSAX_Ch12PowerL3                         (knx.getGroupObject(SAX_KoCh12PowerL3))
+// Wirkleistung gesamt
+#define KoSAX_Ch12PowerSum                        (knx.getGroupObject(SAX_KoCh12PowerSum))
+// Strom L1
+#define KoSAX_Ch12CurrentL1                       (knx.getGroupObject(SAX_KoCh12CurrentL1))
+// Strom L2
+#define KoSAX_Ch12CurrentL2                       (knx.getGroupObject(SAX_KoCh12CurrentL2))
+// Strom L3
+#define KoSAX_Ch12CurrentL3                       (knx.getGroupObject(SAX_KoCh12CurrentL3))
+// Strom gesamt
+#define KoSAX_Ch12CurrentSum                      (knx.getGroupObject(SAX_KoCh12CurrentSum))
+// Spannung L1
+#define KoSAX_Ch12VoltageL1                       (knx.getGroupObject(SAX_KoCh12VoltageL1))
+// Spannung L2
+#define KoSAX_Ch12VoltageL2                       (knx.getGroupObject(SAX_KoCh12VoltageL2))
+// Spannung L3
+#define KoSAX_Ch12VoltageL3                       (knx.getGroupObject(SAX_KoCh12VoltageL3))
 // Leistung L1
 #define KoSAX_PowerL1                             (knx.getGroupObject(SAX_KoPowerL1))
 // Leistung L2

@@ -48,7 +48,7 @@ templ = src / "SwitchActuatorModule.templ.xml"
 t = templ.read_text(encoding="utf-8")
 if MARK not in t:
     kanal = (app / "Kanalfunktionen.kanal.xml").read_text(encoding="utf-8")
-    thermo, behang, zusatz, messen = (inner(kanal, n) for n in ("Thermostat", "Behang", "Zusatz", "Messen"))
+    thermo, behang, zusatz, messen, drehstrom = (inner(kanal, n) for n in ("Thermostat", "Behang", "Zusatz", "Messen", "Drehstrom"))
     MO = "%AID%_UP-40%CC%058_R-40%CC%05801"
     ro_refs = set()
 
@@ -124,7 +124,7 @@ if MARK not in t:
     first = find(lambda l: 'Text="Schaltfunktionen"' in l)
     wrap(first, hw)
     # Seite "Erweitert" (Zwangsführung, Verknüpfung, Zähler, Laststrom) als Unterseite
-    swa_block[-1:-1] = [zusatz]
+    swa_block[-1:-1] = [zusatz, drehstrom]
     # Option "Nur messen" unter der Kanaldefinition
     nm = find(lambda l: '<ParameterRefRef RefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101"' in l)
     swa_block[nm + 1:nm + 1] = [messen]

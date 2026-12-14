@@ -24,7 +24,7 @@ enum
     K_TOP = 7, K_BOTTOM = 8, K_LOCK = 9, K_LEARN = 10, K_ACTUAL = 11, K_SETPOINT = 12, K_SETPOINTSTATUS = 13,
     K_HEATCOOL = 14, K_OUTPUT = 15, K_FAULT = 16, K_PHASEFAULT = 17, K_FORCE = 18, K_LINK = 19, K_HOURS = 20,
     K_CYCLES = 21, K_RESET = 22, K_MAINT = 23, K_LOAD = 24, K_UNDER = 25, K_OVER = 26, K_RESTART = 27, K_RESTARTING = 28,
-    K_WINOPEN = 29, K_WINTILT = 30, K_WINLOCK = 31, K_WINACTIVE = 32
+    K_WINOPEN = 29, K_WINTILT = 30, K_WINLOCK = 31, K_WINACTIVE = 32, K_DS_FIRST = 33 // 33..43: P L1-3, P gesamt, I L1-3, I gesamt, U L1-3
 };
 enum { A_NONE = 0, A_UP = 1, A_DOWN = 2, A_STOP = 3 };
 
@@ -91,7 +91,7 @@ bool SaxModule::needsMeasure(uint8_t ch)
     const uint8_t f = _func[ch];
     if (f == SAX_SHUTTER || f == SAX_BLIND || f == SAX_DOWN)
         return PBITS(RuntimeMode, _head[ch]);
-    if ((f == SAX_THREE || f == SAX_L2 || f == SAX_L3) && PBITS(PhaseMonitor, _head[ch]))
+    if ((f == SAX_THREE || f == SAX_L2 || f == SAX_L3) && (PBITS(PhaseMonitor, _head[ch]) || PBITS(DsSend, _head[ch])))
         return true;
     if (measureOnly(ch) || ((f == SAX_L2 || f == SAX_L3) && measureOnly(_head[ch])))
         return true;
@@ -117,7 +117,11 @@ void SaxModule::setup(bool configured)
         return;
     loadConfig();
     for (uint8_t i = 0; i < CH; i++)
+    {
         _phaseFault[i] = -1;
+        for (uint8_t k = 0; k < 11; k++)
+            _dsSent[i][k] = NAN;
+    }
     for (uint8_t h = 0; h < CH; h++)
     {
         Blind &b = _blind[h];
@@ -1018,8 +1022,46 @@ void SaxModule::followLoop()
     }
 }
 
+// Drehstrom-Messwerte: Leistung, Strom, Spannung je Phase und gesamt
+void SaxModule::threePhaseLoop(uint8_t h)
+{
+    float v[11];
+    for (uint8_t i = 0; i < 3; i++)
+    {
+        SwitchActuatorChannel *s = swa(h + i);
+        if (!s || !s->measureReady())
+            return; // erst senden, wenn alle drei Messchips laufen
+        v[i] = s->getPower();
+        v[4 + i] = s->getCurrent();
+        v[8 + i] = s->getVoltage();
+    }
+    v[3] = v[0] + v[1] + v[2];
+    v[7] = v[4] + v[5] + v[6];
+    const uint16_t cyc = PWORD(DsCyclic, h);
+    const bool cyclic = cyc > 0 && delayCheck(_dsCyclic[h], (uint32_t)cyc * 1000);
+    if (cyclic)
+        _dsCyclic[h] = millis();
+    const float pct = PBYTE(DsChangePct, h) / 100.0f;
+    static const float minAbs[3] = {1.0f, 0.01f, 1.0f}; // W, A, V: kleinere Änderungen nie senden
+    for (uint8_t k = 0; k < 11; k++)
+    {
+        const uint8_t kind = k < 4 ? 0 : (k < 8 ? 1 : 2);
+        const float d = fabsf(v[k] - _dsSent[h][k]);
+        if (isnan(_dsSent[h][k]) || cyclic || (d >= minAbs[kind] && d >= pct * fabsf(_dsSent[h][k])))
+        {
+            const Dpt &dpt = kind == 0 ? DPT_Value_Power : (kind == 1 ? DPT_Value_Electric_Current : DPT_Value_Electric_Potential);
+            ko(h, K_DS_FIRST + k).value(v[k], dpt);
+            _dsSent[h][k] = v[k];
+        }
+    }
+}
+
 void SaxModule::phaseLoop()
 {
+    for (uint8_t h = 0; h + 2 < CH; h++)
+        if (_func[h] == SAX_THREE && PBITS(DsSend, h))
+            threePhaseLoop(h);
+
     // Phasenausfall je Drehstrom-Gruppe: Vorsicherung eines der drei Kanäle ausgelöst
     for (uint8_t ch = 0; ch + 2 < CH; ch++)
     {

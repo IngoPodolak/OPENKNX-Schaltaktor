@@ -61,7 +61,7 @@
   <!-- Kanalfunktionen: Zuordnung Schaltkanal / Thermostat / Drehstrom / Rollladen / Jalousie, Phase -->
   <op:define prefix="SAX" ModuleType="40"
     share="Kanalfunktionen.share.xml"
-    KoSingleOffset="580" /> <!-- 10 + 33 KOs/Ch x 12 = 580..985 -->
+    KoSingleOffset="580" /> <!-- 10 + 44 KOs/Ch x 12 = 580..1117 -->
 
   <generate />
 </KNX>

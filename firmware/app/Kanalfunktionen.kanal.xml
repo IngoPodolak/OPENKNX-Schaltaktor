@@ -122,4 +122,14 @@
 <ParameterRefRef RefId="%AID%_UP-40%CC%058_R-40%CC%05801" />
 <choose ParamRefId="%AID%_UP-40%CC%058_R-40%CC%05801"><when test="1"><ParameterSeparator Id="%AID%_PS-nnn" Text="Nur messen: Das Relais ist dauerhaft ein (bei Drehstrom alle drei), der Kanal nimmt keine Schaltbefehle an. Messwerte, Vorsicherung, Zähler und Laststrom bleiben aktiv; was nicht mehr wirkt, ist ausgegraut." UIHint="Information" /></when></choose>
   </Messen>
+  <Drehstrom>
+<choose ParamRefId="%AID%_UP-40%CC%004_R-40%CC%00401"><when test="2">
+<ParameterBlock Id="%AID%_PB-nnn" Name="Three" Text="Drehstrom-Messwerte" Icon="sine-wave">
+<ParameterSeparator Id="%AID%_PS-nnn" Text="Messwerte je Phase und gesamt" UIHint="Headline" />
+<ParameterSeparator Id="%AID%_PS-nnn" Text="L1 = dieser Kanal, L2 und L3 = die zwei nächsten Kanäle. Gesamt = Summe der drei Phasen. Gesendet wird bei Änderung und optional zyklisch." UIHint="Information" />
+<ParameterRefRef RefId="%AID%_UP-40%CC%090_R-40%CC%09001" />
+<choose ParamRefId="%AID%_UP-40%CC%090_R-40%CC%09001"><when test="1"><ParameterRefRef RefId="%AID%_UP-40%CC%091_R-40%CC%09101" /><ParameterRefRef RefId="%AID%_UP-40%CC%092_R-40%CC%09201" /><ComObjectRefRef RefId="%AID%_O-40%CC%033_R-40%CC%03301" /><ComObjectRefRef RefId="%AID%_O-40%CC%034_R-40%CC%03401" /><ComObjectRefRef RefId="%AID%_O-40%CC%035_R-40%CC%03501" /><ComObjectRefRef RefId="%AID%_O-40%CC%036_R-40%CC%03601" /><ComObjectRefRef RefId="%AID%_O-40%CC%037_R-40%CC%03701" /><ComObjectRefRef RefId="%AID%_O-40%CC%038_R-40%CC%03801" /><ComObjectRefRef RefId="%AID%_O-40%CC%039_R-40%CC%03901" /><ComObjectRefRef RefId="%AID%_O-40%CC%040_R-40%CC%04001" /><ComObjectRefRef RefId="%AID%_O-40%CC%041_R-40%CC%04101" /><ComObjectRefRef RefId="%AID%_O-40%CC%042_R-40%CC%04201" /><ComObjectRefRef RefId="%AID%_O-40%CC%043_R-40%CC%04301" /></when></choose>
+</ParameterBlock>
+</when></choose>
+  </Drehstrom>
 </KNX>

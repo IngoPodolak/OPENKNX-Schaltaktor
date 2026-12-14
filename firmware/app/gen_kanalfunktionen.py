@@ -21,7 +21,7 @@ CH = 12
 BLOCK = 64            # Byte je Kanal
 GLOBAL_OFF = CH * BLOCK
 KO_CH_BASE = 10       # erste KO-Nummer der Kanäle (relativ zu KoSingleOffset)
-KO_CH_SIZE = 33       # KOs je Kanal
+KO_CH_SIZE = 44       # KOs je Kanal
 
 # Funktionswerte (gleich in Firmware: SaxFunction)
 F_SWITCH, F_THERMO, F_THREE, F_SHUTTER, F_BLIND, F_DOWN, F_L2, F_UNUSED, F_L3, F_MEASURE = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
@@ -96,6 +96,10 @@ P = [
     (73, "WinLockOut", "SAXPercent", 53, 0, 0, "Aussperrschutz: nicht tiefer als"),
     (74, "WinWait", "SAXWinWait", 54, 0, 2, "Kontaktänderung auswerten nach"),
     (75, "WinAfter", "SAXWinAfter", 55, 2, 1, "Nach dem Schließen"),
+    # Drehstrom-Messwerte (Leitkanal)
+    (90, "DsSend", "OnOffYesNo", 58, 0, 1, "Messwerte je Phase und gesamt senden"),
+    (91, "DsChangePct", "SAXPercent", 59, 0, 5, "Bei Änderung um"),
+    (92, "DsCyclic", "SAXCyclicS", 60, 0, 300, "Zyklisch senden (0 = nicht)"),
     # Fensterkontakt Thermostat (wie MDT)
     (80, "TWinOn", "OnOffYesNo", 56, 0, 0, "Fensterkontakt"),
     (81, "TWinInvert", "SAXContactKo", 56, 1, 0, "Objekt Fensterkontakt"),
@@ -103,7 +107,7 @@ P = [
     (83, "TWinDelay", "SAXWinWait", 57, 0, 30, "Verzögerung"),
 ]
 RO_PARAMS = (40, 41, 42, 45, 48, 55, 56, 57)   # bei "nur messen" ausgegraut (zweite ParameterRef, nur lesen)
-SUFFIX = {"SAXWinWait": "s", "SAXRestartS": "s", "SAXHours": "h", "SAXmA16": "mA", "SAXDelayS": "s", "SAXTimeS": "s", "SAXSlatS": "s", "SAXStep": "x 10 ms", "SAXPause": "x 100 ms", "SAXPercent": "%",
+SUFFIX = {"SAXCyclicS": "s", "SAXWinWait": "s", "SAXRestartS": "s", "SAXHours": "h", "SAXmA16": "mA", "SAXDelayS": "s", "SAXTimeS": "s", "SAXSlatS": "s", "SAXStep": "x 10 ms", "SAXPause": "x 100 ms", "SAXPercent": "%",
           "SAXmA": "x 10 mA", "SAXTempC": "°C", "SAXHystK": "K", "SAXMinutes": "min", "SAXMinutesPwm": "min", "SAXFrost": "°C"}
 
 # --- KOs je Kanal: (index, name, text, size, dpt, flags R W T U) -------------------------------------------
@@ -146,6 +150,17 @@ K_EXTRA = [
     (30, "WinTilt", "Fenster gekippt (Kontakt)", "1 Bit", "DPST-1-19", "-W-U"),
     (31, "WinLock", "Fensterfunktion sperren", "1 Bit", "DPST-1-3", "-W--"),
     (32, "WinActive", "Fensterfunktion aktiv", "1 Bit", "DPST-1-1", "R-T-"),
+    (33, "PowerL1", "Wirkleistung L1", "4 Bytes", "DPST-14-56", "R-T-"),
+    (34, "PowerL2", "Wirkleistung L2", "4 Bytes", "DPST-14-56", "R-T-"),
+    (35, "PowerL3", "Wirkleistung L3", "4 Bytes", "DPST-14-56", "R-T-"),
+    (36, "PowerSum", "Wirkleistung gesamt", "4 Bytes", "DPST-14-56", "R-T-"),
+    (37, "CurrentL1", "Strom L1", "4 Bytes", "DPST-14-19", "R-T-"),
+    (38, "CurrentL2", "Strom L2", "4 Bytes", "DPST-14-19", "R-T-"),
+    (39, "CurrentL3", "Strom L3", "4 Bytes", "DPST-14-19", "R-T-"),
+    (40, "CurrentSum", "Strom gesamt", "4 Bytes", "DPST-14-19", "R-T-"),
+    (41, "VoltageL1", "Spannung L1", "4 Bytes", "DPST-14-27", "R-T-"),
+    (42, "VoltageL2", "Spannung L2", "4 Bytes", "DPST-14-27", "R-T-"),
+    (43, "VoltageL3", "Spannung L3", "4 Bytes", "DPST-14-27", "R-T-"),
 ]
 K_GLOBAL = [
     (0, "PowerL1", "Leistung L1", "4 Bytes", "DPST-14-56", "R-T-", "Phasen"),
@@ -239,6 +254,7 @@ ptypes = f"""
 <ParameterType Id="%AID%_PT-SAXWinAfter" Name="SAXWinAfter"><TypeRestriction Base="Value" SizeInBit="2" UIHint="DropDown">{enum([(0, "stehen bleiben"), (1, "vorherige bzw. zwischenzeitlich gewünschte Position")])}</TypeRestriction></ParameterType>
 <ParameterType Id="%AID%_PT-SAXWinWait" Name="SAXWinWait"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" /></ParameterType>
 <ParameterType Id="%AID%_PT-SAXTWin" Name="SAXTWin"><TypeRestriction Base="Value" SizeInBit="2" UIHint="DropDown">{enum([(0, "Ausgang aus"), (1, "Frostschutz")])}</TypeRestriction></ParameterType>
+<ParameterType Id="%AID%_PT-SAXCyclicS" Name="SAXCyclicS"><TypeNumber SizeInBit="16" Type="unsignedInt" minInclusive="0" maxInclusive="65000" /></ParameterType>
 <ParameterType Id="%AID%_PT-SAXFrost" Name="SAXFrost"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="15" /></ParameterType>"""
 
 NL = "\n"
@@ -428,6 +444,12 @@ zusatz = ([f'<ParameterBlock Id="%AID%_PB-nnn" Name="Extra" Text="Erweitert" Ico
           pr(47), f'<choose ParamRefId="{ch(47)}"><when test="1">{pr(53)}<choose ParamRefId="{MO}"><when test="0">{pr(48)}</when><when test="1">{prr(48)}</when></choose>{ko(26)}</when></choose>',
           pr(54),
           '</ParameterBlock>'])
+drehstrom = [f'<choose ParamRefId="{ch(4)}"><when test="{F_THREE}">',
+             '<ParameterBlock Id="%AID%_PB-nnn" Name="Three" Text="Drehstrom-Messwerte" Icon="sine-wave">',
+             headline("Messwerte je Phase und gesamt"),
+             info("L1 = dieser Kanal, L2 und L3 = die zwei nächsten Kanäle. Gesamt = Summe der drei Phasen. Gesendet wird bei Änderung und optional zyklisch."),
+             pr(90), f'<choose ParamRefId="{ch(90)}"><when test="1">{pr(91)}{pr(92)}' + "".join(ko(k) for k in range(33, 44)) + '</when></choose>',
+             '</ParameterBlock>', '</when></choose>']
 messen = [headline("Betrieb"), pr(58),
           f'<choose ParamRefId="{MO}"><when test="1">' + info("Nur messen: Das Relais ist dauerhaft ein (bei Drehstrom alle drei), der Kanal nimmt keine Schaltbefehle an. Messwerte, Vorsicherung, Zähler und Laststrom bleiben aktiv; was nicht mehr wirkt, ist ausgegraut.") + '</when></choose>']
 kanal = f"""<?xml version="1.0" encoding="utf-8"?>
@@ -445,6 +467,9 @@ kanal = f"""<?xml version="1.0" encoding="utf-8"?>
   <Messen>
 {NL.join(messen)}
   </Messen>
+  <Drehstrom>
+{NL.join(drehstrom)}
+  </Drehstrom>
 </KNX>
 """
 here = Path(__file__).parent

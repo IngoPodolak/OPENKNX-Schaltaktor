@@ -71,6 +71,8 @@ Offen ist, ob die SPI-Rate (höchstens 900 kHz) und die Abtastung von V_WAVE ohn
 
 ## Drehstrom
 
+- **Drehstrom-Messwerte** (Unterseite beim Leitkanal): Wirkleistung, Strom und Spannung je Phase L1/L2/L3 sowie Wirkleistung gesamt und Strom gesamt (Summe). Senden bei Änderung (in %, mindestens 1 W / 0,01 A / 1 V) und optional zyklisch. Gesendet wird, sobald alle drei Messchips laufen.
+
 - Der gewählte Kanal (L1) ist der Leitkanal und wird wie ein Schaltkanal eingestellt. Zeitfunktionen, Treppenlicht, Sperre und Szenen wirken auf alle drei Kanäle; L2 und L3 haben keine eigenen Objekte.
 - **Phasenausfall melden** (Spalte in der Tabelle): Das Objekt **„Drehstrom: Phasenausfall“** (DPT 1.005) meldet eine 1, sobald an einem der drei Kanäle die Vorsicherung ausgelöst hat (keine Spannung am Kanaleingang). Bei einem Motor kann man es zum Abschalten verwenden.
 

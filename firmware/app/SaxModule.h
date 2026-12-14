@@ -147,6 +147,9 @@ class SaxModule : public OpenKNX::Module
     float _sentPhasePower[3] = {-1, -1, -1};
     uint32_t _phasePowerTimer = 0;
     uint32_t _thermoTimer = 0;
+    float _dsSent[CH][11];        // Drehstrom-Messwerte: zuletzt gesendet
+    uint32_t _dsCyclic[CH] = {0};
+    void threePhaseLoop(uint8_t h);
     uint32_t _keyTimer = 0;
     bool _keyLast[CH] = {false};
     uint32_t _keyTime[CH] = {0};

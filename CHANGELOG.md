@@ -1,5 +1,9 @@
 # Änderungen
 
+## ETS-Applikation und Firmware 0.10 – 14.12.2026
+- **Drehstrom-Messwerte** beim Leitkanal: Wirkleistung, Strom, Spannung je Phase und Wirkleistung/Strom gesamt, bei Änderung und zyklisch.
+- 44 Objekte je Kanal in den Kanalfunktionen (Nummern ab Kanal 2 verschoben), Objekte bis 1117. `release/Schaltaktor12-0.10.uf2`, knxprod-Bausatz neu.
+
 ## ETS-Applikation und Firmware 0.9 – 14.12.2026
 - Standardfunktion in der Kanalzuordnung ist **„nicht benutzt“**.
 - **„Nur messen“** ist keine eigene Funktion mehr, sondern eine Option bei Schalten und Drehstrom (Drehstrom: alle drei Relais dauerhaft ein, alle drei messen). Nicht mehr wirksame Einstellungen werden **ausgegraut** (zweite Parameter-Referenz nur lesen), ihre Objekte entfallen.
