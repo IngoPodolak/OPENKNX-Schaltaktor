@@ -92,25 +92,31 @@ index 4816623..6fdc2d4 100644
 +  ${RP2040_custom_releases.build_flags}
 +  -D BOARD_OPENKNX_SCHALTAKTOR12
 diff --git a/src/main.cpp b/src/main.cpp
-index d33c48a..26a01bd 100644
+index d33c48a..a15df4a 100644
 --- a/src/main.cpp
 +++ b/src/main.cpp
-@@ -4,6 +4,9 @@
+@@ -4,6 +4,12 @@
  #include "FunctionBlocksModule.h"
  #include "OpenKNX.h"
  #include "hardware.h"
 +#ifdef BOARD_OPENKNX_SCHALTAKTOR12
 +    #include "Sa12Hardware.h"
 +#endif
++#ifdef SAX_KoCh1UpDown // Applikation mit Kanalfunktionen (Behang, Thermostat, Drehstrom)
++    #include "SaxModule.h"
++#endif
  
  void setup()
  {
-@@ -14,6 +17,9 @@ void setup()
+@@ -14,6 +20,12 @@ void setup()
      openknx.addModule(2, openknxSwitchActuatorModule);
      openknx.addModule(3, openknxFileTransferModule);
      openknx.addModule(4, openknxFunctionBlocksModule);
 +#ifdef BOARD_OPENKNX_SCHALTAKTOR12
 +    openknx.addModule(5, openknxSa12HardwareModule); // Wächter, Spulenimpulse, Tasten, Lichtpunkte
++#endif
++#ifdef SAX_KoCh1UpDown
++    openknx.addModule(6, openknxSaxModule);
 +#endif
      openknx.setup();
  }

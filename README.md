@@ -32,6 +32,7 @@ Alle OpenKNX-Geräte dieser Reihe (Schaltaktor, LED-Dimmer, Heizungsaktor …) f
 |---|---|
 | [docs/openknx-designrichtlinie.md](docs/openknx-designrichtlinie.md) | gemeinsame Regeln für alle Geräte |
 | [docs/konzept.md](docs/konzept.md) | Funktionen, Messprinzip, Sicherungsüberwachung, Drehstrom, Jalousie, LED-Bild |
+| [docs/kanalfunktionen.md](docs/kanalfunktionen.md) | ETS-Seite Kanalfunktionen: Rollladen/Jalousie mit automatischer Fahrzeit, Thermostat, Drehstrom, Phase |
 | [docs/hardware.md](docs/hardware.md) | Blockschaltbild, Platinen, Pinbelegungen, Lagenaufbau, Layout-Geometrie |
 | [docs/sicherheit.md](docs/sicherheit.md) | Isolationskoordination, Netzteil, Prüfungen, Grenzen |
 | [docs/varianten.md](docs/varianten.md) | wie aus diesem Projekt weitere Varianten entstehen |

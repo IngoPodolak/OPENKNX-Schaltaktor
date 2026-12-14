@@ -1,8 +1,70 @@
 diff --git a/src/SwitchActuatorChannel.cpp b/src/SwitchActuatorChannel.cpp
-index cb86fca..18ce931 100644
+index cb86fca..4e0430c 100644
 --- a/src/SwitchActuatorChannel.cpp
 +++ b/src/SwitchActuatorChannel.cpp
-@@ -526,6 +526,43 @@ void SwitchActuatorChannel::setChannelSelectorBl0942(bool active)
+@@ -1,6 +1,11 @@
+ #include "SwitchActuatorChannel.h"
+ #include "SwitchActuatorModule.h"
+ 
++// Kanalfunktionen (Schaltaktor 12): Kanäle, die ein anderes Modul selbst schaltet (Behang, Thermostat,
++// Drehstrom-Folgekanal, nicht benutzt). Ohne dieses Modul gelten die schwachen Standardfassungen.
++__attribute__((weak)) bool swaExternalControl(uint8_t channelIndex) { return false; }
++__attribute__((weak)) bool swaExternalMeasure(uint8_t channelIndex) { return false; }
++
+ SwitchActuatorChannel::SwitchActuatorChannel(uint8_t iChannelNumber/*, SwitchActuatorModule* switchActuatorModulePtr*/)
+ {
+     _channelIndex = iChannelNumber;
+@@ -10,7 +15,7 @@ SwitchActuatorChannel::~SwitchActuatorChannel() {}
+ 
+ void SwitchActuatorChannel::processInputKo(GroupObject &ko)
+ {
+-    if (ParamSWA_ChActive != 1)
++    if (ParamSWA_ChActive != 1 || swaExternalControl(_channelIndex))
+     {
+         logTraceP("processInputKo: channel not active (%u)", ParamSWA_ChActive);
+         return;
+@@ -291,6 +296,8 @@ void SwitchActuatorChannel::processScene(uint8_t sceneNumber, bool learn)
+ void SwitchActuatorChannel::doSwitch(bool active, bool syncSwitch)
+ {
+     logDebugP("doSwitch (active=%u, syncSwitch=%u)", active, syncSwitch);
++    if (swaExternalControl(_channelIndex))
++        return;
+ 
+     if (active && ParamSWA_ChTurnOnDelayTimeMS > 0)
+     {
+@@ -313,7 +320,7 @@ void SwitchActuatorChannel::doSwitch(bool active, bool syncSwitch)
+ void SwitchActuatorChannel::doSwitchInternal(bool active, bool syncSwitch)
+ {
+ #if OPENKNX_SWA_CHANNEL_COUNT > 0
+-    if (ParamSWA_ChActive != 1)
++    if (ParamSWA_ChActive != 1 || swaExternalControl(_channelIndex))
+     {
+         logDebugP("doSwitchInternal: Channel not active (%u)", ParamSWA_ChActive);
+         return;
+@@ -400,7 +407,7 @@ void SwitchActuatorChannel::setup(bool configured)
+             statusCyclicSendTimer = delayTimerInit();
+ 
+ #ifdef OPENKNX_SWA_BL0942_SPI
+-        if (ParamSWA_ChMeasureActive)
++        if (ParamSWA_ChMeasureActive || swaExternalMeasure(_channelIndex))
+             bl0942StartupDelay = delayTimerInit();
+ #endif
+     }
+@@ -431,10 +438,11 @@ void SwitchActuatorChannel::loop()
+ 
+     // On/off status is sent immediately on change in doSwitchInternal(); here we only handle the
+     // cyclic resend through the shared helper so all status outputs use the same mechanism.
+-    SwaStatus::sendSwitch(KoSWA_ChStatus, true, isRelayActive(), ParamSWA_ChStatusCyclicTimeMS, statusCyclicSendTimer);
++    if (!swaExternalControl(_channelIndex))
++        SwaStatus::sendSwitch(KoSWA_ChStatus, true, isRelayActive(), ParamSWA_ChStatusCyclicTimeMS, statusCyclicSendTimer);
+ 
+ #ifdef OPENKNX_SWA_SWITCH_PINS
+-    if (ParamSWA_FrontControlInput)
++    if (ParamSWA_FrontControlInput && !swaExternalControl(_channelIndex))
+     {
+         if (delayCheck(switchLastTrigger, SWITCH_DEBOUNCE) &&
+             openknx.gpio.digitalRead(RELAY_SWITCH_PINS[_channelIndex]) == OPENKNX_SWA_SWITCH_ACTIVE_ON)
+@@ -526,6 +534,43 @@ void SwitchActuatorChannel::setChannelSelectorBl0942(bool active)
      }
  }
  
@@ -46,7 +108,7 @@ index cb86fca..18ce931 100644
  void SwitchActuatorChannel::dataReceivedBl0942(bl0942::SensorData &data)
  {
      if (_channelIndex == 0)
-@@ -544,6 +581,7 @@ void SwitchActuatorChannel::dataReceivedBl0942(bl0942::SensorData &data)
+@@ -544,6 +589,7 @@ void SwitchActuatorChannel::dataReceivedBl0942(bl0942::SensorData &data)
          data.current *= -1;
  
      lastDataReceived = data;
@@ -54,11 +116,59 @@ index cb86fca..18ce931 100644
  }
  
  float SwitchActuatorChannel::getPower()
+@@ -570,9 +616,28 @@ void SwitchActuatorChannel::relaisOff()
+ 
+ bool SwitchActuatorChannel::isRelayActive()
+ {
++    if (swaExternalControl(_channelIndex))
++        return _externalState;
+     return (bool)KoSWA_ChStatus.value(DPT_Switch);
+ }
+ 
++// Relais direkt schalten (nur für Kanäle, die ein anderes Modul steuert): erst beide Spulen aus,
++// dann ein Impuls auf Setzen oder Rücksetzen. Ohne Zeitfunktionen, Sperre, Szenen und Status-KO.
++void SwitchActuatorChannel::driveRelay(bool on)
++{
++#if OPENKNX_SWA_CHANNEL_COUNT > 0
++    if (_channelIndex >= OPENKNX_SWA_CHANNEL_COUNT)
++        return;
++    relaisOff();
++    if (on)
++        openknx.gpio.digitalWrite(RELAY_SET_PINS[_channelIndex], OPENKNX_SWA_SET_ACTIVE_ON);
++    else
++        openknx.gpio.digitalWrite(RELAY_RESET_PINS[_channelIndex], OPENKNX_SWA_RESET_ACTIVE_ON);
++    relayBistableImpulsTimer = delayTimerInit();
++    _externalState = on;
++#endif
++}
++
+ void SwitchActuatorChannel::savePower()
+ {
+     if (ParamSWA_ChBehaviorPowerLoss > 0)
 diff --git a/src/SwitchActuatorChannel.h b/src/SwitchActuatorChannel.h
-index c36b6c8..c235dc5 100644
+index c36b6c8..5074dd5 100644
 --- a/src/SwitchActuatorChannel.h
 +++ b/src/SwitchActuatorChannel.h
-@@ -40,6 +40,11 @@ class SwitchActuatorChannel : public OpenKNX::Channel
+@@ -10,6 +10,10 @@
+ 
+ #define SWITCH_DEBOUNCE 250
+ 
++// Kanalfunktionen (Schaltaktor 12): von einem anderen Modul bereitgestellt, sonst immer false
++bool swaExternalControl(uint8_t channelIndex);
++bool swaExternalMeasure(uint8_t channelIndex);
++
+ class SwitchActuatorChannel : public OpenKNX::Channel
+ {
+   private:
+@@ -20,6 +24,7 @@ class SwitchActuatorChannel : public OpenKNX::Channel
+     uint32_t turnOnDelayTimer = 0;
+     uint32_t turnOffDelayTimer = 0;
+     uint32_t switchLastTrigger = 0;
++    bool _externalState = false;
+ 
+     void doSwitchInternal(bool active, bool syncSwitch = true);
+     void processSwitchInput(bool newActive);
+@@ -40,6 +45,11 @@ class SwitchActuatorChannel : public OpenKNX::Channel
  
      uint32_t _debugTimer = 0;
  
@@ -70,8 +180,25 @@ index c36b6c8..c235dc5 100644
      void dataReceivedBl0942(bl0942::SensorData &data);
      void setChannelSelectorBl0942(bool active);
      void initBl0942();
+@@ -57,11 +67,15 @@ class SwitchActuatorChannel : public OpenKNX::Channel
+ 
+     void doSwitch(bool active, bool syncSwitch = true);
+     bool isRelayActive();
++    void driveRelay(bool on);  // für Kanäle unter fremder Steuerung (swaExternalControl)
+     void savePower();
+     bool restorePower();
+ 
+ #ifdef OPENKNX_SWA_BL0942_SPI
+     float getPower();
+     float getCurrent();
++    float getVoltage() { return lastDataReceived.voltage; }
++    bool measureReady() { return bl0942Initialized; }
++    int8_t fuseState() { return _fuseState; } // -1 unbekannt, 0 in Ordnung, 1 ausgelöst
+ #endif
+ };
+\ No newline at end of file
 diff --git a/src/SwitchActuatorModule.h b/src/SwitchActuatorModule.h
-index ec10921..ec59dc3 100644
+index ec10921..c050a81 100644
 --- a/src/SwitchActuatorModule.h
 +++ b/src/SwitchActuatorModule.h
 @@ -20,6 +20,9 @@
@@ -84,6 +211,14 @@ index ec10921..ec59dc3 100644
  #ifdef OPENKNX_SWA_STATUS_PINS
  const uint16_t RELAY_STATUS_PINS[OPENKNX_SWA_CHANNEL_COUNT] = {OPENKNX_SWA_STATUS_PINS};
  #endif
+@@ -40,6 +43,7 @@ class SwitchActuatorModule : public OpenKNX::Module
+     void doSwitchChannel(uint8_t channelIndex, bool active, bool syncSwitch = true);
+ 
+     bool getChannelStatus(uint8_t channelIndex);
++    SwitchActuatorChannel *getChannel(uint8_t channelIndex) { return channelIndex < OPENKNX_SWA_CHANNEL_COUNT ? channel[channelIndex] : nullptr; }
+ 
+     void writeFlash() override;
+     void readFlash(const uint8_t* data, const uint16_t size) override;
 diff --git a/src/SwitchActuatorModule.share.xml b/src/SwitchActuatorModule.share.xml
 index 1169e8f..11aa020 100644
 --- a/src/SwitchActuatorModule.share.xml
@@ -105,7 +240,7 @@ index 1169e8f..11aa020 100644
                  </choose>
  
 diff --git a/src/SwitchActuatorModule.templ.xml b/src/SwitchActuatorModule.templ.xml
-index a3bbd87..b030d3b 100644
+index a3bbd87..e753f16 100644
 --- a/src/SwitchActuatorModule.templ.xml
 +++ b/src/SwitchActuatorModule.templ.xml
 @@ -44,7 +44,8 @@
@@ -142,7 +277,20 @@ index a3bbd87..b030d3b 100644
              </ComObjectRefs>
            </Static>
            <Dynamic>
-@@ -332,6 +336,14 @@
+@@ -157,6 +161,12 @@
+               <choose ParamRefId="%AID%_UP-%TT%00001_R-%TT%0000101">
+                 <when test="&gt;=%C%">
+                   <ParameterBlock Id="%AID%_PB-nnn" Text="Kanal %Z%: {{0: ...}}" TextParameterRefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" Icon="electric-switch" HelpContext="Empty" ShowInComObjectTree="true">
++                    <!-- Kanalfunktionen (Modul SAX, ModuleType 40): nur Schaltkanal und Thermostat nutzen diese Seite -->
++                    <choose ParamRefId="%AID%_UP-40%CC%004_R-40%CC%00401">
++                      <when test="2 3 4 5 7">
++                        <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanal %Z% ist unter &quot;Kanalfunktionen&quot; als Drehstrom-Folgekanal, Teil eines Behangs oder &quot;nicht benutzt&quot; eingestellt. Die Einstellungen dieses Schaltkanals wirken nicht." UIHint="Information" />
++                      </when>
++                      <when test="0 1">
+                     <ParameterSeparator Id="%AID%_PS-nnn" Text="Kanaldefinition" UIHint="Headline" />
+                     <ParameterRefRef RefId="%AID%_P-%TT%%CC%001_R-%TT%%CC%00101" IndentLevel="1" HelpContext="%DOC%" />
+                     <ParameterRefRef RefId="%AID%_UP-%TT%%CC%002_R-%TT%%CC%00201" IndentLevel="1" HelpContext="%DOC%" />
+@@ -332,6 +342,14 @@
                              <choose ParamRefId="%AID%_UP-%TT%%CC%053_R-%TT%%CC%05301">
                                <when test="1">
                                  <ParameterBlock Id="%AID%_PB-nnn" Text="Messungen" Icon="meter-electric-outline">
@@ -157,3 +305,12 @@ index a3bbd87..b030d3b 100644
                                    <ParameterSeparator Id="%AID%_PS-nnn" Text="Wirkleistung" UIHint="Headline" />
                                    <ParameterRefRef RefId="%AID%_UP-%TT%%CC%054_R-%TT%%CC%05401" IndentLevel="1" HelpContext="%DOC%" />
                                    <choose ParamRefId="%AID%_UP-%TT%%CC%054_R-%TT%%CC%05401">
+@@ -430,6 +448,8 @@
+                         </choose>
+                       </when>
+                     </choose>
++                      </when>
++                    </choose>
+                   </ParameterBlock>
+                 </when>
+               </choose>

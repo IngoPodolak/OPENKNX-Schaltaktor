@@ -1,5 +1,14 @@
 # Änderungen
 
+## Firmware und ETS-Applikation 0.3 – 14.12.2026 (Kanalfunktionen)
+- Neue Seite **Kanalfunktionen → Kanalzuordnung**: je Kanal Schaltkanal, Schaltkanal mit Thermostat, Drehstrom-Folgekanal (frei wählbarer Leitkanal), Rollladen oder Jalousie (Kanalpaar: ungerader Kanal auf, folgender ab), nicht benutzt; dazu Phase (automatisch, L1–L3) und Drehstrom-Überwachung. Erzeugt von `firmware/app/gen_kanalfunktionen.py`.
+- **Rollladen/Jalousie:** Auf/Ab, Stopp/Lamelle, Position Höhe und Lamelle, Status, Endlagen, Sperre, Wind-/Regen-/Frostalarm, Aktion nach Busspannungswiederkehr, Fronttasten. **Fahrzeit fest oder automatisch über die Strommessung** (Endschalter erkannt, Lernfahrt über Objekt); Relais nie zugleich ein, Umschaltpause bei Richtungswechsel, Lage und gelernte Zeiten bleiben bei Busspannungsausfall erhalten.
+- **Thermostat:** Zweipunktregler Heizen/Kühlen mit Hysterese, Sollwert-Objekt, Überwachung der Ist-Temperatur mit Notbetrieb (aus, ein, Takten), Frostschutz, Stellantrieb stromlos offen/geschlossen.
+- **Drehstrom:** Folgekanäle schalten mit ihrem Leitkanal; Objekt „Drehstrom: Phasenausfall“ aus der Überwachung der Vorsicherung. **Leistung je Phase** (L1–L3).
+- Automatische Phasenerkennung: Parameter und Konzept (`docs/kanalfunktionen.md`), in der Firmware noch nicht umgesetzt.
+- Firmware: `firmware/app/SaxModule.*`; `OFM-SwitchActuator.patch` erweitert (Kanäle unter fremder Steuerung, `driveRelay`, Messwerte abfragbar, Hinweis auf der Schaltkanal-Seite). Neue Objekte ab Nummer 580, bisherige Nummern unverändert. Applikation 0.3 ersetzt 0.2 und 0.1.
+- `firmware/release/Schaltaktor12-0.3.uf2` (ersetzt 0.2) und knxprod-Bausatz neu. Nicht am Gerät erprobt.
+
 ## Firmware und ETS-Applikation 0.2 – 14.12.2026
 - **Überwachung der Vorsicherung:** Fehlt die Spannung am Kanaleingang länger als 2 s, meldet das neue Objekt „Vorsicherung ausgelöst“ (je Kanal, DPT 1.005) eine 1; Lichtpunkt rot, NETZ-Lichtpunkt orange. Parameter „Vorsicherung überwachen“ je Kanal (Seite „Messungen“).
 - Jeder Kanal hat jetzt 10 Objekte (vorher 9). Applikation 0.2 ersetzt 0.1.

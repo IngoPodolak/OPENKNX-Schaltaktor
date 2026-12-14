@@ -55,6 +55,8 @@ Geräte-LEDs: NETZ grün, HAND gelb, PROG rot.
 
 ## Drehstromgruppen (400 V)
 
+> Umgesetzt ab Applikation 0.3: Folgekanäle mit frei wählbarem Leitkanal, Phasenausfall aus der Überwachung der Vorsicherung, Leistung je Phase. Noch offen: Schalten im Nulldurchgang, Drehfeld, automatische Phasenzuordnung. Siehe [kanalfunktionen.md](kanalfunktionen.md).
+
 - Drei beliebige Kanäle lassen sich zu einer Gruppe koppeln, bis zu 4 Gruppen.
 - Jede Phase schaltet in ihrem Nulldurchgang, also um 3,3 ms versetzt.
 - Die Gruppe misst Summenleistung und den Strom je Phase.
@@ -64,6 +66,8 @@ Geräte-LEDs: NETZ grün, HAND gelb, PROG rot.
   - Phasenausfall, optional mit Abschalten der ganzen Gruppe.
 
 ## Jalousie/Rollladen
+
+> Umgesetzt ab Applikation 0.3, Beschreibung in [kanalfunktionen.md](kanalfunktionen.md). Die Notabschaltung bei Strom auf beiden Kanälen wirkt, wenn die Fahrzeit auf „automatisch“ steht (dann messen beide Kanäle); ein eigenes Alarmobjekt dafür fehlt noch.
 
 - Kanalpaare 1+2 … 11+12, frei gemischt mit Schaltkanälen. Der ungerade Kanal fährt auf, der gerade ab.
 - **Laufzeit:** Der Strom fällt am Endschalter auf null. Daraus lernt der Aktor die Fahrzeit und meldet die Position in %.

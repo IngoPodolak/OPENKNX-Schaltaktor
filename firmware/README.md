@@ -1,6 +1,6 @@
 # Firmware und ETS-Applikation
 
-> Stand 14.12.2026: **ETS-Applikation 0.2 und Firmware 0.2 liegen vor** (mit Überwachung der Vorsicherung). Die Firmware ist übersetzt (`release/Schaltaktor12-0.2.uf2`),
+> Stand 14.12.2026: **ETS-Applikation 0.3 und Firmware 0.3 liegen vor**: mit Überwachung der Vorsicherung und neu den **Kanalfunktionen** (Rollladen/Jalousie, Thermostat, Drehstrom, Phase; siehe [docs/kanalfunktionen.md](../docs/kanalfunktionen.md)). Die Firmware ist übersetzt (`release/Schaltaktor12-0.3.uf2`),
 > die Logik der Hardwareschicht im Rechnertest geprüft. **Auf einem Gerät gelaufen ist sie noch nicht** – es gibt noch keine Platine.
 
 ## Grundlage
@@ -10,13 +10,15 @@ OpenKNX [`OAM-SwitchActuator`](https://github.com/OpenKNX/OAM-SwitchActuator) mi
 | Ordner/Datei | Inhalt |
 | --- | --- |
 | `app/Schaltaktor12.xml`, `.conf.xml`, `.share.xml` | eigene Applikation: **12 Kanäle**, Strommessung fest eingeschaltet, Frontbedienung |
+| `app/Kanalfunktionen.share.xml`, `app/gen_kanalfunktionen.py` | Seite „Kanalfunktionen“: Zuordnung je Kanal, Behang-, Thermostat- und Drehstrom-Objekte (das Skript erzeugt die XML) |
+| `app/SaxModule.h/.cpp` | Firmware der Kanalfunktionen |
 | `app/knxprod.h` | vom OpenKNXproducer erzeugte Kopfdatei (Parameter- und KO-Nummern für die Firmware) |
-| `patches/OFM-SwitchActuator.patch` | `%SWA_FixedCanMeasure%` (feste Hardware mit Messung) und **Überwachung der Vorsicherung**: Parameter, Objekt je Kanal, Auswertung der Kanalspannung |
+| `patches/OFM-SwitchActuator.patch` | `%SWA_FixedCanMeasure%` (feste Hardware mit Messung), **Überwachung der Vorsicherung** (Parameter, Objekt je Kanal, Auswertung der Kanalspannung) und die Haken für die Kanalfunktionen (`swaExternalControl`, `driveRelay`, Hinweis auf der Kanalseite) |
 | `hw/Sa12Hardware.*`, `hw/Sa12Logic.h` | **Hardwareschicht**: Schieberegister, Spulenimpulse, Wächter, Messchip-Auswahl, Tasten, Lichtpunkte |
 | `patches/OGM-Common.patch` | GPIO-Manager: Erweiterungstyp `OPENKNX_GPIO_T_CUSTOM` (Treiber kommt aus der Firmware) |
 | `patches/OAM-SwitchActuator.patch` | Platine `BOARD_OPENKNX_SCHALTAKTOR12` (Pins, Umrechnung der Messwerte), Build-Umgebung, Hardwaremodul in `main.cpp` |
 | `test/test_sa12logic.cpp` | Rechnertest der Registerbelegung, der Spulenimpulse und der Tastenkette |
-| `release/Schaltaktor12-0.2.uf2` | fertige Firmware für die Universal-Controllerfront |
+| `release/Schaltaktor12-0.3.uf2` | fertige Firmware für die Universal-Controllerfront |
 | `setup.sh` | holt OAM-SwitchActuator in genau dem Stand und legt die Applikation hinein |
 | `release/knxprod-bausatz.zip` | aufgelöste Applikation (`Schaltaktor12.xml` + baggages) zum Signieren auf einem PC mit ETS |
 
@@ -26,7 +28,7 @@ OpenKNX [`OAM-SwitchActuator`](https://github.com/OpenKNX/OAM-SwitchActuator) mi
 | --- | --- |
 | OpenKNX-Kennung | `0xAF` (Bereich für private Entwicklungen) |
 | Applikationsnummer | `0x53` (Dimmer `0x2C`, Heizungsaktor `0x12`) |
-| Version | 0.2 (ersetzt 0.1) |
+| Version | 0.3 (ersetzt 0.2 und 0.1) |
 | Produkt | „Schaltaktor REG 12CH (OpenKNX)“, Bestellnummer `OpenKnxSchaltaktor12` |
 
 Vor einer Veröffentlichung als OpenKNX-Gerät die Kennung mit dem OpenKNX-Projekt abstimmen.
@@ -37,7 +39,7 @@ Auf einem Windows-PC mit ETS: `release/knxprod-bausatz.zip` entpacken, `OpenKNXp
 
 ## Firmware
 
-**Aufspielen:** BOOT-Taster der Front gedrückt halten, USB-C anstecken, `release/Schaltaktor12-0.2.uf2` auf das Laufwerk `RPI-RP2` kopieren. Danach in der ETS die Applikation programmieren.
+**Aufspielen:** BOOT-Taster der Front gedrückt halten, USB-C anstecken, `release/Schaltaktor12-0.3.uf2` auf das Laufwerk `RPI-RP2` kopieren. Danach in der ETS die Applikation programmieren.
 
 **Selbst bauen** (PlatformIO, Git):
 
@@ -67,7 +69,7 @@ pio run -e release_OpenKNX_Schaltaktor12
 - ETS: Kanal → „Messungen aktivieren“ = Ja → Seite „Messungen“ → **„Vorsicherung überwachen“** (Standard Ja). Für Kanäle ohne Zuleitung auf Nein stellen, sonst melden sie dauernd „ausgelöst“.
 - Nach dem Start wird erst gemeldet, wenn die Messchips laufen (ca. 5 s) und ein eindeutiger Zustand vorliegt.
 - Grenzen und Wartezeit lassen sich in `hardware.h` ändern (`OPENKNX_SWA_FUSE_LOW_V`, `_OK_V`, `_DELAY_MS`).
-- **Objektnummern:** Jeder Kanal hat jetzt 10 statt 9 Objekte. Ab Kanal 2 verschieben sich die Nummern. Ein Gerät mit 0.1 lässt sich in der ETS auf 0.2 aktualisieren; die ETS übernimmt die Gruppenadressen.
+- **Objektnummern:** Jeder Kanal hat seit 0.2 10 statt 9 Objekte. Ab Kanal 2 verschieben sich die Nummern. Ein Gerät mit 0.1 lässt sich in der ETS auf 0.2 aktualisieren; die ETS übernimmt die Gruppenadressen.
 
 **Messwerte.** Umrechnung nach dem Datenblatt des BL0942 (Vref 1,218 V), eingetragen in `hardware.h`:
 
@@ -80,6 +82,8 @@ pio run -e release_OpenKNX_Schaltaktor12
 
 Das sind Rechenwerte aus den Nennwerten der Bauteile (Spannungsteiler 1 %, Hall-Sensor einige %). Am ersten Gerät mit einer bekannten Last abgleichen und die vier Werte anpassen.
 
+**Kanalfunktionen (ab 0.3).** Seite „Kanalfunktionen → Kanalzuordnung“: je Kanal Schaltkanal, Schaltkanal mit Thermostat, Drehstrom-Folgekanal (frei wählbarer Leitkanal), Rollladen oder Jalousie (Kanalpaar) oder nicht benutzt, dazu die Phase (automatisch, L1–L3). Rollladen/Jalousie mit Position, Lamelle, Sperre, Wetteralarmen und **automatischer Fahrzeit über die Strommessung** (Lernfahrt). Beschreibung: [docs/kanalfunktionen.md](../docs/kanalfunktionen.md). Die neuen Objekte liegen ab Nummer 580; die Nummern der Schaltkanäle ändern sich nicht. Ein Gerät mit 0.2 lässt sich in der ETS auf 0.3 aktualisieren.
+
 **Noch nicht enthalten / am Muster zu prüfen**
 
 - Vorzeichen der Leistung (`OPENKNX_SWA_BL0942_INVERT_DIRECTION`): Bezug muss positive Leistung ergeben.
@@ -91,4 +95,4 @@ Das sind Rechenwerte aus den Nennwerten der Bauteile (Spannungsteiler 1 %, Hall-
 ## Offen
 
 - Erprobung der Firmware am ersten Gerät (siehe „Noch nicht enthalten / am Muster zu prüfen“).
-- Jalousie/Rollladen über Kanalpaare: im Modul `OFM-SwitchActuator` nicht enthalten – eigenes Modul (z. B. OpenKNX-Rollladenmodul) in einer späteren Version.
+- Kanalfunktionen (ab 0.3) am Muster erproben: Endlagen-Erkennung mit echten Rohrmotoren, Jalousie-Abgleich, Thermostat. Automatische Phasenerkennung programmieren (Konzept in `docs/kanalfunktionen.md`).

@@ -58,5 +58,10 @@
     <op:verify File="../lib/OFM-FunctionBlocks/library.json" ModuleVersion="%FCB_VerifyVersion%" /> 
   </op:define> <!-- 10 KOs/Ch = 100 -->
 
+  <!-- Kanalfunktionen: Zuordnung Schaltkanal / Thermostat / Drehstrom / Rollladen / Jalousie, Phase -->
+  <op:define prefix="SAX" ModuleType="40"
+    share="Kanalfunktionen.share.xml"
+    KoSingleOffset="580" /> <!-- 6 + 18 KOs/Ch x 12 = 580..805 -->
+
   <generate />
 </KNX>

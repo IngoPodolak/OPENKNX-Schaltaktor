@@ -24,7 +24,7 @@ grep -q OPENKNX_GPIO_T_CUSTOM OGM-Common/src/OpenKNX/GPIO/GPIO.h || git -C OGM-C
 # Platine, Umgebung und Hardwaremodul in der Applikation
 grep -q BOARD_OPENKNX_SCHALTAKTOR12 OAM-SwitchActuator/include/hardware.h || git -C OAM-SwitchActuator apply "$HERE/patches/OAM-SwitchActuator.patch"
 cp "$HERE"/hw/Sa12*.h "$HERE"/hw/Sa12*.cpp OAM-SwitchActuator/src/
-cp "$HERE"/app/Schaltaktor12*.xml OAM-SwitchActuator/src/
+cp "$HERE"/app/Schaltaktor12*.xml "$HERE"/app/Kanalfunktionen.share.xml "$HERE"/app/SaxModule.h "$HERE"/app/SaxModule.cpp OAM-SwitchActuator/src/
 cp "$HERE/app/knxprod.h" OAM-SwitchActuator/include/knxprod.h
 # Messchip-Bibliothek in festem Stand. Sie bindet "bl0942.h" klein geschrieben ein, die Datei heißt BL0942.h:
 # unter Windows egal, unter Linux/macOS fehlt sie sonst -> Kopie mit kleinem Namen dazulegen.
