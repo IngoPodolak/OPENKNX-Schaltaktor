@@ -39,7 +39,7 @@ Ohne Stützmaterial; nur kurze Brücken (Hutschienennut, Riegelführung).
 | `stl/SA-12_blende_oben_weiss.stl` | Schrift weiß oben | 145 × 8 × 0,6 |
 | `stl/SA-12_blende_unten.stl` | Klemmenblende unten schwarz (Sichtseite aufs Bett) | 210 × 28 × 20,2 |
 | `stl/SA-12_blende_unten_rot.stl` | „KNX“ rot | 6 × 2 × 0,6 |
-| `stl/SA-12_blende_unten_weiss.stl` | Schrift weiß unten | 172 × 12 × 0,6 |
+| `stl/SA-12_blende_unten_weiss.stl` | Schrift weiß unten | 172 × 9 × 0,6 |
 | `stl/SA-12_kappe.stl` | Frontkappe schwarz (Front aufs Bett) | 210 × 41 × 27,8 |
 | `stl/SA-12_kappe_rot.stl` | Akzente rot der Frontkappe (Kürzel, RESET) | 51 × 24 × 0,6 |
 | `stl/SA-12_kappe_weiss.stl` | Schrift weiß der Frontkappe | 96 × 33 × 0,6 |
