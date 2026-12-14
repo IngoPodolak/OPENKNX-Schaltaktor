@@ -129,7 +129,7 @@ lib/          Symbole und Footprints des Projekts
 |---|---|---|---|
 | **Schaltaktor SA-12** | 12 × 16 A, Leistungsmessung je Kanal, Antriebe, Drehstrom | 12 TE | dieses Repository |
 | LED-Dimmer DIM-12 | 12 × 10 A, 24 V CV, Strommessung, HCL | 6 TE | [OPENKNX-Dimmer](../../../OPENKNX-Dimmer) |
-| Heizungsaktor HZA-12 | 12 × Triac 24/230 V AC, Raumregler, 1-Wire, Abgleich | 6 TE | [OPENKNX-Heizungsaktor](../../../OPENKNX-Heizungsaktor) |
+| Heizungsaktor HZA-12 | 12 × Triac 24/230 V AC, Raumregelung, 1-Wire, Abgleich | 6 TE | [OPENKNX-Heizungsaktor](../../../OPENKNX-Heizungsaktor) |
 
 ## Vorbild und Dank
 
