@@ -1,3 +1,0 @@
-(sym_lib_table
-  (lib (name "aktor")(type "KiCad")(uri "${KIPRJMOD}/../lib/aktor.kicad_sym")(options "")(descr ""))
-)

@@ -2,7 +2,7 @@
 # Fertigungsdaten JLCPCB: Gerber + Bohrdaten (zip), Bestueckliste, Positionsdatei, Schaltplan-PDF
 cd "$(dirname "$0")/.."
 mkdir -p fertigung
-for P in leistung/aktor_leistung front/aktor_front; do
+for P in leistung/aktor_leistung; do   # die Controllerfront hat eigene Fertigungsdaten in common/controllerfront/kicad/front/fertigung/
   N=$(basename $P)
   D=$(mktemp -d)
   L="F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"

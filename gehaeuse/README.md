@@ -10,3 +10,11 @@ Das Gehäuse wird nach der **gemeinsamen Gehäusevorgabe** der Designrichtlinie 
 - Vorlage: `OPENKNX-Dimmer/gehaeuse/case.py` (CadQuery) bzw. `OPENKNX-Heizungsaktor/gen/housing.py` (OpenSCAD).
 
 Nach dem ersten Prototyp sind noch Anpassungen am Gehäuse möglich.
+
+## Universal-Front (Stand 14.12.2026)
+
+- Die Frontplatine ist jetzt die gemeinsame 6-TE-Front (101 × 36 mm). Sie sitzt links über X1 (Basis x −0,3 … 100,7 / y 20,9 … 56,9 mm); die rechte Gerätehälfte hat keine Platine.
+- Lichtfenster und Tastenkappen folgen dem Raster der Front (6,33 mm), nicht mehr den Klemmen. Die Beschriftung muss Kanal und Klemme zuordnen.
+- Befestigung der Front nur im Oberteil: unter der rechten Bohrung steht Relais K7.
+- Freiraum unter dem KNX-Modul über Relais K2: 6,3 mm (siehe docs/hardware.md).
+- USB-C-Buchse abstützen, wenn die Front 1,6 mm dick bestellt wird.

@@ -11,7 +11,7 @@ KNX-Schaltaktor auf OpenKNX-Basis für die Hutschiene (12 TE) oder Aufputz:
 - WAGO-Hebelklemmen: **Eingänge, L L N N und KNX unten**, **Abgänge oben**. USB-C vorne im Servicefeld der Front.
 - **Gemeinsame Controllerfront** der OpenKNX-Familie (NanoBCU, RP2040, RGB-Lichtpunkte); die Basis hat keinen eigenen Controller.
 
-> **Status:** Entwicklung. Schaltpläne fertig (ein Messchip BL0942 je Kanal). Controllerfront fertig verdrahtet, Fertigungsdaten in `fertigung/`. Beide Platinen vollständig verdrahtet (KiCad-Prüfung ohne offene Verbindung und ohne Abstandsfehler), Fertigungsdaten in `fertigung/`. Noch kein Muster gebaut. Die Grundplatine hält die Grenzwerte von JLCPCB für 2 oz Kupfer ein (Leiterbahnabstand und Restring 0,2 mm).
+> **Status:** Entwicklung. Grundplatine fertig verdrahtet (KiCad-Prüfung ohne offene Verbindung und ohne Abstandsfehler, Grenzwerte von JLCPCB für 2 oz eingehalten), Fertigungsdaten in `fertigung/`. Als Front dient die **Universal-Controllerfront** der Familie (101 × 36 mm, 4 Lagen) aus `common/controllerfront/kicad/`; die frühere eigene Front (206 × 45 mm) ist entfallen. Noch kein Muster gebaut. Vor der Bestellung die offenen Punkte in [docs/hardware.md](docs/hardware.md) lesen (Bauhöhe unter dem KNX-Modul, Ablauf in der Firmware).
 > Kein zertifiziertes Gerät. Einbau nur durch eine Elektrofachkraft. Vor dem ersten Einbau Hochspannungsprüfung (siehe [Sicherheit](docs/sicherheit.md)).
 
 ## Gemeinsame Basis
@@ -43,12 +43,11 @@ Alle OpenKNX-Geräte dieser Reihe (Schaltaktor, LED-Dimmer, Heizungsaktor …) f
 `common/` ist in allen Geräte-Repositories (Schaltaktor, Dimmer, Heizungsaktor) gleich: Designrichtlinie und Controllerfront.
 
 ```
-common/      gemeinsame Bausteine der Familie (Designrichtlinie, Controllerfront)
+common/      gemeinsame Bausteine der Familie (Designrichtlinie, Controllerfront mit KiCad- und Fertigungsdaten)
 docs/        Dokumentation (Deutsch)
 gen/         Python-Generatoren (KiCad 7): Bibliothek, Schaltpläne, Platzierung, Regeln, Routing-Helfer
 lib/         Projektbibliothek: Symbole (aktor.kicad_sym) und Footprints (aktor.pretty)
 leistung/    KiCad-Projekt Grundplatine (Basis, 4 Lagen)
-front/       KiCad-Projekt Controllerfront (2 Lagen)
 fertigung/   Gerber, Bohrdaten, BOM, CPL für JLCPCB
 gehaeuse/    3D-Druck-Gehäuse (folgt)
 firmware/    OpenKNX-Firmware (folgt)
@@ -60,7 +59,7 @@ Die KiCad-Projekte lassen sich direkt in **KiCad 7 oder neuer** öffnen. Alle Bi
 
 | Merkmal | Wert |
 |---|---|
-| Breite | 12 TE (Grundplatine 206 × 86 mm, 4 Lagen; Front 206 × 45 mm) |
+| Breite | 12 TE (Grundplatine 206 × 86 mm, 4 Lagen; Universal-Front 101 × 36 mm, sitzt links über X1) |
 | Kanäle | 12, Raster 13 mm |
 | Relais | Hongfa HF163F-L16, bistabil, 16 A (max. 20 A), 192 A / 1,2 ms |
 | Schaltstrom | 16 A AC1 je Kanal, 230/400 V |

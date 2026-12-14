@@ -5,7 +5,7 @@
 | Platine | Lagen | Größe | Kupfer | Besonderheiten |
 |---|---|---|---|---|
 | Grundplatine | 4 | 206 × 86 mm, 1,6 mm | außen 2 oz, **innen 2 oz** (Lastbahnen auf In1) | Frässchlitz unter dem Isolator; kleinste Bohrung 0,2 mm; Leiterbahnbreite, -abstand und Restring mindestens 0,2 mm (Grenzwerte von JLCPCB bei 2 oz) |
-| Front | 2 | 206 × 45 mm, **1,0 mm** | 1 oz | Controllerfront, nur SELV; 1,0 mm wegen der Haltelaschen der USB-C-Buchse |
+| Front | 4 | 101 × 36 mm, 1,6 mm (siehe Hinweis) | 1 oz | Universal-Controllerfront der Familie, nur SELV. Daten nicht hier, sondern in `common/controllerfront/kicad/front/fertigung/` |
 
 Gemeinsame Bestelloptionen:
 
@@ -16,7 +16,8 @@ Gemeinsame Bestelloptionen:
 
 ## Bestückung
 
-- **SMD:** JLCPCB, einseitig (Leistung: Unterseite; Front: Ober- und Unterseite).
+- **SMD:** JLCPCB (Grundplatine: nur Unterseite; Front: beidseitig, siehe `common/controllerfront/kicad/README.md`).
+- **Hinweis Front, Platinendicke:** Die Haltelaschen der USB-C-Buchse sind 0,95 mm lang (Hersteller empfiehlt 0,8 mm Platine). Bei 1,6 mm ragen sie nicht durch, die Buchse hält dann nur am Lot. Entweder die Front in 1,0 mm bestellen oder die Buchse im Gehäuse abstützen.
 - **THT selbst löten:**
   - Relais,
   - WAGO-Klemmen,

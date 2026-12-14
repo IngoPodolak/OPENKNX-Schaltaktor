@@ -9,11 +9,9 @@ Jede Variante muss die [OpenKNX-Designrichtlinie](openknx-designrichtlinie.md) e
 |---|---|---|
 | Kanalzahl | `gen/design_power.py` | `NCH = 12` (ein Messchip, ein halbes Register und ein halber Treiber je Kanal) |
 | Schaltung je Kanal (Relais, Hall, Teiler) | `gen/design_power.py` (Kanal-Blätter) | |
-| Frontplatine (KNX, LEDs, Taster, Isolator) | `gen/design_front.py` | Kanalzahl aus der Schleife `range(1, 13)` |
 | Symbole und Footprints | `gen/gen_lib.py`, `gen/gen_fp.py` | |
 | Platinengröße, Spaltenraster, Klemmenlage | `gen/gen_pcb_power.py` | `W`, `H`, `X0 = 20`, `COLW = 26`, Kanal `T(k) = 26,5 + 13·(k−1)` |
-| Platzierung Controllerfront | `gen/gen_pcb_front.py` | `T(k)`, Servicefeld links, Gerätespalte rechts |
-| Isolationsregeln | `gen/gen_rules.py`, `front/aktor_front.kicad_dru` | |
+| Isolationsregeln | `gen/gen_rules.py` | |
 | Netzklassen | `gen/setup_pro.py` | |
 
 ## Typische Varianten
@@ -36,3 +34,5 @@ Jede Variante muss die [OpenKNX-Designrichtlinie](openknx-designrichtlinie.md) e
    - Designprüfung (DRC) ohne Fehler bei `clearance`, `hole_clearance` und `unconnected_items`.
    - Isolationsabstände nach [sicherheit.md](sicherheit.md).
 5. Fertigungsdaten erzeugen ([fertigung.md](fertigung.md)).
+
+Die Frontplatine ist seit 14.12.2026 die gemeinsame Universal-Front (`common/controllerfront/kicad/`, bis 12 Kanäle); für Varianten ändert sich dort nichts.

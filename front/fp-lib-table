@@ -1,3 +1,0 @@
-(fp_lib_table
-  (lib (name "aktor")(type "KiCad")(uri "${KIPRJMOD}/../lib/aktor.pretty")(options "")(descr ""))
-)

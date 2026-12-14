@@ -19,12 +19,9 @@ Danach kann in KiCad normal von Hand weitergearbeitet werden.
 python3 gen/gen_lib.py            # lib/aktor.kicad_sym
 python3 gen/gen_fp.py             # lib/aktor.pretty
 python3 gen/design_power.py       # Schaltplan Leistungsplatine -> leistung/
-python3 gen/design_front.py       # Schaltplan Frontplatine     -> front/
 python3 gen/gen_pcb_power.py      # Platzierung, Strompfade, Schlitze, Innenlage GND_M
 python3 gen/gen_rules.py leistung/aktor_leistung.kicad_dru
 python3 gen/setup_pro.py leistung/aktor_leistung.kicad_pro   # Netzklassen (nach dem Speichern der Platine!)
-python3 gen/gen_pcb_front.py
-python3 gen/setup_pro.py front/aktor_front.kicad_pro
 python3 gen/drc.py <platine>      # DRC-Bericht nach Typen
 python3 gen/render.py <platine> <png> <Lagen>   # Vorschaubild
 ```
@@ -41,7 +38,6 @@ python3 gen/render.py <platine> <png> <Lagen>   # Vorschaubild
 |---|---|
 | `gen/route_base.sh "<Muster>" <Pässe>` | Grundplatine in Gruppen: alle Signale außer Masse, In1 im DSN als Versorgungslage (keine Bahnen). `RIPUP=1` gibt bestehende Bahnen (außer Lastkupfer und Sammelschienen) zum Umlegen frei, `REPLACE_NETS=1` ersetzt beim Import die Netze aus der SES |
 | `gen/trunks.py` | Sammelschienen der langen Netze auf In2 (vor dem letzten Routinglauf) |
-| `gen/route_front.sh` | Controllerfront: alle Signale |
 | `gen/fr19.sh` | Freerouting 1.9 im virtuellen Display, erkennt Warn-Dialoge |
 | `gen/pour.py` | Masseflächen auf F.Cu/B.Cu |
 | `gen/stitch.py` | Via + kurze Bahn je SMD-Massepad, das noch keine Verbindung hat |
@@ -87,6 +83,6 @@ Nach dem Routing in KiCad alle Zonen neu füllen (B) und den DRC laufen lassen.
 
 ### Hinweise (Stand 13.12.2026)
 
-- `gen/design_power.py` und `gen/design_front.py` schreiben die Projektdatei (`.kicad_pro`) neu. Danach immer `python3 gen/setup_pro.py <projekt>.kicad_pro` aufrufen, sonst prüft der DRC mit den KiCad-Vorgaben statt mit den Projektregeln.
-- Controllerfront: Die Buchse USB4115-03-C und ihre Umgebung (USB-Netze, +5 V, MISO, CS, 1-Wire, R2) sind von Hand in der Platine verlegt. `gen/gen_pcb_front.py` erzeugt nur die Platzierung; ein kompletter Neuaufbau der Front verwirft diese Handarbeit.
+- `gen/design_power.py` schreibt die Projektdatei (`.kicad_pro`) neu. Danach immer `python3 gen/setup_pro.py <projekt>.kicad_pro` aufrufen, sonst prüft der DRC mit den KiCad-Vorgaben statt mit den Projektregeln.
+- Controllerfront: Die frühere eigene Front dieses Geräts (206 × 45 mm) und ihre Generatoren sind seit 14.12.2026 entfallen. Die Universal-Front hat ihren eigenen Generator in `common/controllerfront/kicad/gen/`.
 - Skripte, die eine Platine aus einem anderen Ordner laden und im Projektordner speichern, überschreiben ebenfalls die Projektdatei.

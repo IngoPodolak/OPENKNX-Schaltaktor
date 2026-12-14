@@ -1,5 +1,13 @@
 # Änderungen
 
+## 2026-12-14 (Umstellung auf die Universal-Front)
+- Geprüft: Universal-Controllerfront v1.0 gegen die Schaltaktor-Basis. X1 stimmt Pin für Pin und in der Lage überein; Front-Platine ohne offene Verbindung und ohne Abstandsfehler, Schaltplan und Platine gleich; Polaritäten und Pinbelegungen (Dioden, Regler, DS2484, NanoBCU Rx/Tx, LEDs, Register) in Ordnung.
+- **Offen:** Das KNX-Modul liegt jetzt teilweise über Relais K2, Freiraum 6,3 mm – nur mit flach eingelöteter NanoBCU. Am Modul nachmessen.
+- **Firmware-Hinweis** in `docs/hardware.md` und in der gemeinsamen Front-Beschreibung: X1.10 ist beim Schaltaktor high-aktiv; keine LATCH-Flanke vor dem Schieben.
+- Entfernt: frühere eigene Front (`front/`, 206 × 45 mm), ihre Fertigungsdaten und Generatoren. `gen/fab.sh` erzeugt nur noch die Grundplatine.
+- Doku angepasst (README, hardware, fertigung, generator, gehaeuse): Lage der Front, Lichtpunkte/Taster nicht mehr über den Klemmen, Befestigung, Hinweis zur Platinendicke wegen der USB-C-Buchse.
+- Hinweis: `common/controllerfront/README.md` wurde hier ergänzt; derselbe Absatz muss in die Repositories von Dimmer und Heizungsaktor.
+
 ## 2026-12-13 (ETS-Applikation)
 - **ETS-Applikation Schaltaktor12 0.1** auf Basis von OpenKNX `OAM-SwitchActuator`: 12 Kanäle, Strommessung fest eingeschaltet, Frontbedienung, Logikmodul und Funktionsblöcke. Kennung `0xAF53`. Geprüft mit OpenKNXproducer 4.3.12 (keine Fehler), Bausatz für die knxprod in `firmware/release/`.
 - Firmware (Hardwareschicht) folgt; Jalousiebetrieb über Kanalpaare in einer späteren Version.

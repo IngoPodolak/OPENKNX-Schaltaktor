@@ -16,7 +16,7 @@ Stand 13.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
  ═════════════════ ISO7762 (verstärkt, 8 mm, Frässchlitz) ═══════════════════════╪════════════
  SELV-Insel (Basis, links): KNX-Klemme (unten) · X1 2×7 · BASE_ID 0 Ω · DS18B20
                                          │ X1 (direkt gesteckt)
- Controllerfront: NanoBCU V2 · RP2040 (einziger Controller) · USB-C · 14 RGB-Lichtpunkte · 74HC165 · Taster
+ Controllerfront: NanoBCU V2 · RP2040 (einziger Controller) · USB-C · 14 RGB-Lichtpunkte · 74HC165 · Taster · DS2484
 ```
 
 ## Grundplatine (`leistung/`)
@@ -96,18 +96,25 @@ Zusatzregeln (`gen/gen_rules.py`):
 - offener Kontakt 3 mm
 - **SELV-Insel ↔ alles andere 8 mm** (außer innerhalb des ISO7762)
 
-## Controllerfront (`front/`)
+## Controllerfront (Universal-Front der Familie)
 
-- 206 × 45 mm (y 20,5–65,5 im Bezugssystem der Basis, Buckelbreite), 2 Lagen.
-- Aufbau nach [common/controllerfront](../common/controllerfront/README.md):
-  - NanoBCU V2 (VCC2 = 5 V) als einzige Versorgung,
-  - RP2040 + 16 MB Flash,
-  - USB-C mit BOOT/RESET,
-  - 14 WS2812B-2020 (NETZ, HAND, K1–K12),
-  - 2 × 74HC165 für HAND + 12 Kanaltaster, PROG.
-- Kanal-Lichtpunkte und Taster stehen genau über den Kanalklemmen (Raster 13 mm), NETZ/HAND rechts.
-- X1-Buchse auf der Unterseite, deckungsgleich mit der Stiftleiste der Basis.
-- 1-Wire direkt an GPIO3 (DS2484 entfällt); I²C nur auf Testpunkten.
+Seit 14.12.2026 hat der Schaltaktor keine eigene Front mehr. Er nutzt die Universal-Front aus [common/controllerfront](../common/controllerfront/README.md) (KiCad- und Fertigungsdaten dort unter `kicad/`).
+
+- 101 × 36 mm, 4 Lagen. Sie sitzt **links** über X1 und deckt im Bezugssystem der Basis etwa x −0,3 … 100,7 / y 20,9 … 56,9 mm. Die Front steht links rund 0,3 mm über die Basis hinaus.
+- X1: alle 14 Pins stimmen mit der Basis überein, Pin 1 liegt auf Pin 1 (geprüft an beiden Platinen).
+- Lichtpunkte und Taster der 12 Kanäle liegen im Raster 6,33 mm in der linken Gerätehälfte, **nicht mehr über den Kanalklemmen** (Raster 13 mm). Die Zuordnung muss die Beschriftung des Gehäuses herstellen.
+- 1-Wire über den DS2484 der Front (3,3 V) an X1.13; der DS18B20 der Basis hängt an +3,3 V der Front. Auf der Basis ist kein Pull-up nötig.
+- Kennung: BASE_ID 0 Ω nach Masse (R1) = Schaltaktor.
+- +5 V der Front (X1.5) nutzt die Basis nicht.
+
+**Bauhöhe – vor der Bestellung klären:** Das KNX-Modul (NanoBCU) sitzt auf der Rückseite der Front über Basis x 15,7 … 34,6 / y 37,9 … 57,0 mm und damit teilweise über **Relais K2** (x 20,7 … 45,3 / y 33,0 … 43,6; 15,7 mm hoch). Bei 22 mm Stapelabstand bleiben dort **6,3 mm**. Das reicht nur für eine flach bestückte, direkt eingelötete NanoBCU (rund 5 mm über alles); gesteckt oder in Normalausführung stößt sie an. Am Modul nachmessen. Bei der früheren Front lag das Modul neben dem Relais.
+
+**Befestigung:** Die rechte Bohrung der Front (Basis etwa x 99,0 / y 34,5) liegt über Relais K7 – dort ist keine Stütze zur Basis möglich, die Front muss im Gehäuseoberteil gehalten werden.
+
+**Firmware – weicht vom allgemeinen Ablauf der Front-Beschreibung ab:**
+- X1.10 (CS_ADC) ist beim Schaltaktor **high-aktiv**: high = Messtakt an die BL0942 durchgeschaltet.
+- Der Schiebetakt der Register ist nicht gesperrt. Nach jeder Abfrage eines Messchips stehen deshalb beliebige Daten in den Schieberegistern. **Vor jeder steigenden LATCH-Flanke muss die Firmware die 6 Byte vollständig neu schieben.** Eine LATCH-Flanke vor dem Schieben (wie im allgemeinen Ablauf „LATCH low → LATCH high → Takte“) würde diese Daten auf Spulentreiber und Auswahlleitungen übernehmen.
+- Der gültige Ablauf steht oben unter „Ablauf einer Abfrage“.
 
 ## Offene Prüfpunkte vor der Bestellung
 
