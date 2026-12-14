@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2026-12-14 (gemeinsame Front: Bestückungsliste und Beschreibung)
+Aus dem Dimmer-Repository übernommen, damit `common/controllerfront/` überall gleich bleibt:
+- **Bestückungsliste der Front:** Drehwinkel für JLCPCB ergänzt (`kicad/gen/fab.py`): Bauteile auf der Rückseite gespiegelt, Korrektur für U1, U2, U4, U5, U7, U8 (270°) und U6 (180°). Vorher wären diese ICs verdreht bestückt worden. Die Winkel sind aus den Lötbildern der JLC-Bibliothek abgeleitet und an einer echten Bestellung noch nicht bestätigt: in der JLCPCB-Vorschau prüfen.
+- **Front-Platine:** VBUS-Leiterbahnen verbreitert, wo Platz ist. DRC weiter 0 offen, 0 Abstandsfehler.
+- **Beschreibung:** Abschnitt 6a mit den Abweichungen des LED-Dimmers (Basis mit eigenem Controller, LATCH = Reset).
+- Hinweis: Auch die Bestückungsliste der eigenen Basis sollte geprüft werden, ob die Winkel der Bauteile auf der Rückseite für JLCPCB gespiegelt sind (beim Dimmer waren sie es nicht).
+
 ## 2026-12-14 (Umstellung auf die Universal-Front)
 - Geprüft: Universal-Controllerfront v1.0 gegen die Schaltaktor-Basis. X1 stimmt Pin für Pin und in der Lage überein; Front-Platine ohne offene Verbindung und ohne Abstandsfehler, Schaltplan und Platine gleich; Polaritäten und Pinbelegungen (Dioden, Regler, DS2484, NanoBCU Rx/Tx, LEDs, Register) in Ordnung.
 - **Offen:** Das KNX-Modul liegt jetzt teilweise über Relais K2, Freiraum 6,3 mm – nur mit flach eingelöteter NanoBCU. Am Modul nachmessen.
