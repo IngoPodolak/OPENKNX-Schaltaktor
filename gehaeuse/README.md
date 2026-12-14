@@ -1,20 +1,69 @@
-# Gehäuse
+# Gehäuse SA-12
 
-Folgt, sobald die Klemmen- und Bauteillage der Basis feststeht (Basis ist platziert, aber noch nicht verdrahtet).
+Hutschienengehäuse 12 TE (210 mm breit, 90 mm hoch, 60,8 mm tief), schwarz mit weißer Schrift und roten Akzenten. Es folgt der gemeinsamen Vorgabe der Gerätefamilie ([Designrichtlinie, Abschnitt 3.1](../common/designrichtlinie.md)) und wird mit demselben Generator erzeugt wie die Gehäuse der anderen Geräte.
 
-Das Gehäuse wird nach der **gemeinsamen Gehäusevorgabe** der Designrichtlinie gebaut (Abschnitt 3.1), wie beim LED-Dimmer und Heizungsaktor:
+<p align="center">
+<img src="bilder/SA-12_vorn.png" alt="Frontansicht" width="560"><br>
+<img src="bilder/SA-12_schraeg.png" alt="Ansicht schräg" width="400"> <img src="bilder/SA-12_explosion.png" alt="Explosionsdarstellung" width="400">
+</p>
 
-- 12 TE; Basis 22 mm über der Hutschienen-Auflage, Stapelabstand **24 mm** (seit 14.12.2026), Schulter 44 mm, Frontfläche 60,8 mm.
-- **Klemmenblende** oben und unten als eigenes Druckteil (schwarz, Schrift weiß): deckt die Basis ab, sichtbar sind nur die WAGO-Klemmen, der KNX-Stecker (mit Griffmulde) und ggf. Sicherungen; Hebel frei bedienbar; Beschriftung an den Klemmen.
-- **Runde Tastenkappen** Ø 4,4 mm im Frontdeckel geführt, ohne Federzungen; Magnetkappe/Frontblende wie beim Dimmer.
-- Vorlage: `OPENKNX-Dimmer/gehaeuse/case.py` (CadQuery) bzw. `OPENKNX-Heizungsaktor/gen/housing.py` (OpenSCAD).
+Oben die Abgänge, unten die Eingänge (Netz, KNX und weitere Klemmen). Die Platine ist überall abgedeckt; frei sind nur die Hebel der Klemmen, der KNX-Stecker und die Bedienelemente.
 
-Nach dem ersten Prototyp sind noch Anpassungen am Gehäuse möglich.
+## Aufbau
 
-## Universal-Front (Stand 14.12.2026)
+| Teil | Aufgabe |
+|---|---|
+| Unterteil | Wanne mit Hutschienennut (TH35), fester Haken oben, Auflageleisten für die Basisplatine |
+| Riegel | unten in der Führung des Unterteils; zwei Federarme drücken ihn auf die Schiene. Zum Abnehmen am Griff mit dem Finger nach unten ziehen, ohne Werkzeug |
+| Klemmenblende oben/unten | rastet seitlich ein, hält die Basis und deckt sie ab. Offen nur über den Hebeln der Klemmen (hinterer Teil der Klemme bleibt bedeckt) und über dem KNX-Stecker |
+| Frontkappe | Wanne über der Controllerfront, rastet seitlich ein; Lichtfenster, Tasten, USB-C, BOOT und RESET |
+| Tasten | runde Stößel mit Kragen, in der Kappe geführt, drücken direkt auf die Taster der Front; PROG rot |
 
-- Die Frontplatine ist jetzt die gemeinsame 6-TE-Front (101 × 36 mm). Sie sitzt links über X1 (Basis x −0,3 … 100,7 / y 20,9 … 56,9 mm); die rechte Gerätehälfte hat keine Platine.
-- Lichtfenster und Tastenkappen folgen dem Raster der Front (6,33 mm), nicht mehr den Klemmen. Die Beschriftung muss Kanal und Klemme zuordnen.
-- Befestigung der Front nur im Oberteil: unter der rechten Bohrung steht Relais K7.
-- Freiraum unter dem KNX-Modul über Relais K2: 8,3 mm bei 24 mm Stapelabstand (siehe docs/hardware.md).
-- USB-C-Buchse abstützen, wenn die Front 1,6 mm dick bestellt wird.
+- **KNX-Stecker:** Pole nebeneinander (rot +, schwarz −), Leitung von unten. Der Stecker wird von vorne aufgesteckt; die Öffnung ist nur 0,3 mm größer. Zum Lösen mit einem kleinen Schraubendreher über den Schlitz anheben.
+- Breite 210 mm: Unterteil, Blenden und Kappe brauchen ein Druckbett ab etwa 220 mm. Zwei Riegel.
+- Rechte Hälfte der Kappe ohne Beschriftung (vorgesehen für später).
+- Montage: Basis ins Unterteil legen, Klemmenblenden einrasten, Front auf X1 stecken, Tasten in die Kappe legen, Kappe aufrasten. Riegel vorher von unten einschieben.
+
+## Druck
+
+Ohne Stützmaterial; nur kurze Brücken (Hutschienennut, Riegelführung).
+
+- **Material:** PETG oder ASA, bei 230-V-Geräten besser PC-FR (UL 94 V-0). Kein PLA.
+- **Lage:** Kappe und Blenden mit der Sichtseite auf dem Bett (die STL liegen schon richtig), Unterteil mit dem Rücken, Riegel flach, Tasten stehend.
+- **Schrift:** 0,6 mm tief eingelegt (3 Schichten à 0,2 mm). Für den Mehrfarbdruck Grundteil und Schriftteile als **ein** Objekt mit mehreren Teilen laden (Positionen passen zueinander), Teilen die Farben zuweisen. Ohne Mehrfarbdrucker die Schriftteile weglassen und die Vertiefungen mit weißem Lackstift füllen.
+- Schicht 0,2 mm, 3 Wände, 20 % Füllung; Riegel und Rastarme mit 100 % Füllung.
+
+| Datei | Teil | Größe in mm |
+|---|---|---|
+| `stl/SA-12_blende_oben.stl` | Klemmenblende oben schwarz (Sichtseite aufs Bett) | 210 × 20 × 20,2 |
+| `stl/SA-12_blende_oben_weiss.stl` | Schrift weiß oben | 145 × 8 × 0,6 |
+| `stl/SA-12_blende_unten.stl` | Klemmenblende unten schwarz (Sichtseite aufs Bett) | 210 × 28 × 20,2 |
+| `stl/SA-12_blende_unten_rot.stl` | „KNX“ rot | 6 × 2 × 0,6 |
+| `stl/SA-12_blende_unten_weiss.stl` | Schrift weiß unten | 172 × 12 × 0,6 |
+| `stl/SA-12_kappe.stl` | Frontkappe schwarz (Front aufs Bett) | 210 × 41 × 27,8 |
+| `stl/SA-12_kappe_rot.stl` | Akzente rot der Frontkappe (Kürzel, RESET) | 51 × 24 × 0,6 |
+| `stl/SA-12_kappe_weiss.stl` | Schrift weiß der Frontkappe | 96 × 33 × 0,6 |
+| `stl/SA-12_riegel.stl` | Riegel für die Hutschiene | 125 × 37 × 6,7 |
+| `stl/SA-12_taste_prog_rot.stl` | PROG-Taste rot (stehend) | 6 × 6 × 9,9 |
+| `stl/SA-12_tasten.stl` | 12 Kanaltasten und HAND, einzeln (stehend) | 84 × 18 × 9,9 |
+| `stl/SA-12_unterteil.stl` | Unterteil (Rücken aufs Bett) | 210 × 90 × 42,0 |
+
+**Vor dem ersten Druck prüfen:** Die Länge der Tasten geht davon aus, dass die Oberkante der Taster 2,0 mm über der Frontplatine liegt; bei anderen Tastern ändert sich der Druckpunkt. Rastarme und Riegel sind noch nicht erprobt – nach dem ersten Muster ggf. Maße in `common/werkzeuge/gehaeuse.py` anpassen.
+
+## Dateien und Erzeugung
+
+| Datei | Inhalt |
+|---|---|
+| `gehaeuse.json` | Gerätedaten: Breite, Klemmengruppen und Beschriftung, Titelzeile |
+| `SA-12_Gehaeuse.scad` | zusammengebaute Ansicht |
+| `SA-12_Gehaeuse_Explosion.scad` | Explosionsdarstellung |
+| `SA-12_Gehaeuse_Druck.scad` | alle Druckteile, Auswahl mit `-D 'teil="kappe"'` |
+| `stl/` | fertige Druckdateien |
+| `bilder/` | Ansichten |
+
+```
+python3 common/werkzeuge/gehaeuse.py gehaeuse/gehaeuse.json --rot --bilder
+openscad -D 'teil="kappe"' -o gehaeuse/stl/SA-12_kappe.stl gehaeuse/SA-12_Gehaeuse_Druck.scad
+```
+
+Benötigt KiCad 7 (pcbnew für Python) und OpenSCAD 2021 oder neuer, für die Bilder zusätzlich `xvfb-run` und Pillow. Lagen von Klemmen, Sicherungen, Leuchten und Tastern kommen direkt aus den Platinen; nach einer Änderung der Platine das Gehäuse neu erzeugen.

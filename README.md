@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/bilder/platine_basis_oben.png" alt="Schaltaktor SA-12" width="760">
+  <img src="gehaeuse/bilder/SA-12_schraeg.png" alt="Schaltaktor SA-12" width="640">
 </p>
 
 <h1 align="center">OpenKNX Schaltaktor SA-12</h1>
@@ -51,17 +51,17 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 | Trennung Netz ↔ KNX | ISO7762F (verstärkt), 8 mm Kriechstrecke mit Frässchlitz |
 | Versorgung | Basis aus dem Netz (HLK-5M12, 12 V) · Front aus dem KNX-Bus |
 | Firmware-Update | USB-C an der Front (KNX über OpenKNX-Toolbox vorbereitet) |
-| Gehäuse | 3D-Druck nach der gemeinsamen Gehäusevorgabe (in Arbeit) |
+| Gehäuse | 3D-Druck, gemeinsames Hutschienengehäuse der Familie (OpenSCAD): schwarz, Schrift weiß, Akzente rot, ohne Stützen druckbar – STL vorhanden |
 
 ## Bilder
 
 | Gerät | Basis (Oberseite) |
 |:---:|:---:|
-| <i>Gehäuse folgt</i> | <img src="docs/bilder/platine_basis_oben.png" alt="Basis oben" width="420"> |
+| <img src="gehaeuse/bilder/SA-12_vorn.png" alt="Gerät" width="420"><br><img src="gehaeuse/bilder/SA-12_explosion.png" alt="Explosionsdarstellung" width="420"> | <img src="docs/bilder/platine_basis_oben.png" alt="Basis oben" width="420"> |
 | **Basis (Unterseite)** | **Controllerfront (Ober- und Unterseite)** |
 | <img src="docs/bilder/platine_basis_unten.png" alt="Basis unten" width="420"> | <img src="common/controllerfront/bilder/platine_front_oben.png" alt="Front oben" width="420"><br><img src="common/controllerfront/bilder/platine_front_unten.png" alt="Front unten" width="420"> |
 
-<sub>Platinenansichten aus den KiCad-Daten erzeugt (`common/werkzeuge/platinenbild.py`): Lötstopp schwarz, Druck weiß, ENIG – wie für die Fertigung vorgesehen. Das Gehäuse wird wie beim LED-Dimmer und Heizungsaktor aufgebaut und folgt.</sub>
+<sub>Gehäuse aus `common/werkzeuge/gehaeuse.py`, Platinenansichten aus `common/werkzeuge/platinenbild.py`, beide direkt aus den KiCad-Daten: Lötstopp schwarz, Druck weiß, ENIG – wie für die Fertigung vorgesehen.</sub>
 
 ## Dokumentation
 
@@ -74,7 +74,7 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 | [Sicherheit](docs/sicherheit.md) | Isolationskoordination, Netzteil, Prüfungen, Grenzen |
 | [Fertigung](docs/fertigung.md) | JLCPCB-Bestellung, Bestückung, Inbetriebnahme |
 | [Lieferbarkeit](docs/lieferbarkeit.md) | Bauteile, Ersatztypen |
-| [Gehäuse](gehaeuse/README.md) | 3D-Druck-Gehäuse |
+| [Gehäuse](gehaeuse/README.md) | 3D-Druck-Gehäuse, Ansichten, STL |
 | [Varianten](docs/varianten.md) | weitere Geräte aus diesem Projekt ableiten |
 | [Generator](docs/generator.md) | KiCad-Dateien aus Python-Skripten erzeugen |
 | [Designrichtlinie](common/designrichtlinie.md) · [Controllerfront](common/controllerfront/README.md) | gemeinsame Regeln und Front der Familie |
@@ -105,7 +105,7 @@ Details, Aufbau der Quellen und eigenes Übersetzen: [firmware/README.md](firmwa
 | Basis (Leistungsteil) | vollständig verlegt, KiCad-Prüfung ohne Fehler, Fertigungsdaten in `fertigung/` |
 | Controllerfront | gemeinsame Universal-Front, Fertigungsdaten in `common/controllerfront/kicad/front/` |
 | Firmware / ETS | Applikation 1.0, übersetzt und mit dem OpenKNXproducer geprüft; an Hardware nicht erprobt |
-| Gehäuse | folgt |
+| Gehäuse | STL vorhanden, Anpassung nach dem ersten Muster |
 | Offen | Nullpunktschaltung, automatische Phasenerkennung, Muster, Wärmetest, Kalibrierung der Messung |
 
 ## Aufbau des Repositorys

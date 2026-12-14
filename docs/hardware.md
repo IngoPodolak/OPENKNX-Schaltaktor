@@ -14,7 +14,7 @@ Stand 13.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
                                                                               74HC595 ×6 ─► ULN2003A ×6 ─► 24 Spulen
                                                          Wächter 74LVC1G123 ─► /OE  │
  ═════════════════ ISO7762 (verstärkt, 8 mm, Frässchlitz) ═══════════════════════╪════════════
- SELV-Insel (Basis, links): KNX-Klemme (unten) · X1 2×7 · BASE_ID 0 Ω · DS18B20
+ SELV-Insel (Basis, links): KNX-Klemme (unten, Pole nebeneinander, + rechts) · X1 2×7 · BASE_ID 0 Ω · DS18B20
                                          │ X1 (direkt gesteckt)
  Controllerfront: NanoBCU V2 · RP2040 (einziger Controller) · USB-C · 14 RGB-Lichtpunkte · 74HC165 · Taster · DS2484
 ```

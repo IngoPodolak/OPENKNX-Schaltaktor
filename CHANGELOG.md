@@ -1,5 +1,10 @@
 # Änderungen
 
+## 2026-12-14 (Gehäuse, KNX-Klemme gedreht)
+- **Gehäuse neu (gemeinsam für alle Geräte):** `common/werkzeuge/gehaeuse.py` erzeugt aus den KiCad-Platinen und `gehaeuse/gehaeuse.json` das Hutschienengehäuse – Unterteil, Klemmenblenden oben/unten, Frontkappe als Wanne, Tasten, Riegel. Schwarz mit weißer Schrift (0,6 mm eingelegt), Kürzel, PROG, RESET und KNX rot. Platine überall abgedeckt, offen nur über den Hebeln der Klemmen und dem KNX-Stecker; Riegel ohne Werkzeug lösbar. Druck ohne Stützen, STL in `gehaeuse/stl/`, Ansichten in `gehaeuse/bilder/`, Beschreibung in `gehaeuse/README.md`.
+- **KNX-Klemme um 90° gedreht:** Pole jetzt nebeneinander wie beim Original-Stecker (rot + rechts, schwarz − links, Leitung von unten). Fertigungsdaten und Platinenbilder neu, DRC ohne neue elektrische Fehler.
+- Designrichtlinie, Abschnitt 3.1 (Gehäuse), auf den neuen Stand gebracht.
+
 ## 2026-12-14 (Repository aufgeräumt, ETS-Applikation 1.0)
 - **README neu** im gemeinsamen Aufbau der Familie: Beschreibung, Eckdaten, Bilder, Dokumentation, Firmware und ETS-Applikation, Projektstand, Aufbau, Gerätefamilie.
 - **Einheitliche Benennung:** ETS-Produkt „Schaltaktor SA-12“, Applikation „SA-12-Schaltaktor“, Bestellnummer `SA-12`; Release als `firmware/release/SA-12-Schaltaktor-1.0.0.zip` (OpenKNX-Format: Firmware, ETS-Daten, `Build-knxprod.ps1`, Liesmich) und `.uf2`. Der knxprod-Bausatz entfällt.

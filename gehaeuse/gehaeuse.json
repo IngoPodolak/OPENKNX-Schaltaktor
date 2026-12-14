@@ -1,0 +1,114 @@
+{
+ "kuerzel": "SA-12",
+ "te": 12,
+ "platine": "leistung/aktor_leistung.kicad_pcb",
+ "x1": "J1",
+ "titel": {
+  "kuerzel": "SA-12",
+  "zeile": "Schaltaktor 12 × 16 A · Leistungsmessung"
+ },
+ "klemmen": [
+  {
+   "seite": "oben",
+   "refs": [
+    "X5",
+    "X7",
+    "X9",
+    "X11",
+    "X13",
+    "X15",
+    "X17",
+    "X19",
+    "X21",
+    "X23",
+    "X25",
+    "X27"
+   ],
+   "typ": "2604",
+   "raster": 13,
+   "namen": {},
+   "regex": {
+    "LOUT_(\\d+)": "{0}"
+   },
+   "titel": "AUSGÄNGE",
+   "seitlich": false
+  },
+  {
+   "seite": "unten",
+   "refs": [
+    "X4",
+    "X6",
+    "X8",
+    "X10",
+    "X12",
+    "X14",
+    "X16",
+    "X18",
+    "X20",
+    "X22",
+    "X24",
+    "X26"
+   ],
+   "typ": "2604",
+   "raster": 13,
+   "namen": {},
+   "regex": {
+    "LIN_(\\d+)": "E{0}"
+   },
+   "titel": "EINGÄNGE",
+   "seitlich": false
+  },
+  {
+   "seite": "unten",
+   "refs": [
+    "X1",
+    "X2"
+   ],
+   "typ": "2604",
+   "raster": 5,
+   "namen": {
+    "L_SUP": "L",
+    "N": "N"
+   },
+   "titel": "NETZ"
+  },
+  {
+   "seite": "unten",
+   "refs": [
+    "X3"
+   ],
+   "typ": "knx",
+   "raster": 10,
+   "namen": {},
+   "titel": "KNX",
+   "rot": true
+  }
+ ],
+ "leuchten": {
+  "LED1": [
+   0.25,
+   0.95,
+   0.35
+  ],
+  "LED3": [
+   0.25,
+   0.95,
+   0.35
+  ],
+  "LED4": [
+   0.25,
+   0.95,
+   0.35
+  ],
+  "LED7": [
+   0.3,
+   0.6,
+   1.0
+  ],
+  "LED10": [
+   0.25,
+   0.95,
+   0.35
+  ]
+ }
+}

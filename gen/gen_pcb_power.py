@@ -353,7 +353,7 @@ x1 = sref(isl, lambda c: c.value.startswith("X1"))[0]
 iso = sref(isl, lambda c: c.lib_id == "aktor:ISO7762")[0]
 ds = sref(isl, lambda c: c.lib_id.startswith("Sensor_Temperature"))[0]
 rid = sref(isl, lambda c: c.value.startswith("0R"))[0]
-place(knx, 4.5, 79.0, 180)
+place(knx, 6.45, 78.25, 90)    # Pole nebeneinander (+ rechts), Leitung von unten
 place(x1, 2.5, 40.0, 0)
 place(ds, 7.6, 62.0, 90)
 # ISO7762 auf der Unterseite: Seite 1 (Pins 1-8) links in der Insel, Seite 2 rechts
