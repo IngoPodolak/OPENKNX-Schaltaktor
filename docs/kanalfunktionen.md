@@ -35,7 +35,7 @@ Die Kanalseite enthält alles, was ein Schaltkanal bei MDT oder Gira kann:
 | Schaltfunktionen | Schließer/Öffner, Einschalt- und Ausschaltverzögerung, Zentralfunktion |
 | Status | Status, zusätzlicher invertierter Status, zyklisch senden |
 | Verhalten | bei Sperren / Entsperren (aus, ein, unverändert, nachgeführt), bei Busspannungsausfall und -wiederkehr |
-| Treppenlicht (Unterseite) | Zeit, Vorwarnung durch Blinken, verlängerbar, vorzeitig ausschaltbar |
+| Treppenlicht (Unterseite, ab 1.1) | Zeit, verlängerbar (Nachtriggern), vorzeitig ausschaltbar, Vorwarnung: vor dem Ausschalten 1 s aus, danach noch die Vorwarnzeit an; Taster an der Front wirkt wie ein EIN-Telegramm (bei laufendem Licht wie AUS, wenn ausschaltbar). Eine Sperre hält die Zeit an. |
 | Szenen (Unterseite) | 8 Szenen, lernbar |
 | Messungen (Unterseite) | Wirkleistung, Strom, Spannung (bei Änderung / zyklisch), Vorsicherung |
 | **Erweitert** (Unterseite, neu) | **Zwangsführung** (DPT 2.001; Ende: Zustand wie vorher, aus, ein oder nachgeführt). **Verknüpfung** (UND, ODER, Exklusiv-ODER, Tor) mit eigenem Objekt. **Betriebsstunden** (DPT 7.007) und **Schaltspiele** (DPT 12.001) mit Rücksetzen und Meldung „Wartung fällig“ nach Stunden oder Schaltspielen. Laststrom: siehe unten (Funktionsblöcke) |

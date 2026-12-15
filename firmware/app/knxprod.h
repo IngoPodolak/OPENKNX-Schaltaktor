@@ -20,7 +20,7 @@
 #define MAIN_FirmwareName "Schaltaktor SA-12"
 #define MAIN_OpenKnxId 0xAF
 #define MAIN_ApplicationNumber 83
-#define MAIN_ApplicationVersion 16
+#define MAIN_ApplicationVersion 17
 #define MAIN_ApplicationEncoding iso-8859-15
 #define MAIN_ParameterSize 15677
 #define MAIN_MaxKoNumber 3499
@@ -525,11 +525,11 @@
 #define ParamSWA_ChStairRetrigger                    ((bool)(knx.paramByte(SWA_ParamCalcIndex(SWA_ChStairRetrigger)) & SWA_ChStairRetriggerMask))
 // Treppenlicht kann ausgeschaltet werden
 #define ParamSWA_ChStairOff                          ((bool)(knx.paramByte(SWA_ParamCalcIndex(SWA_ChStairOff)) & SWA_ChStairOffMask))
-// Treppenlicht blinkt im Rhythmus
+// Vorwarnzeit
 #define ParamSWA_ChStairBlinkBase                    ((knx.paramByte(SWA_ParamCalcIndex(SWA_ChStairBlinkBase)) & SWA_ChStairBlinkBaseMask) >> SWA_ChStairBlinkBaseShift)
-// Treppenlicht blinkt im Rhythmus
+// Vorwarnzeit
 #define ParamSWA_ChStairBlinkTime                    (knx.paramWord(SWA_ParamCalcIndex(SWA_ChStairBlinkTime)) & SWA_ChStairBlinkTimeMask)
-// Treppenlicht blinkt im Rhythmus (in Millisekunden)
+// Vorwarnzeit (in Millisekunden)
 #define ParamSWA_ChStairBlinkTimeMS                  (paramDelay(knx.paramWord(SWA_ParamCalcIndex(SWA_ChStairBlinkTime))))
 // Bei Änderung senden
 #define ParamSWA_ChPowerSend                         ((bool)(knx.paramByte(SWA_ParamCalcIndex(SWA_ChPowerSend)) & SWA_ChPowerSendMask))

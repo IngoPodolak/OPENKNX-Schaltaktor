@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2026-12-15 (Applikation 1.1: Treppenlicht)
+- **Treppenlicht in den Schaltkanälen** (und beim Drehstrom-Leitkanal): Seite „Treppenlicht“ unter „Zusatzfunktionen“. Zeit, verlängerbar, vorzeitig ausschaltbar, **Vorwarnung** (vor dem Ausschalten 1 s aus, danach noch die Vorwarnzeit an). Das OpenKNX-Schaltaktormodul hatte die Parameter angelegt, aber ausgeblendet und nicht umgesetzt; die Umsetzung steckt in `firmware/patches/OFM-SwitchActuator.patch`.
+- Release `firmware/release/SA-12-Schaltaktor-1.1.0.zip` und `.uf2` (ersetzt 1.0). Nicht am Gerät erprobt.
+
 ## 2026-12-14 (Gehäuse, KNX-Klemme gedreht)
 - Druckdateien als 3MF in `gehaeuse/druck/` (je Teil eine Datei, Schrift und Akzente als Teile im selben Objekt, Farben vorbelegt) statt einzelner STL; neues Werkzeug `common/werkzeuge/druck3mf.py`.
 - „KNX“ in der Reihe der Gruppentitel, „HAND“ über der Leuchte in der Flucht von „NETZ“.

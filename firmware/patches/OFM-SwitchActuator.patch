@@ -1,5 +1,5 @@
 diff --git a/src/SwitchActuatorChannel.cpp b/src/SwitchActuatorChannel.cpp
-index cb86fca..1f62028 100644
+index cb86fca..6bc44de 100644
 --- a/src/SwitchActuatorChannel.cpp
 +++ b/src/SwitchActuatorChannel.cpp
 @@ -1,6 +1,13 @@
@@ -34,7 +34,137 @@ index cb86fca..1f62028 100644
  
      if (KoSWA_ChLockStatus.value(DPT_Switch))
      {
-@@ -291,6 +300,8 @@ void SwitchActuatorChannel::processScene(uint8_t sceneNumber, bool learn)
+@@ -72,6 +81,12 @@ void SwitchActuatorChannel::processSwitchInput(bool newActive)
+         return;
+     }
+ 
++    if (ParamSWA_ChStairLightActive)
++    {
++        processStairInput(newActive);
++        return;
++    }
++
+     if (newActive == (bool)KoSWA_ChStatus.value(DPT_Switch))
+     {
+         logDebugP("New value equals current status");
+@@ -81,6 +96,92 @@ void SwitchActuatorChannel::processSwitchInput(bool newActive)
+     doSwitch(newActive);
+ }
+ 
++// ------------------------------------------------------------------------------------------ Treppenlicht
++// EIN: einschalten und die Zeit starten; läuft sie schon, nur bei "kann verlängert werden" neu starten
++//      (auch während der Vorwarnung). AUS: nur bei "kann ausgeschaltet werden" sofort aus, sonst ohne Wirkung.
++// Nach Ablauf der Zeit aus. Mit Vorwarnung: erst 1 s aus und wieder ein, nach der Vorwarnzeit aus.
++#define SWA_STAIR_WARN_OFF_MS 1000
++
++void SwitchActuatorChannel::processStairInput(bool on)
++{
++    if (on)
++    {
++        if (stairPhase == 0)
++        {
++            logDebugP("Stair light on");
++            startStair();
++            doSwitch(true);
++        }
++        else if (ParamSWA_ChStairRetrigger)
++        {
++            logDebugP("Stair light retriggered");
++            if (stairPhase == 2)
++                doSwitchInternal(true); // Vorwarnung unterbrochen: Licht wieder an
++            startStair();
++        }
++    }
++    else if (ParamSWA_ChStairOff)
++    {
++        logDebugP("Stair light off by telegram");
++        stopStair();
++        doSwitch(false);
++    }
++}
++
++void SwitchActuatorChannel::startStair()
++{
++    stairTimer = delayTimerInit();
++    stairPhase = 1;
++}
++
++void SwitchActuatorChannel::stopStair()
++{
++    stairTimer = 0;
++    stairPhase = 0;
++}
++
++void SwitchActuatorChannel::loopStair()
++{
++    if (stairPhase == 0)
++        return;
++    if (!ParamSWA_ChStairLightActive || isLocked())
++    {
++        stopStair();
++        return;
++    }
++    uint32_t warn = ParamSWA_ChStairBlinkTimeMS;
++    switch (stairPhase)
++    {
++        case 1:
++            if (!delayCheck(stairTimer, ParamSWA_ChStairTimeTimeMS))
++                return;
++            if (warn > 0)
++            {
++                logDebugP("Stair light warning");
++                stairPhase = 2;
++                stairTimer = delayTimerInit();
++                doSwitchInternal(false);
++                return;
++            }
++            break;
++        case 2:
++            if (delayCheck(stairTimer, SWA_STAIR_WARN_OFF_MS))
++            {
++                stairPhase = 3;
++                stairTimer = delayTimerInit();
++                doSwitchInternal(true);
++            }
++            return;
++        case 3:
++            if (!delayCheck(stairTimer, warn))
++                return;
++            break;
++    }
++    logDebugP("Stair light time elapsed");
++    stopStair();
++    doSwitch(false);
++}
++
+ void SwitchActuatorChannel::processLockInput(bool newActive)
+ {
+     if (newActive == (bool)KoSWA_ChLockStatus.value(DPT_Switch))
+@@ -90,6 +191,7 @@ void SwitchActuatorChannel::processLockInput(bool newActive)
+     }
+ 
+     KoSWA_ChLockStatus.value(newActive, DPT_Switch);
++    stopStair();
+ 
+     if (newActive)
+     {
+@@ -113,11 +215,15 @@ void SwitchActuatorChannel::processLockInput(bool newActive)
+                 break;
+             case 2:
+                 logDebugP("Lock inative, switch relay (active=1)");
++                if (ParamSWA_ChStairLightActive)
++                    startStair();
+                 doSwitch(true);
+                 break;
+             case 3:
+             case 4:
+                 logDebugP("Lock inative, switch relay (active=%u)", statusDuringLock);
++                if (ParamSWA_ChStairLightActive && statusDuringLock)
++                    startStair();
+                 doSwitch(statusDuringLock);
+                 break;
+         }
+@@ -291,6 +397,8 @@ void SwitchActuatorChannel::processScene(uint8_t sceneNumber, bool learn)
  void SwitchActuatorChannel::doSwitch(bool active, bool syncSwitch)
  {
      logDebugP("doSwitch (active=%u, syncSwitch=%u)", active, syncSwitch);
@@ -43,7 +173,7 @@ index cb86fca..1f62028 100644
  
      if (active && ParamSWA_ChTurnOnDelayTimeMS > 0)
      {
-@@ -313,7 +324,7 @@ void SwitchActuatorChannel::doSwitch(bool active, bool syncSwitch)
+@@ -313,7 +421,7 @@ void SwitchActuatorChannel::doSwitch(bool active, bool syncSwitch)
  void SwitchActuatorChannel::doSwitchInternal(bool active, bool syncSwitch)
  {
  #if OPENKNX_SWA_CHANNEL_COUNT > 0
@@ -52,7 +182,7 @@ index cb86fca..1f62028 100644
      {
          logDebugP("doSwitchInternal: Channel not active (%u)", ParamSWA_ChActive);
          return;
-@@ -400,7 +411,7 @@ void SwitchActuatorChannel::setup(bool configured)
+@@ -400,7 +508,7 @@ void SwitchActuatorChannel::setup(bool configured)
              statusCyclicSendTimer = delayTimerInit();
  
  #ifdef OPENKNX_SWA_BL0942_SPI
@@ -61,8 +191,12 @@ index cb86fca..1f62028 100644
              bl0942StartupDelay = delayTimerInit();
  #endif
      }
-@@ -431,10 +442,11 @@ void SwitchActuatorChannel::loop()
+@@ -429,19 +537,25 @@ void SwitchActuatorChannel::loop()
+         turnOffDelayTimer = 0;
+     }
  
++    loopStair();
++
      // On/off status is sent immediately on change in doSwitchInternal(); here we only handle the
      // cyclic resend through the shared helper so all status outputs use the same mechanism.
 -    SwaStatus::sendSwitch(KoSWA_ChStatus, true, isRelayActive(), ParamSWA_ChStatusCyclicTimeMS, statusCyclicSendTimer);
@@ -75,7 +209,18 @@ index cb86fca..1f62028 100644
      {
          if (delayCheck(switchLastTrigger, SWITCH_DEBOUNCE) &&
              openknx.gpio.digitalRead(RELAY_SWITCH_PINS[_channelIndex]) == OPENKNX_SWA_SWITCH_ACTIVE_ON)
-@@ -526,6 +538,43 @@ void SwitchActuatorChannel::setChannelSelectorBl0942(bool active)
+         {
+             logDebugP("Button channel %u pressed", _channelIndex + 1);
+             switchLastTrigger = delayTimerInit();
+-            doSwitch(!isRelayActive());
++            if (ParamSWA_ChStairLightActive && !isLocked())
++                processStairInput(stairPhase == 0 || !ParamSWA_ChStairOff);
++            else
++                doSwitch(!isRelayActive());
+         }
+     }
+ #endif
+@@ -526,6 +640,43 @@ void SwitchActuatorChannel::setChannelSelectorBl0942(bool active)
      }
  }
  
@@ -119,7 +264,7 @@ index cb86fca..1f62028 100644
  void SwitchActuatorChannel::dataReceivedBl0942(bl0942::SensorData &data)
  {
      if (_channelIndex == 0)
-@@ -544,6 +593,7 @@ void SwitchActuatorChannel::dataReceivedBl0942(bl0942::SensorData &data)
+@@ -544,6 +695,7 @@ void SwitchActuatorChannel::dataReceivedBl0942(bl0942::SensorData &data)
          data.current *= -1;
  
      lastDataReceived = data;
@@ -127,7 +272,7 @@ index cb86fca..1f62028 100644
  }
  
  float SwitchActuatorChannel::getPower()
-@@ -570,9 +620,49 @@ void SwitchActuatorChannel::relaisOff()
+@@ -570,9 +722,50 @@ void SwitchActuatorChannel::relaisOff()
  
  bool SwitchActuatorChannel::isRelayActive()
  {
@@ -152,6 +297,7 @@ index cb86fca..1f62028 100644
 +// sofort schalten, ohne Sperre und Zeitfunktionen (Zwangsführung, Überstrom)
 +void SwitchActuatorChannel::switchDirect(bool active)
 +{
++    stopStair();
 +    turnOnDelayTimer = 0;
 +    turnOffDelayTimer = 0;
 +    doSwitchInternal(active, true);
@@ -178,7 +324,7 @@ index cb86fca..1f62028 100644
  {
      if (ParamSWA_ChBehaviorPowerLoss > 0)
 diff --git a/src/SwitchActuatorChannel.h b/src/SwitchActuatorChannel.h
-index c36b6c8..91502c6 100644
+index c36b6c8..8d1e7a3 100644
 --- a/src/SwitchActuatorChannel.h
 +++ b/src/SwitchActuatorChannel.h
 @@ -10,6 +10,11 @@
@@ -193,16 +339,23 @@ index c36b6c8..91502c6 100644
  class SwitchActuatorChannel : public OpenKNX::Channel
  {
    private:
-@@ -20,6 +25,8 @@ class SwitchActuatorChannel : public OpenKNX::Channel
+@@ -20,6 +25,15 @@ class SwitchActuatorChannel : public OpenKNX::Channel
      uint32_t turnOnDelayTimer = 0;
      uint32_t turnOffDelayTimer = 0;
      uint32_t switchLastTrigger = 0;
++    // Treppenlicht: nach dem Einschalten selbst wieder aus, wahlweise verlängerbar, mit Vorwarnung
++    uint32_t stairTimer = 0;      // Beginn der aktuellen Phase
++    uint8_t stairPhase = 0;       // 0 aus, 1 Zeit läuft, 2 Vorwarnung kurz aus, 3 Vorwarnzeit läuft
++    void processStairInput(bool on);
++    void startStair();
++    void stopStair();
++    void loopStair();
 +    bool _externalState = false;
 +    bool _bypassFilter = false;
  
      void doSwitchInternal(bool active, bool syncSwitch = true);
      void processSwitchInput(bool newActive);
-@@ -40,6 +47,11 @@ class SwitchActuatorChannel : public OpenKNX::Channel
+@@ -40,6 +54,11 @@ class SwitchActuatorChannel : public OpenKNX::Channel
  
      uint32_t _debugTimer = 0;
  
@@ -214,7 +367,7 @@ index c36b6c8..91502c6 100644
      void dataReceivedBl0942(bl0942::SensorData &data);
      void setChannelSelectorBl0942(bool active);
      void initBl0942();
-@@ -57,11 +69,18 @@ class SwitchActuatorChannel : public OpenKNX::Channel
+@@ -57,11 +76,18 @@ class SwitchActuatorChannel : public OpenKNX::Channel
  
      void doSwitch(bool active, bool syncSwitch = true);
      bool isRelayActive();
@@ -277,11 +430,15 @@ index 1169e8f..11aa020 100644
                  </choose>
  
 diff --git a/src/SwitchActuatorModule.templ.xml b/src/SwitchActuatorModule.templ.xml
-index a3bbd87..b030d3b 100644
+index a3bbd87..1e97a44 100644
 --- a/src/SwitchActuatorModule.templ.xml
 +++ b/src/SwitchActuatorModule.templ.xml
-@@ -44,7 +44,8 @@
-                 <Parameter Id="%AID%_UP-%TT%%CC%017" Name="Ch%C%StairLightActive" ParameterType="%AID%_PT-OnOffYesNo" Offset="0" BitOffset="0" Text="Treppenlicht aktivieren" Value="0" Access="None" />
+@@ -41,10 +41,11 @@
+               </Union>
+               <Union SizeInBit="8">
+                 <Memory CodeSegment="%AID%_RS-04-00000" Offset="9" BitOffset="0" />
+-                <Parameter Id="%AID%_UP-%TT%%CC%017" Name="Ch%C%StairLightActive" ParameterType="%AID%_PT-OnOffYesNo" Offset="0" BitOffset="0" Text="Treppenlicht aktivieren" Value="0" Access="None" />
++                <Parameter Id="%AID%_UP-%TT%%CC%017" Name="Ch%C%StairLightActive" ParameterType="%AID%_PT-OnOffYesNo" Offset="0" BitOffset="0" Text="Treppenlicht aktivieren" Value="0" />
                  <Parameter Id="%AID%_UP-%TT%%CC%018" Name="Ch%C%ScenesActive" ParameterType="%AID%_PT-OnOffYesNo" Offset="0" BitOffset="1" Text="Szenen aktivieren" Value="0" />
                  <Parameter Id="%AID%_UP-%TT%%CC%053" Name="Ch%C%MeasureActive" ParameterType="%AID%_PT-OnOffYesNo" Offset="0" BitOffset="2" Text="Messungen aktivieren" Value="0" />
 -                <!-- 4 bits free -->
@@ -290,6 +447,17 @@ index a3bbd87..b030d3b 100644
                  <Parameter Id="%AID%_UP-%TT%%CC%025" Name="Ch%C%SceneLearn" ParameterType="%AID%_PT-OnOffYesNo" Offset="0" BitOffset="7" Text="Szene lernen" Value="0" Access="None" />
                </Union>
                <Union SizeInBit="40">
+@@ -54,8 +55,8 @@
+                 <Parameter Id="%AID%_UP-%TT%%CC%021" Name="Ch%C%StairRetrigger" ParameterType="%AID%_PT-OnOffYesNo" Offset="2" BitOffset="0" Text="Treppenlicht kann verlängert werden" Value="1" />
+                 <Parameter Id="%AID%_UP-%TT%%CC%022" Name="Ch%C%StairOff" ParameterType="%AID%_PT-OnOffYesNo" Offset="2" BitOffset="1" Text="Treppenlicht kann ausgeschaltet werden" Value="1" />
+                 <!-- 6 bits free -->
+-                <Parameter Id="%AID%_UP-%TT%%CC%023" Name="Ch%C%StairBlinkBase" ParameterType="%AID%_PT-DelayBase10" Offset="3" BitOffset="0" Text="Treppenlicht blinkt im Rhythmus" Value="3" />
+-                <Parameter Id="%AID%_UP-%TT%%CC%024" Name="Ch%C%StairBlinkTime" ParameterType="%AID%_PT-DelayTime" Offset="3" BitOffset="2" Text="Treppenlicht blinkt im Rhythmus" Value="0" />
++                <Parameter Id="%AID%_UP-%TT%%CC%023" Name="Ch%C%StairBlinkBase" ParameterType="%AID%_PT-DelayBase10" Offset="3" BitOffset="0" Text="Vorwarnzeit" Value="0" />
++                <Parameter Id="%AID%_UP-%TT%%CC%024" Name="Ch%C%StairBlinkTime" ParameterType="%AID%_PT-DelayTime" Offset="3" BitOffset="2" Text="Vorwarnzeit" Value="0" />
+               </Union>
+               <Union SizeInBit="120">
+                 <Memory CodeSegment="%AID%_RS-04-00000" Offset="15" BitOffset="0" />
 @@ -128,6 +129,7 @@
                <ParameterRef Id="%AID%_UP-%TT%%CC%066_R-%TT%%CC%06601" RefId="%AID%_UP-%TT%%CC%066" />
                <ParameterRef Id="%AID%_UP-%TT%%CC%067_R-%TT%%CC%06701" RefId="%AID%_UP-%TT%%CC%067" />
@@ -314,6 +482,15 @@ index a3bbd87..b030d3b 100644
              </ComObjectRefs>
            </Static>
            <Dynamic>
+@@ -320,7 +324,7 @@
+                                       <Column Id="%AID%_PB-nnn_C-3" Name="Col3" Width="15%" />
+                                       <Column Id="%AID%_PB-nnn_C-4" Name="Col4" Width="25%" />
+                                     </Columns>
+-                                    <ParameterSeparator Id="%AID%_PS-nnn" Text=" Treppenlicht blinkt im Rhythmus&#10; (0 = nicht blinken)" Cell="1,2" />
++                                    <ParameterSeparator Id="%AID%_PS-nnn" Text=" Vorwarnung: vor dem Ausschalten 1 s aus,&#10; danach noch an für (0 = keine Vorwarnung)" Cell="1,2" />
+                                     <ParameterRefRef RefId="%AID%_UP-%TT%%CC%024_R-%TT%%CC%02401" Cell="1,3" />
+                                     <ParameterRefRef RefId="%AID%_UP-%TT%%CC%023_R-%TT%%CC%02301" Cell="1,4" />
+                                   </ParameterBlock>
 @@ -332,6 +336,14 @@
                              <choose ParamRefId="%AID%_UP-%TT%%CC%053_R-%TT%%CC%05301">
                                <when test="1">
