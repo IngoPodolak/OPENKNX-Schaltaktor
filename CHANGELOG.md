@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2026-12-22 (Prüfung vor der Bestellung)
+- **Front, USB-C-Buchse:** Das Langloch 0,72 × 0,52 mm für den Führungszapfen lag unter der Fertigungsgrenze von JLCPCB (nicht metallisierte Langlöcher ab 1,0 mm). Jetzt zwei runde Löcher 0,6 und 0,75 mm; Leiterbahnen unverändert.
+- Grundplatine und Firmware unverändert.
+
 ## 2026-12-22 (Firmware 1.1.3, Isolationsabstand, zweite Prüfung)
 - **Schwerer Fehler behoben (seit 0.9):** `measureOnly()` rief sich selbst auf. Das Gerät hätte sich aufgehängt, sobald ein Kanal in der ETS eine Schaltfunktion hat.
 - **Objekte „Sperre“ und „Fahrzeit messen“ der Antriebe wirken wieder.** Der Code dazu war mit 0.11 versehentlich entfallen.
