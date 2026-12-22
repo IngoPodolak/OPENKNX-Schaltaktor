@@ -12,7 +12,7 @@ if "front" in p:
     d["net_settings"]["netclass_patterns"] = [{"netclass": "PWR", "pattern": x} for x in ["KNX", "KNX+"]]
     json.dump(d, open(p, "w"), indent=2); print("ok front"); sys.exit()
 r_ = d["board"]["design_settings"]["rules"]
-r_["min_through_hole_diameter"] = 0.2; r_["min_via_annular_width"] = 0.2; r_["min_track_width"] = 0.2; r_["min_clearance"] = 0.2
+r_["min_through_hole_diameter"] = 0.2; r_["min_via_annular_width"] = 0.2; r_["min_track_width"] = 0.15; r_["min_clearance"] = 0.2
 # Grundplatine mit 2 oz Kupfer: JLCPCB verlangt 0,2 mm Leiterbahnbreite/-abstand und 0,2 mm Restring
 d["net_settings"]["classes"] = [cls("Default", 0.2, 0.2, 0.6, 0.2), cls("HV", 3.2, 1.0, 0.8, 0.4), cls("PWR", 0.2, 0.5, 0.8, 0.4)]   # Abstand 0,15: fuer 2 oz bei JLCPCB zu knapp (0,2 verlangt), siehe CHANGELOG
 pats = [{"netclass": "HV", "pattern": x} for x in ["LIN_*", "LS_*", "LOUT_*", "UA_*", "UB_*", "UC_*", "L_SUP", "L_F", "L_NTC"]]

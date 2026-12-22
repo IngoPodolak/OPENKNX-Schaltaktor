@@ -2,7 +2,7 @@ diff --git a/include/hardware.h b/include/hardware.h
 index db757a0..74d48c4 100644
 --- a/include/hardware.h
 +++ b/include/hardware.h
-@@ -97,4 +97,64 @@
+@@ -97,4 +97,65 @@
      #define OPENKNX_GPIO_SDA 6
      #define OPENKNX_GPIO_SCL 7
      #define OPENKNX_GPIO_CLOCK 400000
@@ -44,7 +44,8 @@ index db757a0..74d48c4 100644
 +    #define OPENKNX_SWA_SWITCH_PINS 0x0150, 0x0151, 0x0152, 0x0153, 0x0154, 0x0155, 0x0156, 0x0157, 0x0158, 0x0159, 0x015A, 0x015B
 +    #define OPENKNX_SWA_SWITCH_ACTIVE_ON LOW
 +
-+    // 12 x BL0942 am SPI der Front (hinter dem Isolator)
++    // 12 x BL0942 als UART an MOSI/MISO der Front (hinter dem Isolator), abgefragt von der Hardwareschicht
++    #define OPENKNX_SWA_BL0942_EXTERN
 +    #define OPENKNX_SWA_BL0942_SPI SPI
 +    #define OPENKNX_SWA_BL0942_SPI_SCK_PIN 6
 +    #define OPENKNX_SWA_BL0942_SPI_TX_PIN 7

@@ -1,7 +1,9 @@
 #pragma once
 // Hardwareschicht des OpenKNX-Schaltaktors 12-fach: Universal-Controllerfront (RP2040) + Grundplatine.
-// Die Grundplatine hat keinen Controller. Die Front bedient über X1 (SPI hinter dem Isolator):
-//   6 x 74HC595 -> ULN2003A -> 24 Relaisspulen, dazu die /CS-Leitungen der 12 Messchips BL0942
+// Die Grundplatine hat keinen Controller. Die Front bedient über X1 (hinter dem Isolator):
+//   6 x 74HC595 -> ULN2003A -> 24 Relaisspulen, dazu je Messchip eine Auswahlleitung (SPI: SCK, MOSI, LATCH)
+//   12 x BL0942 als UART (9600 Baud): Anfrage über MOSI an alle zugleich, die Antwort des gewählten Chips kommt über MISO.
+//   SCK ruht dabei, die Registerinhalte bleiben also stehen.
 //   Wächter 74LVC1G123 an LATCH (ohne Impulse nach ca. 0,2 s: Register hochohmig)
 // Das Modul OFM-SwitchActuator spricht nur "Pins" an. Diese Schicht stellt sie als virtuelle Pins bereit
 // (GPIO-Erweiterung Nr. 1 des OpenKNX-GPIO-Managers) und übersetzt sie in Registerbilder, Spulenimpulse,
@@ -11,7 +13,7 @@
 
 // Anschlüsse des RP2040 auf der Universal-Controllerfront (common/controllerfront)
 #define SA12_PIN_MISO 4
-#define SA12_PIN_MEN 5       // X1.10, beim Schaltaktor high-aktiv: Messtakt an die BL0942 durchschalten
+#define SA12_PIN_CS_ADC 5    // X1.10, beim Schaltaktor ohne Funktion
 #define SA12_PIN_SCK 6
 #define SA12_PIN_MOSI 7
 #define SA12_PIN_LED_DATA 8
@@ -19,13 +21,13 @@
 #define SA12_PIN_IN_LOAD 12
 #define SA12_PIN_IN_DATA 13
 #define SA12_PIN_LATCH 15
-#define SA12_PIN_IRQ 22      // Nulldurchgang des Messchips Kanal 1 (zurzeit nicht ausgewertet)
+#define SA12_PIN_IRQ 22      // beim Schaltaktor ohne Funktion (fest low)
 #define SA12_PIN_BASE_ID 28
 
 // virtuelle Pins (untere 8 Bit der Pinnummer 0x01xx)
 #define SA12_VPIN_SET 0x00    // + Kanal 0..11
 #define SA12_VPIN_RESET 0x10
-#define SA12_VPIN_CS 0x20     // low = Messchip gewählt
+#define SA12_VPIN_CS 0x20     // ohne Funktion (die Hardwareschicht fragt die Messchips selbst ab)
 #define SA12_VPIN_EN 0x30     // ohne Funktion (die Messchips sind dauernd versorgt)
 #define SA12_VPIN_STATUS 0x40 // high = Lichtpunkt des Kanals an
 #define SA12_VPIN_SWITCH 0x50 // low = Taster gedrückt
@@ -33,7 +35,12 @@
 
 #define SA12_LEDS 14          // 0 NETZ, 1 HAND, 2..13 Kanal 1..12
 #define SA12_LED_LEVEL 20     // Helligkeit 0..255; die Front hängt am Bus
-#define SA12_REFRESH_MS 50    // Registerbild und Wächterimpuls mindestens so oft
+#define SA12_REFRESH_MS 80    // Registerbild und Wächterimpuls mindestens so oft
+
+#define SA12_METER_BAUD 9600    // Messchip: SCLK_BPS an 3,3 V
+#define SA12_METER_BREAK_US 4500 // MOSI so lange low setzt die Schnittstelle aller Messchips zurück (mehr als 32 Nullbits)
+#define SA12_METER_GAP_US 1200   // danach Ruhe, bevor die Anfrage kommt
+#define SA12_METER_TIMEOUT_US 42000 // 2 Byte hin, 23 Byte zurück dauern etwa 27 ms
 
 class Sa12Driver : public OpenKNX::GPIO::Base
 {
@@ -47,6 +54,10 @@ class Sa12Driver : public OpenKNX::GPIO::Base
 
     void service();           // aus der Hauptschleife, so oft wie möglich
     float baseIdVolt();
+    // neuer Messwert eines Kanals seit dem letzten Aufruf? (jeder Wert wird nur einmal geliefert)
+    bool takeReading(uint8_t ch, Sa12::Reading &r);
+    bool readingValid(uint8_t ch) const { return _validity.valid(ch); }
+    bool baseAlive() const { return _validity.any(); }
     uint16_t keys() const { return _keys; }
     bool keysValid() const { return _keysValid; }
 
@@ -55,7 +66,23 @@ class Sa12Driver : public OpenKNX::GPIO::Base
     void readKeys();
     void showLeds();
 
+    void meterInit();
+    void meterStep();
+    void meterAbort();
+    void meterStart(uint8_t ch);
+
+    enum class Meter : uint8_t { Off, Idle, Break, Gap, Reply };
     Sa12::Coils _coils;
+    Sa12::Validity _validity;
+    Sa12::Reading _reading[SA12_CHANNELS];
+    uint16_t _fresh = 0;
+    Meter _meter = Meter::Off;
+    uint32_t _meterSince = 0;  // us
+    uint8_t _meterChannel = 0;
+    uint8_t _reply[Sa12::REPLY_BYTES] = {};
+    int _txSm = -1, _rxSm = -1, _dma = -1;
+    unsigned _rxOffset = 0;
+    bool _aliveShown = false;
     int8_t _selected = -1;
     bool _spiReady = false;
     uint32_t _lastFlush = 0, _lastKeys = 0;

@@ -37,6 +37,7 @@ r.append('(rule "Isolator intern"\n  (constraint clearance (min 0.2mm))\n  (cond
 hvn = "(B.NetName == 'LS_*' || B.NetName == 'LOUT_*' || B.NetName == 'LIN_*')"
 nothv = "!(A.NetName == 'LS_*' || A.NetName == 'LOUT_*' || A.NetName == 'LIN_*' || A.NetName == 'UA_*' || A.NetName == 'UB_*' || A.NetName == 'UC_*' || A.NetName == 'L_*')"
 r.append('(rule "Innenlage: Via zu Lastbahn"\n  (layer "In1.Cu")\n  (constraint clearance (min 1.0mm))\n  (condition "A.Type == \'Via\' && %s && %s"))' % (nothv, hvn))
+r.append('(rule "MISO-Abzweige Kanal 6 und 10 (JLCPCB 2 oz, 4 Lagen: 0,15 mm)"\n  (constraint track_width (min 0.15mm))\n  (condition "A.NetName == \'MISO_M\'"))')
 print("Isolator:", iso)
 open(sys.argv[1], "w").write("\n".join(r) + "\n")
 print("Regeln:", len(r) - 1)

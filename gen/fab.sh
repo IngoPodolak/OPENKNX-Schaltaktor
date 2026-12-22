@@ -13,6 +13,7 @@ for P in leistung/aktor_leistung; do   # die Controllerfront hat eigene Fertigun
   rm -rf $D
   kicad-cli pcb export pos --format csv --units mm --side both -o /tmp/${N}-pos.csv $P.kicad_pcb >/dev/null
   python3 gen/jlc.py $P.kicad_pcb /tmp/${N}-pos.csv fertigung/${N}
+  python3 common/werkzeuge/cpl_pruefen.py $P.kicad_pcb fertigung/${N}-bom.csv fertigung/${N}-cpl.csv   # Drehung/Lage nach der JLCPCB-Bibliothek
   kicad-cli sch export pdf -o fertigung/${N}-schaltplan.pdf $P.kicad_sch >/dev/null
 done
 ls -la fertigung

@@ -26,4 +26,12 @@ int main(){
   Coils d; d.request(0,true); d.tick(0); d.request(0,false); d.tick(10); assert(d.setMask()==1&&d.resetMask()==0); d.tick(75); assert(d.setMask()==0&&d.resetMask()==1);
   bool v; assert(parseKeys(0xFFFF,v)==0&&v); assert(parseKeys(0xFEFF,v)==0x8000); assert(parseKeys(0xFDFF,v)==0x0001); assert(parseKeys(0x7FFF,v)==0x0040);
   assert(parseKeys(0xFFFE,v)==0x0080); assert(parseKeys(0xFFEF,v)==0x0800); parseKeys(0x0000,v); assert(!v);
+  // Antwort des Messchips: 230 V, 1 A, -230 W, 50 Hz
+  uint8_t p[REPLY_BYTES]={0x55}; auto put=[&](int i,uint32_t x,int n){for(int k=0;k<n;k++)p[i+k]=x>>(8*k);};
+  put(1,325097,3); put(4,3186512,3); put(10,(uint32_t)-161851&0xFFFFFF,3); put(13,42,3); put(16,20000,2);
+  auto seal=[&]{uint8_t s=0x58; for(int i=0;i<22;i++)s+=p[i]; p[22]=~s;}; seal();
+  Reading r; assert(parseReply(p,r)&&r.iRms==325097&&r.vRms==3186512&&r.watt==-161851&&r.pulses==42&&r.period==20000);
+  p[5]^=1; assert(!parseReply(p,r)); p[5]^=1; p[0]=0x54; seal(); assert(!parseReply(p,r));
+  for(auto&x:p)x=0xFF; assert(!parseReply(p,r)); for(auto&x:p)x=0; assert(!parseReply(p,r)); // offene bzw. tote Leitung
+  Validity va; assert(!va.any()); va.good(3); assert(va.valid(3)&&!va.valid(2)); va.bad(3); va.bad(3); assert(va.valid(3)); va.bad(3); assert(!va.any()); va.good(3); assert(va.valid(3));
   puts("Sa12Logic: alle Tests bestanden"); }

@@ -81,12 +81,11 @@ syms.append(sym("Klemme", "X", "WAGO 2604-1101", "aktor:WAGO_2604-1101", left=[(
 syms.append(sym("KNX_Klemme", "X", "KNX", "aktor:KNX_Busklemme", left=[("1", "KNX+", P), ("2", "KNX-", P)], right=[],
                 w=7.62, desc="KNX-Busklemme rot/schwarz"))
 
-syms.append(sym("BL0942", "U", "BL0942 (TSSOP-14)", "Package_SO:TSSOP-14_4.4x5mm_P0.65mm",
-                left=[("1", "VDD", PI), ("2", "IP", I), ("3", "IN", I), ("4", "VP", I), ("5", "GND", PI),
-                      ("6", "A1", I), ("7", "A2_NCS", I)],
-                right=[("14", "TX_SDO", O), ("13", "RX_SDI", I), ("12", "SCLK_BPS", I), ("11", "SEL", I),
-                       ("10", "CF1", O), ("9", "ZX", O), ("8", "CF2", O)], w=15.24,
-                desc="Energiemess-IC: Urms, Irms, Wirkleistung, Energie, Frequenz, Nulldurchgang; SPI <= 900 kHz"))
+syms.append(sym("BL0942", "U", "BL0942 (SSOP-10)", "Package_SO:SSOP-10_3.9x4.9mm_P1.00mm",
+                left=[("1", "VDD", PI), ("2", "IP", I), ("3", "IN", I), ("4", "VP", I), ("5", "GND", PI)],
+                right=[("10", "TX_SDO", O), ("9", "RX_SDI", I), ("8", "SCLK_BPS", I), ("7", "SEL", I),
+                       ("6", "CF1", O)], w=15.24,
+                desc="Energiemess-IC: Urms, Irms, Wirkleistung, Energie, Frequenz; UART 9600 Bd oder SPI"))
 syms.append(sym("ISO7762", "U", "CA-IS3762LW (oder ISO7762FDWR)", "Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm",
                 left=[("1", "VCC1", PI), ("2", "INA", I), ("3", "INB", I), ("4", "INC", I), ("5", "IND", I),
                       ("6", "OUTE", O), ("7", "OUTF", O), ("8", "GND1", PI)],

@@ -95,6 +95,46 @@ namespace Sa12
         uint32_t _start[SA12_CHANNELS] = {};
     };
 
+    // Antwort des Messchips BL0942 auf die Anfrage 0x58 0xAA (UART): Kopf 0x55, Strom, Spannung, Schnellstrom, Leistung
+    // (mit Vorzeichen), Energieimpulse je 3 Byte, Periodendauer 2 Byte, Status, Prüfsumme; niederwertiges Byte zuerst.
+    enum : uint8_t { REPLY_BYTES = 23, REQUEST_READ = 0x58, REQUEST_PACKET = 0xAA };
+    struct Reading
+    {
+        uint32_t iRms = 0, vRms = 0, pulses = 0;
+        int32_t watt = 0;
+        uint16_t period = 0;
+    };
+
+    inline bool parseReply(const uint8_t *p, Reading &r)
+    {
+        if (p[0] != 0x55) return false;
+        uint8_t sum = REQUEST_READ;
+        for (uint8_t i = 0; i < REPLY_BYTES - 1; i++) sum += p[i];
+        if ((uint8_t)~sum != p[REPLY_BYTES - 1]) return false;
+        auto u24 = [p](uint8_t i) { return (uint32_t)p[i] | (uint32_t)p[i + 1] << 8 | (uint32_t)p[i + 2] << 16; };
+        r.iRms = u24(1);
+        r.vRms = u24(4);
+        const uint32_t w = u24(10);
+        r.watt = (w & 0x800000) ? (int32_t)(w | 0xFF000000u) : (int32_t)w;
+        r.pulses = u24(13);
+        r.period = (uint16_t)(p[16] | p[17] << 8);
+        return true;
+    }
+
+    // Gültigkeit der Messwerte je Kanal: Erst nach drei Fehlversuchen in Folge gelten sie als ausgefallen
+    // (z. B. Grundplatine ohne Netzspannung). Solange werden keine erfundenen Werte weitergegeben.
+    class Validity
+    {
+      public:
+        void good(uint8_t ch) { _fail[ch] = 0; _valid |= 1u << ch; }
+        void bad(uint8_t ch) { if (_fail[ch] < 3 && ++_fail[ch] == 3) _valid &= ~(1u << ch); }
+        bool valid(uint8_t ch) const { return _valid & (1u << ch); }
+        bool any() const { return _valid; }
+      private:
+        uint8_t _fail[SA12_CHANNELS] = {};
+        uint16_t _valid = 0;
+    };
+
     // 16 Bit der Tasterkette der Front (erstes gelesenes Bit = MSB): K7..K1, HAND, 1, 1, 1, K12..K8; gedrückt = 0
     // Ergebnis: Bit 0..11 = Kanal 1..12 gedrückt, Bit 15 = HAND gedrückt; valid = die drei festen Bits stimmen
     inline uint16_t parseKeys(uint16_t raw, bool &valid)

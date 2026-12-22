@@ -1,7 +1,10 @@
 #include "Sa12Hardware.h"
+#include "Sa12Uart.pio.h"
 #include "Sa12Ws2812.pio.h"
 #include "hardware/clocks.h"
+#include "hardware/dma.h"
 #include "hardware/pio.h"
+#include "SwitchActuatorChannel.h"
 #include <SPI.h>
 
 Sa12Driver sa12Driver;
@@ -15,9 +18,9 @@ OpenKNX::GPIO::Base *openknxCustomGpioDriver(uint8_t index)
 
 int Sa12Driver::init()
 {
-    // Grundzustand vor allem anderen: kein Messtakt, LATCH low (keine Flanke -> Wächter hält die Register hochohmig)
-    pinMode(SA12_PIN_MEN, OUTPUT);
-    digitalWrite(SA12_PIN_MEN, LOW);
+    // Grundzustand vor allem anderen: LATCH low (keine Flanke -> Wächter hält die Register hochohmig)
+    pinMode(SA12_PIN_CS_ADC, OUTPUT);
+    digitalWrite(SA12_PIN_CS_ADC, LOW);
     pinMode(SA12_PIN_LATCH, OUTPUT);
     digitalWrite(SA12_PIN_LATCH, LOW);
     pinMode(SA12_PIN_IRQ, INPUT);
@@ -64,21 +67,6 @@ void Sa12Driver::GPIOdigitalWrite(uint8_t pin, int status)
         case SA12_VPIN_RESET:
             if (status) _coils.request(ch, false);
             break;
-        case SA12_VPIN_CS:
-            if (!_spiReady) break;
-            if (!status)
-            {
-                _selected = ch;
-                flush();                          // /CS low übernehmen ...
-                digitalWrite(SA12_PIN_MEN, HIGH); // ... dann erst den Messtakt durchschalten
-            }
-            else if (_selected == (int8_t)ch)
-            {
-                digitalWrite(SA12_PIN_MEN, LOW);
-                _selected = -1;
-                flush();                          // Register nach der Abfrage neu schreiben, /CS high
-            }
-            break;
         case SA12_VPIN_STATUS:
         case SA12_VPIN_FUSE:
         {
@@ -104,7 +92,8 @@ bool Sa12Driver::GPIOdigitalRead(uint8_t pin)
 void Sa12Driver::flush()
 {
     const Sa12::Image im = Sa12::build(_coils.setMask(), _coils.resetMask(), _selected);
-    digitalWrite(SA12_PIN_MEN, LOW); // die Messchips dürfen diese Takte nicht sehen
+    gpio_set_function(SA12_PIN_MOSI, GPIO_FUNC_SPI); // MOSI gehört hier dem Schieberegister, nicht dem Messchip-UART
+    gpio_set_function(SA12_PIN_MISO, GPIO_FUNC_SPI);
     SPI.beginTransaction(SPISettings(100000, MSBFIRST, SPI_MODE0));
     for (int8_t i = 5; i >= 0; i--) // U16 zuerst, U6 zuletzt
         SPI.transfer(im.reg[i]);
@@ -141,8 +130,9 @@ void Sa12Driver::showLeds()
     {
         uint32_t grb = 0;
         if (i == 0)
-            grb = _fuse ? ((uint32_t)(L / 2) << 16 | (uint32_t)L << 8)   // NETZ: orange, wenn eine Vorsicherung ausgelöst hat
-                        : (uint32_t)L << 16;                             //       sonst grün, sobald die Front läuft
+            grb = !_aliveShown ? (uint32_t)L << 8                            // NETZ: rot, solange kein Messchip antwortet (Basis ohne L/N)
+                  : _fuse ? ((uint32_t)(L / 2) << 16 | (uint32_t)L << 8)   //       orange, wenn eine Vorsicherung ausgelöst hat
+                          : (uint32_t)L << 16;                             //       sonst grün
         else if (i >= 2 && (_fuse & (1u << (i - 2))))
             grb = (uint32_t)L << 8;                        // Vorsicherung ausgelöst: rot (vor allem anderen)
         else if (i >= 2 && (_status & (1u << (i - 2))))
@@ -152,15 +142,154 @@ void Sa12Driver::showLeds()
     _ledDirty = false;
 }
 
+// ------------------------------------------------------------------ Messchips (UART über MOSI/MISO, zwei PIO-Automaten)
+void Sa12Driver::meterInit()
+{
+    _txSm = pio_claim_unused_sm(pio1, false);
+    _rxSm = pio_claim_unused_sm(pio1, false);
+    _dma = dma_claim_unused_channel(false);
+    if (_txSm < 0 || _rxSm < 0 || _dma < 0 || !pio_can_add_program(pio1, &sa12_tx_program)) return; // bleibt "Off"
+
+    const float div = (float)clock_get_hz(clk_sys) / (8.0f * SA12_METER_BAUD);
+    const uint tx = pio_add_program(pio1, &sa12_tx_program);
+    if (!pio_can_add_program(pio1, &sa12_rx_program)) return;
+    _rxOffset = pio_add_program(pio1, &sa12_rx_program);
+
+    pio_sm_set_pins_with_mask(pio1, _txSm, 1u << SA12_PIN_MOSI, 1u << SA12_PIN_MOSI); // Ruhepegel high
+    pio_sm_set_pindirs_with_mask(pio1, _txSm, 1u << SA12_PIN_MOSI, 1u << SA12_PIN_MOSI);
+    pio_sm_config c = pio_get_default_sm_config();
+    sm_config_set_wrap(&c, tx, tx + 3);
+    sm_config_set_sideset(&c, 2, true, false);
+    sm_config_set_out_pins(&c, SA12_PIN_MOSI, 1);
+    sm_config_set_sideset_pins(&c, SA12_PIN_MOSI);
+    sm_config_set_out_shift(&c, true, false, 32);
+    sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_TX);
+    sm_config_set_clkdiv(&c, div);
+    pio_sm_init(pio1, _txSm, tx, &c);
+    pio_sm_set_enabled(pio1, _txSm, true);
+
+    pio_sm_set_consecutive_pindirs(pio1, _rxSm, SA12_PIN_MISO, 1, false);
+    pio_sm_config r = pio_get_default_sm_config();
+    sm_config_set_wrap(&r, _rxOffset, _rxOffset + 3);
+    sm_config_set_in_pins(&r, SA12_PIN_MISO);
+    sm_config_set_in_shift(&r, true, true, 8);
+    sm_config_set_fifo_join(&r, PIO_FIFO_JOIN_RX);
+    sm_config_set_clkdiv(&r, div);
+    pio_sm_init(pio1, _rxSm, _rxOffset, &r); // läuft nur, solange eine Antwort erwartet wird
+    _meter = Meter::Idle;
+}
+
+void Sa12Driver::meterStart(uint8_t ch)
+{
+    _meterChannel = ch;
+    _selected = ch;
+    flush(); // Auswahlleitung low: die Antwort dieses Chips liegt auf MISO
+    // MOSI lange low: alle Messchips verwerfen, was sie vom Schieben der Register mitgelesen haben
+    gpio_init(SA12_PIN_MOSI);
+    gpio_put(SA12_PIN_MOSI, 0);
+    gpio_set_dir(SA12_PIN_MOSI, GPIO_OUT);
+    _meterSince = micros();
+    _meter = Meter::Break;
+}
+
+void Sa12Driver::meterAbort()
+{
+    if (_meter == Meter::Reply)
+    {
+        pio_sm_set_enabled(pio1, _rxSm, false);
+        dma_channel_abort(_dma);
+    }
+    _selected = -1;
+    _meter = Meter::Idle;
+}
+
+void Sa12Driver::meterStep()
+{
+    const uint32_t elapsed = micros() - _meterSince;
+    switch (_meter)
+    {
+        case Meter::Idle:
+            meterStart(_meterChannel);
+            break;
+        case Meter::Break:
+            if (elapsed < SA12_METER_BREAK_US) break;
+            pio_gpio_init(pio1, SA12_PIN_MOSI); // Ruhepegel high
+            _meterSince = micros();
+            _meter = Meter::Gap;
+            break;
+        case Meter::Gap:
+        {
+            if (elapsed < SA12_METER_GAP_US) break;
+            pio_sm_clear_fifos(pio1, _rxSm);
+            pio_sm_restart(pio1, _rxSm);
+            pio_sm_exec(pio1, _rxSm, pio_encode_jmp(_rxOffset));
+            dma_channel_config d = dma_channel_get_default_config(_dma);
+            channel_config_set_transfer_data_size(&d, DMA_SIZE_8);
+            channel_config_set_read_increment(&d, false);
+            channel_config_set_write_increment(&d, true);
+            channel_config_set_dreq(&d, pio_get_dreq(pio1, _rxSm, false));
+            dma_channel_configure(_dma, &d, _reply, (io_rw_8 *)&pio1->rxf[_rxSm] + 3, Sa12::REPLY_BYTES, true);
+            pio_sm_set_enabled(pio1, _rxSm, true);
+            pio_sm_put_blocking(pio1, _txSm, Sa12::REQUEST_READ);
+            pio_sm_put_blocking(pio1, _txSm, Sa12::REQUEST_PACKET);
+            _meterSince = micros();
+            _meter = Meter::Reply;
+            break;
+        }
+        case Meter::Reply:
+        {
+            const bool complete = !dma_channel_is_busy(_dma);
+            if (!complete && elapsed < SA12_METER_TIMEOUT_US) break;
+            const uint8_t ch = _meterChannel;
+            meterAbort(); // Empfang aus, Kanal abgewählt (wirksam mit dem nächsten Schieben)
+            Sa12::Reading r;
+            if (complete && Sa12::parseReply(_reply, r))
+            {
+                _reading[ch] = r;
+                _fresh |= 1u << ch;
+                _validity.good(ch);
+            }
+            else
+                _validity.bad(ch);
+            _meterChannel = (ch + 1) % SA12_CHANNELS;
+            if (_validity.any() != _aliveShown)
+            {
+                _aliveShown = _validity.any();
+                _ledDirty = true;
+            }
+            break;
+        }
+        default:
+            break;
+    }
+}
+
+bool Sa12Driver::takeReading(uint8_t ch, Sa12::Reading &r)
+{
+    if (ch >= SA12_CHANNELS || !(_fresh & (1u << ch))) return false;
+    _fresh &= ~(1u << ch);
+    r = _reading[ch];
+    return true;
+}
+
 void Sa12Driver::service()
 {
     const uint32_t now = millis();
-    _spiReady = true; // ab jetzt hat das Schaltaktor-Modul SPI eingerichtet (setup ist durch)
+    if (!_spiReady)
+    {
+        _spiReady = true; // ab jetzt hat das Schaltaktor-Modul SPI eingerichtet (setup ist durch)
+        meterInit();
+    }
 
+    // Relais gehen vor: Ändert sich das Spulenbild, wird eine laufende Messabfrage verworfen und danach wiederholt
     const bool changed = _coils.tick(now);
-    // während einer Messabfrage (/CS low, Messtakt an) nichts schieben
-    if (_selected < 0 && (changed || (uint32_t)(now - _lastFlush) >= SA12_REFRESH_MS))
+    if (changed || (uint32_t)(now - _lastFlush) >= SA12_REFRESH_MS)
+    {
+        if (_meter != Meter::Off) meterAbort();
         flush();
+    }
+    else
+        meterStep();
 
     if ((uint32_t)(now - _lastKeys) >= 5)
     {
@@ -168,6 +297,20 @@ void Sa12Driver::service()
         readKeys();
     }
     showLeds();
+}
+
+// von OFM-SwitchActuator aufgerufen (Patch: OPENKNX_SWA_BL0942_EXTERN)
+int8_t swaReadMeasure(uint8_t ch, bl0942::SensorData &data)
+{
+    if (!sa12Driver.readingValid(ch)) return -1;
+    Sa12::Reading r;
+    if (!sa12Driver.takeReading(ch, r)) return 0;
+    data.voltage = r.vRms / OPENKNX_SWA_BL0942_UREF;
+    data.current = r.iRms / OPENKNX_SWA_BL0942_IREF;
+    data.watt = r.watt / OPENKNX_SWA_BL0942_PREF;
+    data.energy = r.pulses / OPENKNX_SWA_BL0942_EREF;
+    data.frequency = r.period ? 1000000.0f / r.period : 0;
+    return 1;
 }
 
 float Sa12Driver::baseIdVolt()
@@ -199,5 +342,8 @@ bool Sa12HardwareModule::processCommand(const std::string cmd, bool diagnoseKo)
 {
     if (cmd != "sa12") return false;
     logInfoP("Tasten 0x%04X (%s), Basis-Kennung %.2f V", sa12Driver.keys(), sa12Driver.keysValid() ? "gueltig" : "Kette antwortet nicht", sa12Driver.baseIdVolt());
+    logInfoP("Grundplatine: %s", sa12Driver.baseAlive() ? "Messchips antworten" : "kein Messchip antwortet (L/N der Grundplatine?)");
+    for (uint8_t i = 0; i < SA12_CHANNELS; i++)
+        if (!sa12Driver.readingValid(i)) logInfoP("Kanal %u: keine Messwerte", i + 1);
     return true;
 }

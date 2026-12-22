@@ -1,5 +1,5 @@
 diff --git a/src/SwitchActuatorChannel.cpp b/src/SwitchActuatorChannel.cpp
-index cb86fca..6bc44de 100644
+index cb86fca..20c5433 100644
 --- a/src/SwitchActuatorChannel.cpp
 +++ b/src/SwitchActuatorChannel.cpp
 @@ -1,6 +1,13 @@
@@ -220,10 +220,69 @@ index cb86fca..6bc44de 100644
          }
      }
  #endif
-@@ -526,6 +640,43 @@ void SwitchActuatorChannel::setChannelSelectorBl0942(bool active)
+@@ -451,6 +565,29 @@ void SwitchActuatorChannel::loop()
+ #endif
+ 
+ #ifdef OPENKNX_SWA_BL0942_SPI
++  #ifdef OPENKNX_SWA_BL0942_EXTERN
++    if (bl0942StartupDelay > 0)
++    {
++        bl0942::SensorData data;
++        const int8_t result = swaReadMeasure(_channelIndex, data);
++        if (result > 0)
++        {
++            bl0942Initialized = true;
++            measureLost = false;
++            dataReceivedBl0942(data);
++        }
++        else if (result < 0 && bl0942Initialized)
++        {
++            // Grundplatine ohne Spannung: Werte gehen auf 0, Vorsicherung unbekannt
++            logErrorP("Messung ausgefallen (Grundplatine ohne L/N?)");
++            bl0942Initialized = false;
++            measureLost = true;
++            lastDataReceived = {};
++            _fuseState = -1;
++            _fuseLowSince = 0;
++        }
++    }
++  #else
+     if (!bl0942Initialized &&
+         bl0942StartupDelay > 0 && delayCheck(bl0942StartupDelay, OPENKNX_SWA_BL0942_INIT_DELAY))
+     {
+@@ -469,14 +606,17 @@ void SwitchActuatorChannel::loop()
+ 
+         bl0942Initialized = true;
      }
++  #endif
+ 
+-    if (bl0942Initialized)
++    if (bl0942Initialized || measureLost)
+     {
++  #ifndef OPENKNX_SWA_BL0942_EXTERN
+         if (delayCheck(bl0942UpdateTimer, OPENKNX_SWA_BL0942_LOOP_DELAY))
+         {
+             bl0942.loop();
+             bl0942UpdateTimer = delayTimerInit();
+         }
++  #endif
+ 
+         SwaStatus::sendValue<float>(KoSWA_ChPower, DPT_Value_Power, ParamSWA_ChPowerSend, false, lastDataReceived.watt, _statusPower, ParamSWA_ChPowerSendCyclicTimeMS, ParamSWA_ChPowerSendMinChangePercent, ParamSWA_ChPowerSendMinChangeAbsolute, SwaStatus::SEND_RATE_MS);
+         SwaStatus::sendValue<float>(KoSWA_ChCurrent, DPT_Value_Electric_Current, ParamSWA_ChCurrentSend, false, lastDataReceived.current, _statusCurrent, ParamSWA_ChCurrentSendCyclicTimeMS, ParamSWA_ChCurrentSendMinChangePercent, ParamSWA_ChCurrentSendMinChangeAbsolute, SwaStatus::SEND_RATE_MS, true, 1000.0f);
+@@ -487,6 +627,7 @@ void SwitchActuatorChannel::loop()
  }
  
+ #ifdef OPENKNX_SWA_BL0942_SPI
++  #ifndef OPENKNX_SWA_BL0942_EXTERN
+ void SwitchActuatorChannel::initBl0942()
+ {
+     bl0942::ModeConfig config;
+@@ -525,6 +666,44 @@ void SwitchActuatorChannel::setChannelSelectorBl0942(bool active)
+         openknx.gpio.digitalWrite(RELAY_MEASURE_CS_PINS[_channelIndex], !OPENKNX_SWA_MEASURE_CS_ACTIVE_ON);
+     }
+ }
++  #endif
++
 +// Vorsicherung: fehlt die Spannung am Kanaleingang länger als 2 s, gilt sie als ausgelöst (Hysterese 100 V / 160 V)
 +#ifndef OPENKNX_SWA_FUSE_LOW_V
 +  #define OPENKNX_SWA_FUSE_LOW_V 100.0f
@@ -260,11 +319,10 @@ index cb86fca..6bc44de 100644
 +  #endif
 +    }
 +}
-+
+ 
  void SwitchActuatorChannel::dataReceivedBl0942(bl0942::SensorData &data)
  {
-     if (_channelIndex == 0)
-@@ -544,6 +695,7 @@ void SwitchActuatorChannel::dataReceivedBl0942(bl0942::SensorData &data)
+@@ -544,6 +723,7 @@ void SwitchActuatorChannel::dataReceivedBl0942(bl0942::SensorData &data)
          data.current *= -1;
  
      lastDataReceived = data;
@@ -272,7 +330,7 @@ index cb86fca..6bc44de 100644
  }
  
  float SwitchActuatorChannel::getPower()
-@@ -570,9 +722,50 @@ void SwitchActuatorChannel::relaisOff()
+@@ -570,9 +750,50 @@ void SwitchActuatorChannel::relaisOff()
  
  bool SwitchActuatorChannel::isRelayActive()
  {
@@ -324,10 +382,10 @@ index cb86fca..6bc44de 100644
  {
      if (ParamSWA_ChBehaviorPowerLoss > 0)
 diff --git a/src/SwitchActuatorChannel.h b/src/SwitchActuatorChannel.h
-index c36b6c8..8d1e7a3 100644
+index c36b6c8..87d7fd0 100644
 --- a/src/SwitchActuatorChannel.h
 +++ b/src/SwitchActuatorChannel.h
-@@ -10,6 +10,11 @@
+@@ -10,6 +10,16 @@
  
  #define SWITCH_DEBOUNCE 250
  
@@ -336,10 +394,15 @@ index c36b6c8..8d1e7a3 100644
 +bool swaExternalMeasure(uint8_t channelIndex);
 +bool swaSwitchFilter(uint8_t channelIndex, bool &value);
 +
++#ifdef OPENKNX_SWA_BL0942_EXTERN
++// Messwerte kommen von der Hardwareschicht: 1 = neuer Wert in data, 0 = nichts Neues, -1 = Messung ausgefallen
++int8_t swaReadMeasure(uint8_t channelIndex, bl0942::SensorData &data);
++#endif
++
  class SwitchActuatorChannel : public OpenKNX::Channel
  {
    private:
-@@ -20,6 +25,15 @@ class SwitchActuatorChannel : public OpenKNX::Channel
+@@ -20,6 +30,15 @@ class SwitchActuatorChannel : public OpenKNX::Channel
      uint32_t turnOnDelayTimer = 0;
      uint32_t turnOffDelayTimer = 0;
      uint32_t switchLastTrigger = 0;
@@ -355,7 +418,20 @@ index c36b6c8..8d1e7a3 100644
  
      void doSwitchInternal(bool active, bool syncSwitch = true);
      void processSwitchInput(bool newActive);
-@@ -40,6 +54,11 @@ class SwitchActuatorChannel : public OpenKNX::Channel
+@@ -28,8 +47,11 @@ class SwitchActuatorChannel : public OpenKNX::Channel
+     void relaisOff();
+ 
+ #ifdef OPENKNX_SWA_BL0942_SPI
++  #ifndef OPENKNX_SWA_BL0942_EXTERN
+     bl0942::BL0942 bl0942 = bl0942::BL0942(OPENKNX_SWA_BL0942_SPI);
+-    bl0942::SensorData lastDataReceived;
++  #endif
++    bl0942::SensorData lastDataReceived = {};
++    bool measureLost = false;
+ 
+     bool bl0942Initialized = false;
+     uint32_t bl0942StartupDelay = 0;
+@@ -40,6 +62,11 @@ class SwitchActuatorChannel : public OpenKNX::Channel
  
      uint32_t _debugTimer = 0;
  
@@ -367,7 +443,7 @@ index c36b6c8..8d1e7a3 100644
      void dataReceivedBl0942(bl0942::SensorData &data);
      void setChannelSelectorBl0942(bool active);
      void initBl0942();
-@@ -57,11 +76,18 @@ class SwitchActuatorChannel : public OpenKNX::Channel
+@@ -57,11 +84,18 @@ class SwitchActuatorChannel : public OpenKNX::Channel
  
      void doSwitch(bool active, bool syncSwitch = true);
      bool isRelayActive();

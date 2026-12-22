@@ -87,20 +87,24 @@ def build():
     s.note("Versorgung L/N je 2-polige Klemme (ein + weiter) zum Durchschleifen, 16 A. GND_M liegt auf N (Netzpotenzial!).")
     s.add("aktor:Klemme", ref("X"), "L ein/weiter", "aktor:WAGO_2604-1102", {"1": "L_SUP"}, fields={"Klemme": "L L"})
     s.add("aktor:Klemme", ref("X"), "N ein/weiter", "aktor:WAGO_2604-1102", {"1": "N"}, fields={"Klemme": "N N"})
-    s.add("Device:Fuse", ref("F"), "T 1A 250V (Littelfuse 0443001)", "aktor:Fuse_2410_Littelfuse_443", {"1": "L_SUP", "2": "L_F"})
+    s.add("Device:Fuse", ref("F"), "T 1A 250V (JFC2410-1100TS)", "aktor:Fuse_2410_Littelfuse_443", {"1": "L_SUP", "2": "L_F"})
     s.add("Device:Varistor", ref("RV"), "S07K275", "Varistor:RV_Disc_D7mm_W3.4mm_P5mm", {"1": "L_NTC", "2": "N"})
     s.add("Device:Thermistor_NTC", ref("TH"), "NTC 10R (Einschaltstrom)", "Varistor:RV_Disc_D7mm_W3.4mm_P5mm", {"1": "L_F", "2": "L_NTC"})
     s.add("Converter_ACDC:HLK-5M12", ref("PS"), "HLK-5M12", "", {"1": "L_NTC", "2": "N", "3": GND, "4": V12})
     s.add("Device:C_Polarized", ref("C"), "220u 25V", "Capacitor_SMD:CP_Elec_8x10", {"1": V12, "2": GND})
     s.add("Device:NetTie_2", ref("NT"), "N-GND_M", "NetTie:NetTie-2_SMD_Pad0.5mm", {"1": "N", "2": GND})
     # 3,3 V Buck
-    s.add("Regulator_Switching:AP63203WU", ref("U"), "AP63203WU-7", "",
-          {"1": V33, "2": V12, "3": V12, "4": GND, "5": "SW_33", "6": "BST_33"})
+    s.add("Regulator_Switching:AP63203WU", ref("U"), "AP63200WU-7", "",
+          {"1": "FB_33", "2": V12, "3": V12, "4": GND, "5": "SW_33", "6": "BST_33"})
     C(s, "10u 25V", V12, GND, C1206)
     C(s, "100n", "BST_33", "SW_33")
     s.add("Device:L", ref("L"), "6.8u 2A", "Inductor_SMD:L_Taiyo-Yuden_NR-50xx", {"1": "SW_33", "2": V33})
     C(s, "22u", V33, GND, C1206)
     C(s, "22u", V33, GND, C1206)
+    # einstellbarer Regler (die 3,3-V-Ausfuehrung AP63203 ist nicht lieferbar): 0,8 V x (1 + 31,6k/10k) = 3,33 V
+    R0402 = "Resistor_SMD:R_0402_1005Metric"
+    s.add("Device:R", "R123", "31.6k 1% 0402", R0402, {"1": V33, "2": "FB_33"})
+    s.add("Device:R", "R124", "10k 0402", R0402, {"1": "FB_33", "2": GND})
     for n in [V12, V33, GND, "N", "L_SUP"]:
         flag(s, n)
     sheets.append(s)
@@ -118,7 +122,7 @@ def build():
           {"1": "KNX+", "2": GK, "3": GK, "4": GK, "5": "+5V_F", "6": "+3V3_F", "7": "F_SCK", "8": "F_MOSI",
            "9": "F_MISO", "10": "F_CS_ADC", "11": "F_LATCH", "12": "F_IRQ", "13": "1WIRE", "14": "BASE_ID"})
     R(s, "0R (Kennung Schaltaktor)", "BASE_ID", GK)
-    s.add("Sensor_Temperature:DS18B20", ref("U"), "DS18B20 (Geraetetemperatur)", "Package_TO_SOT_THT:TO-92_Inline",
+    s.add("Sensor_Temperature:DS18B20", ref("U"), "DS18B20 (Geraetetemperatur)", "Package_TO_SOT_THT:TO-92_Inline_Wide",
           {"1": GK, "2": "1WIRE", "3": "+3V3_F"})
     s.add("aktor:ISO7762", ref("U"), "CA-IS3762LW (oder ISO7762FDWR)", "",
           {"1": "+3V3_F", "2": "F_SCK", "3": "F_MOSI", "4": "F_CS_ADC", "5": "F_LATCH", "6": "F_MISO", "7": "F_IRQ",
@@ -167,7 +171,7 @@ def build():
         s.add("74xx:74HC595", ref("U"), "74HC595PW", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", n595)
         C(s, "100n", V33, GND)
         for n in ["NCS_" + ca, "NCS_" + cb]:
-            R(s, "4.7k", n, V33)       # gegen den internen Pull-down des BL0942, solange die Register hochohmig sind
+            R(s, "4.7k", n, V33)       # Ausgangspuffer des Messchips gesperrt, solange die Register hochohmig sind
         outs = ["RST_" + ca, "SET_" + ca, "RST_" + cb, "SET_" + cb]
         nets = {"8": GND, "9": V12}
         for k in range(4):             # unbenutzte Eingaenge bleiben offen (interner Pull-down)
@@ -175,9 +179,7 @@ def build():
             nets[str(17 - inpin[k])] = outs[k]
         s.add("Transistor_Array:ULN2003A", ref("U"), "ULN2003APWR", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", nets)
         C(s, "100n", V12, GND)
-    # Takt der Messchips nur waehrend einer Messchip-Abfrage (MEN high): sonst sehen sie das Schieben der Register nicht
-    s.add("74xGxx:74LVC1G08", ref("U"), "74LVC1G08GW", "Package_TO_SOT_SMD:SOT-353_SC-70-5",
-          {"1": "SCK_M", "2": "MEN_M", "4": "BL_SCK", "3": GND, "5": V33})
+    ref("U")                             # U18 entfallen (frueher Taktfreigabe der Messchips)
     C(s, "100n", V33, GND)
     R(s, "10k", "MISO_M", V33)
     R(s, "10k", "IRQ_M", GND)
@@ -185,15 +187,19 @@ def build():
 
     # ---------------- Messchips ----------------
     s = Sheet("messung.kicad_sch", "Messchips BL0942 (je Kanal einer)", "A2")
-    s.note("Je Kanal ein BL0942: rechnet Urms, Irms, Wirkleistung, Energie und Frequenz selbst. Die Front liest per SPI (<= 900 kHz, CPOL 0 / CPHA 1).")
-    s.note("Auswahl: NCS_xx aus dem Register des Relaispaars. ZX (Spannungs-Nulldurchgang) von Kanal 1 liegt auf IRQ_M (Zeitbezug). Die Nulldurchgaenge aller Phasen bestimmt die Firmware aus dem Kurvenform-Register der Messchips.")
-    s.note("Spannung: 4x560k + 510R -> 52 mV eff. bei 230 V (max. 70 mV). Strom: Hall-Ausgang ueber 10u + 33k/1k -> 26 mV eff. bei 20 A (max. 30 mV).")
+    s.note("Je Kanal ein BL0942: rechnet Urms, Irms, Wirkleistung, Energie und Frequenz selbst. Die Front liest per UART (9600 Baud, 8N1).")
+    s.note("Anfrage ueber MOSI_M an alle Chips zugleich (SCK_M ruht). NCS_xx aus dem Register des Relaispaars schaltet die Antwort genau eines Chips ueber 74LVC1G125 auf MISO_M. SEL offen = UART, SCLK_BPS an 3,3 V = 9600 Baud.")
+    R0402 = "Resistor_SMD:R_0402_1005Metric"
+    s.note("Spannung: 4x560k + 511R -> 52 mV eff. bei 230 V (max. 70 mV). Strom: Hall-Ausgang ueber 10u + 33k/1k -> 26 mV eff. bei 20 A (max. 30 mV).")
     for ch in range(1, NCH + 1):
         c = "%02d" % ch
         s.newrow()
-        s.add("aktor:BL0942", ref("U"), "BL0942 (TSSOP-14)", "",
-              {"1": V33, "2": "IP_" + c, "3": GND, "4": "U_" + c, "5": GND, "6": GND, "7": "NCS_" + c,
-               "8": None, "9": ("IRQ_M" if ch == 1 else None), "10": None, "11": V33, "12": "BL_SCK", "13": "MOSI_M", "14": "MISO_M"})
+        s.add("aktor:BL0942", ref("U"), "BL0942 (SSOP-10)", "",
+              {"1": V33, "2": "IP_" + c, "3": GND, "4": "U_" + c, "5": GND,
+               "6": None, "7": None, "8": V33, "9": "MOSI_M", "10": "BLTX_" + c})
+        s.add("Device:R", "R%d" % (110 + ch), "10k 0402", R0402, {"1": "BLTX_" + c, "2": V33})
+        s.add("74xGxx:74LVC1G125", "U%d" % (50 + ch), "74LVC1G125GW", "Package_TO_SOT_SMD:SOT-353_SC-70-5",
+              {"1": "NCS_" + c, "2": "BLTX_" + c, "3": GND, "4": "MISO_M", "5": V33})
     sheets.append(s)
 
     # ---------------- Kanaele ----------------
@@ -202,7 +208,7 @@ def build():
         s = Sheet("kanal_%02d-%02d.kicad_sch" % (blk * 4 + 1, last),
                   "Kanaele %d-%d" % (blk * 4 + 1, last), "A2")
         s.note("Strompfad: Eingang -> Hall-Sensor -> Relais -> Ausgang. 20 A, Leiterbahnen 2 oz + verzinnt.")
-        s.note("Spannungsteiler 4x560k (1206, je 200 V) + 510R fuer den BL0942 (Blatt Messung), Messstrom ca. 0,1 mA.")
+        s.note("Spannungsteiler 4x560k (1206, je 200 V) + 511R fuer den BL0942 (Blatt Messung), Messstrom ca. 0,1 mA.")
         for j in range(4):
             ch = blk * 4 + j + 1
             if ch > NCH:
@@ -216,18 +222,18 @@ def build():
                    "6": None, "5": GND})
             C(s, "100n", V33, GND)
             s.add("aktor:HF163F_L16", ref("K"), "HF163F-L16/12-HT-L2", "",
-                  {"4": "LS_" + c, "5": "LOUT_" + c, "2": V12,
+                  {"4": ("LS_" if ch % 2 else "LOUT_") + c, "5": ("LOUT_" if ch % 2 else "LS_") + c, "2": V12,   # gerade Kanaele: Relais um 180 Grad gedreht
                    "1": "RST_" + c, "3": "SET_" + c})  # Pin 3 (Reihe des Kontakts bei 17,5 mm) = Setzspule laut Datenblatt
             R(s, "560k 1%", "LIN_" + c, "UA_" + c, R1206)
             R(s, "560k 1%", "UA_" + c, "UB_" + c, R1206)
             R(s, "560k 1%", "UB_" + c, "UC_" + c, R1206)
             R(s, "560k 1%", "UC_" + c, "U_" + c, R1206)
-            R(s, "510R 0.1%", "U_" + c, GND)
+            R(s, "511R 0.1%", "U_" + c, GND)
             C(s, "10u X5R", "IOUT_" + c, "IC_" + c)
             R(s, "33k 0.1%", "IC_" + c, "IP_" + c)
             R(s, "1k 0.1%", "IP_" + c, GND)
-            C(s, "33n C0G", "IP_" + c, GND)
-            C(s, "33n C0G", "U_" + c, GND)      # Filter am Spannungseingang VP (510R || 33n = 9,5 kHz), wie in der BL0942-Applikation
+            C(s, "33n X7R", "IP_" + c, GND)
+            C(s, "33n X7R", "U_" + c, GND)      # Filter am Spannungseingang VP (511R || 33n = 9,4 kHz), wie in der BL0942-Applikation
         sheets.append(s)
     return sheets
 
