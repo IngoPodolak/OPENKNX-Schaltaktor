@@ -15,7 +15,7 @@
 - **Strom:** Hall-Sensor Cross Chip CC6920BSO-30A im Eingangsstrompfad. ±30 A Messbereich, weil 20 A effektiv einen Scheitelwert von 28 A haben. 0,9 mΩ, Basisisolierung. Ein Shunt ist nicht möglich, weil jeder Kanal an einer anderen Phase liegen kann.
 - **Spannung:** hochohmiger Teiler vom Kanaleingang gegen N.
 - **Auswertung:** ein BL0942 je Kanal. Der Chip tastet Spannung und Strom selbst ab und liefert Urms, Irms, Wirkleistung, Energie und Frequenz als Register. Die Firmware liest je Kanal etwa einmal pro Sekunde; es gibt keine schnelle Abtastung im RP2040.
-- **Nulldurchgang / Phase:** Der ZX-Ausgang des gewählten Kanals liegt auf einer gemeinsamen Leitung zur Front. Damit sind Schalten im Nulldurchgang und die Phasenzuordnung (Vergleich der ZX-Zeitpunkte nacheinander) möglich; beides ist optional in der Firmware.
+- **Nulldurchgang / Phase:** seit Platine v0.3 nicht mehr vorgesehen (die lieferbare Bauform des BL0942 hat keinen Nulldurchgangs-Ausgang). Die Phase je Kanal steht in der ETS.
 - **Berechnung im Mess-Controller:**
   - Urms, Irms, P, S, cos φ, kWh;
   - Phase (0°/120°/240° gegenüber der Versorgungsphase → L1/L2/L3).
@@ -55,7 +55,7 @@ Geräte-LEDs: NETZ grün, HAND gelb, PROG rot.
 
 ## Drehstromgruppen (400 V)
 
-> Umgesetzt ab Applikation 0.4: Drehstrom über drei nebeneinanderliegende Kanäle (beliebiger Startkanal), Phasenausfall aus der Überwachung der Vorsicherung, Leistung je Phase. Noch offen: Schalten im Nulldurchgang, Drehfeld, automatische Phasenzuordnung. Siehe [kanalfunktionen.md](kanalfunktionen.md).
+> Umgesetzt ab Applikation 0.4: Drehstrom über drei nebeneinanderliegende Kanäle (beliebiger Startkanal), Phasenausfall aus der Überwachung der Vorsicherung, Leistung je Phase. Mit dem Messchip in der lieferbaren Bauform nicht möglich: Schalten im Nulldurchgang, Drehfeld, automatische Phasenzuordnung. Siehe [kanalfunktionen.md](kanalfunktionen.md).
 
 - Drei beliebige Kanäle lassen sich zu einer Gruppe koppeln, bis zu 4 Gruppen.
 - Jede Phase schaltet in ihrem Nulldurchgang, also um 3,3 ms versetzt.
@@ -80,7 +80,7 @@ Geräte-LEDs: NETZ grün, HAND gelb, PROG rot.
 
 | Teil | Basis | Aufgaben |
 |---|---|---|
-| Controllerfront (einziger Controller) | OpenKNX, Basis OAM-SwitchActuator | ETS-Applikation, Objekte, Bedienung, Abfrage der Messchips über isoliertes SPI, Leistungsberechnung, Relaispulse, Nullpunktschaltung |
+| Controllerfront (einziger Controller) | OpenKNX, Basis OAM-SwitchActuator | ETS-Applikation, Objekte, Bedienung, Abfrage der Messchips über die isolierte UART-Strecke, Leistungsberechnung, Relaispulse, Nullpunktschaltung |
 
 Es gibt nur eine Firmware (Front). Updates laufen über KNX (OpenKNX-Toolbox), im Notfall über USB-C (BOOT halten, einstecken).
 

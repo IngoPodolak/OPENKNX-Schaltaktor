@@ -47,7 +47,7 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 | Summenstrom | Startwert 120 A je Gerät (im Wärmetest zu bestätigen) |
 | Anschlüsse | WAGO-Hebelklemmen · **oben:** Abgänge 1–12 · **unten:** Eingänge E1–E12, L L N N, KNX |
 | Bedienung | je Kanal Taster und RGB-Lichtpunkt, NETZ und HAND, PROG, USB-C vorne |
-| Elektronik | Front: RP2040, 16 MB Flash, NanoBCU V2 · Basis: kein eigener Controller, Ansteuerung über SPI |
+| Elektronik | Front: RP2040, 16 MB Flash, NanoBCU V2 · Basis: kein eigener Controller, Ansteuerung über isolierte Leitungen der Front |
 | Trennung Netz ↔ KNX | ISO7762F (verstärkt), 8 mm Kriechstrecke mit Frässchlitz |
 | Versorgung | Basis aus dem Netz (HLK-5M12, 12 V) · Front aus dem KNX-Bus |
 | Firmware-Update | USB-C an der Front (KNX über OpenKNX-Toolbox vorbereitet) |

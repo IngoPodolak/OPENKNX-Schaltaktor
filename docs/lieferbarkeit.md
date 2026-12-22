@@ -1,19 +1,29 @@
 # Lieferbarkeit der Bauteile
 
-> Stand 14.12.2026. Die Zahlen stammen von den LCSC-Produktseiten; die abgerufenen Seiten waren teils einige Tage bis Wochen alt.
-> **Vor der Bestellung im JLCPCB-Bestückungsassistenten den Bestand ansehen** – fehlt ein Teil, dort „Pre-order“/„Global Sourcing“ wählen oder den Ersatztyp aus der Tabelle eintragen.
+> Stand 22.12.2026, Bestände direkt aus dem Teilekatalog von JLCPCB. Geprüft für 5 Geräte: **Alle Teile der Stückliste sind lagernd.**
+> Bestände ändern sich – vor der Bestellung im Bestückungsdialog noch einmal ansehen.
 
-| Bauteil | LCSC | Bestand zuletzt | Ersatz / Hinweis |
+| Bauteil | LCSC | Bestand | Ersatz / Hinweis |
 |---|---|---|---|
-| Messchip BL0942, TSSOP-14 (12 Stück) | C2909509 | **nicht lagernd** (04.12.) | Kein pinkompatibler Ersatz: Die 10-polige Ausführung hat keinen Chip-Select. Über „Pre-order“ bestellen; bestimmt die Lieferzeit der Platine |
+| Messchip BL0942, **SSOP-10** (12 Stück) | C2837510 | 18.900 | Die frühere Ausführung TSSOP-14 (C2909509) ist nicht mehr lagernd; die Platine ist seit v0.3 für SSOP-10 ausgelegt |
+| Puffer 74LVC1G125GW (12 Stück) | C52140430 | 17.600 | – |
 | Hall-Sensor CC6920BSO-30A (12 Stück) | C2880434 | ca. 4.500 | – |
-| Isolator CA-IS3762LW | C528660 | ca. 1.200 | TI ISO7762FDWR (C5216457, knapp). Nur Typen mit Ruhepegel **low** |
-| Wächter SN74LVC1G123DCUR | C352969 | schwankend (4 … 9.000) | Nexperia 74LVC1G123DC,125 (C77273), gleiches Gehäuse |
-| Spannungsregler AP63203WU-7 | C780769 | mehrere Tausend | auf einer Seite als „nicht für Neuentwicklungen“ markiert; AP63203WU-7 bleibt bestellbar |
-| ULN2003APWR | C126289 | 3.000 – 7.000 | UTC ULN2003G-P16-R (C91443) |
-| 74HC595PW | C5948 | ca. 72.000 | – |
-| Sicherung 0443001.DR | C95352 | ca. 2.200 | – |
-| Messteiler 511 Ω / 33 kΩ / 1 kΩ, 0,1 % | C666888 / C327457 / C666921 | JLCPCB-Teile | 511 Ω statt 510 Ω (510 Ω gibt es in 0,1 % nicht); die Firmware rechnet mit 511 Ω |
-| 33 nF | C106856 | über 1 Mio. | X7R statt C0G (C0G in 0603 nicht lieferbar) |
+| Isolator CA-IS3762LW | C528660 | 1.070 | TI ISO7762FDWR (C5216457). Nur Typen mit Ruhepegel **low** |
+| Wächter SN74LVC1G123DCUR | C352969 | 3.100 | Nexperia 74LVC1G123DC,125 (C77273) |
+| Spannungsregler AP63200WU-7 | C2071868 | 8.500 | ersetzt AP63203WU-7 (kein Bestand); Teiler 31,6 kΩ / 10 kΩ für 3,33 V |
+| Sicherung JFC2410-1100TS, 1 A träge 250 V | C136380 | 48.600 | ersetzt Littelfuse 0443001 – die war 10,1 mm lang und passte nicht auf das Lötbild |
+| Widerstand 560 kΩ, 1206, 200 V (48 Stück) | C137254 | 115.000 | C17993. Nicht C23203: das ist 0603 mit nur 75 V |
+| 511 Ω / 33 kΩ / 1 kΩ, 0,1 % | C861455 / C327457 / C666921 | über 3.900 | 511 Ω: C2989251 |
+| Elko 220 µF 25 V | C2895286 | 16.000 | – |
 
-Alle übrigen Teile der Stückliste sind Standardteile mit hohem Bestand. Relais, WAGO-Klemmen, Netzteil HLK-5M12, KNX-Klemme und Stiftleiste werden selbst beschafft und eingelötet.
+## Selbst kaufen und einlöten
+
+| Teil | Menge | Hinweis |
+|---|---|---|
+| Relais Hongfa HF163F-L16/12-HT-L2 oder -HLT-L2 | 12 | bei JLCPCB ohne Bestand, beim Distributor kaufen. **Vor der Platinenbestellung beschaffen oder Lieferzeit klären** |
+| WAGO 2604-1101 (Kanäle) | 24 | JLCPCB C3818518, dort zuletzt 192 Stück |
+| WAGO 2604-1102 (Netz) | 2 | C3309286 |
+| HLK-5M12 | 1 | C209908 |
+| Stiftleiste für X1, lang | 1 | PZ254V-22-14-A70-2600 (C56446369): 2 × 7, Stiftende 23 mm über der Platine; oberen Kunststoffkörper vorher 1–2 mm nach unten schieben |
+| DS18B20 (TO-92) | 1 | Beine auf 2,54 mm spreizen |
+| KNX-Klemme WAGO 243-211, Varistor S07K275, NTC 10 Ω | je 1 | |

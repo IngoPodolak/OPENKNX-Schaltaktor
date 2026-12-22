@@ -1,5 +1,22 @@
 # Änderungen
 
+## 2026-12-22 (Grundplatine v0.3, Firmware 1.1.1, Gehäuse)
+- **Messchip BL0942 im lieferbaren Gehäuse SSOP-10** (TSSOP-14 ohne Bestand). Diese Bauform hat keinen Chip-Select. Abfrage deshalb über UART, je Kanal ein Puffer 74LVC1G125 (U51–U62) und ein Pull-up (R111–R122). U18 entfällt. Schalten im Nulldurchgang und automatische Phasenerkennung sind damit nicht mehr möglich (waren nicht umgesetzt).
+- **Spannungsteiler:** In der Stückliste standen 560-kΩ-Widerstände in 0603 mit 75 V auf 1206-Lötflächen am 230-V-Teiler; jetzt 1206 mit 200 V (C137254).
+- **Sicherung F1:** Littelfuse 0443001 ist 10,1 mm lang und passte nicht; jetzt JFC2410-1100TS.
+- Regler AP63200WU-7 mit Teiler R123/R124 statt AP63203 (kein Bestand), neuer Elko, 511 Ω, DS18B20 mit weitem Lötbild, Pull-down der IRQ-Leitung direkt am Isolator.
+- **Bestückungsliste:** Alle ICs der Unterseite standen um 90° verdreht darin; berichtigt.
+- **Firmware 1.1.1:** neue Abfrage mit Prüfsumme. Fehlt die Netzspannung der Grundplatine, leuchtet NETZ rot und die Messwerte gehen auf 0 (vorher Fantasiewerte von rund 1200 V und 50 A). ETS-Applikation unverändert 1.1. Nicht am Gerät erprobt.
+- DRC: 0 Abstandsfehler, 0 offene Verbindungen; Schaltplan und Platine verglichen.
+- **Gehäuse (gemeinsamer Generator):**
+  - Die Rastarme der Frontkappe hingen lose im Modell und wären beim Druck abgefallen; jetzt fest mit der Kappe verbunden und so versetzt, dass sie neben der Buchse X1 Federweg haben.
+  - Die Frontplatine wird in der Kappe gehalten (vorher nur von X1; am rechten Rand hätte sie bei Tastendruck nachgegeben).
+  - Rundum 0,35 mm Luft für die Basisplatine (vorher 0). Tasten 0,5 mm länger, passend zu den 1,5 mm hohen Tastern.
+  - Lichtpunkte als geschlossene weiße Fenster mit Lichtschacht statt offener Löcher, neues Fenster für die PROG-LED, größere USB-C-Öffnung.
+  - Tasten mit der Sichtseite aufs Bett, Auflageleisten angeschrägt, Lüftungsschlitze unten und oben, Schrift durchgehend fett.
+- **Gemeinsame Controllerfront:** Lichtpunkte WS2812B-2020-V6 (C52917434) statt des nicht mehr lagernden Typs. Leiterbild unverändert, Front in allen drei Repositories identisch.
+- **Neues Werkzeug `common/werkzeuge/cpl_pruefen.py`:** gleicht Drehung und Lage aller Teile mit der Bauteil-Bibliothek von JLCPCB ab und meldet Teile, die nicht auf ihr Lötbild passen.
+
 ## 2026-12-15 (Applikation 1.1: Treppenlicht)
 - **Treppenlicht in den Schaltkanälen** (und beim Drehstrom-Leitkanal): Seite „Treppenlicht“ unter „Zusatzfunktionen“. Zeit, verlängerbar, vorzeitig ausschaltbar, **Vorwarnung** (vor dem Ausschalten 1 s aus, danach noch die Vorwarnzeit an). Das OpenKNX-Schaltaktormodul hatte die Parameter angelegt, aber ausgeblendet und nicht umgesetzt; die Umsetzung steckt in `firmware/patches/OFM-SwitchActuator.patch`.
 - Release `firmware/release/SA-12-Schaltaktor-1.1.0.zip` und `.uf2` (ersetzt 1.0). Nicht am Gerät erprobt.

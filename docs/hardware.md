@@ -9,8 +9,8 @@ Stand 13.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
         │                              │ Ausgang über 10 µF + 33k/1k
         └─ Teiler 4×560k + 511 Ω        ▼
                └────────────► BL0942 je Kanal (rechnet Urms, Irms, P, Energie, Frequenz)
-                                         ▲ SPI ≤ 900 kHz (Takt nur bei MEN), NCS aus dem 595 des Relaispaars; ZX von Kanal 1 fest auf IRQ
- L/N (unten) ─► T1A ► NTC ► Varistor ► HLK-5M12 (12 V) ► AP63203 (3,3 V)        │
+                                         ▲ UART 9600 Baud: Anfrage an alle, Antwort je Kanal über 74LVC1G125 (NCS aus dem 595 des Relaispaars)
+ L/N (unten) ─► T1A ► NTC ► Varistor ► HLK-5M12 (12 V) ► AP63200 (3,3 V)        │
                                                                               74HC595 ×6 ─► ULN2003A ×6 ─► 24 Spulen
                                                          Wächter 74LVC1G123 ─► /OE  │
  ═════════════════ ISO7762 (verstärkt, 8 mm, Frässchlitz) ═══════════════════════╪════════════
@@ -28,7 +28,7 @@ Stand 13.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
   - In1: GND_M-Fläche (netzbezogen), **unter allen Lastbahnen ausgespart** (zwischen F.Cu und In1 liegen nur ca. 0,2 mm Prepreg).
   - In2/B.Cu: Signale.
   - SMD-Bauteile sitzen auf B.Cu.
-- **Kein Mikrocontroller.** Alles hängt am isolierten SPI der Front.
+- **Kein Mikrocontroller.** Register und Messchips hängen an den isolierten Leitungen der Front.
 
 **Relais**
 - 12 × Hongfa HF163F-L16 (24 × 10 mm), in 6 Spalten zu 26 mm und zwei Reihen (A: y 17,3–27,3, B: y 33,3–43,3).
@@ -51,17 +51,22 @@ Stand 13.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
 - HLK-5M12, Feinsicherung, NTC, Varistor;
 - darunter auf B.Cu Regler und Elko.
 
-### Ansteuerung über SPI (Front → ISO7762 → Basis)
+### Ansteuerung (Front → Isolator → Basis)
 
 | Signal | Basis |
 |---|---|
-| SCK_M, MOSI_M | 595-Kette (6 Register, 48 Bit); MOSI auch an alle Messchips |
+| SCK_M, MOSI_M | 595-Kette (6 Register, 48 Bit); MOSI auch an die Empfangsleitung (RX) aller Messchips |
 | LATCH_M | RCLK der 595-Kette, Trigger des Wächters |
-| MEN_M (X1: CS_ADC) | high = Takt an die Messchips durchschalten (BL_SCK = SCK UND MEN, 74LVC1G08). Bei low sehen die Messchips das Schieben der Register nicht |
-| MISO_M | SDO der Messchips (nur der gewählte treibt), Pull-up 10 k |
-| IRQ_M | Spannungs-Nulldurchgang (ZX) des Messchips von Kanal 1, Pull-down 10 k. Bezug für Schalten im Nulldurchgang; die Phasenlage der anderen Kanäle kann die Firmware über das Vorzeichen der Momentanspannung (Wellenform-Register) relativ dazu bestimmen |
+| MEN_M (X1: CS_ADC) | seit v0.3 ohne Funktion |
+| MISO_M | Antwort (TX) des gewählten Messchips über seinen Puffer 74LVC1G125, Pull-up 10 k |
+| IRQ_M | seit v0.3 ohne Funktion, Pull-down 10 k direkt am Isolator |
 
-**Ablauf einer Abfrage:** MEN low → 6 Byte schieben (NCS des Kanals low) → LATCH → MEN high → Lesebefehl 0x58 + Register an den BL0942, 3 Datenbyte + Prüfsumme lesen (CPOL 0, CPHA 1) → MEN low → 6 Byte mit NCS high → LATCH.
+**Ablauf einer Abfrage** (Messchip BL0942 im SSOP-10, SEL offen = UART, SCLK_BPS an 3,3 V = 9600 Baud, 8N1):
+1. 6 Byte schieben (NCS des Kanals low), LATCH → der Puffer dieses Kanals liegt auf MISO.
+2. MOSI 4,5 ms low: alle Messchips verwerfen, was sie vom Schieben mitgelesen haben. Danach 1,2 ms Ruhe.
+3. Anfrage 0x58 0xAA auf MOSI (an alle), 23 Byte Antwort des gewählten Chips auf MISO, Prüfsumme prüfen. SCK ruht dabei, die Register bleiben also stehen.
+
+Ein Kanal dauert rund 33 ms, alle zwölf rund 0,4 s. Das entspricht der Messperiode des Chips. Soll ein Relais schalten, bricht die Firmware die Abfrage ab und wiederholt sie danach.
 
 **Belegung der 595-Kette** (erstes geschobenes Byte landet im letzten Register):
 
@@ -112,17 +117,17 @@ Seit 14.12.2026 hat der Schaltaktor keine eigene Front mehr. Er nutzt die Univer
 **Befestigung:** Die rechte Bohrung der Front (Basis etwa x 99,0 / y 34,5) liegt über Relais K7 – dort ist keine Stütze zur Basis möglich, die Front muss im Gehäuseoberteil gehalten werden.
 
 **Firmware – weicht vom allgemeinen Ablauf der Front-Beschreibung ab:**
-- X1.10 (CS_ADC) ist beim Schaltaktor **high-aktiv**: high = Messtakt an die BL0942 durchgeschaltet.
-- Der Schiebetakt der Register ist nicht gesperrt. Nach jeder Abfrage eines Messchips stehen deshalb beliebige Daten in den Schieberegistern. **Vor jeder steigenden LATCH-Flanke muss die Firmware die 6 Byte vollständig neu schieben.** Eine LATCH-Flanke vor dem Schieben (wie im allgemeinen Ablauf „LATCH low → LATCH high → Takte“) würde diese Daten auf Spulentreiber und Auswahlleitungen übernehmen.
+- X1.10 (CS_ADC) und IRQ haben beim Schaltaktor keine Funktion.
+- MOSI und MISO (GPIO 7 und 4) liegen beim RP2040 an keinem Hardware-UART; die Firmware nutzt dafür zwei PIO-Automaten.
 - Der gültige Ablauf steht oben unter „Ablauf einer Abfrage“.
 
 ## Offene Prüfpunkte vor der Bestellung
 
-1. **HF163F-L16:** Lochbild der 16-A-Ausführung und Belegung der Spulenpins (1/2/3, gemeinsamer Pin) gegen die Hongfa-Zeichnung prüfen. Der Footprint beruht auf dem Raster des HF163F-L.
+1. **HF163F-L16:** Lochbild und Spulenpins gegen die Hongfa-Zeichnung geprüft (22.12.2026).
 2. **Einschaltstrom Mean Well HLG-600** gegen 192 A / 1,2 ms des Relais prüfen; Nullpunktschaltung ist vorgesehen.
 3. ISO7762: Kanalrichtung gegen X1-Belegung, Verfügbarkeit bei LCSC.
-4. BL0942: SDO wird laut Datenblatt nach dem Lesevorgang hochohmig (geklärt, MISO darf geteilt werden). Am Musteraufbau noch den Gleichtaktbereich der Eingänge bestätigen (das Datenblatt nennt nur die Eingangspegel).
-5. Stehende USB-C-Buchse (Footprint ist Platzhalter, liegend).
+4. BL0942: Am Musteraufbau den Gleichtaktbereich der Eingänge bestätigen (das Datenblatt nennt nur die Eingangspegel).
+5. Stehende USB-C-Buchse: siehe Hinweis zur Platinendicke in fertigung.md.
 6. CC6920BSO-30A bei 192-A-Spitzen (Hall-Leiterwiderstand 0,9 mΩ).
 
 ## Aufteilung der Unterseite (Stand der Platzierung)
@@ -151,23 +156,23 @@ Seit 14.12.2026 hat der Schaltaktor keine eigene Front mehr. Er nutzt die Univer
 - X1 lässt sich nur in einer Lage stecken, wenn die Front verschraubt ist; ohne Gehäuse beim Aufstecken auf Pin 1 achten.
 
 **Einschalten und Ausfall**
-- Ohne Front oder ohne Übernahmeimpulse sind die Register hochohmig, die Treiber aus (Pull-down im ULN2003A), die Messchips abgewählt (Pull-ups) und der Messtakt gesperrt.
+- Ohne Front oder ohne Übernahmeimpulse sind die Register hochohmig, die Treiber aus (Pull-down im ULN2003A), die Antwortpuffer der Messchips gesperrt (Pull-ups).
 - Die Firmware schiebt zuerst Nullen in die Kette und gibt dann den ersten Übernahmeimpuls; danach alle < 200 ms einen weiteren.
-- Netz weg, KNX da: Front läuft weiter, die Basis antwortet nicht (MISO bleibt Low) → Anzeige NETZ.
+- Netz weg, KNX da: Front läuft weiter, die Messchips antworten nicht → Lichtpunkt NETZ rot, Messwerte gehen auf 0, die Vorsicherungen gelten als „unbekannt“ (ab Firmware 1.1.1).
 
 **Leistungsbilanz**
 - 12-V-Netzteil 5 W: Logik und Messung brauchen etwa 1,2–1,3 W (davon 12 Hall-Sensoren mit je typ. 20 mA), eine Spule 0,6 W für 75 ms. Die Firmware schaltet deshalb höchstens 4 Spulen gleichzeitig (gestaffelt), nie Setz- und Rücksetzspule eines Relais zusammen.
 - Front aus dem KNX-Bus: RP2040, Isolator und 14 RGB-LEDs. LED-Helligkeit in der Firmware begrenzen (Richtwert ≤ 10 %), sonst reicht der Busstrom nicht.
 
 **X1**
-- Pin 10 heißt in der gemeinsamen Front „CS_ADC“. Beim Schaltaktor gibt er den Takt der Messchips frei (High = Messtakt an); welcher Chip antwortet, bestimmen die NCS-Bits im Register.
+- Pin 10 (in der gemeinsamen Front „CS_ADC“) ist beim Schaltaktor ohne Funktion.
 - Stapelabstand 24 mm: Die Stiftleiste der Basis braucht Stiftenden etwa 19–22 mm über der Platine (lange Ausführung) für eine 8,5 mm hohe Buchse.
 
 **Messung**
-- Nulldurchgang: Nur ZX von Kanal 1 ist verdrahtet. Für alle Kanäle und Phasen bestimmt die Firmware den Nulldurchgang aus dem Kurvenform-Register des jeweiligen Messchips (über SPI, unabhängig von Kanal 1). Eine Dioden-Verknüpfung aller ZX-Ausgänge passt in der jetzigen Kanalzone nicht (siehe CHANGELOG).
+- Nulldurchgang: Die lieferbare 10-polige Ausführung des BL0942 hat keinen eigenen Nulldurchgangs-Ausgang (ZX). Schalten im Nulldurchgang und eine automatische Phasenerkennung sind mit v0.3 der Platine nicht möglich; umgesetzt waren beide nie. Die Phase je Kanal wird in der ETS eingestellt.
 - Hall-Sensor: Stromwerte unter etwa 0,3 A sind wegen des Sensorrauschens nicht verlässlich; die Wirkleistung kleiner Lasten ist ungenau (am Muster nachmessen).
 - Der 100-nF-Kondensator des Hall-Sensors versorgt auch den Messchip (etwa 5 mm Leiterbahn).
 
 **OpenKNX**
 - RP2040 + NanoBCU an UART0 entspricht den üblichen OpenKNX-Geräten; Stack, ETS-Applikation und das Schaltaktor-Modul lassen sich verwenden.
-- Neu zu schreiben ist die Hardware-Schicht: Relais über die 595-Kette (statt GPIO) und BL0942 über SPI mit Chip-Auswahl aus dem Register.
+- Neu zu schreiben ist die Hardware-Schicht: Relais über die 595-Kette (statt GPIO) und BL0942 über UART mit Auswahl aus dem Register (erledigt, `firmware/hw/`).

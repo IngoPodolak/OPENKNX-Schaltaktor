@@ -4,7 +4,7 @@
 
 | Platine | Lagen | Größe | Kupfer | Besonderheiten |
 |---|---|---|---|---|
-| Grundplatine | 4 | 206 × 86 mm, 1,6 mm | außen 2 oz, **innen 2 oz** (Lastbahnen auf In1) | Frässchlitz unter dem Isolator; kleinste Bohrung 0,2 mm; Leiterbahnbreite, -abstand und Restring mindestens 0,2 mm (Grenzwerte von JLCPCB bei 2 oz) |
+| Grundplatine | 4 | 206 × 86 mm, 1,6 mm | außen 2 oz, **innen 2 oz** (Lastbahnen auf In1) | Frässchlitz unter dem Isolator; kleinste Bohrung 0,2 mm; Abstand und Restring mindestens 0,2 mm, Leiterbahnen 0,2 mm, zwei kurze Stücke 0,15 mm (Grenze von JLCPCB bei 2 oz und 4 Lagen: 0,15 mm) |
 | Front | 4 | 101 × 36 mm, 1,6 mm (siehe Hinweis) | 1 oz | Universal-Controllerfront der Familie, nur SELV. Daten nicht hier, sondern in `common/controllerfront/kicad/front/fertigung/` |
 
 Gemeinsame Bestelloptionen:
@@ -32,7 +32,7 @@ Die Fertigungsdaten werden in `fertigung/` erzeugt:
 
 - `*-gerber.zip`: Gerber und Bohrdaten
 - `*-bom.csv`: Comment, Designator, Footprint, LCSC
-- `*-cpl.csv`: Designator, Mid X, Mid Y, Layer, Rotation
+- `*-cpl.csv`: Designator, Mid X, Mid Y, Layer, Rotation. Drehung und Lage kommen aus der Bauteil-Bibliothek von JLCPCB (`common/werkzeuge/cpl_pruefen.py` läuft bei `gen/fab.sh` mit). Beim Bestellen trotzdem **„Confirm Parts Placement“** wählen und die Vorschau ansehen
 
 ## Inbetriebnahme
 

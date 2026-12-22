@@ -58,7 +58,9 @@ Je Kanal: **automatisch**, **L1**, **L2** oder **L3**. Die Phase wird gebraucht 
 
 **Stand „automatisch“:** Die Phasenerkennung ist vorbereitet (Parameter, Konzept unten), aber **noch nicht in der Firmware**. Kanäle mit „automatisch“ zählen in der Leistung je Phase bis dahin nicht mit. Wer die Summen jetzt braucht, stellt die Phase fest ein.
 
-### Konzept für die automatische Erkennung
+### Konzept für die automatische Erkennung (mit Platine v0.3 nicht umsetzbar)
+
+> Seit Platine v0.3 liest die Front die Messchips über UART mit 9600 Baud. Für die Momentanwerte der Spannung ist das zu langsam. Die Phase je Kanal bitte in der ETS einstellen. Der folgende Text beschreibt den früheren Plan.
 
 Jeder Kanal hat einen eigenen Messchip BL0942. Der liefert neben den Effektivwerten auch die **Momentanwerte der Spannung** (Register V_WAVE, ca. 7,8 kHz Abtastrate). Ablauf:
 

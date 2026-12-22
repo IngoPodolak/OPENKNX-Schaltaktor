@@ -1,6 +1,6 @@
 # Firmware und ETS-Applikation
 
-> Stand 15.12.2026: **ETS-Applikation 1.1 und Firmware 1.1.0 liegen vor** (1.1: Treppenlicht in den Schaltkanälen) (Produkt „Schaltaktor SA-12“, Applikation „SA-12-Schaltaktor“): mit Überwachung der Vorsicherung und neu den **Kanalfunktionen** (Rollladen, Jalousie, Raffstore, Markise, Vorhang, Leinwand, Fenster, Thermostat, Drehstrom, Phase; siehe [docs/kanalfunktionen.md](../docs/kanalfunktionen.md)). Die Firmware ist übersetzt (`release/SA-12-Schaltaktor-1.1.1.uf2`),
+> Stand 15.12.2026: **ETS-Applikation 1.1 und Firmware 1.1.1 liegen vor** (1.1: Treppenlicht in den Schaltkanälen) (Produkt „Schaltaktor SA-12“, Applikation „SA-12-Schaltaktor“): mit Überwachung der Vorsicherung und neu den **Kanalfunktionen** (Rollladen, Jalousie, Raffstore, Markise, Vorhang, Leinwand, Fenster, Thermostat, Drehstrom, Phase; siehe [docs/kanalfunktionen.md](../docs/kanalfunktionen.md)). Die Firmware ist übersetzt (`release/SA-12-Schaltaktor-1.1.1.uf2`),
 > die Logik der Hardwareschicht im Rechnertest geprüft. **Auf einem Gerät gelaufen ist sie noch nicht** – es gibt noch keine Platine.
 
 ## Grundlage
@@ -59,12 +59,12 @@ cd build/OAM-SwitchActuator
 pio run -e release_OpenKNX_Schaltaktor12
 ```
 
-**So arbeitet die Hardwareschicht.** Das OpenKNX-Modul `OFM-SwitchActuator` bleibt unverändert und spricht nur „Pins“ an. Die Hardwareschicht stellt sie als virtuelle Pins bereit (`0x0100` …) und setzt sie um:
+**So arbeitet die Hardwareschicht.** Das OpenKNX-Modul `OFM-SwitchActuator` spricht für Relais, Taster und Lichtpunkte nur „Pins“ an. Die Hardwareschicht stellt sie als virtuelle Pins bereit (`0x0100` …) und setzt sie um:
 
 | virtueller Pin | Bedeutung | Umsetzung |
 | --- | --- | --- |
 | `0x0100`–`0x010B`, `0x0110`–`0x011B` | Relais ein / aus, Kanal 1–12 | Impuls 75 ms auf die passende Spule; höchstens 4 Spulen gleichzeitig, nie beide Spulen eines Relais |
-| `0x0120`–`0x012B` | Messchip wählen (low) | Registerbild mit /CS low übernehmen, dann Messtakt freigeben (X1.10 high); danach Register neu schreiben |
+| `0x0120`–`0x012B` | ohne Funktion | die Hardwareschicht fragt die Messchips selbst ab und übergibt fertige Werte an das Modul |
 | `0x0140`–`0x014B` | Lichtpunkt Kanal 1–12 | grün, wenn der Kanal ein ist (Helligkeit 20 von 255) |
 | `0x0150`–`0x015B` | Taster Kanal 1–12 | Tastenkette der Front, alle 5 ms gelesen |
 | `0x0160`–`0x016B` | Vorsicherung Kanal 1–12 ausgelöst | Lichtpunkt rot (vor grün); NETZ-Lichtpunkt orange, solange eine Vorsicherung ausgelöst ist |
@@ -81,6 +81,8 @@ pio run -e release_OpenKNX_Schaltaktor12
 - **Objektnummern:** Jeder Kanal hat seit 0.2 10 statt 9 Objekte. Ab Kanal 2 verschieben sich die Nummern. Ein Gerät mit 0.1 lässt sich in der ETS auf 0.2 aktualisieren; die ETS übernimmt die Gruppenadressen.
 
 **Speicher (ab 0.11):** Die ETS-Daten belegen mit Klimasteuerung und Beschattung rund 39 KB; der KNX-Bereich im Flash ist deshalb 64 KB groß (`KNX_FLASH_OFFSET=0xEC000`, wie beim LED-Dimmer). Nach dem Aufspielen von 0.11 das Gerät einmal komplett aus der ETS programmieren. Sonnenstand für den Beschattungscontroller: Build-Schalter `OPENKNX_SUN_POSITION`.
+
+**Abfrage der Messchips.** Über UART mit 9600 Baud, siehe `docs/hardware.md`. Antwortet ein Chip dreimal in Folge nicht oder stimmt die Prüfsumme nicht, gehen Leistung, Strom und Spannung einmal auf 0 und der Zustand der Vorsicherung wird „unbekannt“. Antwortet gar kein Chip (Grundplatine ohne L/N), leuchtet NETZ rot. Bis Firmware 1.1.0 meldete das Gerät in diesem Fall rund 1200 V und 50 A.
 
 **Messwerte.** Umrechnung nach dem Datenblatt des BL0942 (Vref 1,218 V), eingetragen in `hardware.h`:
 
@@ -99,11 +101,11 @@ Das sind Rechenwerte aus den Nennwerten der Bauteile (Spannungsteiler 1 %, Hall-
 
 - Vorzeichen der Leistung (`OPENKNX_SWA_BL0942_INVERT_DIRECTION`): Bezug muss positive Leistung ergeben.
 - HAND-Taster und HAND-Lichtpunkt haben keine Funktion (das Modul kennt keinen Handbetrieb); die Kanaltaster schalten direkt.
-- Schalten im Nulldurchgang (IRQ an GPIO 22) ist nicht umgesetzt.
+- Schalten im Nulldurchgang ist mit Platine v0.3 nicht möglich (kein ZX-Ausgang).
 - 1-Wire-Fühler der Basis (DS2484 der Front) wird nicht gelesen.
 - Unter Windows mit PlatformIO-Registry braucht der Bau nichts weiter. Ohne Zugriff auf die Registry die Bibliotheken FastCRC, TimerInterrupt_Generic, Regexp und ANSI (0.2.1) von GitHub nach `build/OAM-SwitchActuator/lib/` legen.
 
 ## Offen
 
 - Erprobung der Firmware am ersten Gerät (siehe „Noch nicht enthalten / am Muster zu prüfen“).
-- Kanalfunktionen (ab 0.3) am Muster erproben: Endlagen-Erkennung mit echten Rohrmotoren, Jalousie-Abgleich, Thermostat. Automatische Phasenerkennung programmieren (Konzept in `docs/kanalfunktionen.md`).
+- Kanalfunktionen (ab 0.3) am Muster erproben: Endlagen-Erkennung mit echten Rohrmotoren, Jalousie-Abgleich, Thermostat. 

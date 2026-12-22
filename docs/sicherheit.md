@@ -28,21 +28,21 @@ In den Innenlagen halten alle Kleinspannungsleiter 3,2 mm Abstand zu den 230-V-B
 
 - Nur gekapseltes Modul **HLK-5M12**. Kein Kondensatornetzteil, kein trafoloser Buck.
 - Davor:
-  - Feinsicherung **T 1 A** (Littelfuse 443, SMD 2410),
+  - Feinsicherung **T 1 A** 250 V (JFC2410-1100TS, SMD 2410),
   - Einschalt-NTC 10 Ω,
   - Varistor **S07K275**.
 - Der Durchschleifpfad L/N (16 A) läuft an der Feinsicherung vorbei.
 
 ## Spannungsmessung
 
-- Teiler je Kanal: **4 × 560 kΩ (1206) in Reihe** + 6,19 kΩ, 10 nF.
+- Teiler je Kanal: **4 × 560 kΩ (1206, 200 V je Widerstand) in Reihe** + 511 Ω, 33 nF.
 - Jeder 1206-Widerstand sieht höchstens etwa 100 V.
 - Querstrom etwa 0,1 mA. Bei 12 Kanälen an einem FI ergibt das 1,2 mA. Das liegt weit unter der Auslöseschwelle eines 30-mA-FI.
 
 ## Relais
 
 - Hongfa HF163F-L16, bistabil, AgSnO2, 16 A (max. 20 A), 192 A / 1,2 ms, 5 kV Spule ↔ Kontakt.
-- Nullpunktschaltung reduziert die Kontaktbelastung zusätzlich.
+- Geschaltet wird ohne Bezug zum Nulldurchgang; ausgelegt ist das Relais dafür (192 A Einschaltspitze).
 
 ## Prüfung vor dem ersten Einbau
 
