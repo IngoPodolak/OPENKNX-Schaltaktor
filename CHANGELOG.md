@@ -1,5 +1,14 @@
 # Änderungen
 
+## 2026-12-22 (Firmware 1.1.3, Isolationsabstand, zweite Prüfung)
+- **Schwerer Fehler behoben (seit 0.9):** `measureOnly()` rief sich selbst auf. Das Gerät hätte sich aufgehängt, sobald ein Kanal in der ETS eine Schaltfunktion hat.
+- **Objekte „Sperre“ und „Fahrzeit messen“ der Antriebe wirken wieder.** Der Code dazu war mit 0.11 versehentlich entfallen.
+- **Gespeicherte Werte** (Lage der Antriebe, Betriebsstunden, Schaltspiele) wurden nach einem Busspannungsausfall falsch zurückgelesen; behoben.
+- Konsolenbefehl `sax` griff bei „nur messen“ ins Leere; behoben. Einstellung „Phasen automatisch erkennen“ wird beachtet.
+- **Neu: Überlast- und Temperaturschutz** mit Warnung und Lastabwurf. War dokumentiert, aber nicht umgesetzt.
+- **Platine:** Pads des Isolators U3 gekürzt, Masseflächen zurückgenommen: überall mindestens 8 mm zwischen KNX und Netz (vorher 7,25 mm an den Pads).
+- Neuer Probelauf aller Kanalfunktionen (`firmware/test/test_sax.cpp`). ETS-Applikation unverändert 1.1. Beschriftung der Front: „gesamt 120 A“.
+
 ## 2026-12-22 (Grundplatine v0.3, Firmware 1.1.2, Gehäuse)
 - **Messchip BL0942 im lieferbaren Gehäuse SSOP-10** (TSSOP-14 ohne Bestand). Diese Bauform hat keinen Chip-Select. Abfrage deshalb über UART, je Kanal ein Puffer 74LVC1G125 (U51–U62) und ein Pull-up (R111–R122). U18 entfällt.
 - **Automatische Phasenerkennung und Schalten im Nulldurchgang (Firmware 1.1.2):** Phasenlage aus Momentanwerten der Messchips, Zeitbezug über CF1 des Messchips von Kanal 1 (neue Leiterbahn U19 Pin 6 → IRQ_M). „Leistung je Phase“ zählt jetzt auch Kanäle auf „automatisch“. Drehfeldprüfung im Protokoll. Schalten im Nulldurchgang ist aus, bis die Ansprechzeiten der Relais eingemessen sind (`sa12 zeit`). Am Rechner geprüft, nicht am Gerät.

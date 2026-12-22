@@ -1,7 +1,11 @@
 #include "SaxModule.h"
 #include "Sa12Mains.h"
 
-int8_t sa12PhaseClass(uint8_t ch); // Hardwareschicht (Sa12Hardware.cpp)
+// Hardwareschicht (Sa12Hardware.cpp)
+int8_t sa12PhaseClass(uint8_t ch);
+float sa12Ampere(uint8_t ch);
+float sa12Temperature();
+void sa12Warn(bool on);
 #include <math.h>
 
 SaxModule openknxSaxModule;
@@ -77,7 +81,7 @@ void SaxModule::loadConfig()
 
 bool SaxModule::measureOnly(uint8_t ch)
 {
-    return measureOnly(ch) || ((_func[ch] == SAX_SWITCH || _func[ch] == SAX_THREE) && PBITS(MeasureOnly, ch));
+    return _func[ch] == SAX_MEASURE || ((_func[ch] == SAX_SWITCH || _func[ch] == SAX_THREE) && PBITS(MeasureOnly, ch));
 }
 
 bool SaxModule::external(uint8_t ch)
@@ -108,6 +112,7 @@ bool SaxModule::needsMeasure(uint8_t ch)
 void SaxModule::drive(uint8_t ch, bool on)
 {
     SwitchActuatorChannel *c = swa(ch);
+    if (_guard.isShed(ch)) on = false;
     if (c && c->isRelayActive() != on)
         c->driveRelay(on);
 }
@@ -209,6 +214,12 @@ void SaxModule::loop(bool configured)
         for (uint8_t ch = 0; ch < CH; ch++)
             if (isSwitchLike(ch) || _func[ch] == SAX_MEASURE)
                 extLoop(ch, dt > 1000 ? 250 : dt);
+    }
+
+    if (delayCheck(_guardTimer, 1000))
+    {
+        _guardTimer = millis();
+        guardLoop();
     }
 
     if (delayCheck(_keyTimer, 20))
@@ -727,6 +738,26 @@ void SaxModule::processBlindKo(uint8_t h, uint8_t idx, GroupObject &k)
             b.learnStep = 0;
             userPosition(h, -1, (float)k.value(DPT_Scaling));
             break;
+        case K_LOCK:
+        {
+            const bool l = k.value(DPT_Enable);
+            if (l == b.lock)
+                break;
+            b.lock = l;
+            if (l)
+                blindAction(h, PBITS(LockAction, h));
+            break;
+        }
+        case K_LEARN:
+            if ((bool)k.value(DPT_Trigger) && !blindBlocked(h) && PBITS(RuntimeMode, h))
+            {
+                logInfoP("Antrieb %u/%u: Lernfahrt", h + 1, h + 2);
+                b.pendingPos = -1;
+                b.slatAfter = -1;
+                b.learnStep = 1;
+                blindCommand(h, -1, 0, true);
+            }
+            break;
         default:
             break;
     }
@@ -788,6 +819,38 @@ void SaxModule::processThermoKo(uint8_t ch, uint8_t idx, GroupObject &k) {}
 
 // =====================================================================================================
 // Drehstrom: L2 und L3 schalten mit dem Leitkanal (L1); Überwachung der drei Außenleiter
+// Überlast und Übertemperatur des Geräts: Kanäle mit dem größten Strom nacheinander abwerfen (siehe Sa12Guard.h).
+// Antriebe bleiben außen vor. Drehstrom-Gruppen werden immer als Ganzes abgeworfen.
+void SaxModule::guardLoop()
+{
+    float amp[CH];
+    uint16_t may = 0;
+    for (uint8_t ch = 0; ch < CH; ch++)
+    {
+        amp[ch] = sa12Ampere(ch);
+        const uint8_t f = _func[ch];
+        if (f != SAX_SHUTTER && f != SAX_BLIND && f != SAX_DOWN && !_guard.isShed(ch)) may |= 1u << ch;
+    }
+    const uint16_t before = _guard.shed;
+    const int8_t hit = _guard.step(millis(), amp, may, sa12Temperature());
+    sa12Warn(_guard.warning || _guard.shed);
+    if (hit >= 0)
+    {
+        const uint8_t h = _head[hit];
+        if (_func[h] == SAX_THREE) _guard.shed |= 7u << h;
+        logErrorP("%s: Kanal %u abgeworfen (Summe %.0f A, Gerät %.0f Grad)", _guard.overTemp ? "Übertemperatur" : "Überlast", h + 1, _guard.sum, sa12Temperature());
+    }
+    else if (before && !_guard.shed)
+    {
+        logInfoP("Lastabwurf aufgehoben");
+        for (uint8_t ch = 0; ch < CH; ch++)
+            if ((before & (1u << ch)) && measureOnly(ch)) drive(ch, true); // "nur messen": Relais gehört dauerhaft ein
+    }
+    for (uint8_t ch = 0; ch < CH; ch++)
+        if (_guard.isShed(ch) && swa(ch) && swa(ch)->contactClosed())
+            swa(ch)->openContact();
+}
+
 void SaxModule::followLoop()
 {
     for (uint8_t ch = 0; ch < CH; ch++)
@@ -841,7 +904,7 @@ void SaxModule::detectPhases()
     uint8_t fixed[CH], now[CH];
     for (uint8_t ch = 0; ch < CH; ch++)
     {
-        cls[ch] = sa12PhaseClass(ch);
+        cls[ch] = ParamSAX_PhaseAuto ? sa12PhaseClass(ch) : -1;
         fixed[ch] = PBITS(Phase, ch);
     }
     Sa12::assignPhases(cls, fixed, CH, _phaseShift, now);
@@ -940,6 +1003,8 @@ bool SaxModule::filterSwitch(uint8_t ch, bool &value)
         return true;
     Extra &e = _ext[ch];
     e.bus = value;
+    if (_guard.isShed(ch))
+        return false; // Lastabwurf: bis zur Freigabe keine Schaltbefehle
     if (e.forced)
         return false; // Zwangsführung hat Vorrang, Wert wird für "nachgeführt" gemerkt
     const uint8_t mode = PBITS(LinkMode, ch);
@@ -1033,7 +1098,7 @@ void SaxModule::extLoop(uint8_t ch, uint32_t dt)
     const bool relay = s->isRelayActive();
 
     // Zwangsführung gegen Sperr- und Zeitfunktionen des Schaltkanals durchsetzen
-    if (e.forced && relay != (e.forced == 1))
+    if (e.forced && !_guard.isShed(ch) && relay != (e.forced == 1))
         s->switchDirect(e.forced == 1);
 
     // Betriebsstunden und Schaltspiele
@@ -1084,7 +1149,7 @@ void SaxModule::extLoop(uint8_t ch, uint32_t dt)
         if (e.restartAt && millis() - e.restartAt >= (uint32_t)PWORD(RestartTime, ch) * 1000)
         {
             e.restartAt = 0;
-            if (!relay && !e.forced && !s->isLocked())
+            if (!relay && !e.forced && !s->isLocked() && !_guard.isShed(ch))
             {
                 logInfoP("Kanal %u: wieder eingeschaltet", ch + 1);
                 s->applySwitch(true);
@@ -1187,8 +1252,9 @@ void SaxModule::readFlash(const uint8_t *data, const uint16_t size)
     for (uint8_t h = 0; h < CH; h++)
     {
         Blind &b = _blind[h];
-        b.pos = constrain(openknx.flash.readByte(), 0, 100);
-        b.slat = constrain(openknx.flash.readByte(), 0, 100);
+        const uint8_t pos = openknx.flash.readByte(), slat = openknx.flash.readByte(); // constrain ist ein Makro: nicht darin lesen
+        b.pos = min<uint8_t>(pos, 100);
+        b.slat = min<uint8_t>(slat, 100);
         b.known = openknx.flash.readByte() == 1;
         b.learnedUp = openknx.flash.readWord() / 10.0f;
         b.learnedDown = openknx.flash.readWord() / 10.0f;
@@ -1221,7 +1287,8 @@ bool SaxModule::processCommand(const std::string cmd, bool diagnoseKo)
 {
     if (cmd != "sax")
         return false;
-    static const char *names[] = {"Schalten", "Thermostat", "Drehstrom L1", "Rollladen", "Jalousie", "Ab", "Drehstrom L2", "nicht benutzt", "Drehstrom L3"};
+    logInfoP("Summenstrom %.1f A, abgeworfene Kanäle 0x%03X%s", _guard.sum, _guard.shed, _guard.warning ? ", Warnung" : "");
+    static const char *names[] = {"Schalten", "Thermostat", "Drehstrom L1", "Rollladen", "Jalousie", "Ab", "Drehstrom L2", "nicht benutzt", "Drehstrom L3", "nur messen"};
     for (uint8_t ch = 0; ch < CH; ch++)
     {
         const uint8_t f = _func[ch];

@@ -1,6 +1,6 @@
 # Firmware und ETS-Applikation
 
-> Stand 15.12.2026: **ETS-Applikation 1.1 und Firmware 1.1.2 liegen vor** (1.1: Treppenlicht in den Schaltkanälen) (Produkt „Schaltaktor SA-12“, Applikation „SA-12-Schaltaktor“): mit Überwachung der Vorsicherung und neu den **Kanalfunktionen** (Rollladen, Jalousie, Raffstore, Markise, Vorhang, Leinwand, Fenster, Thermostat, Drehstrom, Phase; siehe [docs/kanalfunktionen.md](../docs/kanalfunktionen.md)). Die Firmware ist übersetzt (`release/SA-12-Schaltaktor-1.1.2.uf2`),
+> Stand 15.12.2026: **ETS-Applikation 1.1 und Firmware 1.1.3 liegen vor** (1.1: Treppenlicht in den Schaltkanälen) (Produkt „Schaltaktor SA-12“, Applikation „SA-12-Schaltaktor“): mit Überwachung der Vorsicherung und neu den **Kanalfunktionen** (Rollladen, Jalousie, Raffstore, Markise, Vorhang, Leinwand, Fenster, Thermostat, Drehstrom, Phase; siehe [docs/kanalfunktionen.md](../docs/kanalfunktionen.md)). Die Firmware ist übersetzt (`release/SA-12-Schaltaktor-1.1.3.uf2`),
 > die Logik der Hardwareschicht im Rechnertest geprüft. **Auf einem Gerät gelaufen ist sie noch nicht** – es gibt noch keine Platine.
 
 ## Grundlage
@@ -28,9 +28,10 @@ OpenKNX [`OAM-SwitchActuator`](https://github.com/OpenKNX/OAM-SwitchActuator) mi
 | `patches/OAM-SwitchActuator.patch` | Platine `BOARD_OPENKNX_SCHALTAKTOR12` (Pins, Umrechnung der Messwerte), Build-Umgebung, Hardwaremodul in `main.cpp` |
 | `hw/Sa12Mains.h` | Rechenlogik für Phasenlage, Netzuhr und Schaltzeitpunkt |
 | `test/test_sa12logic.cpp`, `test_sa12mains.cpp` | Rechnertests der Registerbelegung, Spulenimpulse und Tastenkette bzw. der Phasenrechnung |
+| `test/test_sax.cpp` (mit `test/mock_sax/`, `test/param_abbild.py`) | Probelauf aller Kanalfunktionen: echter Code von SaxModule und OFM-SwitchActuator mit den Standardwerten der ETS-Applikation, nachgebildeten Relais, Lasten und Antrieben, dazu Zufallsbedienung |
 | `test/test_sa12hardware.cpp` (mit `test/mock/`) | Probelauf der echten Hardwareschicht an einer nachgebildeten Grundplatine (Messchips, Relais, Drehstromnetz) |
-| `release/SA-12-Schaltaktor-1.1.2.zip` | Release-Paket im OpenKNX-Format: Firmware, ETS-Daten (`Schaltaktor12.xml` + baggages), `Build-knxprod.ps1`, Liesmich |
-| `release/SA-12-Schaltaktor-1.1.2.uf2` | dieselbe Firmware einzeln |
+| `release/SA-12-Schaltaktor-1.1.3.zip` | Release-Paket im OpenKNX-Format: Firmware, ETS-Daten (`Schaltaktor12.xml` + baggages), `Build-knxprod.ps1`, Liesmich |
+| `release/SA-12-Schaltaktor-1.1.3.uf2` | dieselbe Firmware einzeln |
 | `setup.sh` | holt OAM-SwitchActuator in genau dem Stand und legt die Applikation hinein |
 
 ## Kennung
@@ -46,11 +47,11 @@ Vor einer Veröffentlichung als OpenKNX-Gerät die Kennung mit dem OpenKNX-Proje
 
 ## knxprod erzeugen
 
-Auf einem Windows-PC mit ETS und den [OpenKNX-Tools](https://github.com/OpenKNX/OpenKNXproducer/releases): `release/SA-12-Schaltaktor-1.1.2.zip` entpacken, im Ordner `ETS-Applikation` das Skript `Build-knxprod.ps1` ausführen, `Schaltaktor12.knxprod` in die ETS importieren. Das Paket entsteht mit `common/werkzeuge/release_paket.py` (gleicher Aufbau bei allen Geräten der Familie).
+Auf einem Windows-PC mit ETS und den [OpenKNX-Tools](https://github.com/OpenKNX/OpenKNXproducer/releases): `release/SA-12-Schaltaktor-1.1.3.zip` entpacken, im Ordner `ETS-Applikation` das Skript `Build-knxprod.ps1` ausführen, `Schaltaktor12.knxprod` in die ETS importieren. Das Paket entsteht mit `common/werkzeuge/release_paket.py` (gleicher Aufbau bei allen Geräten der Familie).
 
 ## Firmware
 
-**Aufspielen:** BOOT-Taster der Front gedrückt halten, USB-C anstecken, `release/SA-12-Schaltaktor-1.1.2.uf2` auf das Laufwerk `RPI-RP2` kopieren. Danach in der ETS die Applikation programmieren.
+**Aufspielen:** BOOT-Taster der Front gedrückt halten, USB-C anstecken, `release/SA-12-Schaltaktor-1.1.3.uf2` auf das Laufwerk `RPI-RP2` kopieren. Danach in der ETS die Applikation programmieren.
 
 **Selbst bauen** (PlatformIO, Git):
 
@@ -93,7 +94,13 @@ Tests ausführen (im Ordner `firmware`):
 ```
 g++ -std=c++17 -Ihw test/test_sa12mains.cpp -o t && ./t
 g++ -std=c++17 -Itest/mock -Ihw test/test_sa12hardware.cpp hw/Sa12Hardware.cpp -o t && ./t
+# Kanalfunktionen: zuerst Schaltaktor12.xml aus dem Release-Paket (Ordner data) nehmen
+python3 test/param_abbild.py Schaltaktor12.xml param.bin
+S=build/OFM-SwitchActuator/src
+g++ -std=c++17 -w -DBOARD_OPENKNX_SCHALTAKTOR12 -Itest/mock_sax -Iapp -Ihw -I$S -Ibuild/OAM-SwitchActuator/include test/test_sax.cpp app/SaxModule.cpp $S/SwitchActuator*.cpp -o t && ./t param.bin
 ```
+
+**Überlast- und Temperaturschutz (ab 1.1.3).** Siehe [docs/sicherheit.md](../docs/sicherheit.md#erwärmung-und-summenstrom). Der DS18B20 der Grundplatine wird alle 10 s gelesen (`hw/Sa12Temp.h`).
 
 **Messwerte.** Umrechnung nach dem Datenblatt des BL0942 (Vref 1,218 V), eingetragen in `hardware.h`:
 
@@ -113,7 +120,7 @@ Das sind Rechenwerte aus den Nennwerten der Bauteile (Spannungsteiler 1 %, Hall-
 - Vorzeichen der Leistung (`OPENKNX_SWA_BL0942_INVERT_DIRECTION`): Bezug muss positive Leistung ergeben.
 - HAND-Taster und HAND-Lichtpunkt haben keine Funktion (das Modul kennt keinen Handbetrieb); die Kanaltaster schalten direkt.
 - Schalten im Nulldurchgang: Ansprechzeiten der Relais einmessen (`sa12 zeit`), vorher schaltet das Gerät ohne Bezug zum Netz.
-- 1-Wire-Fühler der Basis (DS2484 der Front) wird nicht gelesen.
+- Grenzwerte des Überlast- und Temperaturschutzes im Wärmetest bestätigen. Ein Alarmobjekt dafür fehlt noch (käme mit der nächsten ETS-Applikation).
 - Unter Windows mit PlatformIO-Registry braucht der Bau nichts weiter. Ohne Zugriff auf die Registry die Bibliotheken FastCRC, TimerInterrupt_Generic, Regexp und ANSI (0.2.1) von GitHub nach `build/OAM-SwitchActuator/lib/` legen.
 
 ## Offen

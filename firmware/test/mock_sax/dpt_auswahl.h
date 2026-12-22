@@ -1,0 +1,16 @@
+#pragma once
+// aus knx/dpt.h übernommene Kennungen
+#define DPT_Alarm Dpt(1, 5)
+#define DPT_Bool Dpt(1, 2)
+#define DPT_Reset Dpt(1, 15)
+#define DPT_Scaling Dpt(5, 1)
+#define DPT_Step Dpt(1, 7)
+#define DPT_Switch Dpt(1, 1)
+#define DPT_TimePeriodHrs Dpt(7, 7)
+#define DPT_Trigger Dpt(1, 17)
+#define DPT_UpDown Dpt(1, 8)
+#define DPT_Value_4_Ucount Dpt(12, 1)
+#define DPT_Value_Electric_Current Dpt(14, 19)
+#define DPT_Value_Electric_Potential Dpt(14, 27)
+#define DPT_Value_Power Dpt(14, 56)
+#define DPT_Enable Dpt(1, 3)

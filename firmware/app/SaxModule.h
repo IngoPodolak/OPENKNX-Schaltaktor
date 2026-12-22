@@ -6,6 +6,7 @@
 // über swaExternalControl() sperrt es dort Bus-Telegramme, Zeitfunktionen und Fronttaste des Schaltkanals.
 #include "OpenKNX.h"
 #include "SwitchActuatorModule.h"
+#include "Sa12Guard.h"
 #include "knxprod.h"
 
 enum SaxFunction : uint8_t
@@ -157,6 +158,9 @@ class SaxModule : public OpenKNX::Module
     int8_t _phaseShift = -1;
     int8_t _rotation[CH];         // Drehstrom: 1 Rechtsfeld, 2 Linksfeld, 0 gleiche Phase, -1 unbekannt
     uint32_t _phaseTimer = 0;
+    Sa12::Guard _guard;           // Lastabwurf bei Überlast oder Übertemperatur
+    uint32_t _guardTimer = 0;
+    void guardLoop();
     void detectPhases();
     uint32_t _thermoTimer = 0;
     float _dsSent[CH][11];        // Drehstrom-Messwerte: zuletzt gesendet

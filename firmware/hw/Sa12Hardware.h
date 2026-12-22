@@ -11,6 +11,7 @@
 #include "OpenKNX.h"
 #include "Sa12Logic.h"
 #include "Sa12Mains.h"
+#include "Sa12Temp.h"
 
 // Anschlüsse des RP2040 auf der Universal-Controllerfront (common/controllerfront)
 #define SA12_PIN_MISO 4
@@ -83,6 +84,10 @@ class Sa12Driver : public OpenKNX::GPIO::Base
     void operateTime(uint8_t ch, uint16_t on, uint16_t off) { _tSet[ch] = on; _tReset[ch] = off; }
     void hurry(bool on) { _hurry = on; } // Busspannungsausfall: nicht auf den Nulldurchgang warten
 
+    float ampereOf(uint8_t ch) const { return live(ch) ? ampere(ch) : 0; }
+    float temperature() const { return _temp.value(); }  // °C, NAN = kein Fühler
+    void warn(bool on) { if (on != _warn) { _warn = on; _ledDirty = true; } } // Überlast/Übertemperatur: NETZ orange
+
     void onFire(); // aus dem Zeitgeber-Interrupt
     void onCf1();  // aus dem Pin-Interrupt
 
@@ -148,7 +153,8 @@ class Sa12Driver : public OpenKNX::GPIO::Base
     bool _cf1Seen = false;
     uint32_t _cf1Ms = 0;
     uint16_t _tSet[SA12_CHANNELS] = {}, _tReset[SA12_CHANNELS] = {};
-    bool _hurry = false;
+    bool _hurry = false, _warn = false;
+    Sa12Temp _temp;
     bool _armed = false;
     volatile bool _fired = false;
     uint32_t _fireAt = 0;

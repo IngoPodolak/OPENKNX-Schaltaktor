@@ -1,5 +1,5 @@
 diff --git a/src/SwitchActuatorChannel.cpp b/src/SwitchActuatorChannel.cpp
-index cb86fca..20c5433 100644
+index cb86fca..9939b08 100644
 --- a/src/SwitchActuatorChannel.cpp
 +++ b/src/SwitchActuatorChannel.cpp
 @@ -1,6 +1,13 @@
@@ -330,7 +330,7 @@ index cb86fca..20c5433 100644
  }
  
  float SwitchActuatorChannel::getPower()
-@@ -570,9 +750,50 @@ void SwitchActuatorChannel::relaisOff()
+@@ -570,9 +750,64 @@ void SwitchActuatorChannel::relaisOff()
  
  bool SwitchActuatorChannel::isRelayActive()
  {
@@ -361,6 +361,20 @@ index cb86fca..20c5433 100644
 +    doSwitchInternal(active, true);
 +}
 +
++bool SwitchActuatorChannel::contactClosed()
++{
++    if (swaExternalControl(_channelIndex)) return _externalState;
++    return isRelayActive() != (bool)ParamSWA_ChOperationMode;
++}
++
++void SwitchActuatorChannel::openContact()
++{
++    if (swaExternalControl(_channelIndex))
++        driveRelay(false);
++    else
++        switchDirect(ParamSWA_ChOperationMode);
++}
++
 +// Relais direkt schalten (nur für Kanäle, die ein anderes Modul steuert): erst beide Spulen aus,
 +// dann ein Impuls auf Setzen oder Rücksetzen. Ohne Zeitfunktionen, Sperre, Szenen und Status-KO.
 +void SwitchActuatorChannel::driveRelay(bool on)
@@ -382,7 +396,7 @@ index cb86fca..20c5433 100644
  {
      if (ParamSWA_ChBehaviorPowerLoss > 0)
 diff --git a/src/SwitchActuatorChannel.h b/src/SwitchActuatorChannel.h
-index c36b6c8..87d7fd0 100644
+index c36b6c8..8d4be1e 100644
 --- a/src/SwitchActuatorChannel.h
 +++ b/src/SwitchActuatorChannel.h
 @@ -10,6 +10,16 @@
@@ -443,7 +457,7 @@ index c36b6c8..87d7fd0 100644
      void dataReceivedBl0942(bl0942::SensorData &data);
      void setChannelSelectorBl0942(bool active);
      void initBl0942();
-@@ -57,11 +84,18 @@ class SwitchActuatorChannel : public OpenKNX::Channel
+@@ -57,11 +84,20 @@ class SwitchActuatorChannel : public OpenKNX::Channel
  
      void doSwitch(bool active, bool syncSwitch = true);
      bool isRelayActive();
@@ -451,6 +465,8 @@ index c36b6c8..87d7fd0 100644
 +    void applySwitch(bool active);  // wie Objekt Schalten, ohne swaSwitchFilter
 +    void switchDirect(bool active); // sofort, ohne Sperre und Zeitfunktionen
 +    bool isLocked();                // Sperre aktiv
++    bool contactClosed();           // Kontakt geschlossen (berücksichtigt die Betriebsart Öffner)
++    void openContact();             // Lastabwurf: Kontakt sofort öffnen, ohne Sperre und Zeitfunktionen
      void savePower();
      bool restorePower();
  

@@ -62,7 +62,7 @@ In den Innenlagen halten alle Kleinspannungsleiter 3,2 mm Abstand zu den 230-V-B
 
 - Je Kanal fallen bei 20 A etwa 2–2,5 W Verlust an.
 - Summenstrom-Startwert 120 A je Gerät. Den Endwert im Wärmetest bestätigen.
-- Ein Temperatursensor auf der Leistungsplatine löst Warnung und Lastabwurf aus.
+- Überlast- und Temperaturschutz in der Firmware: siehe „Erwärmung und Summenstrom“.
 
 ## Grenzen
 
@@ -76,7 +76,16 @@ Die N-bezogene Fläche auf In1 ist unter allen Lastbahnen (zuzüglich 1 mm) ausg
 
 ## Erwärmung und Summenstrom
 
-Lastbahnen 4 mm, 2 oz, verzinnt: bei 16 A Dauerstrom überschlägig 35–40 K Erwärmung. Die Firmware begrenzt deshalb den Summenstrom des Geräts (Vorschlag 100 A) und meldet Überschreitung; die Gerätetemperatur misst der DS18B20.
+Lastbahnen 4 mm, 2 oz, verzinnt: bei 16 A Dauerstrom überschlägig 35–40 K Erwärmung.
+
+**Schutzfunktion (ab Firmware 1.1.3, `firmware/hw/Sa12Guard.h`):**
+
+| | Warnung (NETZ orange) | Lastabwurf |
+|---|---|---|
+| Summenstrom aller Kanäle | über 100 A | über 120 A, länger als 60 s |
+| Temperatur (DS18B20 auf der Grundplatine) | über 65 °C | über 75 °C, länger als 10 s |
+
+Abgeworfen wird jeweils der Kanal mit dem größten Strom, eine Drehstrom-Gruppe als Ganzes, dann alle 30 s der nächste, bis die Werte passen. Antriebe bleiben ausgenommen. Abgeworfene Kanäle nehmen keine Schaltbefehle an, bis 10 min lang alles unter den Warnschwellen liegt; danach wieder einschalten (Zwangsführung, Heizen/Kühlen und „nur messen“ übernehmen von selbst). Verbraucher, die nicht ausfallen dürfen, bei der Auslegung berücksichtigen. Die Grenzwerte sind Startwerte und im Wärmetest zu bestätigen. Bis Firmware 1.1.2 stand der Schutz nur in den Unterlagen.
 
 ## Lastbahnen auf der Innenlage (Stand 12.12.2026)
 

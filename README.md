@@ -86,7 +86,7 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 |---|---|
 | Produkt in der ETS | **Schaltaktor SA-12** |
 | Applikation | **SA-12-Schaltaktor**, Version 1.1 |
-| Download | [`SA-12-Schaltaktor-1.1.2.zip`](firmware/release/SA-12-Schaltaktor-1.1.2.zip) (Firmware + ETS-Daten im OpenKNX-Format) · [`SA-12-Schaltaktor-1.1.2.uf2`](firmware/release/SA-12-Schaltaktor-1.1.2.uf2) (nur Firmware) |
+| Download | [`SA-12-Schaltaktor-1.1.3.zip`](firmware/release/SA-12-Schaltaktor-1.1.3.zip) (Firmware + ETS-Daten im OpenKNX-Format) · [`SA-12-Schaltaktor-1.1.3.uf2`](firmware/release/SA-12-Schaltaktor-1.1.3.uf2) (nur Firmware) |
 | Grundlage | OpenKNX **OAM-SwitchActuator** mit OFM-SwitchActuator, dazu OFM-ClimateControl, OFM-ShutterControllerModule, Logikmodul, Funktionsblöcke und das eigene Modul Kanalfunktionen |
 | Objekte | „Art Nummer: Name Objekt“, z. B. „Rollladen 3: Küche Position Höhe“ · Kanal n = n00–n99, Tabelle in [docs/kanalfunktionen.md](docs/kanalfunktionen.md#objektnummern-ab-015) |
 
@@ -127,8 +127,8 @@ lib/          Symbole und Footprints des Projekts
 
 | Gerät | Kurzbeschreibung | Breite | Repository |
 |---|---|---|---|
-| **Schaltaktor SA-12** | 12 × 16 A, Leistungsmessung je Kanal, Antriebe, Drehstrom | 12 TE | dieses Repository |
-| LED-Dimmer DIM-12 | 12 × 10 A, 12–24 V CV, Strom- und Leistungsmessung, HCL | 6 TE | [OPENKNX-Dimmer](../../../OPENKNX-Dimmer) |
+| **Schaltaktor SA-12** | 12 × 16 A (gesamt 120 A), Leistungsmessung je Kanal, Antriebe, Drehstrom | 12 TE | dieses Repository |
+| LED-Dimmer DIM-12 | 12 × 10 A (gesamt 40 A), 12–24 V CV, Strom- und Leistungsmessung, HCL | 6 TE | [OPENKNX-Dimmer](../../../OPENKNX-Dimmer) |
 | Heizungsaktor HZA-12 | 12 × Triac 24/230 V AC, Raumregelung, 1-Wire, Abgleich | 6 TE | [OPENKNX-Heizungsaktor](../../../OPENKNX-Heizungsaktor) |
 
 ## Vorbild und Dank

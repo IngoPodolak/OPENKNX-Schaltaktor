@@ -5,10 +5,11 @@
 #include "hardware/dma.h"
 #include "pico/time.h"
 #include <SPI.h>
+#include <Wire.h>
 #include <cassert>
 #include <random>
 #include <vector>
-FakeOpenknx openknx; FakeSpi SPI; static FakePio fp; PIO pio1 = &fp;
+FakeOpenknx openknx; WireMock Wire; FakeSpi SPI; static FakePio fp; PIO pio1 = &fp;
 int8_t sa12PhaseClass(uint8_t);
 int8_t swaReadMeasure(uint8_t, bl0942::SensorData &);
 static std::mt19937 rng(7);
@@ -98,6 +99,7 @@ int main() {
   openknxSa12HardwareModule.processCommand("sa12 netz", false);
   for (int c = 0; c < 12; c++) assert(sa12PhaseClass(c) == c % 3);
   bl0942::SensorData d; assert(swaReadMeasure(3, d) == 1 && fabs(d.voltage - 230) < 1 && fabs(d.current - 2 * (3 % 4 ? 1 : 0)) < 0.01);
+  assert(fabs(sa12Driver.temperature() - 30) < 0.1); Wire.celsius = -7.5; run(12); assert(fabs(sa12Driver.temperature() + 7.5) < 0.1); Wire.sensor = false; run(45); assert(std::isnan(sa12Driver.temperature())); Wire.sensor = true; Wire.celsius = 71; run(15); assert(fabs(sa12Driver.temperature() - 71) < 0.1); // Gerätetemperatur
   check("nicht eingemessen", false, false);
   char b[64]; for (int c = 0; c < 12; c++) { snprintf(b, 64, "sa12 zeit %d %.1f %.1f", c + 1, w.opSet[c] / 1000, w.opReset[c] / 1000); openknxSa12HardwareModule.processCommand(b, false); }
   assert(openknx.flash.saves == 12); openknxSa12HardwareModule.processCommand("sa12 zeit 13 1 1", false); openknxSa12HardwareModule.processCommand("sa12 zeit x", false); assert(openknx.flash.saves == 12);

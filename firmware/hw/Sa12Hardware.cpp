@@ -160,7 +160,7 @@ void Sa12Driver::showLeds()
         uint32_t grb = 0;
         if (i == 0)
             grb = !_aliveShown ? (uint32_t)L << 8                            // NETZ: rot, solange kein Messchip antwortet (Basis ohne L/N)
-                  : _fuse ? ((uint32_t)(L / 2) << 16 | (uint32_t)L << 8)   //       orange, wenn eine Vorsicherung ausgelöst hat
+                  : _fuse || _warn ? ((uint32_t)(L / 2) << 16 | (uint32_t)L << 8)   //       orange, bei ausgelöster Vorsicherung, Überlast oder Übertemperatur
                           : (uint32_t)L << 16;                             //       sonst grün
         else if (i >= 2 && (_fuse & (1u << (i - 2))))
             grb = (uint32_t)L << 8;                        // Vorsicherung ausgelöst: rot (vor allem anderen)
@@ -565,6 +565,7 @@ void Sa12Driver::service()
         readKeys();
     }
     showLeds();
+    _temp.loop(now);
 }
 
 // von OFM-SwitchActuator aufgerufen (Patch: OPENKNX_SWA_BL0942_EXTERN)
@@ -695,6 +696,7 @@ bool Sa12HardwareModule::processCommand(const std::string cmd, bool diagnoseKo)
     }
     if (cmd != "sa12") return false;
     logInfoP("Tasten 0x%04X (%s), Basis-Kennung %.2f V", sa12Driver.keys(), sa12Driver.keysValid() ? "gueltig" : "Kette antwortet nicht", sa12Driver.baseIdVolt());
+    logInfoP("Temperatur der Grundplatine: %.1f Grad", sa12Driver.temperature());
     logInfoP("Grundplatine: %s", sa12Driver.baseAlive() ? "Messchips antworten" : "kein Messchip antwortet (L/N der Grundplatine?)");
     for (uint8_t i = 0; i < SA12_CHANNELS; i++)
         if (!sa12Driver.readingValid(i)) logInfoP("Kanal %u: keine Messwerte", i + 1);
@@ -703,3 +705,6 @@ bool Sa12HardwareModule::processCommand(const std::string cmd, bool diagnoseKo)
 
 // für die Kanalfunktionen (SaxModule): Phasenlage 0/1/2 je Kanal, -1 = unbekannt
 int8_t sa12PhaseClass(uint8_t ch) { return sa12Driver.phaseClassOf(ch); }
+float sa12Ampere(uint8_t ch) { return sa12Driver.ampereOf(ch); }
+float sa12Temperature() { return sa12Driver.temperature(); }
+void sa12Warn(bool on) { sa12Driver.warn(on); }
