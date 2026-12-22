@@ -1071,7 +1071,7 @@ void SaxModule::processExtraKo(uint8_t ch, uint8_t idx, GroupObject &k)
                 s->applySwitch(false);
             }
             else
-                e.restartAt = millis() | 1;
+                e.restartAt = millis() ? millis() : 1;
             break;
         case K_RESET:
             if ((bool)k.value(DPT_Reset) && PBITS(CountersOn, ch))
@@ -1141,7 +1141,7 @@ void SaxModule::extLoop(uint8_t ch, uint32_t dt)
     {
         if (e.primed && e.lastRelay && !relay && !e.forced && (PBITS(AutoOn, ch) || e.restartRequested))
         {
-            e.restartAt = millis() | 1;
+            e.restartAt = millis() ? millis() : 1;
             e.restartRequested = false;
         }
         if (relay && !e.lastRelay)

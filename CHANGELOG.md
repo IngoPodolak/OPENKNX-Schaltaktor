@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2026-12-22 (Firmware 1.1.4, Probelauf der fertigen Firmware)
+- **KNX-Stack: Endlosschleife behoben.** Sendete ein Objekt ohne Gruppenadresse, dessen Nummer kleiner ist als die des ersten verknüpften Objekts, blieb das Gerät hängen und startete alle 16 s neu. Der Fehler steckt in den veröffentlichten Ständen von OpenKNX/knx und ist dort erst in einem Entwicklungszweig behoben (`knx.patch`). Solche Objekte senden außerdem nicht mehr an 0/0/0.
+- **Automatisches Wiedereinschalten:** In der Hälfte der Fälle wurde sofort statt nach der eingestellten Zeit wieder eingeschaltet; behoben, neuer Test.
+- Konsolenbefehle `sax`, `sa12 netz` und `sa12 zeit` kamen nie an, weil OFM-SwitchActuator alle Befehle mit „sa“ abfing; behoben.
+- Geprüft mit der fertigen uf2 in einem RP2040-Emulator an einer Grundplatine nach der Netzliste der Platine: Start, KNX-Anmeldung, PROG-Taste, Programmierung über den Bus, Schalten der Relais, Messchips, Phasenerkennung, Nulldurchgang, Fronttasten. Nicht am Gerät erprobt.
+- ETS-Applikation und Platinen unverändert.
+
 ## 2026-12-22 (Prüfung vor der Bestellung)
 - **Front, USB-C-Buchse:** Das Langloch 0,72 × 0,52 mm für den Führungszapfen lag unter der Fertigungsgrenze von JLCPCB (nicht metallisierte Langlöcher ab 1,0 mm). Jetzt zwei runde Löcher 0,6 und 0,75 mm; Leiterbahnen unverändert.
 - Grundplatine und Firmware unverändert.

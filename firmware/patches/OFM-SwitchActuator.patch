@@ -479,6 +479,19 @@ index c36b6c8..8d4be1e 100644
  #endif
  };
 \ No newline at end of file
+diff --git a/src/SwitchActuatorModule.cpp b/src/SwitchActuatorModule.cpp
+index 222fc1d..f15e115 100644
+--- a/src/SwitchActuatorModule.cpp
++++ b/src/SwitchActuatorModule.cpp
+@@ -203,7 +203,7 @@ void SwitchActuatorModule::showHelp()
+ 
+ bool SwitchActuatorModule::processCommand(const std::string cmd, bool diagnoseKo)
+ {
+-    if (cmd.substr(0, 2) != "sa")
++    if (cmd.substr(0, 2) != "sa" || cmd.substr(0, 4) == "sa12" || cmd.substr(0, 3) == "sax") // these belong to other modules
+         return false;
+ 
+     if (cmd.length() == 13 && cmd.substr(0, 10) == "sa switch ")
 diff --git a/src/SwitchActuatorModule.h b/src/SwitchActuatorModule.h
 index ec10921..c050a81 100644
 --- a/src/SwitchActuatorModule.h

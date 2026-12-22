@@ -17,6 +17,8 @@ tail -n +2 OAM-SwitchActuator/dependencies.txt | tr -d '\r' | while read -r hash
   rm -rf "OAM-SwitchActuator/lib/$name"; ln -s "../../$name" "OAM-SwitchActuator/lib/$name"
   echo "ok  $name @ $hash"
 done
+# KNX-Stack: Endlosschleife und Neustartschleife, wenn das erste Objekt ohne Gruppenadresse sendet (in OpenKNX ab September 2026 behoben, noch nicht im Release)
+grep -q "half-open" knx/src/knx/association_table_object.cpp || git -C knx apply "$HERE/patches/knx.patch"
 # feste Hardware mit Messung (ohne Auswahl in der ETS)
 grep -q SWA_FixedCanMeasure OFM-SwitchActuator/src/SwitchActuatorModule.share.xml || git -C OFM-SwitchActuator apply "$HERE/patches/OFM-SwitchActuator.patch"
 # Kanalfunktionen (Tabelle und Kanalseiten) in den Bereich "Schaltaktor" einsetzen
@@ -25,6 +27,8 @@ python3 "$HERE/app/swa_einbinden.py" OFM-SwitchActuator/src "$HERE/app"
 grep -q OPENKNX_GPIO_T_CUSTOM OGM-Common/src/OpenKNX/GPIO/GPIO.h || git -C OGM-Common apply "$HERE/patches/OGM-Common.patch"
 # Platine, Umgebung und Hardwaremodul in der Applikation
 grep -q BOARD_OPENKNX_SCHALTAKTOR12 OAM-SwitchActuator/include/hardware.h || git -C OAM-SwitchActuator apply "$HERE/patches/OAM-SwitchActuator.patch"
+# Firmware-Stand (dritte Stelle der Version, steht in der Info-Ausgabe der Konsole)
+sed -i "s/firmwareRevision = [0-9]*;/firmwareRevision = 4;/" OAM-SwitchActuator/src/main.cpp
 # OpenKNX-Module für Raumtemperaturregelung und Beschattung (in festem Stand)
 for m in OFM-ClimateControl:0b1b82a OFM-ShutterControllerModule:e3f37c0; do
   name="${m%%:*}"; rev="${m##*:}"

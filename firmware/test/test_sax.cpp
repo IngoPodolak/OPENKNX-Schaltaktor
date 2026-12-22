@@ -64,6 +64,10 @@ int main(int, char **a) {
   puts("7b Speichern und Zuruecklesen");
   start([] { SAXP(FunctionSel, 0, SAX_SHUTTER); SAXP(FunctionSel, 4, SAX_SWITCH); SAXP(CountersOn, 4, 1); SAXP(RuntimeMode, 0, 1); pair_ = 0; pos = 50; }); bus(saxKo(0, 10), 1); run(90); bus(saxKo(0, 2), 70); run(40); for (int i = 0; i < 5; i++) { bus(swaKo(4, SWA_KoChSwitch), 1); run(11); bus(swaKo(4, SWA_KoChSwitch), 0); run(1); }
   openknx.flash = {}; openknxSaxModule.writeFlash(); { const auto d = openknx.flash.d; start([] {}); openknx.flash.d = d; openknx.flash.r = 0; openknxSaxModule.readFlash(d.data(), d.size()); openknx.flash.d.clear(); openknxSaxModule.writeFlash(); assert(openknx.flash.d == d); } openknx.flash = {};
+  puts("7 Wiedereinschalten erst nach der eingestellten Zeit (gerade und ungerade Millisekunden)");
+  for (int odd = 0; odd < 2; odd++) {
+    start([] { for (int c = 0; c < 12; c++) SAXP(FunctionSel, c, SAX_SWITCH); SAXP(AutoOn, 2, 1); const int o = SAX_Ch1RestartTime + 2 * (SAX_Ch2TimeUp - SAX_Ch1TimeUp); knx.par[o] = 0; knx.par[o + 1] = 10; });
+    bus(swaKo(2, SWA_KoChSwitch), 1); run(2); assert(relay[2]); simMs += (simMs & 1) != odd; bus(swaKo(2, SWA_KoChSwitch), 0); for (int i = 0; i < 9; i++) { run(1); assert(!relay[2]); } run(3); assert(relay[2]); }
   puts("8 Grundplatine ohne Netz");
   start([] { for (int c = 0; c < 12; c++) SAXP(FunctionSel, c, SAX_SWITCH); }); bus(swaKo(0, SWA_KoChSwitch), 1); run(2); dead = true; run(5); dead = false; run(5); assert(relay[0]);
   puts("9 Zufallsbedienung aller Funktionen");
