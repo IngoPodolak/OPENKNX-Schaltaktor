@@ -21,7 +21,7 @@
 Der **SA-12** ist ein KNX-Schaltaktor für die Hutschiene mit 12 bistabilen 16-A-Relais und einem eigenen Energiemess-Chip je Kanal. Jeder Kanal misst Spannung, Strom, Wirkleistung und Energie und überwacht seine Vorsicherung. In der ETS bekommt jeder Kanal eine Funktion – vom einfachen Schaltkanal über Drehstromgruppen bis zu Rollladen, Jalousie, Markise oder Raumregelung – und dazu die passenden Seiten und Objekte.
 
 - **12 Kanäle, je 16 A** (max. 20 A), Einschaltstrom 192 A / 1,2 ms – geeignet für Induktionskochfeld, Hebeanlage, große LED-Netzteile und CEE-Steckdosen
-- **Leistungsmessung je Kanal** (BL0942 + Hall-Sensor): Spannung, Strom, Wirkleistung, Energie; Leistung je Phase und gesamt
+- **Leistungsmessung je Kanal** (BL0942 + Hall-Sensor): Spannung, Strom, Wirkleistung, Energie; Leistung je Phase und gesamt; Phase je Kanal wird automatisch erkannt
 - **Überwachung der Vorsicherung bzw. des FI** je Kanal mit KNX-Alarm und rotem Lichtpunkt
 - **Kanalfunktionen:** Schalten (Zeitfunktionen, Treppenlicht, Szenen, Zwangsführung, Verknüpfung, Zähler, Reset-Funktion, „nur messen“), **Drehstrom** auf drei nebeneinanderliegenden Kanälen mit Messwerten je Phase, **Antriebe** (Rollladen, Jalousie, Raffstore, Markise, Vorhang, Leinwand, Fenster) mit Fahrzeit-Erkennung über den Motorstrom, **Heizen/Kühlen** über die Raumregelung
 - **Bestehende OpenKNX-Module:** Beschattungscontroller (Sonnenstand, Fensterkontakt, Aussperrschutz), Klimasteuerung (PI-Regler, PWM), Logikmodul, Funktionsblöcke
@@ -86,7 +86,7 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 |---|---|
 | Produkt in der ETS | **Schaltaktor SA-12** |
 | Applikation | **SA-12-Schaltaktor**, Version 1.1 |
-| Download | [`SA-12-Schaltaktor-1.1.1.zip`](firmware/release/SA-12-Schaltaktor-1.1.1.zip) (Firmware + ETS-Daten im OpenKNX-Format) · [`SA-12-Schaltaktor-1.1.1.uf2`](firmware/release/SA-12-Schaltaktor-1.1.1.uf2) (nur Firmware) |
+| Download | [`SA-12-Schaltaktor-1.1.2.zip`](firmware/release/SA-12-Schaltaktor-1.1.2.zip) (Firmware + ETS-Daten im OpenKNX-Format) · [`SA-12-Schaltaktor-1.1.2.uf2`](firmware/release/SA-12-Schaltaktor-1.1.2.uf2) (nur Firmware) |
 | Grundlage | OpenKNX **OAM-SwitchActuator** mit OFM-SwitchActuator, dazu OFM-ClimateControl, OFM-ShutterControllerModule, Logikmodul, Funktionsblöcke und das eigene Modul Kanalfunktionen |
 | Objekte | „Art Nummer: Name Objekt“, z. B. „Rollladen 3: Küche Position Höhe“ · Kanal n = n00–n99, Tabelle in [docs/kanalfunktionen.md](docs/kanalfunktionen.md#objektnummern-ab-015) |
 
@@ -106,7 +106,7 @@ Details, Aufbau der Quellen und eigenes Übersetzen: [firmware/README.md](firmwa
 | Controllerfront | gemeinsame Universal-Front, Fertigungsdaten in `common/controllerfront/kicad/front/` |
 | Firmware / ETS | Applikation 1.0, übersetzt und mit dem OpenKNXproducer geprüft; an Hardware nicht erprobt |
 | Gehäuse | Druckdateien (3MF) vorhanden, Anpassung nach dem ersten Muster |
-| Offen | Nullpunktschaltung, automatische Phasenerkennung, Muster, Wärmetest, Kalibrierung der Messung |
+| Offen | Muster, Ansprechzeiten der Relais einmessen (danach Schalten im Nulldurchgang), Wärmetest, Kalibrierung der Messung |
 
 ## Aufbau des Repositorys
 

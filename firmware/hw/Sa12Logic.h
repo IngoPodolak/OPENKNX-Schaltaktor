@@ -48,36 +48,50 @@ namespace Sa12
             else { _wantReset |= m; _wantSet &= ~m; }
         }
 
-        // regelmäßig aufrufen; true = Ausgangsbild hat sich geändert
-        bool tick(uint32_t nowMs)
+        // abgelaufene Impulse beenden; true = Ausgangsbild hat sich geändert
+        bool expire(uint32_t nowMs)
         {
             bool changed = false;
             for (uint8_t ch = 0; ch < SA12_CHANNELS; ch++)
             {
                 const uint16_t m = 1u << ch;
-                if ((_set | _reset) & m)
+                if (((_set | _reset) & m) && (int32_t)(nowMs - _start[ch]) >= SA12_PULSE_MS)
                 {
-                    if ((uint32_t)(nowMs - _start[ch]) >= SA12_PULSE_MS)
-                    {
-                        _set &= ~m;
-                        _reset &= ~m;
-                        changed = true;
-                    }
-                }
-            }
-            for (uint8_t ch = 0; ch < SA12_CHANNELS && active() < SA12_MAX_COILS; ch++)
-            {
-                const uint16_t m = 1u << ch;
-                if (((_wantSet | _wantReset) & m) && !((_set | _reset) & m))
-                {
-                    if (_wantSet & m) _set |= m; else _reset |= m;
-                    _wantSet &= ~m;
-                    _wantReset &= ~m;
-                    _start[ch] = nowMs;
+                    _set &= ~m;
+                    _reset &= ~m;
                     changed = true;
                 }
             }
             return changed;
+        }
+
+        // Anforderungen, deren Impuls jetzt beginnen dürfte (Relais des Kanals gerade nicht bestromt)
+        uint16_t startable() const { return (_wantSet | _wantReset) & ~(_set | _reset); }
+        uint16_t wantSet() const { return _wantSet; }
+
+        // Impulse der Kanäle in mask beginnen, soweit Spulen frei sind; true = Ausgangsbild hat sich geändert
+        bool start(uint16_t mask, uint32_t nowMs)
+        {
+            bool changed = false;
+            mask &= startable();
+            for (uint8_t ch = 0; ch < SA12_CHANNELS && active() < SA12_MAX_COILS; ch++)
+            {
+                const uint16_t m = 1u << ch;
+                if (!(mask & m)) continue;
+                if (_wantSet & m) _set |= m; else _reset |= m;
+                _wantSet &= ~m;
+                _wantReset &= ~m;
+                _start[ch] = nowMs;
+                changed = true;
+            }
+            return changed;
+        }
+
+        // regelmäßig aufrufen; true = Ausgangsbild hat sich geändert
+        bool tick(uint32_t nowMs, uint16_t mask = 0x0FFF)
+        {
+            const bool ended = expire(nowMs);
+            return start(mask, nowMs) || ended;
         }
 
         uint16_t setMask() const { return _set; }

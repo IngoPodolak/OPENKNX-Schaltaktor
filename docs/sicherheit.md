@@ -42,7 +42,7 @@ In den Innenlagen halten alle Kleinspannungsleiter 3,2 mm Abstand zu den 230-V-B
 ## Relais
 
 - Hongfa HF163F-L16, bistabil, AgSnO2, 16 A (max. 20 A), 192 A / 1,2 ms, 5 kV Spule ↔ Kontakt.
-- Geschaltet wird ohne Bezug zum Nulldurchgang; ausgelegt ist das Relais dafür (192 A Einschaltspitze).
+- Ab Werk wird ohne Bezug zum Nulldurchgang geschaltet; ausgelegt ist das Relais dafür (192 A Einschaltspitze). Mit eingemessener Ansprechzeit schaltet die Firmware (ab 1.1.2) im Nulldurchgang. Das schont die Kontakte, erhöht aber die zulässige Last nicht.
 
 ## Prüfung vor dem ersten Einbau
 

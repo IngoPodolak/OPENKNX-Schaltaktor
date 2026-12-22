@@ -10,6 +10,7 @@
 // Lichtpunkte und Tasten.
 #include "OpenKNX.h"
 #include "Sa12Logic.h"
+#include "Sa12Mains.h"
 
 // Anschlüsse des RP2040 auf der Universal-Controllerfront (common/controllerfront)
 #define SA12_PIN_MISO 4
@@ -21,7 +22,7 @@
 #define SA12_PIN_IN_LOAD 12
 #define SA12_PIN_IN_DATA 13
 #define SA12_PIN_LATCH 15
-#define SA12_PIN_IRQ 22      // beim Schaltaktor ohne Funktion (fest low)
+#define SA12_PIN_IRQ 22      // CF1 des Messchips von Kanal 1: low in der positiven, high in der negativen Halbwelle
 #define SA12_PIN_BASE_ID 28
 
 // virtuelle Pins (untere 8 Bit der Pinnummer 0x01xx)
@@ -42,6 +43,17 @@
 #define SA12_METER_GAP_US 1200   // danach Ruhe, bevor die Anfrage kommt
 #define SA12_METER_TIMEOUT_US 42000 // 2 Byte hin, 23 Byte zurück dauern etwa 27 ms
 
+// Phasenlage und Schalten im Nulldurchgang
+#define SA12_CF1_DELAY_US 570       // Verspätung des Signals CF1 gegen das Netz (Datenblatt)
+#define SA12_WAVE_DELAY_US 570      // Verspätung der Momentanwerte, solange nicht an Kanal 1 gemessen (Annahme: gleiche Filterkette)
+#define SA12_WAVE_LATCH_US 2083     // vom Senden der Anfrage bis zu deren letztem Bit (20 Bit): dann entsteht der Momentanwert
+#define SA12_WAVE_TIMEOUT_US 12000  // je Momentanwert (üblich 6,5 ms)
+#define SA12_WAVE_WINDOW_MS 70      // so lange nach dem letzten Schieben, danach ist der Wächterimpuls fällig
+#define SA12_MIN_VOLT 100           // darunter gilt ein Kanal als spannungslos
+#define SA12_MIN_AMP 0.3f           // ab diesem Strom wird dessen Nulldurchgang bestimmt
+#define SA12_FIRE_LEAD_US 1500      // Vorlauf zum Schieben der Register
+#define SA12_OPEN_LEAD_US 500       // Kontakt so viel vor dem Strom-Nulldurchgang öffnen
+
 class Sa12Driver : public OpenKNX::GPIO::Base
 {
   public:
@@ -61,17 +73,44 @@ class Sa12Driver : public OpenKNX::GPIO::Base
     uint16_t keys() const { return _keys; }
     bool keysValid() const { return _keysValid; }
 
+    // Phasenlage: Klasse 0/1/2 (untereinander je 120 Grad verspätet), -1 = unbekannt
+    int8_t phaseClassOf(uint8_t ch) const;
+    void phaseInfo(std::string &text) const;
+    void phaseInfo(uint8_t ch, std::string &text) const;
+
+    // Ansprechzeiten der Relais in 0,1 ms; 0 = nicht eingemessen, dann schaltet der Kanal ohne Bezug zum Netz
+    uint16_t operateTime(uint8_t ch, bool on) const { return on ? _tSet[ch] : _tReset[ch]; }
+    void operateTime(uint8_t ch, uint16_t on, uint16_t off) { _tSet[ch] = on; _tReset[ch] = off; }
+    void hurry(bool on) { _hurry = on; } // Busspannungsausfall: nicht auf den Nulldurchgang warten
+
+    void onFire(); // aus dem Zeitgeber-Interrupt
+    void onCf1();  // aus dem Pin-Interrupt
+
   private:
     void flush();             // 6 Byte schieben, LATCH-Flanke (übernimmt und triggert den Wächter)
+    void shift();             // nur schieben
+    bool armed();             // wartet eine vorbereitete Ausgabe auf ihren Zeitpunkt?
+    uint16_t plan(uint16_t mask, uint32_t *fire); // Kanäle, die im Nulldurchgang schalten können
+    void clockStep();
     void readKeys();
     void showLeds();
 
     void meterInit();
     void meterStep();
     void meterAbort();
-    void meterStart(uint8_t ch);
+    void meterStart();
+    void nextJob();
+    void receive(uint8_t bytes);
+    void request(uint8_t a, uint8_t b);
+    void readingDone(bool ok);
+    void waveDone();
+    float volt(uint8_t ch) const { return _reading[ch].vRms / (float)OPENKNX_SWA_BL0942_UREF; }
+    float ampere(uint8_t ch) const { return _reading[ch].iRms / (float)OPENKNX_SWA_BL0942_IREF; }
+    bool live(uint8_t ch) const { return _validity.valid(ch) && volt(ch) > SA12_MIN_VOLT; }
+    bool cf1Alive() const { return _cf1Seen && (uint32_t)(millis() - _cf1Ms) < 1000; }
 
-    enum class Meter : uint8_t { Off, Idle, Break, Gap, Reply };
+    enum class Meter : uint8_t { Off, Idle, Break, Gap, Reply, Send };
+    enum class Job : uint8_t { Values, VoltWave, CurrentWave, Config };
     Sa12::Coils _coils;
     Sa12::Validity _validity;
     Sa12::Reading _reading[SA12_CHANNELS];
@@ -89,6 +128,31 @@ class Sa12Driver : public OpenKNX::GPIO::Base
     uint16_t _status = 0, _fuse = 0, _keys = 0;
     bool _keysValid = false, _ledDirty = true;
     int _sm = -1;
+
+    Job _job = Job::Values;
+    uint8_t _jobChannel = 0, _nextValues = 0, _nextWave = 0, _nextCurrent = 0, _wavesLeft = 0;
+    bool _currentTurn = false;
+    uint32_t _configMs = 0;
+    uint8_t _config[3 * Sa12::WRITE_BYTES] = {}, _configPos = 0;
+    uint32_t _sampleUs = 0;
+    Sa12::WaveFit _fit;
+    Sa12::MainsClock _clock;
+    Sa12::EdgeFilter _edges;
+    int8_t _ref = -1; // ohne CF1: Kanal, der die Netzuhr führt
+    Sa12::Offset _vOff[SA12_CHANNELS], _iOff[SA12_CHANNELS];
+    float _waveDelay = SA12_WAVE_DELAY_US;
+    bool _waveDelayMeasured = false;
+    volatile uint32_t _cf1Ring[8] = {};
+    volatile uint8_t _cf1Head = 0;
+    uint8_t _cf1Tail = 0;
+    bool _cf1Seen = false;
+    uint32_t _cf1Ms = 0;
+    uint16_t _tSet[SA12_CHANNELS] = {}, _tReset[SA12_CHANNELS] = {};
+    bool _hurry = false;
+    bool _armed = false;
+    volatile bool _fired = false;
+    uint32_t _fireAt = 0;
+    int32_t _alarm = 0;
 };
 
 // Eigenes kleines Modul: hält die Hardwareschicht am Laufen (Wächter, Spulenimpulse, Tasten, Lichtpunkte)
@@ -96,9 +160,14 @@ class Sa12HardwareModule : public OpenKNX::Module
 {
   public:
     const std::string name() override { return "SA12-Hardware"; }
-    const std::string version() override { return "0.1"; }
+    const std::string version() override { return "0.2"; }
     void setup(bool configured) override;
     void loop() override;
+    void savePower() override;
+    bool restorePower() override;
+    uint16_t flashSize() override;
+    void writeFlash() override;
+    void readFlash(const uint8_t *data, const uint16_t size) override;
     void showHelp() override;
     bool processCommand(const std::string cmd, bool diagnoseKo) override;
 };

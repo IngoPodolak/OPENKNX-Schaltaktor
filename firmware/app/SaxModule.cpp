@@ -1,4 +1,7 @@
 #include "SaxModule.h"
+#include "Sa12Mains.h"
+
+int8_t sa12PhaseClass(uint8_t ch); // Hardwareschicht (Sa12Hardware.cpp)
 #include <math.h>
 
 SaxModule openknxSaxModule;
@@ -97,7 +100,7 @@ bool SaxModule::needsMeasure(uint8_t ch)
         return true;
     if (measureOnly(ch) || ((f == SAX_L2 || f == SAX_L3) && measureOnly(_head[ch])))
         return true;
-    if (f != SAX_UNUSED && ParamSAX_PhasePowerSend && PBITS(Phase, ch) != 0)
+    if (f != SAX_UNUSED && ParamSAX_PhasePowerSend)
         return true;
     return false;
 }
@@ -119,6 +122,7 @@ void SaxModule::setup(bool configured)
     for (uint8_t i = 0; i < CH; i++)
     {
         _phaseFault[i] = -1;
+        _rotation[i] = -1;
         for (uint8_t k = 0; k < 11; k++)
             _dsSent[i][k] = NAN;
     }
@@ -830,8 +834,43 @@ void SaxModule::threePhaseLoop(uint8_t h)
     }
 }
 
+// Außenleiter je Kanal: fest eingestellt oder aus der Phasenlage der Spannung (Hardwareschicht); Drehfeld der Drehstromkanäle
+void SaxModule::detectPhases()
+{
+    int8_t cls[CH];
+    uint8_t fixed[CH], now[CH];
+    for (uint8_t ch = 0; ch < CH; ch++)
+    {
+        cls[ch] = sa12PhaseClass(ch);
+        fixed[ch] = PBITS(Phase, ch);
+    }
+    Sa12::assignPhases(cls, fixed, CH, _phaseShift, now);
+    for (uint8_t ch = 0; ch < CH; ch++)
+    {
+        if (now[ch] == 0 || now[ch] == _phase[ch]) continue; // spannungslos: letzte Zuordnung behalten
+        _phase[ch] = now[ch];
+        if (!fixed[ch]) logInfoP("Kanal %u: Phase L%u erkannt", ch + 1, now[ch]);
+    }
+    for (uint8_t h = 0; h + 2 < CH; h++)
+    {
+        if (_func[h] != SAX_THREE || cls[h] < 0 || cls[h + 1] < 0 || cls[h + 2] < 0) continue;
+        const int8_t a = (cls[h + 1] - cls[h] + 3) % 3, b = (cls[h + 2] - cls[h + 1] + 3) % 3;
+        const int8_t r = a == b ? a : 0;
+        if (r == _rotation[h]) continue;
+        _rotation[h] = r;
+        if (r == 1) logInfoP("Kanal %u-%u: Drehfeld rechts", h + 1, h + 3);
+        else if (r == 2) logErrorP("Kanal %u-%u: Drehfeld links (zwei Zuleitungen vertauscht)", h + 1, h + 3);
+        else logErrorP("Kanal %u-%u: zwei Zuleitungen liegen auf derselben Phase", h + 1, h + 3);
+    }
+}
+
 void SaxModule::phaseLoop()
 {
+    if (delayCheck(_phaseTimer, 500))
+    {
+        _phaseTimer = millis();
+        detectPhases();
+    }
     for (uint8_t h = 0; h + 2 < CH; h++)
         if (_func[h] == SAX_THREE && PBITS(DsSend, h))
             threePhaseLoop(h);
@@ -854,13 +893,13 @@ void SaxModule::phaseLoop()
         }
     }
 
-    // Leistung je Außenleiter: Summe der Kanäle mit fest zugeordneter Phase
+    // Leistung je Außenleiter: Summe der Kanäle mit bekannter Phase (eingestellt oder erkannt)
     if (!ParamSAX_PhasePowerSend)
         return;
     float sum[3] = {0, 0, 0};
     for (uint8_t ch = 0; ch < CH; ch++)
     {
-        const uint8_t ph = PBITS(Phase, ch);
+        const uint8_t ph = _phase[ch];
         if (ph == 0 || _func[ch] == SAX_UNUSED || !swa(ch) || !swa(ch)->measureReady())
             continue;
         sum[ph - 1] += swa(ch)->getPower();
@@ -1200,7 +1239,7 @@ bool SaxModule::processCommand(const std::string cmd, bool diagnoseKo)
             logInfoP("K%u Heizen/Kühlen: Raum %u System %u, Ausgang %u", ch + 1, PBITS(TRoom, ch), PBITS(TSystem, ch) + 1, t.demand);
         }
         else if (f != SAX_DOWN)
-            logInfoP("K%u %s, Phase %u", ch + 1, names[f], PBITS(Phase, ch));
+            logInfoP("K%u %s, Phase L%u%s", ch + 1, names[f], _phase[ch], PBITS(Phase, ch) ? " (fest)" : (_phase[ch] ? " (erkannt)" : " (unbekannt)"));
     }
     return true;
 }

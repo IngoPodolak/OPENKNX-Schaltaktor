@@ -59,7 +59,7 @@ Stand 13.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
 | LATCH_M | RCLK der 595-Kette, Trigger des Wächters |
 | MEN_M (X1: CS_ADC) | seit v0.3 ohne Funktion |
 | MISO_M | Antwort (TX) des gewählten Messchips über seinen Puffer 74LVC1G125, Pull-up 10 k |
-| IRQ_M | seit v0.3 ohne Funktion, Pull-down 10 k direkt am Isolator |
+| IRQ_M | CF1 des Messchips von Kanal 1 (U19 Pin 6): Spannungs-Nulldurchgang, low in der positiven Halbwelle, 570 µs verspätet. Pull-down 10 k direkt am Isolator |
 
 **Ablauf einer Abfrage** (Messchip BL0942 im SSOP-10, SEL offen = UART, SCLK_BPS an 3,3 V = 9600 Baud, 8N1):
 1. 6 Byte schieben (NCS des Kanals low), LATCH → der Puffer dieses Kanals liegt auf MISO.
@@ -169,7 +169,7 @@ Seit 14.12.2026 hat der Schaltaktor keine eigene Front mehr. Er nutzt die Univer
 - Stapelabstand 24 mm: Die Stiftleiste der Basis braucht Stiftenden etwa 19–22 mm über der Platine (lange Ausführung) für eine 8,5 mm hohe Buchse.
 
 **Messung**
-- Nulldurchgang: Die lieferbare 10-polige Ausführung des BL0942 hat keinen eigenen Nulldurchgangs-Ausgang (ZX). Schalten im Nulldurchgang und eine automatische Phasenerkennung sind mit v0.3 der Platine nicht möglich; umgesetzt waren beide nie. Die Phase je Kanal wird in der ETS eingestellt.
+- Nulldurchgang und Phase: Die 10-polige Ausführung des BL0942 hat keinen festen Nulldurchgangs-Ausgang (ZX), aber den einstellbaren Ausgang CF1. Der von Kanal 1 ist auf IRQ_M verdrahtet; die Firmware stellt ihn über das Register OT_FUNX (0x18 = 0x26) um. Die Lage der anderen Kanäle berechnet sie aus Momentanwerten (Register V_WAVE, I_WAVE), siehe firmware/README.md. Hat Kanal 1 keine Spannung, führt ein anderer Kanal rechnerisch die Netzuhr.
 - Hall-Sensor: Stromwerte unter etwa 0,3 A sind wegen des Sensorrauschens nicht verlässlich; die Wirkleistung kleiner Lasten ist ungenau (am Muster nachmessen).
 - Der 100-nF-Kondensator des Hall-Sensors versorgt auch den Messchip (etwa 5 mm Leiterbahn).
 

@@ -1,6 +1,6 @@
 # Firmware und ETS-Applikation
 
-> Stand 15.12.2026: **ETS-Applikation 1.1 und Firmware 1.1.1 liegen vor** (1.1: Treppenlicht in den Schaltkanälen) (Produkt „Schaltaktor SA-12“, Applikation „SA-12-Schaltaktor“): mit Überwachung der Vorsicherung und neu den **Kanalfunktionen** (Rollladen, Jalousie, Raffstore, Markise, Vorhang, Leinwand, Fenster, Thermostat, Drehstrom, Phase; siehe [docs/kanalfunktionen.md](../docs/kanalfunktionen.md)). Die Firmware ist übersetzt (`release/SA-12-Schaltaktor-1.1.1.uf2`),
+> Stand 15.12.2026: **ETS-Applikation 1.1 und Firmware 1.1.2 liegen vor** (1.1: Treppenlicht in den Schaltkanälen) (Produkt „Schaltaktor SA-12“, Applikation „SA-12-Schaltaktor“): mit Überwachung der Vorsicherung und neu den **Kanalfunktionen** (Rollladen, Jalousie, Raffstore, Markise, Vorhang, Leinwand, Fenster, Thermostat, Drehstrom, Phase; siehe [docs/kanalfunktionen.md](../docs/kanalfunktionen.md)). Die Firmware ist übersetzt (`release/SA-12-Schaltaktor-1.1.2.uf2`),
 > die Logik der Hardwareschicht im Rechnertest geprüft. **Auf einem Gerät gelaufen ist sie noch nicht** – es gibt noch keine Platine.
 
 ## Grundlage
@@ -26,9 +26,11 @@ OpenKNX [`OAM-SwitchActuator`](https://github.com/OpenKNX/OAM-SwitchActuator) mi
 | `hw/Sa12Hardware.*`, `hw/Sa12Logic.h` | **Hardwareschicht**: Schieberegister, Spulenimpulse, Wächter, Messchip-Auswahl, Tasten, Lichtpunkte |
 | `patches/OGM-Common.patch` | GPIO-Manager: Erweiterungstyp `OPENKNX_GPIO_T_CUSTOM` (Treiber kommt aus der Firmware) |
 | `patches/OAM-SwitchActuator.patch` | Platine `BOARD_OPENKNX_SCHALTAKTOR12` (Pins, Umrechnung der Messwerte), Build-Umgebung, Hardwaremodul in `main.cpp` |
-| `test/test_sa12logic.cpp` | Rechnertest der Registerbelegung, der Spulenimpulse und der Tastenkette |
-| `release/SA-12-Schaltaktor-1.1.1.zip` | Release-Paket im OpenKNX-Format: Firmware, ETS-Daten (`Schaltaktor12.xml` + baggages), `Build-knxprod.ps1`, Liesmich |
-| `release/SA-12-Schaltaktor-1.1.1.uf2` | dieselbe Firmware einzeln |
+| `hw/Sa12Mains.h` | Rechenlogik für Phasenlage, Netzuhr und Schaltzeitpunkt |
+| `test/test_sa12logic.cpp`, `test_sa12mains.cpp` | Rechnertests der Registerbelegung, Spulenimpulse und Tastenkette bzw. der Phasenrechnung |
+| `test/test_sa12hardware.cpp` (mit `test/mock/`) | Probelauf der echten Hardwareschicht an einer nachgebildeten Grundplatine (Messchips, Relais, Drehstromnetz) |
+| `release/SA-12-Schaltaktor-1.1.2.zip` | Release-Paket im OpenKNX-Format: Firmware, ETS-Daten (`Schaltaktor12.xml` + baggages), `Build-knxprod.ps1`, Liesmich |
+| `release/SA-12-Schaltaktor-1.1.2.uf2` | dieselbe Firmware einzeln |
 | `setup.sh` | holt OAM-SwitchActuator in genau dem Stand und legt die Applikation hinein |
 
 ## Kennung
@@ -44,11 +46,11 @@ Vor einer Veröffentlichung als OpenKNX-Gerät die Kennung mit dem OpenKNX-Proje
 
 ## knxprod erzeugen
 
-Auf einem Windows-PC mit ETS und den [OpenKNX-Tools](https://github.com/OpenKNX/OpenKNXproducer/releases): `release/SA-12-Schaltaktor-1.1.1.zip` entpacken, im Ordner `ETS-Applikation` das Skript `Build-knxprod.ps1` ausführen, `Schaltaktor12.knxprod` in die ETS importieren. Das Paket entsteht mit `common/werkzeuge/release_paket.py` (gleicher Aufbau bei allen Geräten der Familie).
+Auf einem Windows-PC mit ETS und den [OpenKNX-Tools](https://github.com/OpenKNX/OpenKNXproducer/releases): `release/SA-12-Schaltaktor-1.1.2.zip` entpacken, im Ordner `ETS-Applikation` das Skript `Build-knxprod.ps1` ausführen, `Schaltaktor12.knxprod` in die ETS importieren. Das Paket entsteht mit `common/werkzeuge/release_paket.py` (gleicher Aufbau bei allen Geräten der Familie).
 
 ## Firmware
 
-**Aufspielen:** BOOT-Taster der Front gedrückt halten, USB-C anstecken, `release/SA-12-Schaltaktor-1.1.1.uf2` auf das Laufwerk `RPI-RP2` kopieren. Danach in der ETS die Applikation programmieren.
+**Aufspielen:** BOOT-Taster der Front gedrückt halten, USB-C anstecken, `release/SA-12-Schaltaktor-1.1.2.uf2` auf das Laufwerk `RPI-RP2` kopieren. Danach in der ETS die Applikation programmieren.
 
 **Selbst bauen** (PlatformIO, Git):
 
@@ -84,6 +86,15 @@ pio run -e release_OpenKNX_Schaltaktor12
 
 **Abfrage der Messchips.** Über UART mit 9600 Baud, siehe `docs/hardware.md`. Antwortet ein Chip dreimal in Folge nicht oder stimmt die Prüfsumme nicht, gehen Leistung, Strom und Spannung einmal auf 0 und der Zustand der Vorsicherung wird „unbekannt“. Antwortet gar kein Chip (Grundplatine ohne L/N), leuchtet NETZ rot. Bis Firmware 1.1.0 meldete das Gerät in diesem Fall rund 1200 V und 50 A.
 
+**Phasenlage und Nulldurchgang (ab 1.1.2).** Nach jeder Runde Messwerte folgen ein bis zwei Phasenmessungen (je 75 ms). Die Netzuhr läuft auf dem Quarz der Front und wird von CF1 (Kanal 1) geführt. Beim Schalten schiebt die Firmware die Register vorab; die LATCH-Flanke kommt zeitgenau aus dem Hardware-Zeitgeber. Im Probelauf mit nachgebildeter Grundplatine lagen alle Kontakte höchstens 0,3 ms neben dem Nulldurchgang. Dazu kommt am echten Gerät die Streuung der Relais. Bedienung: [docs/kanalfunktionen.md](../docs/kanalfunktionen.md).
+
+Tests ausführen (im Ordner `firmware`):
+
+```
+g++ -std=c++17 -Ihw test/test_sa12mains.cpp -o t && ./t
+g++ -std=c++17 -Itest/mock -Ihw test/test_sa12hardware.cpp hw/Sa12Hardware.cpp -o t && ./t
+```
+
 **Messwerte.** Umrechnung nach dem Datenblatt des BL0942 (Vref 1,218 V), eingetragen in `hardware.h`:
 
 | Größe | Rechnung | Wert |
@@ -101,7 +112,7 @@ Das sind Rechenwerte aus den Nennwerten der Bauteile (Spannungsteiler 1 %, Hall-
 
 - Vorzeichen der Leistung (`OPENKNX_SWA_BL0942_INVERT_DIRECTION`): Bezug muss positive Leistung ergeben.
 - HAND-Taster und HAND-Lichtpunkt haben keine Funktion (das Modul kennt keinen Handbetrieb); die Kanaltaster schalten direkt.
-- Schalten im Nulldurchgang ist mit Platine v0.3 nicht möglich (kein ZX-Ausgang).
+- Schalten im Nulldurchgang: Ansprechzeiten der Relais einmessen (`sa12 zeit`), vorher schaltet das Gerät ohne Bezug zum Netz.
 - 1-Wire-Fühler der Basis (DS2484 der Front) wird nicht gelesen.
 - Unter Windows mit PlatformIO-Registry braucht der Bau nichts weiter. Ohne Zugriff auf die Registry die Bibliotheken FastCRC, TimerInterrupt_Generic, Regexp und ANSI (0.2.1) von GitHub nach `build/OAM-SwitchActuator/lib/` legen.
 

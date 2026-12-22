@@ -1,12 +1,13 @@
 # Änderungen
 
-## 2026-12-22 (Grundplatine v0.3, Firmware 1.1.1, Gehäuse)
-- **Messchip BL0942 im lieferbaren Gehäuse SSOP-10** (TSSOP-14 ohne Bestand). Diese Bauform hat keinen Chip-Select. Abfrage deshalb über UART, je Kanal ein Puffer 74LVC1G125 (U51–U62) und ein Pull-up (R111–R122). U18 entfällt. Schalten im Nulldurchgang und automatische Phasenerkennung sind damit nicht mehr möglich (waren nicht umgesetzt).
+## 2026-12-22 (Grundplatine v0.3, Firmware 1.1.2, Gehäuse)
+- **Messchip BL0942 im lieferbaren Gehäuse SSOP-10** (TSSOP-14 ohne Bestand). Diese Bauform hat keinen Chip-Select. Abfrage deshalb über UART, je Kanal ein Puffer 74LVC1G125 (U51–U62) und ein Pull-up (R111–R122). U18 entfällt.
+- **Automatische Phasenerkennung und Schalten im Nulldurchgang (Firmware 1.1.2):** Phasenlage aus Momentanwerten der Messchips, Zeitbezug über CF1 des Messchips von Kanal 1 (neue Leiterbahn U19 Pin 6 → IRQ_M). „Leistung je Phase“ zählt jetzt auch Kanäle auf „automatisch“. Drehfeldprüfung im Protokoll. Schalten im Nulldurchgang ist aus, bis die Ansprechzeiten der Relais eingemessen sind (`sa12 zeit`). Am Rechner geprüft, nicht am Gerät.
 - **Spannungsteiler:** In der Stückliste standen 560-kΩ-Widerstände in 0603 mit 75 V auf 1206-Lötflächen am 230-V-Teiler; jetzt 1206 mit 200 V (C137254).
 - **Sicherung F1:** Littelfuse 0443001 ist 10,1 mm lang und passte nicht; jetzt JFC2410-1100TS.
 - Regler AP63200WU-7 mit Teiler R123/R124 statt AP63203 (kein Bestand), neuer Elko, 511 Ω, DS18B20 mit weitem Lötbild, Pull-down der IRQ-Leitung direkt am Isolator.
 - **Bestückungsliste:** Alle ICs der Unterseite standen um 90° verdreht darin; berichtigt.
-- **Firmware 1.1.1:** neue Abfrage mit Prüfsumme. Fehlt die Netzspannung der Grundplatine, leuchtet NETZ rot und die Messwerte gehen auf 0 (vorher Fantasiewerte von rund 1200 V und 50 A). ETS-Applikation unverändert 1.1. Nicht am Gerät erprobt.
+- **Firmware:** neue Abfrage mit Prüfsumme. Fehlt die Netzspannung der Grundplatine, leuchtet NETZ rot und die Messwerte gehen auf 0 (vorher Fantasiewerte von rund 1200 V und 50 A). ETS-Applikation unverändert 1.1. Nicht am Gerät erprobt.
 - DRC: 0 Abstandsfehler, 0 offene Verbindungen; Schaltplan und Platine verglichen.
 - **Gehäuse (gemeinsamer Generator):**
   - Die Rastarme der Frontkappe hingen lose im Modell und wären beim Druck abgefallen; jetzt fest mit der Kappe verbunden und so versetzt, dass sie neben der Buchse X1 Federweg haben.

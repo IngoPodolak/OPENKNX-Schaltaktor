@@ -56,22 +56,23 @@ Je Kanal: **automatisch**, **L1**, **L2** oder **L3**. Die Phase wird gebraucht 
 - **Leistung je Phase**: 3 Objekte „Leistung L1/L2/L3“ (DPT 14.056), Summe der Kanäle mit fest zugeordneter Phase. Sie senden bei einer Änderung um mindestens 10 W und 5 % sowie alle 5 Minuten.
 - die Zuordnung in der Visualisierung bzw. für ein Lastmanagement.
 
-**Stand „automatisch“:** Die Phasenerkennung ist vorbereitet (Parameter, Konzept unten), aber **noch nicht in der Firmware**. Kanäle mit „automatisch“ zählen in der Leistung je Phase bis dahin nicht mit. Wer die Summen jetzt braucht, stellt die Phase fest ein.
+**„automatisch“ (ab Firmware 1.1.2):** Das Gerät erkennt die Phase selbst, sobald am Kanaleingang Spannung liegt. Das dauert nach dem Einschalten etwa 10–20 s. Kanäle ohne Spannung behalten die letzte Zuordnung.
 
-### Konzept für die automatische Erkennung (mit Platine v0.3 nicht umsetzbar)
+- Das Gerät kennt nur die Lage der Kanäle zueinander. Was „L1“ heißt, legt ein Kanal mit **fest eingestellter** Phase fest. **Empfehlung: einen Kanal fest einstellen, alle anderen auf „automatisch“ lassen.** Ohne feste Vorgabe gilt der erste Kanal mit Spannung als L1; das kann nach einem Neustart anders ausfallen.
+- **Drehfeld:** Bei Drehstrom-Gruppen prüft die Firmware die Reihenfolge der drei Zuleitungen und meldet Linksfeld oder zwei Zuleitungen auf derselben Phase, vorerst nur im Protokoll (ein eigenes Objekt käme mit der nächsten ETS-Applikation).
+- Anzeige: Konsolenbefehle `sax` (Phase je Kanal) und `sa12 netz` (Phasenlage in Grad).
 
-> Seit Platine v0.3 liest die Front die Messchips über UART mit 9600 Baud. Für die Momentanwerte der Spannung ist das zu langsam. Die Phase je Kanal bitte in der ETS einstellen. Der folgende Text beschreibt den früheren Plan.
+So funktioniert es: Je Messung liest die Front in etwa 70 ms rund zehn Momentanwerte der Spannung mit Zeitstempel und legt eine Sinuskurve hindurch. Verglichen wird mit der Netzuhr, die der Nulldurchgangs-Ausgang des Messchips von Kanal 1 führt. Toleranz ±30°, zwei übereinstimmende Messungen nötig. Rechenweg: `firmware/hw/Sa12Mains.h`.
 
-Jeder Kanal hat einen eigenen Messchip BL0942. Der liefert neben den Effektivwerten auch die **Momentanwerte der Spannung** (Register V_WAVE, ca. 7,8 kHz Abtastrate). Ablauf:
+## Schalten im Nulldurchgang (ab Firmware 1.1.2)
 
-1. Bezugskanal wählen: der erste Kanal mit Spannung (über 160 V). Er gilt als Bezug „0°“, also L1 für dieses Gerät.
-2. Je Kanal abwechselnd mit dem Bezugskanal ca. 100 ms V_WAVE lesen (5 Perioden). Die beiden Messchips hängen am selben SPI-Bus; jeder Messblock bekommt einen Zeitstempel aus dem gemeinsamen Zeitgeber der Front.
-3. Phasenlage der Grundschwingung je Block mit einer Ausgleichsrechnung bei 50 Hz bestimmen (Sinus und Kosinus über die Abtastwerte aufsummieren), über den Zeitstempel auf denselben Zeitpunkt umrechnen.
-4. Differenz zum Bezug: etwa 0° → gleiche Phase, etwa 120° → nächste, etwa 240° → übernächste. Toleranz ±30°, sonst „unbekannt“. Ergebnis 3-mal bestätigen.
-5. Das Gerät kennt nur relative Lagen. Welche Phase „L1“ heißt, legt ein Kanal mit fester Phase fest. Gibt es keinen, gilt der Bezugskanal als L1.
-6. Wiederholen nach jedem Neustart und wenn ein Kanal neu Spannung bekommt (Vorsicherung wieder ein).
+- **Einschalten** im Nulldurchgang der Spannung: kleinerer Einschaltstrom bei LED-Netzteilen.
+- **Ausschalten** kurz vor dem Nulldurchgang des Stroms (ab 0,3 A, darunter vor dem der Spannung): weniger Abbrand.
+- Der Schaltbefehl verzögert sich dadurch um höchstens 10 bis 25 ms. Bei Busspannungsausfall wird sofort geschaltet.
 
-Offen ist, ob die SPI-Rate (höchstens 900 kHz) und die Abtastung von V_WAVE ohne Lücken reichen. Das lässt sich erst am Muster prüfen. Notfalls reicht schon ein Nulldurchgangs-Vergleich: Der BL0942 hat einen Nulldurchgangs-Ausgang, der hier aber nicht verdrahtet ist.
+**Ab Werk ist es aus.** Ein Relais braucht nach dem Befehl einige Millisekunden (Datenblatt: höchstens 15 ms). Diese Ansprechzeit muss bekannt sein; mit einem falschen Wert würde das Gerät regelmäßig im ungünstigsten Moment schalten. Deshalb am ersten Gerät je Kanal mit dem Oszilloskop messen und eintragen:
+
+`sa12 zeit 3 9.5 7.2` (Kanal 3: ein 9,5 ms, aus 7,2 ms; `alle` statt der Nummer gilt für alle Kanäle; 0 schaltet die Funktion ab). Die Werte bleiben gespeichert. Gemessen wird vom Beginn des Spulenimpulses bis zum Schließen bzw. Öffnen des Kontakts. **Das ist eine Messung an offener Netzspannung und nur etwas für Elektrofachkräfte** – oder das Relais einzeln ohne Netzspannung am Labornetzteil messen.
 
 ## Drehstrom
 
@@ -149,7 +150,7 @@ Am Rechner übersetzt; ETS-Applikation ohne Fehler (OpenKNXproducer). **An einem
 - Strom-Schwelle und Zeiten der Endlagen-Erkennung mit echten Rohrmotoren (Anlaufstrom, Messzyklus 400 ms des BL0942).
 - Spulenimpulse, wenn mehrere Behänge gleichzeitig starten (die Hardwareschicht lässt höchstens 4 Spulen zugleich zu).
 - Abgleich der Positionen bei Jalousien (Wendezeit, Lamellenschritt).
-- Automatische Phasenerkennung (noch nicht programmiert, siehe oben).
+- Phasenerkennung und Schalten im Nulldurchgang (am Rechner mit nachgebildeter Grundplatine geprüft).
 
 ## Objektnummern (ab 0.15)
 

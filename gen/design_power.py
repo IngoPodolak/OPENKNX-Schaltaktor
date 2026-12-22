@@ -113,7 +113,7 @@ def build():
     s = Sheet("schnittstelle.kicad_sch", "SELV-Insel (KNX, X1), Isolator ISO7762, Register, Waechter", "A2")
     s.note("Designrichtlinie 4. Fassung: Die Basis hat KEINEN Mikrocontroller. Der RP2040 der Front steuert ueber SPI durch den ISO7762.")
     s.note("SELV-Insel links unten: KNX-Klemme, X1, Seite 1 ISO7762, BASE_ID, 1-Wire-Fuehler. 8 mm + Fraesschlitz zur Netzseite.")
-    s.note("Zyklus: Front schiebt 6 Byte in die 595-Kette (je Relaispaar ein Register: Spulen, Messchip-Auswahl, ZX-Freigabe), LATCH steigend uebernimmt und triggert den Waechter.")
+    s.note("Zyklus: Front schiebt 6 Byte in die 595-Kette (je Relaispaar ein Register: Spulen, Messchip-Auswahl), LATCH steigend uebernimmt und triggert den Waechter.")
     s.note("Waechter 74LVC1G123 (ca. 220 ms): ohne LATCH-Impulse -> /OE high -> keine Spulenpulse, bistabile Relais halten (Ausfallzustand).")
     GK = "GND_K"
     s.add("aktor:KNX_Klemme", ref("X"), "KNX", "", {"1": "KNX+", "2": GK})
@@ -189,6 +189,7 @@ def build():
     s = Sheet("messung.kicad_sch", "Messchips BL0942 (je Kanal einer)", "A2")
     s.note("Je Kanal ein BL0942: rechnet Urms, Irms, Wirkleistung, Energie und Frequenz selbst. Die Front liest per UART (9600 Baud, 8N1).")
     s.note("Anfrage ueber MOSI_M an alle Chips zugleich (SCK_M ruht). NCS_xx aus dem Register des Relaispaars schaltet die Antwort genau eines Chips ueber 74LVC1G125 auf MISO_M. SEL offen = UART, SCLK_BPS an 3,3 V = 9600 Baud.")
+    s.note("CF1 von Kanal 1 liegt auf IRQ_M: Die Firmware stellt ihn auf Spannungs-Nulldurchgang (Zeitbezug fuer Phasenerkennung und Schalten im Nulldurchgang).")
     R0402 = "Resistor_SMD:R_0402_1005Metric"
     s.note("Spannung: 4x560k + 511R -> 52 mV eff. bei 230 V (max. 70 mV). Strom: Hall-Ausgang ueber 10u + 33k/1k -> 26 mV eff. bei 20 A (max. 30 mV).")
     for ch in range(1, NCH + 1):
@@ -196,7 +197,7 @@ def build():
         s.newrow()
         s.add("aktor:BL0942", ref("U"), "BL0942 (SSOP-10)", "",
               {"1": V33, "2": "IP_" + c, "3": GND, "4": "U_" + c, "5": GND,
-               "6": None, "7": None, "8": V33, "9": "MOSI_M", "10": "BLTX_" + c})
+               "6": "IRQ_M" if ch == 1 else None, "7": None, "8": V33, "9": "MOSI_M", "10": "BLTX_" + c})
         s.add("Device:R", "R%d" % (110 + ch), "10k 0402", R0402, {"1": "BLTX_" + c, "2": V33})
         s.add("74xGxx:74LVC1G125", "U%d" % (50 + ch), "74LVC1G125GW", "Package_TO_SOT_SMD:SOT-353_SC-70-5",
               {"1": "NCS_" + c, "2": "BLTX_" + c, "3": GND, "4": "MISO_M", "5": V33})

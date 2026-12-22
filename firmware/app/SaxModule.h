@@ -153,6 +153,11 @@ class SaxModule : public OpenKNX::Module
     int8_t _phaseFault[CH];
     float _sentPhasePower[3] = {-1, -1, -1};
     uint32_t _phasePowerTimer = 0;
+    uint8_t _phase[CH] = {};      // 1..3 = L1..L3, 0 = (noch) unbekannt; fest eingestellt oder erkannt
+    int8_t _phaseShift = -1;
+    int8_t _rotation[CH];         // Drehstrom: 1 Rechtsfeld, 2 Linksfeld, 0 gleiche Phase, -1 unbekannt
+    uint32_t _phaseTimer = 0;
+    void detectPhases();
     uint32_t _thermoTimer = 0;
     float _dsSent[CH][11];        // Drehstrom-Messwerte: zuletzt gesendet
     uint32_t _dsCyclic[CH] = {0};
