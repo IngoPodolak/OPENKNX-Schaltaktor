@@ -86,7 +86,7 @@ pio run -e release_OpenKNX_Schaltaktor12
 
 **Abfrage der Messchips.** Über UART mit 9600 Baud, siehe `docs/hardware.md`. Antwortet ein Chip dreimal in Folge nicht oder stimmt die Prüfsumme nicht, gehen Leistung, Strom und Spannung einmal auf 0 und der Zustand der Vorsicherung wird „unbekannt“. Antwortet gar kein Chip (Grundplatine ohne L/N), leuchtet NETZ rot. Bis Firmware 1.1.0 meldete das Gerät in diesem Fall rund 1200 V und 50 A.
 
-**Phasenlage und Nulldurchgang (ab 1.1.2).** Nach jeder Runde Messwerte folgen ein bis zwei Phasenmessungen (je 75 ms). Die Netzuhr läuft auf dem Quarz der Front und wird von CF1 (Kanal 1) geführt. Beim Schalten schiebt die Firmware die Register vorab; die LATCH-Flanke kommt zeitgenau aus dem Hardware-Zeitgeber. Im Probelauf mit nachgebildeter Grundplatine lagen alle Kontakte höchstens 0,3 ms neben dem Nulldurchgang. Dazu kommt am echten Gerät die Streuung der Relais. Bedienung: [docs/kanalfunktionen.md](../docs/kanalfunktionen.md).
+**Phasenlage und Nulldurchgang (ab 1.1.2).** Nach jeder Runde Messwerte folgen ein bis zwei Phasenmessungen (je 75 ms). Die Netzuhr läuft auf dem Quarz der Front und wird von CF1 (Kanal 1) geführt. Beim Schalten schiebt die Firmware die Register vorab; die LATCH-Flanke kommt zeitgenau aus dem Hardware-Zeitgeber. Im Probelauf mit nachgebildeter Grundplatine lagen alle Kontakte höchstens 0,4 ms neben dem Nulldurchgang. Dazu kommt am echten Gerät die Streuung der Relais. Bedienung: [docs/kanalfunktionen.md](../docs/kanalfunktionen.md).
 
 Tests ausführen (im Ordner `firmware`):
 

@@ -166,7 +166,7 @@ Seit 14.12.2026 hat der Schaltaktor keine eigene Front mehr. Er nutzt die Univer
 
 **X1**
 - Pin 10 (in der gemeinsamen Front „CS_ADC“) ist beim Schaltaktor ohne Funktion.
-- Stapelabstand 24 mm: Die Stiftleiste der Basis braucht Stiftenden etwa 19–22 mm über der Platine (lange Ausführung) für eine 8,5 mm hohe Buchse.
+- Stapelabstand 24 mm: Die Stiftleiste der Basis braucht Stiftenden etwa 19–23 mm über der Platine (lange Ausführung) für eine 8,5 mm hohe Buchse.
 
 **Messung**
 - Nulldurchgang und Phase: Die 10-polige Ausführung des BL0942 hat keinen festen Nulldurchgangs-Ausgang (ZX), aber den einstellbaren Ausgang CF1. Der von Kanal 1 ist auf IRQ_M verdrahtet; die Firmware stellt ihn über das Register OT_FUNX (0x18 = 0x26) um. Die Lage der anderen Kanäle berechnet sie aus Momentanwerten (Register V_WAVE, I_WAVE), siehe firmware/README.md. Hat Kanal 1 keine Spannung, führt ein anderer Kanal rechnerisch die Netzuhr.
