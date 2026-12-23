@@ -1,5 +1,11 @@
 # Änderungen
 
+## 2026-12-23 (Grundplatine v0.5, Löcher)
+- **Löcher vergrößert:** Varistor und NTC 0,6 → 1,0 mm (der Draht ist selbst 0,6 mm dick), Netzteil HLK-5M12 1,0 → 1,2 mm.
+- Relais HF163F-L16 nochmals gegen die Hongfa-Zeichnung geprüft: Lochbild, Setz- und Rücksetzspule stimmen. Die JLCPCB-Bibliothek zählt die Spulenpins andersherum.
+- **Gehäuse, Unterteil:** Die Auflageleiste ist dort ausgespart, wo Lötstellen oder Bauteile unter der Platine liegen; vorher hätte die Platine auf Lötstellen aufgelegen. Nur `druck/SA-12_unterteil.3mf` neu.
+- **Neue Gerber-Datei.** Stückliste, CPL und Firmware unverändert.
+
 ## 2026-12-23 (Grundplatine v0.4, zwei Bauteile lagen übereinander)
 - **R123 lag unter dem Chip U4** (beide auf der Unterseite): U4 (Wächter) hätte sich nicht auflöten lassen. R123 sitzt jetzt neben R124 am Regler.
 - **Elko C1 verdeckte den Lötpunkt von Pin 3 des Netzteils PS1.** C1 sitzt jetzt oberhalb des Netzteils, mit eigener breiter Bahn zu Pin 4.

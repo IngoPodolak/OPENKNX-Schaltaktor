@@ -26,4 +26,4 @@
 | HLK-5M12 | 1 | C209908 |
 | Stiftleiste für X1, lang | 1 | PZ254V-22-14-A70-2600 (C56446369): 2 × 7, Stiftende 23 mm über der Platine; oberen Kunststoffkörper vorher 1–2 mm nach unten schieben |
 | DS18B20 (TO-92) | 1 | Beine auf 2,54 mm spreizen |
-| KNX-Klemme WAGO 243-211, Varistor S07K275, NTC 10 Ω | je 1 | |
+| KNX-Klemme WAGO 243-211, Varistor S07K275, NTC 10 Ω | je 1 | NTC mit 5 mm Rastermaß und höchstens 9 mm Durchmesser, z. B. 10D-7 |
