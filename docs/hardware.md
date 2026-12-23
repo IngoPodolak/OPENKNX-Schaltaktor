@@ -49,7 +49,7 @@ Stand 13.12.2026, Designrichtlinie 4. Fassung (siehe [openknx-designrichtlinie.m
 **Netzteil-Spalte** rechts (x 176–206):
 - L L / N N unten (WAGO 2604-1102, L bei 178/183, N bei 191/196);
 - HLK-5M12, Feinsicherung, NTC, Varistor;
-- darunter auf B.Cu Regler und Elko.
+- darunter auf B.Cu der Regler; der Elko C1 sitzt oberhalb des Netzteils auf B.Cu (seit v0.4), damit alle Pins des Netzteils lötbar bleiben.
 
 ### Ansteuerung (Front → Isolator → Basis)
 

@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2026-12-23 (Grundplatine v0.4, zwei Bauteile lagen übereinander)
+- **R123 lag unter dem Chip U4** (beide auf der Unterseite): U4 (Wächter) hätte sich nicht auflöten lassen. R123 sitzt jetzt neben R124 am Regler.
+- **Elko C1 verdeckte den Lötpunkt von Pin 3 des Netzteils PS1.** C1 sitzt jetzt oberhalb des Netzteils, mit eigener breiter Bahn zu Pin 4.
+- **Neue Bestelldateien** (Gerber und CPL). Ältere Dateien nicht mehr verwenden. Stückliste und Firmware unverändert.
+- Schaltplan: Versorgungspins von U4 ergänzt (auf der Platine waren sie angeschlossen).
+- Neues Prüfwerkzeug `common/werkzeuge/kollision.py`.
+
 ## 2026-12-22 (Firmware 1.1.4, Probelauf der fertigen Firmware)
 - **KNX-Stack: Endlosschleife behoben.** Sendete ein Objekt ohne Gruppenadresse, dessen Nummer kleiner ist als die des ersten verknüpften Objekts, blieb das Gerät hängen und startete alle 16 s neu. Der Fehler steckt in den veröffentlichten Ständen von OpenKNX/knx und ist dort erst in einem Entwicklungszweig behoben (`knx.patch`). Solche Objekte senden außerdem nicht mehr an 0/0/0.
 - **Automatisches Wiedereinschalten:** In der Hälfte der Fälle wurde sofort statt nach der eingestellten Zeit wieder eingeschaltet; behoben, neuer Test.
