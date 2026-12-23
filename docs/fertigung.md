@@ -17,7 +17,7 @@ Gemeinsame Bestelloptionen:
 ## Bestückung
 
 - **SMD:** JLCPCB (Grundplatine: nur Unterseite; Front: beidseitig, siehe `common/controllerfront/kicad/README.md`).
-- **Hinweis Front, Platinendicke:** Die Haltelaschen der USB-C-Buchse sind 0,95 mm lang (Hersteller empfiehlt 0,8 mm Platine). Bei 1,6 mm ragen sie nicht durch, die Buchse hält dann nur am Lot. Entweder die Front in 1,0 mm bestellen oder die Buchse im Gehäuse abstützen.
+- **Hinweis Front, Platinendicke:** Die Haltelaschen der USB-C-Buchse (GT-USB-7051A) sind 1,2 mm lang. Bei 1,6 mm ragen sie nicht durch, die Buchse hält dann nur am Lot. Seitlich stützt sie der Rand der Mulde in der Frontkappe ab (0,45 mm Luft); Stecker gerade ziehen.
 - **THT selbst löten:**
   - Relais,
   - WAGO-Klemmen,
