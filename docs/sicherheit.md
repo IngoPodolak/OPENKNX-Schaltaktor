@@ -74,7 +74,7 @@ In den Innenlagen halten alle Kleinspannungsleiter 3,2 mm Abstand zu den 230-V-B
 
 ## Innenlage unter Lastkupfer
 
-Die N-bezogene Fläche auf In1 ist unter allen Lastbahnen (zuzüglich 1 mm) ausgespart. Zwischen F.Cu und In1 liegen nur etwa 0,2 mm Prepreg; das soll bei Stoßspannungen nicht die Strecke zwischen L und N sein. Signale kreuzen Lastbahnen nur auf In2 oder B.Cu (mindestens 1,2 mm FR4 dazwischen).
+Die N-bezogene Fläche auf In1 ist unter allen Lastbahnen (zuzüglich 1 mm) ausgespart, seit 24.12.2026 auch unter den Netzleitungen des Netzteils (L_SUP, L_F, L_NTC: Bahnen und SMD-Pads der Sicherung, `gen/hv_aussparung.py`). Vorher lagen dort etwa 15 mm² L-Kupfer direkt über N. Zwischen F.Cu und In1 liegen nur etwa 0,2 mm Prepreg; das soll bei Stoßspannungen nicht die Strecke zwischen L und N sein. Signale kreuzen Lastbahnen nur auf In2 oder B.Cu (mindestens 1,2 mm FR4 dazwischen).
 
 ## Erwärmung und Summenstrom
 

@@ -790,6 +790,9 @@ zone("GND_M", pcbnew.F_Cu, [(18.0, 0.3), (W - 0.3, 0.3), (W - 0.3, H - 0.3), (18
 for lay in (pcbnew.In1_Cu, pcbnew.B_Cu):
     zone("GND_K", lay, [(0.3, 2.0), (ISL_E, 2.0), (ISL_E, H - 0.3), (0.3, H - 0.3)], "GND_K_Insel", prio=1)
 
+# In1 (GND_M = N) unter den Netzleitungen des Netzteils (L_SUP, L_F, L_NTC) aussparen, siehe docs/sicherheit.md
+import hv_aussparung
+hv_aussparung.anwenden(board)
 pcbnew.SaveBoard(OUT, board)
 json.dump({"keep": keep, "keep_top": keep_top, "chan": chan, "hallcap": hallcap, "island": [r for r in isl]}, open(OUT + ".map.json", "w"))
 print("gespeichert", OUT, len(comps), "Bauteile")

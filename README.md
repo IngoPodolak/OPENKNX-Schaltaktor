@@ -89,7 +89,7 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 |---|---|
 | Produkt in der ETS | **Schaltaktor SA-12** |
 | Applikation | **SA-12-Schaltaktor**, Version 1.1 |
-| Download | [`SA-12-Schaltaktor-1.1.4.zip`](firmware/release/SA-12-Schaltaktor-1.1.4.zip) (Firmware + ETS-Daten im OpenKNX-Format) · [`SA-12-Schaltaktor-1.1.4.uf2`](firmware/release/SA-12-Schaltaktor-1.1.4.uf2) (nur Firmware) |
+| Download | [`SA-12-Schaltaktor-1.1.5.zip`](firmware/release/SA-12-Schaltaktor-1.1.5.zip) (Firmware + ETS-Daten im OpenKNX-Format) · [`SA-12-Schaltaktor-1.1.5.uf2`](firmware/release/SA-12-Schaltaktor-1.1.5.uf2) (nur Firmware) |
 | Grundlage | OpenKNX **OAM-SwitchActuator** mit OFM-SwitchActuator, dazu OFM-ClimateControl, OFM-ShutterControllerModule, Logikmodul, Funktionsblöcke und das eigene Modul Kanalfunktionen |
 | Objekte | „Art Nummer: Name Objekt“, z. B. „Rollladen 3: Küche Position Höhe“ · Kanal n = n00–n99, Tabelle in [docs/kanalfunktionen.md](docs/kanalfunktionen.md#objektnummern-ab-015) |
 

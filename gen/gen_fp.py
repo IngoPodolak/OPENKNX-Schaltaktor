@@ -41,10 +41,13 @@ b += rect(-1.5, -8.75, 22.5, 1.25, "F.Fab", 0.1)
 b += rect(-1.75, -9.0, 22.75, 1.5, "F.CrtYd", 0.05)
 fp("Relay_Hongfa_HF163F-L16", "Hongfa HF163F-L16 1 Form A Doppelspule, Spule 1/2/3, Kontakte 4/5", b)
 
-# WAGO 2604-1101: 1-polig, 2 Loetstifte im Abstand 8.2, D1.3; 2.7 von Seite, 2.9 von hinten, 5.2 von vorn; 7.4 x 16.3
+# WAGO 2604-1101: 1-polig, 2 Loetstifte im Abstand 8.2; 2.7 von Seite, 2.9 von hinten, 5.2 von vorn; 7.4 x 16.3
+# Bohrung: Stift 0,8 x 1,0 mm (Diagonale 1,28 mm), WAGO 1,3 (+0,1) mm, JLCPCB bohrt +0,13/-0,08 mm
+# -> 1,4 mm, damit auch die kleinste Bohrung (1,32 mm) den Stift aufnimmt. Restring (2,4 - 1,4) / 2 = 0,5 mm.
+WAGO2604_DRILL = 1.4
 b = ""
-b += pad("1", 0, 0, (2.4, 2.4), 1.3)
-b += pad("1", 0, 8.2, (2.4, 2.4), 1.3)
+b += pad("1", 0, 0, (2.4, 2.4), WAGO2604_DRILL)
+b += pad("1", 0, 8.2, (2.4, 2.4), WAGO2604_DRILL)
 b += rect(-2.7, -2.9, 4.7, 13.4, "F.SilkS")
 b += rect(-2.7, -2.9, 4.7, 13.4, "F.Fab", 0.1)
 b += rect(-2.95, -3.15, 4.95, 16.55, "F.CrtYd", 0.05)  # vorn Hebel offen bis 19.2
@@ -53,8 +56,8 @@ fp("WAGO_2604-1101", "WAGO 2604-1101 Leiterplattenklemme 4 mm2 Hebel, 1-polig, P
 # WAGO 2604-1102: 2-polig, Rastermass 5 mm, beide Pole gleiche Klemme (L ein/weiter bzw. N ein/weiter)
 b = ""
 for x in (0.0, 5.0):
-    b += pad("1", x, 0, (2.4, 2.4), 1.3)
-    b += pad("1", x, 8.2, (2.4, 2.4), 1.3)
+    b += pad("1", x, 0, (2.4, 2.4), WAGO2604_DRILL)
+    b += pad("1", x, 8.2, (2.4, 2.4), WAGO2604_DRILL)
 b += rect(-2.7, -2.9, 9.7, 13.4, "F.SilkS")
 b += rect(-2.7, -2.9, 9.7, 13.4, "F.Fab", 0.1)
 b += rect(-2.95, -3.15, 9.95, 16.55, "F.CrtYd", 0.05)

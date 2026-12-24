@@ -1,5 +1,12 @@
 # Änderungen
 
+## 2026-12-24 (Korrektur Prototyp, Test-Zweig `korrektur-prototyp`, Firmware 1.1.5)
+- **WAGO-Klemmen X1, X2, X4–X27 (2604):** Bohrung 1,3 → **1,4 mm**. Der Stift misst 0,8 × 1,0 mm (Diagonale 1,28 mm), WAGO nennt 1,3 (+0,1) mm, JLCPCB bohrt +0,13/−0,08 mm: Die kleinste Bohrung war 1,22 mm und damit zu eng. Restring jetzt 0,5 mm. Generator `gen/gen_fp.py` (eine Konstante für beide Bauformen) und Platine geändert; Lage der Klemmen unverändert, Gehäuse unverändert.
+- **Innenlage unter dem Netzteil:** GND_M (= N) auf In1 lag unter L_SUP, L_NTC und L_F der Oberseite (zusammen etwa 15 mm², nur 0,2 mm Prepreg dazwischen). Neue Sperrflächen „N-Aussparung Netzteil“ (Kupfer + 1 mm, `gen/hv_aussparung.py`, aufgerufen von `gen/gen_pcb_power.py`). Überdeckung jetzt 0 mm², seitlich mindestens 1,0 mm; die GND_M-Fläche bleibt zusammenhängend (gleiche 3 Teilflächen, alle 57 Durchkontaktierungen angebunden).
+- **Firmware 1.1.5 – Fronttaste:** Eine gehaltene Taste schaltete das Relais alle 250 ms um. Jetzt schaltet sie einmal je Druck (Flanke, 250 ms Entprellung), erst nach dem Loslassen wieder; eine beim Start gedrückte Taste schaltet nicht. Kurzer Druck, Treppenlicht und Verhalten bei Sperre wie bisher. Änderung in `firmware/patches/OFM-SwitchActuator.patch`, neue Tests 1b–1d in `firmware/test/test_sax.cpp`.
+- **Bestellanleitung** (`docs/fertigung.md`): 4 Lagen, **2 oz außen und innen von Hand einstellen** (Vorgabe innen 0,5 oz); NanoBCU nur 5-V-Ausführung (R4 = 33 kΩ, Pin 7 messen); Stiftmaß des KNX-Steckers noch offen; NanoBCU-Stifte über K2 bündig kürzen; K10 Stift 1 nur 0,40 mm neben U59.
+- Regelprüfung vorher/nachher gleich (0 offene Verbindungen, keine Abstandsfehler); Gerber und Bohrdaten neu, Stückliste und Bestückungsliste unverändert.
+
 ## 2026-12-24 (Prüfung: Korrekturen, Test-Zweig `pruefung-korrekturen`)
 - **Stapelabstand 26 mm** (nur Schaltaktor, Dimmer und Heizungsaktor bleiben 24 mm): Die NanoBCU sitzt genau über Relais K2; bei 24 mm blieben nur etwa 0,6 mm Luft (mit ungekürzten Stiften 0), nicht 1,5–2 mm wie bisher in `docs/hardware.md` stand. Jetzt 2,6 mm. Neuer Wert `stapel` in `gehaeuse/gehaeuse.json`, ausgewertet von `common/werkzeuge/gehaeuse.py`.
 - **Isolierhaube über K2** (neues Druckteil `druck/SA-12_isolierhaube.3mf`): feste Wand zwischen NanoBCU und Relais, Schürzen 8 mm auf den Seiten zur NanoBCU, Wege um die Haube mindestens 10,7 mm. Mit einem Tropfen Silikon auf K2 festsetzen.

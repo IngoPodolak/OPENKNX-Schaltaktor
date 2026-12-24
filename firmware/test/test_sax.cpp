@@ -37,6 +37,22 @@ int main(int, char **a) {
   start([] { for (int c = 0; c < 12; c++) SAXP(FunctionSel, c, SAX_SWITCH); });
   for (int c = 0; c < 12; c++) { bus(swaKo(c, SWA_KoChSwitch), 1); run(.3); assert(relay[c]); assert(knx.go[swaKo(c, SWA_KoChStatus)].v == 1); } for (int c = 0; c < 12; c++) { bus(swaKo(c, SWA_KoChSwitch), 0); run(.3); assert(!relay[c]); }
   keys = 4; run(.1); keys = 0; run(1); assert(relay[2]); keys = 4; run(.1); keys = 0; run(1); assert(!relay[2]);
+  puts("1b Taste lange halten: schaltet einmal je Druck, erst nach dem Loslassen wieder");
+  { int f0 = flips[2]; keys = 4; run(3); assert(relay[2] && flips[2] == f0 + 1); run(2); assert(relay[2] && flips[2] == f0 + 1); // 5 s gehalten
+    keys = 0; run(.5); assert(relay[2] && flips[2] == f0 + 1);                                                                 // Loslassen schaltet nicht
+    keys = 4; run(.1); keys = 0; run(.5); assert(!relay[2] && flips[2] == f0 + 2);                                             // kurzer Druck danach: aus
+    keys = 4; run(.05); keys = 0; run(.05); keys = 4; run(.05); keys = 0; run(.5); assert(relay[2] && flips[2] == f0 + 3);       // Prellen 50 ms: ein Schaltvorgang
+    keys = 4; run(.3); keys = 0; run(.3); keys = 4; run(.3); keys = 0; run(.5); assert(relay[2] && flips[2] == f0 + 5);         // zwei getrennte Drücke: zweimal
+    bus(swaKo(2, SWA_KoChSwitch), 0); run(.5); assert(!relay[2]); }
+  puts("1c Taste beim Start gedrückt: kein Schalten, bis sie losgelassen und neu gedrückt wird");
+  start([] { for (int c = 0; c < 12; c++) SAXP(FunctionSel, c, SAX_SWITCH); keys = 2; });
+  assert(!relay[1]); run(3); assert(!relay[1]); keys = 0; run(.5); keys = 2; run(.3); keys = 0; run(.5); assert(relay[1]);
+  puts("1d Taste halten bei Sperre und Treppenlicht");
+  start([] { for (int c = 0; c < 12; c++) SAXP(FunctionSel, c, SAX_SWITCH); SWAP(ChStairLightActive, 5, 1); });
+  { const int f0 = flips[5]; keys = 1 << 5; run(4); keys = 0; run(.5); assert(relay[5] && flips[5] == f0 + 1); // Treppenlicht: ein Start, nicht alle 250 ms
+    bus(swaKo(0, SWA_KoChLock), 1); run(.3); const bool r0 = relay[0]; const int g0 = flips[0];
+    keys = 1; run(3); keys = 0; run(.5); assert(flips[0] - g0 <= 1); printf("  Sperre aktiv, Taste 3 s: %d Schaltvorgang (vorher bis zu 12)\n", flips[0] - g0); (void)r0;
+    bus(swaKo(0, SWA_KoChLock), 0); run(.3); }
   openknxSaxModule.processCommand("sax", false);
   puts("2 Nur messen: Relais dauerhaft ein, auch als Option");
   start([] { for (int c = 0; c < 12; c++) SAXP(FunctionSel, c, SAX_SWITCH); SAXP(FunctionSel, 1, 6); SAXP(MeasureOnly, 0, 1); });

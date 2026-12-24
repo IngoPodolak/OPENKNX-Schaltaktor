@@ -28,7 +28,7 @@ grep -q OPENKNX_GPIO_T_CUSTOM OGM-Common/src/OpenKNX/GPIO/GPIO.h || git -C OGM-C
 # Platine, Umgebung und Hardwaremodul in der Applikation
 grep -q BOARD_OPENKNX_SCHALTAKTOR12 OAM-SwitchActuator/include/hardware.h || git -C OAM-SwitchActuator apply "$HERE/patches/OAM-SwitchActuator.patch"
 # Firmware-Stand (dritte Stelle der Version, steht in der Info-Ausgabe der Konsole)
-sed -i "s/firmwareRevision = [0-9]*;/firmwareRevision = 4;/" OAM-SwitchActuator/src/main.cpp
+sed -i "s/firmwareRevision = [0-9]*;/firmwareRevision = 5;/" OAM-SwitchActuator/src/main.cpp
 # OpenKNX-Module für Raumtemperaturregelung und Beschattung (in festem Stand)
 for m in OFM-ClimateControl:0b1b82a OFM-ShutterControllerModule:e3f37c0; do
   name="${m%%:*}"; rev="${m##*:}"
