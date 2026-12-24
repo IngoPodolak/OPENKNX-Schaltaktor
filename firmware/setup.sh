@@ -44,6 +44,7 @@ done
 # Objekte des Beschattungscontrollers "Beschattung n" statt "Jalousie n" (sonst verwechselbar mit Aktorkanälen)
 sed -i 's/Jalousie %C%/Beschattung %C%/g' OFM-ShutterControllerModule/src/ShutterControllerModule.*.xml
 cp "$HERE"/hw/Sa12*.h "$HERE"/hw/Sa12*.cpp OAM-SwitchActuator/src/
+cp "$HERE"/../common/firmware/BasisKennung.h OAM-SwitchActuator/src/   # Prüfung der Basis-Kennung (für alle Geräte gleich)
 cp "$HERE"/app/Schaltaktor12*.xml "$HERE"/app/Kanalfunktionen.share.xml "$HERE"/app/SaxModule.h "$HERE"/app/SaxModule.cpp OAM-SwitchActuator/src/
 cp "$HERE/app/knxprod.h" OAM-SwitchActuator/include/knxprod.h
 # Messchip-Bibliothek in festem Stand. Sie bindet "bl0942.h" klein geschrieben ein, die Datei heißt BL0942.h:

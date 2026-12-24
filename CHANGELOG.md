@@ -1,5 +1,14 @@
 # Änderungen
 
+## 2026-12-24 (Prüfung: Korrekturen, Test-Zweig `pruefung-korrekturen`)
+- **Stapelabstand 26 mm** (nur Schaltaktor, Dimmer und Heizungsaktor bleiben 24 mm): Die NanoBCU sitzt genau über Relais K2; bei 24 mm blieben nur etwa 0,6 mm Luft (mit ungekürzten Stiften 0), nicht 1,5–2 mm wie bisher in `docs/hardware.md` stand. Jetzt 2,6 mm. Neuer Wert `stapel` in `gehaeuse/gehaeuse.json`, ausgewertet von `common/werkzeuge/gehaeuse.py`.
+- **Isolierhaube über K2** (neues Druckteil `druck/SA-12_isolierhaube.3mf`): feste Wand zwischen NanoBCU und Relais, Schürzen 8 mm auf den Seiten zur NanoBCU, Wege um die Haube mindestens 10,7 mm. Mit einem Tropfen Silikon auf K2 festsetzen.
+- **X1:** Die Buchsenleiste PZ254V-22-14 passt auch bei 26 mm (Stiftspitze 21–25 mm nötig, vorhanden 23 mm, Steckweg 5,5 mm).
+- **Frontkappe** 2 mm höher (`druck/SA-12_kappe.3mf`); alle übrigen Druckteile unverändert.
+- **Firmware: falsche Grundplatine sperrt alles.** Die Front misst die Kennung an X1.14 (16 Messungen je Runde, Median, Entscheidung nach 3 gleichen Runden, `common/firmware/BasisKennung.h`). Bis zur Freigabe schiebt sie nichts über X1 und gibt keine LATCH-Flanke; bei falscher Kennung blinkt NETZ schnell rot und das Protokoll meldet den Fehler. Neue Tests in `test/test_sa12hardware.cpp` und `common/firmware/test_basiskennung.cpp`. ETS-Objekte, Parameter und Speicher unverändert. Die UF2-Datei ist noch nicht neu übersetzt.
+- **Warnhinweise** in `README.md` und `docs/sicherheit.md`: bis zum Wärmetest höchstens 10 A je Kanal und 80 A gesamt; der Temperaturfühler U2 sitzt weit von den Relais und erkennt keine örtliche Überhitzung.
+- **Anleitung NanoBCU:** gerade Stiftleiste, etwa 6 mm Abstand, Stifte bündig kürzen (vorher stand „gewinkelt“).
+
 ## 2026-12-23 (Universal-Front v1.1: USB-C bündig)
 - **USB-C-Buchse 10,5 mm hoch** (G-Switch GT-USB-7051A, C2843970) statt 8,8 mm: Die alte lag 2,8 mm tief, Kabel mit dickem Steckergehäuse kamen nicht ganz hinein. Jetzt endet die Buchse am Boden einer 1,2 mm tiefen Mulde in der Frontkappe (13,0 × 7,2 mm, größer als jedes genormte Steckergehäuse). Die Frontplatine gilt weiter für alle drei Geräte; die 8,8-mm-Buchse passt nicht mehr darauf.
 - **Neue Bestelldateien** für die Frontplatine (Gerber und Stückliste). Schaltung und Firmware unverändert.

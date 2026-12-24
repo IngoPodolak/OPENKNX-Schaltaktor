@@ -158,7 +158,9 @@ void Sa12Driver::showLeds()
     for (uint8_t i = 0; i < SA12_LEDS; i++)
     {
         uint32_t grb = 0;
-        if (i == 0)
+        if (i == 0 && !_kennung.freigegeben())
+            grb = _blink ? (uint32_t)L << 8 : 0;                              // NETZ: rot, schnell blinkend = falsche Grundplatine
+        else if (i == 0)
             grb = !_aliveShown ? (uint32_t)L << 8                            // NETZ: rot, solange kein Messchip antwortet (Basis ohne L/N)
                   : _fuse || _warn ? ((uint32_t)(L / 2) << 16 | (uint32_t)L << 8)   //       orange, bei ausgelöster Vorsicherung, Überlast oder Übertemperatur
                           : (uint32_t)L << 16;                             //       sonst grün
@@ -520,9 +522,39 @@ bool Sa12Driver::takeReading(uint8_t ch, Sa12::Reading &r)
     return true;
 }
 
+void Sa12Driver::checkBaseId(uint32_t now)
+{
+    // erste Runden alle 20 ms; steht eine falsche oder unklare Kennung fest, jede Sekunde neu
+    if (_kennung.runden() && (uint32_t)(now - _kennungMs) < (_kennung.fehler() ? 1000u : 20u)) return;
+    _kennungMs = now;
+    analogReadResolution(12);
+    float v[BasisKennung::Pruefung::MESSUNGEN];
+    for (float &x : v) x = analogRead(SA12_PIN_BASE_ID) * 3.3f / 4095.0f;
+    _kennung.runde(v, BasisKennung::Pruefung::MESSUNGEN);
+}
+
 void Sa12Driver::service()
 {
     const uint32_t now = millis();
+    if (!_kennung.freigegeben())
+    {
+        // bis die Kennung der Grundplatine stimmt: kein Schieben, keine LATCH-Flanke, keine Messchip-Abfrage
+        checkBaseId(now);
+        if (!_kennung.freigegeben())
+        {
+            if ((uint32_t)(now - _lastKeys) >= 5)
+            {
+                _lastKeys = now;
+                readKeys();
+            }
+            const bool b = _kennung.fehler() && ((now / 100) & 1);
+            if (b != _blink) { _blink = b; _ledDirty = true; }
+            showLeds();
+            return;
+        }
+        _ledDirty = true;
+        _lastFlush = now - SA12_REFRESH_MS; // gleich das erste Registerbild schieben
+    }
     if (!_spiReady)
     {
         _spiReady = true; // ab jetzt hat das Schaltaktor-Modul SPI eingerichtet (setup ist durch)
@@ -590,16 +622,28 @@ float Sa12Driver::baseIdVolt()
 
 void Sa12HardwareModule::setup(bool configured)
 {
-    const float id = sa12Driver.baseIdVolt();
-    if (id > 0.3f)
-        logErrorP("Basis-Kennung %.2f V: das ist keine Schaltaktor-Basis (erwartet 0 V)", id);
-    else
-        logInfoP("Schaltaktor-Basis erkannt (Kennung %.2f V)", id);
+    logInfoP("Basis-Kennung %.2f V, Ausgaenge bleiben bis zur Pruefung gesperrt", sa12Driver.baseIdVolt());
 }
 
 void Sa12HardwareModule::loop()
 {
     sa12Driver.service();
+    // Ergebnis der Kennungsprüfung melden: Freigabe einmal, Fehler sofort und danach jede Minute
+    const BasisKennung::Pruefung &k = sa12Driver.kennung();
+    if (k.freigegeben())
+    {
+        if (!_kennungFreiGemeldet)
+        {
+            _kennungFreiGemeldet = true;
+            logInfoP("Schaltaktor-Basis erkannt (Kennung %.2f V), Ausgaenge freigegeben", k.volt());
+        }
+    }
+    else if (k.fehler() && (!_kennungFehlerMs || millis() - _kennungFehlerMs >= 60000))
+    {
+        _kennungFehlerMs = millis() | 1;
+        logErrorP("Falsche Grundplatine: Kennung %.2f V = %s, erwartet %s. Alle Ausgaenge gesperrt (NETZ blinkt rot)",
+                  k.volt(), BasisKennung::name(k.erkannt()), BasisKennung::name(k.soll()));
+    }
 }
 
 void Sa12Driver::phaseInfo(std::string &text) const
@@ -696,6 +740,8 @@ bool Sa12HardwareModule::processCommand(const std::string cmd, bool diagnoseKo)
     }
     if (cmd != "sa12") return false;
     logInfoP("Tasten 0x%04X (%s), Basis-Kennung %.2f V", sa12Driver.keys(), sa12Driver.keysValid() ? "gueltig" : "Kette antwortet nicht", sa12Driver.baseIdVolt());
+    logInfoP("Grundplatine laut Kennung: %s, Ausgaenge %s", BasisKennung::name(sa12Driver.kennung().erkannt()),
+             sa12Driver.baseReleased() ? "freigegeben" : "GESPERRT");
     logInfoP("Temperatur der Grundplatine: %.1f Grad", sa12Driver.temperature());
     logInfoP("Grundplatine: %s", sa12Driver.baseAlive() ? "Messchips antworten" : "kein Messchip antwortet (L/N der Grundplatine?)");
     for (uint8_t i = 0; i < SA12_CHANNELS; i++)

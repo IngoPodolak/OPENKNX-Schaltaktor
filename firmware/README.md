@@ -74,7 +74,7 @@ pio run -e release_OpenKNX_Schaltaktor12
 
 - Alle 50 ms (und bei jeder Änderung) schiebt die Front die 6 Registerbytes neu und gibt eine LATCH-Flanke. Sie übernimmt die Ausgänge und hält den Wächter der Basis wach. Bleibt die Firmware stehen, schaltet die Basis nach ca. 0,2 s alle Spulentreiber ab; die Relais behalten ihre Stellung.
 - Vor jeder LATCH-Flanke wird vollständig neu geschoben, weil die Register während einer Messabfrage mittakten (siehe `docs/hardware.md`).
-- Basis-Kennung (X1.14): Beim Start prüft die Firmware, ob eine Schaltaktor-Basis steckt (0 V), und meldet sonst einen Fehler im Protokoll. Konsolenbefehl `sa12` zeigt Tasten und Kennung.
+- **Basis-Kennung (X1.14, ab Zweig `pruefung-korrekturen`):** Vor allem anderen misst die Firmware die Kennung der Grundplatine (je Runde 16 Messungen, gewertet der Median; entschieden erst nach 3 gleichen Runden, `common/firmware/BasisKennung.h`). Bis zur Freigabe schiebt sie nichts über X1 und gibt keine LATCH-Flanke: Der Wächter hält alle Spulentreiber aus. Ist es keine Schaltaktor-Basis (0 V; Dimmer 1,05 V, Heizungsaktor 1,65 V, keine Basis 3,3 V), bleibt es dabei: NETZ blinkt schnell rot, im Protokoll steht alle 60 s ein Fehler, Schaltbefehle wirken nicht. Ergibt die Messung später dreimal in Folge 0 V (z. B. nach einer gestörten ersten Messung), wird freigegeben. Konsolenbefehl `sa12` zeigt Tasten, Kennung und ob die Ausgänge gesperrt sind. ETS-Objekte, Parameter und Speicher sind unverändert.
 
 **Vorsicherung (ab 0.2).** Jeder Messchip misst die Spannung am Kanaleingang, also hinter dem LS/FI und vor dem Relais. Fehlt sie länger als 2 s (unter 100 V), sendet das neue Objekt **„Vorsicherung ausgelöst“** (DPT 1.005, je Kanal) eine 1, der Lichtpunkt des Kanals leuchtet rot und der NETZ-Lichtpunkt orange. Kehrt die Spannung zurück (über 160 V), sendet es eine 0. Das funktioniert unabhängig davon, ob das Relais ein oder aus ist.
 
@@ -93,7 +93,8 @@ Tests ausführen (im Ordner `firmware`):
 
 ```
 g++ -std=c++17 -Ihw test/test_sa12mains.cpp -o t && ./t
-g++ -std=c++17 -Itest/mock -Ihw test/test_sa12hardware.cpp hw/Sa12Hardware.cpp -o t && ./t
+g++ -std=c++17 -Itest/mock -Ihw -I../common/firmware test/test_sa12hardware.cpp hw/Sa12Hardware.cpp -o t && ./t
+g++ -std=c++17 -I../common/firmware ../common/firmware/test_basiskennung.cpp -o t && ./t
 # Kanalfunktionen: zuerst Schaltaktor12.xml aus dem Release-Paket (Ordner data) nehmen
 python3 test/param_abbild.py Schaltaktor12.xml param.bin
 S=build/OFM-SwitchActuator/src

@@ -12,6 +12,7 @@
 #include "Sa12Logic.h"
 #include "Sa12Mains.h"
 #include "Sa12Temp.h"
+#include "BasisKennung.h"   // common/firmware: Kennung der Grundplatine (X1.14)
 
 // Anschlüsse des RP2040 auf der Universal-Controllerfront (common/controllerfront)
 #define SA12_PIN_MISO 4
@@ -67,6 +68,10 @@ class Sa12Driver : public OpenKNX::GPIO::Base
 
     void service();           // aus der Hauptschleife, so oft wie möglich
     float baseIdVolt();
+    // Kennung der Grundplatine: bis zur Freigabe schiebt die Schicht nichts über X1 und gibt keine LATCH-Flanke –
+    // der Wächter der Basis hält dann alle Ausgänge aus. Passt die Kennung nicht, bleibt es dabei (NETZ blinkt rot).
+    bool baseReleased() const { return _kennung.freigegeben(); }
+    const BasisKennung::Pruefung &kennung() const { return _kennung; }
     // neuer Messwert eines Kanals seit dem letzten Aufruf? (jeder Wert wird nur einmal geliefert)
     bool takeReading(uint8_t ch, Sa12::Reading &r);
     bool readingValid(uint8_t ch) const { return _validity.valid(ch); }
@@ -99,6 +104,7 @@ class Sa12Driver : public OpenKNX::GPIO::Base
     void clockStep();
     void readKeys();
     void showLeds();
+    void checkBaseId(uint32_t now);
 
     void meterInit();
     void meterStep();
@@ -154,6 +160,9 @@ class Sa12Driver : public OpenKNX::GPIO::Base
     uint32_t _cf1Ms = 0;
     uint16_t _tSet[SA12_CHANNELS] = {}, _tReset[SA12_CHANNELS] = {};
     bool _hurry = false, _warn = false;
+    BasisKennung::Pruefung _kennung{BasisKennung::Basis::Schaltaktor};
+    uint32_t _kennungMs = 0;
+    bool _blink = false;
     Sa12Temp _temp;
     bool _armed = false;
     volatile bool _fired = false;
@@ -176,6 +185,10 @@ class Sa12HardwareModule : public OpenKNX::Module
     void readFlash(const uint8_t *data, const uint16_t size) override;
     void showHelp() override;
     bool processCommand(const std::string cmd, bool diagnoseKo) override;
+
+  private:
+    bool _kennungFreiGemeldet = false;
+    uint32_t _kennungFehlerMs = 0;
 };
 
 extern Sa12Driver sa12Driver;

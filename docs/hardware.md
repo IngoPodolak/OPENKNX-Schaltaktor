@@ -112,7 +112,11 @@ Seit 14.12.2026 hat der Schaltaktor keine eigene Front mehr. Er nutzt die Univer
 - Kennung: BASE_ID 0 Ω nach Masse (R1) = Schaltaktor.
 - +5 V der Front (X1.5) nutzt die Basis nicht.
 
-**Bauhöhe:** Das KNX-Modul (NanoBCU) sitzt auf der Rückseite der Front über Basis x 15,7 … 34,6 / y 37,9 … 57,0 mm und damit teilweise über **Relais K2** (x 20,7 … 45,3 / y 33,0 … 43,6; 15,7 mm hoch). Der Stapelabstand ist deshalb seit 14.12.2026 für alle Geräte **24 mm** (vorher 22): Über dem Relais bleiben **8,3 mm**. Eine NanoBCU mit Stiftleiste misst von der Trägerplatine bis zur Stiftspitze etwa 8,3 mm (gemessen); die überstehenden Stifte bündig kürzen, dann bleiben rund 1,5–2 mm Luft. Das Modul darf nicht auf dem Relais aufliegen. Am ersten Muster prüfen.
+**Bauhöhe und Isolierhaube (Stand 24.12.2026):** Das KNX-Modul (NanoBCU) sitzt auf der Rückseite der Front über Basis x 15,8 … 34,6 / y 38,1 … 57,1 mm und damit genau über dem unteren Teil von **Relais K2** (Körper x 21,0 … 45,1 / y 33,3 … 43,4; 15,7 mm hoch). Eine NanoBCU mit gerader Stiftleiste (etwa 6 mm Abstand) reicht 7,7 mm unter die Front, mit ungekürzten Stiften 8,3 mm. Bei 24 mm Stapelabstand blieben über dem Relais nur etwa **0,6 mm** Luft (ungekürzte Stifte: 0 mm) – die frühere Angabe „1,5–2 mm“ an dieser Stelle war falsch.
+- Der Schaltaktor hat deshalb **26 mm Stapelabstand** (Dimmer und Heizungsaktor bleiben bei 24 mm). Über K2 bleiben 2,6 mm (ungekürzte Stifte 2,0 mm). Die übrigen Bauteile der Front-Rückseite haben mindestens 8,5 mm Luft zu den Relais.
+- **Isolierhaube** (Druckteil `gehaeuse/druck/SA-12_isolierhaube.3mf`, PC-FR oder PETG, 1 mm Wand): Deckel über der ganzen Oberseite von K2, Schürzen 8 mm tief an der linken, oberen und unteren Seite; rechts liegt K3 nur 1,5 mm daneben, dort ist keine Schürze nötig (die NanoBCU endet 10,5 mm vor dem Relaisende). Zwischen Haube und NanoBCU bleiben 1,6 mm (ungekürzte Stifte 1,0 mm).
+- Kürzester Weg von der NanoBCU zum Relais um die Haube herum: 11,0 mm über die Schürzen, 10,7 mm über die offene rechte Seite (gerechnet mit ungekürzten Stiften). Damit sind die geforderten **8 mm Luft- und Kriechstrecke** eingehalten, auch wenn man das Relaisgehäuse wie ein spannungsführendes Teil behandelt.
+- Die Haube wird auf K2 gesteckt (0,15 mm Spiel je Seite) und mit einem Tropfen Silikon oder Sekundenkleber auf dem Relais gesichert; nach oben hält sie die Frontkappe nicht. Am ersten Muster prüfen, ob sie stramm sitzt.
 
 **Befestigung:** Die rechte Bohrung der Front (Basis etwa x 99,0 / y 34,5) liegt über Relais K7 – dort ist keine Stütze zur Basis möglich, die Front muss im Gehäuseoberteil gehalten werden.
 
@@ -166,7 +170,7 @@ Seit 14.12.2026 hat der Schaltaktor keine eigene Front mehr. Er nutzt die Univer
 
 **X1**
 - Pin 10 (in der gemeinsamen Front „CS_ADC“) ist beim Schaltaktor ohne Funktion.
-- Stapelabstand 24 mm: Die Stiftleiste der Basis braucht Stiftenden etwa 19–23 mm über der Platine (lange Ausführung) für eine 8,5 mm hohe Buchse.
+- Stapelabstand 26 mm: Die Unterkante der 8,5 mm hohen Buchse liegt 17,5 mm über der Basis. Die Stiftleiste der Basis braucht Stiftenden **21–25 mm** über der Platine (3,5–7,5 mm Steckweg). Die PZ254V-22-14-A70-2600 (C56446369) passt ohne Nacharbeit: Stiftende 23 mm (5,5 mm Steckweg), oberer Kunststoffkörper endet bei 16 mm, 1,5 mm unter der Buchse – nicht nach unten schieben.
 
 **Messung**
 - Nulldurchgang und Phase: Die 10-polige Ausführung des BL0942 hat keinen festen Nulldurchgangs-Ausgang (ZX), aber den einstellbaren Ausgang CF1. Der von Kanal 1 ist auf IRQ_M verdrahtet; die Firmware stellt ihn über das Register OT_FUNX (0x18 = 0x26) um. Die Lage der anderen Kanäle berechnet sie aus Momentanwerten (Register V_WAVE, I_WAVE), siehe firmware/README.md. Hat Kanal 1 keine Spannung, führt ein anderer Kanal rechnerisch die Netzuhr.

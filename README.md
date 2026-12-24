@@ -18,6 +18,9 @@
 
 ## Beschreibung
 
+> **Warnung – bis zum Wärmetest am Muster:** höchstens **10 A je Kanal** und **80 A für das ganze Gerät** anschließen. Die Firmware begrenzt das derzeit **nicht** (ihre Grenzen liegen bei 120 A gesamt). Der Temperaturfühler U2 (DS18B20) sitzt am linken Rand der Grundplatine, weit weg von den heißen Kanälen; eine örtliche Überhitzung an einzelnen Relais oder Lastbahnen erkennt er **nicht**.
+
+
 Der **SA-12** ist ein KNX-Schaltaktor für die Hutschiene mit 12 bistabilen 16-A-Relais und einem eigenen Energiemess-Chip je Kanal. Jeder Kanal misst Spannung, Strom, Wirkleistung und Energie und überwacht seine Vorsicherung. In der ETS bekommt jeder Kanal eine Funktion – vom einfachen Schaltkanal über Drehstromgruppen bis zu Rollladen, Jalousie, Markise oder Raumregelung – und dazu die passenden Seiten und Objekte.
 
 - **12 Kanäle, je 16 A** (max. 20 A), Einschaltstrom 192 A / 1,2 ms – geeignet für Induktionskochfeld, Hebeanlage, große LED-Netzteile und CEE-Steckdosen
@@ -44,7 +47,7 @@ WAGO-Hebelklemmen, Abgänge oben, Einspeisung und KNX unten, gleicher Platinenst
 | Kanäle | 12 × Relais Hongfa HF163F-L16, bistabil, 16 A AC1 (max. 20 A), 230/400 V, Raster 13 mm |
 | Messung | je Kanal Belling BL0942 + Cross Chip CC6920BSO-30A: U, I, P, Energie, Frequenz |
 | Diagnose | Vorsicherung/FI je Kanal, Phasenausfall, Strom an Endlagen (Antriebe), Wartungszähler |
-| Summenstrom | Startwert 120 A je Gerät (im Wärmetest zu bestätigen) |
+| Summenstrom | Startwert 120 A je Gerät (im Wärmetest zu bestätigen) · **bis zum Wärmetest höchstens 10 A je Kanal und 80 A gesamt** |
 | Anschlüsse | WAGO-Hebelklemmen · **oben:** Abgänge 1–12 · **unten:** Eingänge E1–E12, L L N N, KNX |
 | Bedienung | je Kanal Taster und RGB-Lichtpunkt, NETZ und HAND, PROG, USB-C vorne |
 | Elektronik | Front: RP2040, 16 MB Flash, NanoBCU V2 · Basis: kein eigener Controller, Ansteuerung über isolierte Leitungen der Front |

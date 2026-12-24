@@ -3,6 +3,26 @@
  "te": 12,
  "platine": "leistung/aktor_leistung.kicad_pcb",
  "x1": "J1",
+ "stapel": 26.0,
+ "isolierhaube": {
+  "ref": "K2",
+  "koerper": [
+   21.0,
+   33.3,
+   45.1,
+   43.4
+  ],
+  "hoehe": 15.7,
+  "schuerze": 8.0,
+  "seiten": [
+   "links",
+   "oben",
+   "unten"
+  ],
+  "wand": 1.0,
+  "deckel": 1.0,
+  "luft": 0.15
+ },
  "titel": {
   "kuerzel": "SA-12",
   "zeile": "Schaltaktor 12 × 16 A · gesamt 120 A · Leistungsmessung"

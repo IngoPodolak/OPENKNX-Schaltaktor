@@ -22,6 +22,7 @@ struct World {
   struct Ev { int ch; bool on; double at; }; std::vector<Ev> ev;
   std::vector<uint8_t> frame; double txFree = 0; int txQueued = 0; std::vector<double> txDone; double mosiLow = -1; bool garbage = true;
   bool wp[12] = {}; int cf1Mode = 0; int configs = 0;
+  int idRaw = 0; long spiBytes = 0, latches = 0; std::vector<uint32_t> leds;   // Basis-Kennung (ADC-Rohwert), Zähler, Lichtpunkte
   bool rx = false; uint8_t *dst = nullptr; uint need = 0; double replyEnd = -1; std::vector<uint8_t> reply; int badReq = 0;
   void (*isr)() = nullptr; double nextEdge = 0; alarm_callback_t cb = nullptr; double cbAt = 0; int id = 0; bool inIrq = false;
   double turns(double x) const { const double s = x / 1e6; return 50.02 * s + 0.03 * (1 - cos(s / 3)) ; }
@@ -29,7 +30,7 @@ struct World {
   int selected() const { int s = -1, n = 0; for (int c = 0; c < 12; c++) if (!(out[c / 2] & (1 << Sa12::posCs(c)))) { s = c; n++; } assert(n <= 1); return s; }
   double zeroAfter(double x, double l) const { double k = ceil(turns(x) - l + 1e-9), z = x; for (int i = 0; i < 8; i++) z += (k - (turns(z) - l)) / 50e-6; return z; }
   void onLatch() {
-    maxGap = max(maxGap, t - lastLatch); lastLatch = t; int coils = 0;
+    maxGap = max(maxGap, t - lastLatch); lastLatch = t; latches++; int coils = 0;
     for (int c = 0; c < 12; c++) for (int k = 0; k < 2; k++) {
       const int bit = 1 << (k ? Sa12::posSet(c) : Sa12::posReset(c)); const bool was = out[c / 2] & bit, is = sr[c / 2] & bit; coils += is;
       if (is && !was) { coil[c][k] = t; pulses++; ev.push_back({c, (bool)k, t + (k ? opSet[c] : opReset[c])}); }
@@ -71,15 +72,15 @@ struct World {
 } w;
 uint32_t time_us_32() { w.go(1.5); return (uint32_t)(uint64_t)(w.base + w.t); } uint32_t micros() { return time_us_32(); } uint32_t millis() { w.go(0.5); return (uint32_t)(w.t / 1000); }
 void delayMicroseconds(uint32_t u) { w.go(u); } void busy_wait_us_32(uint32_t u) { w.t += u; }
-void pinMode(int, int) {} void digitalWrite(int p, int v) { if (p == SA12_PIN_LATCH) w.setLatch(v); } int digitalRead(int) { return 1; } int analogRead(int) { return 0; }
+void pinMode(int, int) {} void digitalWrite(int p, int v) { if (p == SA12_PIN_LATCH) w.setLatch(v); } int digitalRead(int) { return 1; } int analogRead(int p) { assert(p == 28); return w.idRaw + (int)(rng() % 9) - 4; }
 void attachInterrupt(int p, void (*f)(), int m) { assert(p == 22 && m == FALLING); w.isr = f; }
-void FakeSpi::transfer(uint8_t b) { assert(w.txDone.empty() || !"Schieben waehrend UART"); memmove(w.sr + 1, w.sr, 5); w.sr[0] = b; w.garbage = true; w.frame.clear(); w.go(82); }
+void FakeSpi::transfer(uint8_t b) { w.spiBytes++; assert(w.txDone.empty() || !"Schieben waehrend UART"); memmove(w.sr + 1, w.sr, 5); w.sr[0] = b; w.garbage = true; w.frame.clear(); w.go(82); }
 int pio_claim_unused_sm(PIO, bool) { static int n = 0; return n++; }
 static bool isTx(uint s) { return s == 1; }
 void pio_sm_set_enabled(PIO, uint s, bool e) { if (s == 2) w.rx = e; }
 void pio_sm_clear_fifos(PIO, uint s) { if (isTx(s)) { w.txDone.clear(); w.txB.clear(); w.txFree = w.t; } }
 void pio_gpio_init(PIO, uint p) { if (p != 7) return; if (w.mosiLow > 0 && w.t - w.mosiLow > 33 * 104.2) { w.garbage = false; w.frame.clear(); } w.mosiLow = -1; }
-void pio_sm_put(PIO, uint s, uint32_t v) { if (isTx(s)) { assert(w.txDone.size() < 9); w.put(v); } } void pio_sm_put_blocking(PIO p, uint s, uint32_t v) { pio_sm_put(p, s, v); }
+void pio_sm_put(PIO, uint s, uint32_t v) { if (isTx(s)) { assert(w.txDone.size() < 9); w.put(v); } else if (s == 0) w.leds.push_back(v); } void pio_sm_put_blocking(PIO p, uint s, uint32_t v) { pio_sm_put(p, s, v); }
 bool pio_sm_is_tx_fifo_full(PIO, uint) { return w.txDone.size() >= 9; } bool pio_sm_is_tx_fifo_empty(PIO, uint) { return w.txDone.size() <= 1; }
 void gpio_set_function(uint p, int) { if (p == 7) { w.txDone.clear(); w.txB.clear(); } } void gpio_init(uint) {} void gpio_put(uint p, int v) { if (p == 15) w.setLatch(v); if (p == 7 && !v) w.mosiLow = w.t; } void gpio_set_dir(uint, int) {}
 void dma_channel_configure(uint, const dma_channel_config *, volatile void *d, const volatile void *, uint n, bool) { w.dst = (uint8_t *)d; w.need = n; w.replyEnd = -1; } void dma_channel_abort(uint) { w.need = 0; w.replyEnd = -1; } bool dma_channel_is_busy(uint) { return w.need > 0; }
@@ -94,7 +95,22 @@ static double check(const char *was, bool timed, bool expectCurrent) {
 int main() {
   setvbuf(stdout, nullptr, _IONBF, 0);
   for (int c = 0; c < 12; c++) { w.volt[c] = 230; w.amp[c] = c % 4 ? 2 : 0; w.lag[c] = (c % 3) / 3.0; w.ilag[c] = c == 5 ? 0.1 : 0.02; w.opSet[c] = 8000 + 200 * c; w.opReset[c] = 6000 + 100 * c; }
-  openknxSa12HardwareModule.setup(true); sa12Driver.init(); run(20);
+  openknxSa12HardwareModule.setup(true); sa12Driver.init();
+  // Falsche Grundplatine: Dimmer (4,7 kΩ -> 1,05 V), Heizungsaktor (10 kΩ -> 1,65 V), keine Basis (3,3 V), Wert in der Lücke.
+  // Erwartung: kein Byte über X1, keine LATCH-Flanke (Wächter hält die Basis aus), NETZ blinkt rot, keine Freigabe.
+  for (int raw : {1309, 2048, 4095, 1690}) {
+    w.idRaw = raw; w.leds.clear(); run(3);
+    assert(!sa12Driver.baseReleased() && sa12Driver.kennung().fehler());
+    assert(w.spiBytes == 0 && w.latches == 0 && !w.latch && w.pulses == 0);
+    bool rot = false, aus = false;
+    for (size_t i = 0; i + 13 < w.leds.size(); i += 14) { rot |= w.leds[i] == (20u << 16); aus |= w.leds[i] == 0; }
+    assert(rot && aus);
+    sa12Driver.GPIOdigitalWrite(SA12_VPIN_SET + 2, 1); run(0.5); assert(w.spiBytes == 0 && w.pulses == 0);   // Schaltbefehl wirkt nicht
+  }
+  printf("Falsche Grundplatine: gesperrt, kein Schieben, keine LATCH-Flanke, NETZ blinkt rot\n");
+  // Richtige Basis (0 V, mit Rauschen): wird frei, danach normaler Betrieb
+  w.idRaw = 4; w.lastLatch = w.t; run(3.5); assert(sa12Driver.baseReleased() && w.latches > 0); w.maxGap = 0;
+  run(20);
   assert(w.configs >= 1 && w.cf1Mode == 2 && !w.wp[0]);                        // CF1 umgestellt, Schreibschutz wieder zu
   openknxSa12HardwareModule.processCommand("sa12 netz", false);
   for (int c = 0; c < 12; c++) assert(sa12PhaseClass(c) == c % 3);

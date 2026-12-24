@@ -24,6 +24,6 @@
 | WAGO 2604-1101 (Kanäle) | 24 | JLCPCB C3818518, dort zuletzt 192 Stück |
 | WAGO 2604-1102 (Netz) | 2 | C3309286 |
 | HLK-5M12 | 1 | C209908 |
-| Stiftleiste für X1, lang | 1 | PZ254V-22-14-A70-2600 (C56446369): 2 × 7, Stiftende 23 mm über der Platine; oberen Kunststoffkörper vorher 1–2 mm nach unten schieben |
+| Stiftleiste für X1, lang | 1 | PZ254V-22-14-A70-2600 (C56446369): 2 × 7, Stiftende 23 mm über der Platine; beim Schaltaktor (26 mm Stapelabstand) passt sie ohne Verschieben des Kunststoffkörpers |
 | DS18B20 (TO-92) | 1 | Beine auf 2,54 mm spreizen |
 | KNX-Klemme WAGO 243-211, Varistor S07K275, NTC 10 Ω | je 1 | NTC mit 5 mm Rastermaß und höchstens 9 mm Durchmesser, z. B. 10D-7 |

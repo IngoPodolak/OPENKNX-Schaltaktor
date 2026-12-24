@@ -1,6 +1,6 @@
 # Gehäuse SA-12
 
-Hutschienengehäuse 12 TE (210 mm breit, 90 mm hoch, 60,8 mm tief), schwarz mit weißer Schrift und roten Akzenten. Es folgt der gemeinsamen Vorgabe der Gerätefamilie ([Designrichtlinie, Abschnitt 3.1](../common/designrichtlinie.md)) und wird mit demselben Generator erzeugt wie die Gehäuse der anderen Geräte.
+Hutschienengehäuse 12 TE (210 mm breit, 90 mm hoch, 62,8 mm tief – 26 mm Stapelabstand statt 24 mm wie bei Dimmer und Heizungsaktor), schwarz mit weißer Schrift und roten Akzenten. Es folgt der gemeinsamen Vorgabe der Gerätefamilie ([Designrichtlinie, Abschnitt 3.1](../common/designrichtlinie.md)) und wird mit demselben Generator erzeugt wie die Gehäuse der anderen Geräte.
 
 <p align="center">
 <img src="bilder/SA-12_vorn.png" alt="Frontansicht" width="560"><br>
@@ -18,11 +18,12 @@ Oben die Abgänge, unten die Eingänge (Netz, KNX und weitere Klemmen). Die Plat
 | Klemmenblende oben/unten | rastet seitlich ein, hält die Basis und deckt sie ab. Offen nur über den Hebeln der Klemmen (hinterer Teil der Klemme bleibt bedeckt) und über dem KNX-Stecker |
 | Frontkappe | Wanne über der Controllerfront, rastet seitlich ein. Die Frontplatine wird von hinten in die Kappe geklickt (8 Halter), Tastendruck geht so in die Kappe statt auf X1. Lichtpunkte sind geschlossene weiße Fenster mit Lichtschacht, dazu ein rotes Fenster für die PROG-LED; Öffnung für den USB-C-Stecker, BOOT und RESET |
 | Tasten | runde Stößel mit Kragen, in der Kappe geführt, drücken direkt auf die Taster der Front; PROG rot |
+| Isolierhaube | wird auf Relais K2 gesteckt, das unter dem KNX-Modul (NanoBCU) der Front liegt: Deckel über der ganzen Oberseite, Schürzen 8 mm tief links, oben und unten. Hält mindestens 8 mm Luft- und Kriechstrecke zwischen KNX und 230 V (Rechnung in `docs/hardware.md`) |
 
 - **KNX-Stecker:** Pole nebeneinander (rot +, schwarz −), die Leitungen werden wie bei den WAGO-Klemmen von außen eingesteckt. Die Öffnung ist nur 0,3 mm größer als der Stecker und reicht durch die Außenwand, damit der Stecker samt eingesteckter Leitungen nach vorne abgezogen werden kann. Zum Lösen innen an der Öffnung (über die ganze Breite 1,6 mm Luft) mit einem kleinen Schraubendreher anheben.
 - Breite 210 mm: Unterteil, Blenden und Kappe brauchen ein Druckbett ab etwa 220 mm. Zwei Riegel.
 - Rechte Hälfte der Kappe ohne Beschriftung (vorgesehen für später).
-- Montage: Basis ins Unterteil legen, Klemmenblenden einrasten, Tasten in die Kappe legen, Frontplatine in die Kappe klicken, Kappe mit der Platine auf X1 stecken und aufrasten. Vorher die Stifte der NanoBCU bündig kürzen. Riegel vorher von unten einschieben.
+- Montage: Basis ins Unterteil legen, **Isolierhaube auf K2 stecken** (die Schürzen links, oben und unten; die offene Seite zeigt zu K3) und mit einem Tropfen Silikon sichern, Klemmenblenden einrasten, Tasten in die Kappe legen, Frontplatine in die Kappe klicken, Kappe mit der Platine auf X1 stecken und aufrasten. Vorher die Stifte der NanoBCU bündig kürzen. Riegel vorher von unten einschieben.
 
 ## Druck
 
@@ -38,12 +39,13 @@ Ohne Stützmaterial. Die einzige lange Brücke ist die Decke der Hutschienennut 
 |---|---|---|---|
 | `druck/SA-12_blende_oben.3mf` | Klemmenblende oben mit Schrift (Sichtseite aufs Bett) | 2 | 210 × 20 × 20,2 |
 | `druck/SA-12_blende_unten.3mf` | Klemmenblende unten mit Schrift (Sichtseite aufs Bett) | 3 | 210 × 28 × 20,2 |
-| `druck/SA-12_kappe.3mf` | Frontkappe mit Schrift weiß und Akzenten rot (Front aufs Bett) | 3 | 210 × 41 × 27,8 |
+| `druck/SA-12_kappe.3mf` | Frontkappe mit Schrift weiß und Akzenten rot (Front aufs Bett); 2 mm höher als bei Dimmer/Heizungsaktor (Stapelabstand 26 mm) | 3 | 210 × 41 × 29,8 |
+| `druck/SA-12_isolierhaube.3mf` | Isolierhaube über Relais K2 (Deckel aufs Bett, ohne Stützen), mit einem Tropfen Silikon auf K2 festsetzen | 1 | 25,4 × 12,4 × 9,0 |
 | `druck/SA-12_riegel.3mf` | Riegel für die Hutschiene (flach) | 1 | 125 × 37 × 6,7 |
 | `druck/SA-12_tasten.3mf` | Kanaltasten und HAND schwarz, PROG rot (Sichtseite aufs Bett, Brim) | 2 | 96 × 20 × 10,4 |
 | `druck/SA-12_unterteil.3mf` | Unterteil (Rücken aufs Bett) | 1 | 210 × 90 × 42,0 |
 
-**Rechnerisch geprüft (22.12.2026):** alle Teile sind geschlossene Körper, keine Überschneidung zwischen Unterteil, Blenden, Kappe, Tasten, Platinen und Klemmen, keine Überhänge über 45° außer kurzen Brücken und den Rastnasen (0,9 mm). **Nicht erprobt:** Kraft der Rastarme, Halter und Riegel. Nach dem ersten Muster ggf. Maße in `common/werkzeuge/gehaeuse.py` anpassen.
+**Rechnerisch geprüft (24.12.2026, Stapelabstand 26 mm):** alle 8 Druckteile sind geschlossene Körper; keine Überschneidung zwischen Unterteil, Blenden, Kappe, Tasten, Isolierhaube, Platinen und Bauteilen (einzige Berührung: Federlager des Riegels am Unterteil, 0,1 mm, unverändert seit 22.12.); Isolierhaube bis NanoBCU 1,6 mm (1,0 mm mit ungekürzten Stiften), NanoBCU bis K2 2,6 mm; Wege um die Haube ≥ 10,7 mm; keine Überhänge über 45° außer der Brücke der Schienennut (35,5 mm) und den Rastnasen (0,9 mm). Gemessen mit angenommener NanoBCU-Höhe 7,7 mm unter der Front (Stiftspitzen 8,3 mm). **Nicht erprobt:** Kraft der Rastarme, Halter und Riegel. Nach dem ersten Muster ggf. Maße in `common/werkzeuge/gehaeuse.py` anpassen.
 
 **Lüftung:** 1,6 mm breite Schlitze oben und unten, unterhalb der Basisplatine und von vorne nicht sichtbar. Abschalten mit `"lueftung": false` in `gehaeuse.json`.
 

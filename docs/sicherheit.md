@@ -1,6 +1,8 @@
 # Sicherheit und Isolation
 
 > Kein zertifiziertes Gerät. Einbau, Prüfung und Inbetriebnahme nur durch eine Elektrofachkraft.
+>
+> **Warnung – bis zum Wärmetest am Muster:** höchstens **10 A je Kanal** und **80 A für das ganze Gerät** anschließen. Die Firmware begrenzt das derzeit **nicht** (ihre Grenzen liegen bei 120 A gesamt). Der Temperaturfühler U2 (DS18B20) sitzt am linken Rand der Grundplatine, weit weg von den heißen Kanälen; eine örtliche Überhitzung an einzelnen Relais oder Lastbahnen erkennt er **nicht**.
 
 ## Potentialbereiche
 
@@ -84,6 +86,8 @@ Lastbahnen 4 mm, 2 oz, verzinnt: bei 16 A Dauerstrom überschlägig 35–40 K Er
 |---|---|---|
 | Summenstrom aller Kanäle | über 100 A | über 120 A, länger als 60 s |
 | Temperatur (DS18B20 auf der Grundplatine) | über 65 °C | über 75 °C, länger als 10 s |
+
+**Grenze des Temperaturschutzes:** Der DS18B20 (U2) sitzt am linken Rand (x ≈ 8 mm), die Relais zwischen x ≈ 43 und 153 mm. Er misst die Luft im Gehäuse, nicht die Stelle, die zuerst heiß wird. Bis der Wärmetest gemacht ist, gilt deshalb unabhängig von diesen Schwellen: höchstens 10 A je Kanal und 80 A gesamt.
 
 Abgeworfen wird jeweils der Kanal mit dem größten Strom, eine Drehstrom-Gruppe als Ganzes, dann alle 30 s der nächste, bis die Werte passen. Antriebe bleiben ausgenommen. Abgeworfene Kanäle nehmen keine Schaltbefehle an, bis 10 min lang alles unter den Warnschwellen liegt; danach wieder einschalten (Zwangsführung, Heizen/Kühlen und „nur messen“ übernehmen von selbst). Verbraucher, die nicht ausfallen dürfen, bei der Auslegung berücksichtigen. Die Grenzwerte sind Startwerte und im Wärmetest zu bestätigen. Bis Firmware 1.1.2 stand der Schutz nur in den Unterlagen.
 
